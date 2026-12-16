@@ -21,13 +21,13 @@ import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.padding
+import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.layout.wrapContentHeight
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-import androidx.glance.unit.ColorProvider
 import app.k9mail.core.ui.legacy.designsystem.atom.icon.Icons
 import com.fsck.k9.activity.MessageHomeActivity
 import kotlin.random.Random
@@ -43,7 +43,6 @@ internal fun MessageListItemView(item: MessageListItem) {
     val context = LocalContext.current
     val nameWeight = if (item.isRead) FontWeight.Medium else FontWeight.Bold
     val subjectWeight = if (item.isRead) FontWeight.Normal else FontWeight.Medium
-    val initial = item.displayName.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "?"
     val cardBackground = if (item.isRead) R.drawable.widget_card else R.drawable.widget_card_unread
 
     Row(
@@ -51,7 +50,7 @@ internal fun MessageListItemView(item: MessageListItem) {
             .fillMaxWidth()
             .wrapContentHeight()
             .background(ImageProvider(cardBackground))
-            .cornerRadius(18.dp)
+            .cornerRadius(12.dp)
             .clickable {
                 CoroutineScope(Dispatchers.IO).launch {
                     val intent = MessageHomeActivity.actionDisplayMessageIntent(context, item.messageReference)
@@ -70,27 +69,17 @@ internal fun MessageListItemView(item: MessageListItem) {
                     pendingIntent.send()
                 }
             }
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(end = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             GlanceModifier
-                .size(40.dp)
-                .background(Color(item.accountColor))
-                .cornerRadius(20.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                initial,
-                style = TextStyle(
-                    color = ColorProvider(Color.White),
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold,
-                ),
-            )
-        }
-        Spacer(GlanceModifier.width(12.dp))
-        Column(GlanceModifier.defaultWeight()) {
+                .width(4.dp)
+                .fillMaxHeight()
+                .background(Color(item.accountColor)),
+        ) {}
+        Spacer(GlanceModifier.width(10.dp))
+        Column(GlanceModifier.defaultWeight().padding(vertical = 7.dp)) {
             Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     item.displayName,
@@ -131,13 +120,6 @@ internal fun MessageListItemView(item: MessageListItem) {
                 ),
                 maxLines = 1,
             )
-            if (item.preview.isNotBlank()) {
-                Text(
-                    item.preview,
-                    style = TextStyle(color = WidgetPalette.textSecondary, fontSize = 13.sp),
-                    maxLines = 1,
-                )
-            }
         }
     }
 }

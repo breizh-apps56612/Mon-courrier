@@ -128,7 +128,7 @@ internal fun MessageListWidgetContent(
         } else {
             LazyColumn(GlanceModifier.fillMaxSize().padding(horizontal = 10.dp)) {
                 items(mails) {
-                    Box(GlanceModifier.fillMaxWidth().padding(bottom = 6.dp)) {
+                    Box(GlanceModifier.fillMaxWidth().padding(bottom = 4.dp)) {
                         MessageListItemView(it)
                     }
                 }
