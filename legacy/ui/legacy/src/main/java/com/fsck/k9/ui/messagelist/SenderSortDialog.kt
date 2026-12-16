@@ -34,16 +34,23 @@ object SenderSortDialog {
             .setPositiveButton("Suivant") { dialog, _ ->
                 val position = (dialog as androidx.appcompat.app.AlertDialog).listView.checkedItemPosition
                 val category = categories.getOrNull(position) ?: suggested
-                askScope(context, store, address, who, category)
+                askScope(context, store, address, who, category, subject)
             }
             .show()
     }
 
-    private fun askScope(context: Context, store: MailRulesStore, address: String, who: String, category: MailCategory) {
+    private fun askScope(
+        context: Context,
+        store: MailRulesStore,
+        address: String,
+        who: String,
+        category: MailCategory,
+        subject: String,
+    ) {
         val domain = address.substringAfter('@', "").lowercase()
         val isCompany = domain.isNotBlank() && domain !in webmailDomains
         if (!isCompany) {
-            save(context, store, address, who, category, "cette adresse")
+            askSubject(context, store, address, who, category, "cette adresse", subject)
             return
         }
         val options = arrayOf(
@@ -58,9 +65,49 @@ object SenderSortDialog {
             .setPositiveButton("Ranger") { dialog, _ ->
                 val position = (dialog as androidx.appcompat.app.AlertDialog).listView.checkedItemPosition
                 if (position == 0) {
-                    save(context, store, "@$domain", who, category, "@$domain")
+                    askSubject(context, store, "@$domain", who, category, "@$domain", subject)
                 } else {
-                    save(context, store, address, who, category, "cette adresse")
+                    askSubject(context, store, address, who, category, "cette adresse", subject)
+                }
+            }
+            .show()
+    }
+
+    private fun subjectWords(subject: String): List<String> {
+        val cleaned = subject.replace(Regex("(?i)^((re|fwd?|tr)\\s*:\\s*)+"), "")
+        return cleaned.split(Regex("[^\\p{L}]+"))
+            .filter { it.length >= 4 }
+            .distinctBy { it.lowercase() }
+            .take(3)
+    }
+
+    private fun askSubject(
+        context: Context,
+        store: MailRulesStore,
+        sender: String,
+        who: String,
+        category: MailCategory,
+        scope: String,
+        subject: String,
+    ) {
+        val words = subjectWords(subject)
+        if (words.isEmpty()) {
+            save(context, store, sender, who, category, scope)
+            return
+        }
+        val options = (listOf("Tous les mails de $scope") + words.map { "Seulement si l'objet contient « $it »" }).toTypedArray()
+        MaterialAlertDialogBuilder(context)
+            .setTitle("Tous ses mails vont-ils dans « ${category.label} » ?")
+            .setMessage("Objet de ce mail : $subject")
+            .setSingleChoiceItems(options, 0, null)
+            .setNegativeButton("Annuler", null)
+            .setPositiveButton("Ranger") { dialog, _ ->
+                val position = (dialog as androidx.appcompat.app.AlertDialog).listView.checkedItemPosition
+                if (position <= 0) {
+                    save(context, store, sender, who, category, scope)
+                } else {
+                    val word = words[position - 1].lowercase()
+                    save(context, store, "$sender & $word", who, category, "$scope, objet « $word »")
                 }
             }
             .show()

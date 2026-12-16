@@ -81,7 +81,7 @@ object MailSorter {
     fun classify(sender: String, name: String, subject: String, rules: List<MailRule>): MailCategory {
         val who = MailRulesStore.normalize("$sender $name")
         val text = MailRulesStore.normalize("$who $subject")
-        rules.firstOrNull { text.contains(it.pattern) }?.let { return it.category }
+        rules.firstOrNull { rule -> rule.pattern.split(" & ").all { part -> text.contains(part.trim()) } }?.let { return it.category }
         return when {
             parcels.any { text.contains(it) } -> MailCategory.PARCELS
             bank.any { text.contains(it) } -> MailCategory.BANK
