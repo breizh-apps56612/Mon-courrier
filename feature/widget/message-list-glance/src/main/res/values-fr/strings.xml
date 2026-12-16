@@ -3,4 +3,7 @@
     <string name="message_list_glance_widget_compose_action">Rédiger</string>
     <string name="message_list_glance_widget_inbox_title">Boîte de réception unifiée</string>
     <string name="message_list_glance_widget_label">Liste des messages</string>
+    <string name="message_list_glance_widget_unread_count">%1$d non lus</string>
+    <string name="message_list_glance_widget_all_read">Tout est lu</string>
+    <string name="message_list_glance_widget_empty">Aucun message</string>
 </resources>

@@ -6,7 +6,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.app.PendingIntentCompat
+import androidx.glance.ColorFilter
 import androidx.glance.GlanceModifier
+import androidx.glance.Image
+import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.cornerRadius
@@ -24,26 +27,31 @@ import androidx.glance.layout.wrapContentHeight
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
+import androidx.glance.unit.ColorProvider
+import app.k9mail.core.ui.legacy.designsystem.atom.icon.Icons
 import com.fsck.k9.activity.MessageHomeActivity
 import kotlin.random.Random
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.thunderbird.feature.widget.message.list.MessageListItem
+import net.thunderbird.feature.widget.message.list.R
 
 @Suppress("LongMethod")
 @Composable
 internal fun MessageListItemView(item: MessageListItem) {
     val context = LocalContext.current
-    val nameWeight = if (item.isRead) FontWeight.Normal else FontWeight.Bold
+    val nameWeight = if (item.isRead) FontWeight.Medium else FontWeight.Bold
     val subjectWeight = if (item.isRead) FontWeight.Normal else FontWeight.Medium
     val initial = item.displayName.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "?"
+    val cardBackground = if (item.isRead) R.drawable.widget_card else R.drawable.widget_card_unread
 
     Row(
         GlanceModifier
             .fillMaxWidth()
             .wrapContentHeight()
-            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .background(ImageProvider(cardBackground))
+            .cornerRadius(18.dp)
             .clickable {
                 CoroutineScope(Dispatchers.IO).launch {
                     val intent = MessageHomeActivity.actionDisplayMessageIntent(context, item.messageReference)
@@ -61,26 +69,27 @@ internal fun MessageListItemView(item: MessageListItem) {
                     }
                     pendingIntent.send()
                 }
-            },
+            }
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             GlanceModifier
-                .size(38.dp)
+                .size(40.dp)
                 .background(Color(item.accountColor))
-                .cornerRadius(19.dp),
+                .cornerRadius(20.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 initial,
                 style = TextStyle(
-                    color = androidx.glance.unit.ColorProvider(Color.White),
+                    color = ColorProvider(Color.White),
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
                 ),
             )
         }
-        Spacer(GlanceModifier.width(10.dp))
+        Spacer(GlanceModifier.width(12.dp))
         Column(GlanceModifier.defaultWeight()) {
             Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -94,18 +103,22 @@ internal fun MessageListItemView(item: MessageListItem) {
                     maxLines = 1,
                 )
                 Spacer(GlanceModifier.width(6.dp))
-                if (!item.isRead) {
-                    Box(
-                        GlanceModifier
-                            .size(8.dp)
-                            .background(WidgetPalette.accent)
-                            .cornerRadius(4.dp),
-                    ) {}
-                    Spacer(GlanceModifier.width(6.dp))
+                if (item.hasAttachments) {
+                    Image(
+                        ImageProvider(Icons.Outlined.Attachment),
+                        null,
+                        GlanceModifier.size(14.dp),
+                        colorFilter = ColorFilter.tint(WidgetPalette.textSecondary),
+                    )
+                    Spacer(GlanceModifier.width(4.dp))
                 }
                 Text(
                     item.displayDate,
-                    style = TextStyle(color = WidgetPalette.textSecondary, fontSize = 12.sp),
+                    style = TextStyle(
+                        color = if (item.isRead) WidgetPalette.textSecondary else WidgetPalette.accent,
+                        fontSize = 12.sp,
+                        fontWeight = if (item.isRead) FontWeight.Normal else FontWeight.Medium,
+                    ),
                     maxLines = 1,
                 )
             }
