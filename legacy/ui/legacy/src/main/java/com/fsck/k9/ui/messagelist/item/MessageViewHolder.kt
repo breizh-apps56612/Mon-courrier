@@ -3,6 +3,8 @@ package com.fsck.k9.ui.messagelist.item
 import android.content.res.Resources
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import android.text.Spannable
 import android.text.SpannableStringBuilder
 import android.text.style.AbsoluteSizeSpan
@@ -111,7 +113,7 @@ class MessageViewHolder(
             if (appearance.showContactPicture && contactPictureView.isVisible) {
                 setContactPicture(contactPictureView, displayAddress)
             }
-            itemView.setBackgroundColor(selectBackgroundColor(isSelected, isRead, isActive))
+            itemView.background = cardBackground(selectBackgroundColor(isSelected, isRead, isActive))
             updateWithThreadCount(displayThreadCount)
             val beforePreviewText = if (appearance.senderAboveSubject) subject else displayName
             val messageStringBuilder = SpannableStringBuilder(beforePreviewText)
@@ -240,6 +242,15 @@ class MessageViewHolder(
             !read -> colors.unread
             else -> colors.regular
         }
+    }
+
+    private fun cardBackground(color: Int): Drawable {
+        val density = itemView.resources.displayMetrics.density
+        val card = GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = 16 * density
+        }
+        return InsetDrawable(card, (10 * density).toInt(), (3 * density).toInt(), (10 * density).toInt(), (3 * density).toInt())
     }
 
     private fun selectBackgroundColor(selected: Boolean, read: Boolean, active: Boolean): Int {

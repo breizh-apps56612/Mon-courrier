@@ -15,6 +15,8 @@ import app.k9mail.legacy.message.controller.MessageReference
 import com.fsck.k9.contacts.ContactPictureLoader
 import com.fsck.k9.ui.messagelist.item.BannerInlineListInAppNotificationViewHolder
 import com.fsck.k9.ui.messagelist.item.ComposableMessageViewHolder
+import com.fsck.k9.ui.messagelist.item.CategoryBarViewHolder
+import com.fsck.k9.ui.messagelist.item.DayHeaderViewHolder
 import com.fsck.k9.ui.messagelist.item.FooterViewHolder
 import com.fsck.k9.ui.messagelist.item.MessageListViewHolder
 import com.fsck.k9.ui.messagelist.item.MessageViewHolder
@@ -34,6 +36,9 @@ private const val IN_APP_NOTIFICATION_BANNER_INLINE_LIST_ID = -1L
 private const val TYPE_MESSAGE = 0
 private const val TYPE_FOOTER = 1
 private const val TYPE_IN_APP_NOTIFICATION_BANNER_INLINE_LIST = 2
+private const val TYPE_CATEGORY_BAR = 3
+private const val TYPE_DAY_HEADER = 4
+private const val CATEGORY_BAR_ID = -2L
 
 @Suppress("LongParameterList")
 class MessageListAdapter internal constructor(
@@ -57,8 +62,12 @@ class MessageListAdapter internal constructor(
         set(value) {
             val oldMessageList = field
 
-            field = value
-            val messages = value.filterMessageListItem()
+            rawItems = value.filter {
+                it !is MessageListViewItem.CategoryBar && it !is MessageListViewItem.DayHeader
+            }
+            val decorated = decorate(rawItems)
+            field = decorated
+            val messages = decorated.filterMessageListItem()
             accountUuids = messages.map { it.account.id.toString() }.toSet()
             messagesMap = messages.associateBy { it.uniqueId }
 
@@ -68,10 +77,74 @@ class MessageListAdapter internal constructor(
             }
 
             val diffResult = DiffUtil.calculateDiff(
-                MessageListDiffCallback(oldMessageList = oldMessageList, newMessageList = value),
+                MessageListDiffCallback(oldMessageList = oldMessageList, newMessageList = decorated),
             )
             diffResult.dispatchUpdatesTo(this)
         }
+
+    private var rawItems: List<MessageListViewItem> = emptyList()
+    private var filter = MailFilter()
+    private val rulesStore by lazy { MailRulesStore(layoutInflater.context) }
+
+    private fun updateFilter(newFilter: MailFilter) {
+        filter = newFilter
+        viewItems = rawItems
+    }
+
+    private fun reapplyRules() {
+        viewItems = rawItems
+    }
+
+    /** Adds the chips and the day titles around the mails, and hides the mails that the chips filter out. */
+    private fun decorate(raw: List<MessageListViewItem>): List<MessageListViewItem> {
+        val allMessages = raw.filterIsInstance<MessageListViewItem.Message>()
+        if (allMessages.isEmpty()) return raw
+
+        val rules = rulesStore.rules()
+        val categories = allMessages.associate { it.item.uniqueId to MailSorter.classify(it.item, rules) }
+        val bar = MessageListViewItem.CategoryBar(
+            selected = filter,
+            unreadCount = allMessages.count { !it.item.isRead },
+            counts = categories.values.groupingBy { it }.eachCount(),
+        )
+
+        val today = dayNumber(System.currentTimeMillis())
+        var barAdded = false
+        var lastDay = Long.MIN_VALUE
+        val result = mutableListOf<MessageListViewItem>()
+        for (item in raw) {
+            if (item !is MessageListViewItem.Message) {
+                result.add(item)
+                continue
+            }
+            if (!barAdded) {
+                result.add(bar)
+                barAdded = true
+            }
+            val category = categories.getValue(item.item.uniqueId)
+            if (!MailSorter.matches(filter, item.item, category)) continue
+
+            val day = dayNumber(item.item.messageDate)
+            if (day != lastDay) {
+                lastDay = day
+                result.add(MessageListViewItem.DayHeader(dayLabel(day, today, item.item.messageDate)))
+            }
+            result.add(item)
+        }
+        return result
+    }
+
+    private fun dayNumber(time: Long): Long {
+        val offset = java.util.TimeZone.getDefault().getOffset(time)
+        return Math.floorDiv(time + offset, 86_400_000L)
+    }
+
+    private fun dayLabel(day: Long, today: Long, time: Long): String = when (today - day) {
+        0L -> "Aujourd'hui"
+        1L -> "Hier"
+        else -> java.text.SimpleDateFormat("EEEE d MMMM", java.util.Locale.getDefault()).format(time)
+            .replaceFirstChar { it.uppercase() }
+    }
 
     private val messages get() = viewItems.filterMessageListItem()
     private var messagesMap = emptyMap<Long, MessageListItem>()
@@ -222,6 +295,14 @@ class MessageListAdapter internal constructor(
 
             TYPE_FOOTER -> FooterViewHolder.create(layoutInflater, parent, footerClickListener)
 
+            TYPE_CATEGORY_BAR -> CategoryBarViewHolder.create(
+                context = parent.context,
+                onFilterSelected = { updateFilter(it) },
+                onRulesChanged = { reapplyRules() },
+            )
+
+            TYPE_DAY_HEADER -> DayHeaderViewHolder.create(parent.context)
+
             TYPE_IN_APP_NOTIFICATION_BANNER_INLINE_LIST if isInAppNotificationEnabled ->
                 BannerInlineListInAppNotificationViewHolder(
                     view = ComposeView(context = parent.context),
@@ -285,6 +366,14 @@ class MessageListAdapter internal constructor(
                         isSelected = isSelected(messageListItem),
                     )
                 }
+            }
+
+            TYPE_CATEGORY_BAR -> {
+                (holder as CategoryBarViewHolder).bind(viewItems[position] as MessageListViewItem.CategoryBar)
+            }
+
+            TYPE_DAY_HEADER -> {
+                (holder as DayHeaderViewHolder).bind((viewItems[position] as MessageListViewItem.DayHeader).label)
             }
 
             TYPE_FOOTER -> {
@@ -402,6 +491,10 @@ private class MessageListDiffCallback(
                 if newItem is MessageListViewItem.Message -> oldItem.item.uniqueId == newItem.item.uniqueId
 
             is MessageListViewItem.Footer if newItem is MessageListViewItem.Footer -> true
+            is MessageListViewItem.CategoryBar if newItem is MessageListViewItem.CategoryBar -> true
+            is MessageListViewItem.DayHeader
+                if newItem is MessageListViewItem.DayHeader -> oldItem.label == newItem.label
+
             else -> false
         }
     }
@@ -432,6 +525,20 @@ sealed interface MessageListViewItem {
     data class Message(val item: MessageListItem) : MessageListViewItem {
         override val viewId: Long get() = item.uniqueId
         override val viewType: Int = TYPE_MESSAGE
+    }
+
+    data class CategoryBar(
+        val selected: MailFilter,
+        val unreadCount: Int,
+        val counts: Map<MailCategory, Int>,
+    ) : MessageListViewItem {
+        override val viewId: Long = CATEGORY_BAR_ID
+        override val viewType: Int = TYPE_CATEGORY_BAR
+    }
+
+    data class DayHeader(val label: String) : MessageListViewItem {
+        override val viewId: Long = -1_000_000L - Math.abs(label.hashCode().toLong())
+        override val viewType: Int = TYPE_DAY_HEADER
     }
 
     data class Footer(val text: String) : MessageListViewItem {
