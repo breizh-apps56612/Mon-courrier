@@ -27,6 +27,7 @@ import net.thunderbird.core.featureflag.FeatureFlagResult
 import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey
 import net.thunderbird.core.ui.theme.api.FeatureThemeProvider
 import net.thunderbird.feature.account.avatar.AvatarMonogramCreator
+import net.thunderbird.feature.navigation.drawer.api.MailCategoryHub
 import net.thunderbird.feature.notification.api.content.InAppNotification
 import net.thunderbird.feature.notification.api.ui.action.NotificationAction
 
@@ -88,7 +89,24 @@ class MessageListAdapter internal constructor(
 
     private fun updateFilter(newFilter: MailFilter) {
         filter = newFilter
+        MailCategoryHub.mirror(newFilter.category?.name)
         viewItems = rawItems
+    }
+
+    private val menuListener: (String?) -> Unit = { key ->
+        val category = key?.let { name -> MailCategory.entries.firstOrNull { it.name == name } }
+        filter = filter.copy(category = category)
+        viewItems = rawItems
+    }
+
+    override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
+        super.onAttachedToRecyclerView(recyclerView)
+        MailCategoryHub.addListener(menuListener)
+    }
+
+    override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
+        MailCategoryHub.removeListener(menuListener)
+        super.onDetachedFromRecyclerView(recyclerView)
     }
 
     private fun reapplyRules() {
@@ -102,6 +120,10 @@ class MessageListAdapter internal constructor(
 
         val rules = rulesStore.rules()
         val categories = allMessages.associate { it.item.uniqueId to MailSorter.classify(it.item, rules) }
+        MailCategoryHub.publish(
+            counts = categories.values.groupingBy { it.name }.eachCount(),
+            unread = allMessages.count { !it.item.isRead },
+        )
         val bar = MessageListViewItem.CategoryBar(
             selected = filter,
             unreadCount = allMessages.count { !it.item.isRead },

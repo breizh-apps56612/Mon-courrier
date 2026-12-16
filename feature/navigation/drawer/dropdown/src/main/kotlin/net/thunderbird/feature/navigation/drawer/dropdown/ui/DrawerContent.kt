@@ -10,7 +10,34 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import net.thunderbird.components.ui.bolt.atom.icon.Icon
+import net.thunderbird.components.ui.bolt.atom.icon.Icons
+import net.thunderbird.components.ui.bolt.atom.text.TextLabelLarge
+import net.thunderbird.components.ui.bolt.atom.text.TextTitleMedium
+import net.thunderbird.feature.mail.folder.FolderRole
+import net.thunderbird.feature.mail.folder.FolderType
+import net.thunderbird.feature.navigation.drawer.api.MailCategoryHub
+import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.DisplayFolder
+import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.DisplayTreeFolder
+import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.MailDisplayFolder
+import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.UnifiedDisplayFolder
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,12 +57,10 @@ import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.UnifiedD
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.DrawerContract.Event
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.DrawerContract.State
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.account.AccountList
-import net.thunderbird.feature.navigation.drawer.dropdown.ui.account.AccountView
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.common.DRAWER_WIDTH
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.common.getAdditionalWidth
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.folder.FolderList
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.setting.AccountSettingList
-import net.thunderbird.feature.navigation.drawer.dropdown.ui.setting.FolderSettingList
 
 private const val ANIMATION_DURATION_MS = 300
 
@@ -84,24 +109,19 @@ internal fun DrawerContent(
     ) {
         val selectedAccount = state.accounts.firstOrNull { it.id == state.selectedAccountId }
 
-        Column(
+        Row(
             modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing),
         ) {
-            selectedAccount?.let {
-                AccountView(
-                    account = selectedAccount,
-                    onClick = { onEvent(Event.OnAccountSelectorClick) },
-                    onAvatarClick = { onEvent(Event.OnAccountViewClick(selectedAccount)) },
-                    showAccountSelection = state.showAccountSelection,
-                    isShowAnimations = areAnimationsEnabled,
-                )
-
-                DividerHorizontal()
-            }
+            Rail(
+                state = state,
+                selectedAccount = selectedAccount,
+                onEvent = onEvent,
+            )
             AnimatedContent(
                 targetState = state.showAccountSelection,
                 label = "AccountSelectorVisibility",
                 transitionSpec = accountSelectorTransitionSpec(areAnimationsEnabled),
+                modifier = Modifier.weight(1f),
             ) { targetState ->
                 if (targetState) {
                     AccountContent(
@@ -117,6 +137,80 @@ internal fun DrawerContent(
                 }
             }
         }
+    }
+}
+
+private fun allFolders(tree: DisplayTreeFolder): List<DisplayFolder> =
+    tree.children.flatMap { listOfNotNull(it.displayFolder) + allFolders(it) }
+
+private fun List<DisplayFolder>.findByType(type: FolderType, role: FolderRole): DisplayFolder? =
+    firstOrNull { it is MailDisplayFolder && it.folder.type == type && !it.isPlaceholder }
+        ?: firstOrNull { it is UnifiedDisplayFolder && it.role == role }
+
+@Composable
+private fun Rail(
+    state: State,
+    selectedAccount: DisplayAccount?,
+    onEvent: (Event) -> Unit,
+) {
+    val folders = allFolders(state.rootFolder)
+    val shortcuts = listOf(
+        Triple(Icons.Outlined.Inbox, "Boîte de réception", folders.findByType(FolderType.INBOX, FolderRole.INBOX)),
+        Triple(Icons.Outlined.Send, "Envoyés", folders.findByType(FolderType.SENT, FolderRole.SENT)),
+        Triple(Icons.Outlined.Archive, "Archive", folders.findByType(FolderType.ARCHIVE, FolderRole.ARCHIVE)),
+        Triple(Icons.Outlined.Delete, "Corbeille", folders.findByType(FolderType.TRASH, FolderRole.TRASH)),
+    )
+    val isUnified = selectedAccount is UnifiedDisplayAccount
+
+    Column(
+        modifier = Modifier
+            .width(64.dp)
+            .fillMaxHeight()
+            .background(BoltTheme.colors.surfaceContainerHigh)
+            .padding(vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        selectedAccount?.let {
+            net.thunderbird.feature.navigation.drawer.dropdown.ui.account.AccountAvatar(
+                account = it,
+                onClick = { onEvent(Event.OnAccountSelectorClick) },
+                selected = state.showAccountSelection,
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+        shortcuts.forEach { (icon, label, folder) ->
+            val isCurrent = folder != null && folder.folderId == state.selectedFolder?.folderId
+            RailButton(icon, label, isCurrent) {
+                if (folder != null) {
+                    MailCategoryHub.select(null)
+                    onEvent(Event.OnFolderClick(folder))
+                }
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        RailButton(Icons.Outlined.Sync, "Synchroniser", false) {
+            onEvent(if (isUnified) Event.OnSyncAllAccounts else Event.OnSyncAccount)
+        }
+        RailButton(Icons.Outlined.Settings, "Réglages", false) { onEvent(Event.OnSettingsClick) }
+    }
+}
+
+@Composable
+private fun RailButton(icon: ImageVector, label: String, selected: Boolean, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (selected) BoltTheme.colors.primary else Color.Transparent)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = if (selected) BoltTheme.colors.onPrimary else BoltTheme.colors.onSurfaceVariant,
+        )
     }
 }
 
@@ -150,12 +244,90 @@ private fun AccountContent(
     }
 }
 
+private val categoryTints = mapOf(
+    "PARCELS" to (Color(0xFF9FE1CB) to Color(0xFF04342C)),
+    "BANK" to (Color(0xFFFAC775) to Color(0xFF412402)),
+    "SOCIAL" to (Color(0xFFCECBF6) to Color(0xFF26215C)),
+    "PROMO" to (Color(0xFFF5C4B3) to Color(0xFF4A1B0C)),
+    "PEOPLE" to (Color(0xFFB5D4F4) to Color(0xFF042C53)),
+)
+
+@Composable
+private fun CategoryTile(
+    label: String,
+    count: Int,
+    background: Color,
+    foreground: Color,
+    modifier: Modifier = Modifier,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (selected) BoltTheme.colors.primary else background)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+    ) {
+        TextLabelLarge(
+            text = label,
+            color = if (selected) BoltTheme.colors.onPrimary else foreground,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        )
+        TextTitleMedium(
+            text = count.toString(),
+            color = if (selected) BoltTheme.colors.onPrimary else foreground,
+        )
+    }
+}
+
+@Composable
+private fun CategoryTiles(inbox: DisplayFolder?, onEvent: (Event) -> Unit) {
+    val counts = MailCategoryHub.counts
+    val selected = MailCategoryHub.selected
+    val pick: (String?) -> Unit = { key ->
+        MailCategoryHub.select(key)
+        inbox?.let { onEvent(Event.OnFolderClick(it)) }
+    }
+    val tiles = buildList {
+        add(Triple(null as String?, "Tout" to MailCategoryHub.unread, Color(0xFFE1E8E5) to Color(0xFF13201C)))
+        MailCategoryHub.entries.filter { (counts[it.key] ?: 0) > 0 }.forEach {
+            val tint = categoryTints.getValue(it.key)
+            add(Triple(it.key as String?, it.label to (counts[it.key] ?: 0), tint))
+        }
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        tiles.chunked(2).forEach { rowTiles ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                rowTiles.forEach { (key, labelCount, tint) ->
+                    CategoryTile(
+                        label = if (key == null) "Non lus" else labelCount.first,
+                        count = labelCount.second,
+                        background = tint.first,
+                        foreground = tint.second,
+                        selected = selected == key && key != null,
+                        modifier = Modifier.weight(1f),
+                        onClick = { pick(key) },
+                    )
+                }
+                if (rowTiles.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
 @Composable
 private fun FolderContent(
     state: State,
     onEvent: (Event) -> Unit,
 ) {
-    val isUnifiedAccount = state.accounts.firstOrNull { it.id == state.selectedAccountId } is UnifiedDisplayAccount
+    val inbox = allFolders(state.rootFolder).findByType(FolderType.INBOX, FolderRole.INBOX)
 
     Surface(
         color = BoltTheme.colors.surfaceContainerLow,
@@ -163,23 +335,26 @@ private fun FolderContent(
         Column(
             modifier = Modifier.fillMaxSize(),
         ) {
+            TextTitleMedium(
+                text = "Ma boîte",
+                modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp),
+            )
+            CategoryTiles(inbox = inbox, onEvent = onEvent)
+            TextLabelLarge(
+                text = "Dossiers",
+                color = BoltTheme.colors.onSurfaceVariant,
+                modifier = Modifier.padding(start = 16.dp, top = 8.dp),
+            )
             FolderList(
                 isExpandedInitial = state.config.expandAllFolder,
                 rootFolder = state.rootFolder,
                 selectedFolder = state.selectedFolder,
                 onFolderClick = { folder ->
+                    MailCategoryHub.select(null)
                     onEvent(Event.OnFolderClick(folder))
                 },
                 showStarredCount = state.config.showStarredCount,
                 modifier = Modifier.weight(1f),
-            )
-            DividerHorizontal()
-            FolderSettingList(
-                onSyncAccountClick = { onEvent(Event.OnSyncAccount) },
-                onSyncAllAccountsClick = { onEvent(Event.OnSyncAllAccounts) },
-                onSettingsClick = { onEvent(Event.OnSettingsClick) },
-                isUnifiedAccount = isUnifiedAccount,
-                isLoading = state.isLoading,
             )
         }
     }
