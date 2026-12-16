@@ -859,14 +859,14 @@
     <string name="push_notification_state_alarm_permission_missing">Il manque une autorisation pour programmer des alarmes</string>
     <string name="push_notification_grant_alarm_permission">Touchez pour accorder l’autorisation.</string>
     <string name="about_title">À propos de <xliff:g id="app_name">%s</xliff:g></string>
-    <string name="about_app_authors_thunderbird">L’équipe Thunderbird pour appareils mobiles</string>
+    <string name="about_app_authors_thunderbird">L’équipe Mon Courrier pour appareils mobiles</string>
     <string name="account_delete_dlg_instructions_fmt">Le compte « <xliff:g id="account">%1$s</xliff:g> » sera supprimé de <xliff:g id="app_name">%2$s</xliff:g>.</string>
     <string name="push_info_notification_explanation_text">Si le poussé est utilisé, <xliff:g id="app_name">%1$s</xliff:g> maintient une connexion vers le serveur de courriel. Android exige d’afficher une notification continue quand l’appli est active en arrière-plan. <xliff:g id="optional_extended_explanation">%2$s</xliff:g></string>
     <string name="dialog_openkeychain_info_text">L’appli OpenKeychain est nécessaire pour prendre en charge le chiffrement de bout en bout.</string>
     <string name="folder_settings_notifications_label">Notifications</string>
     <string name="settings_ui_data_collection">Collecte de données</string>
     <string name="settings_ui_telemetry_title">Données d’utilisation et techniques</string>
-    <string name="settings_ui_telemetry_description">Partage les données de performance, d’utilisation, de matériel et de personnalisation de cette appli avec Mozilla pour nous aider à améliorer Thunderbird</string>
+    <string name="settings_ui_telemetry_description">Partage les données de performance, d’utilisation, de matériel et de personnalisation de cette appli avec Mozilla pour nous aider à améliorer Mon Courrier</string>
     <string name="folder_settings_push_label">Activer le poussé</string>
     <string name="folder_list_show_hidden_folders">Afficher les dossiers cachés</string>
     <string name="folder_settings_sync_label">Activer la synchronisation</string>

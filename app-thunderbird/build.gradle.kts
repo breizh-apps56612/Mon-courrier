@@ -91,6 +91,14 @@ android {
         createSigningConfig(project, SigningType.TB_RELEASE, isUpload = useUploadKey)
         createSigningConfig(project, SigningType.TB_BETA, isUpload = useUploadKey)
         createSigningConfig(project, SigningType.TB_DAILY, isUpload = useUploadKey)
+
+        // Fixed key for debug builds, so that each new APK installs over the previous one.
+        getByName("debug") {
+            storeFile = file("mon-courrier-debug.keystore")
+            storePassword = "android"
+            keyAlias = "moncourrierdebug"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {
@@ -166,6 +174,7 @@ android {
         }
 
         debug {
+            signingConfig = signingConfigs.getByName("debug")
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-SNAPSHOT"
 
