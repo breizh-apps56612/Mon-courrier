@@ -5,6 +5,9 @@ on:
     branches: [dev]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -28,3 +31,12 @@ jobs:
           name: mon-courrier-apk
           path: app-thunderbird/build/outputs/apk/foss/debug/*.apk
           if-no-files-found: error
+
+      - name: Publier l'APK en Release (lien direct)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Mon Courrier build ${{ github.run_number }}
+          prerelease: true
+          target_commitish: ${{ github.sha }}
+          files: app-thunderbird/build/outputs/apk/foss/debug/*.apk
