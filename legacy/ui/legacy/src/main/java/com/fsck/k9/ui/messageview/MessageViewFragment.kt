@@ -489,6 +489,7 @@ class MessageViewFragment :
             R.id.edit_as_new_message -> onEditAsNewMessage()
             R.id.share -> onSendAlternate()
             R.id.toggle_unread -> onToggleRead()
+            R.id.sort_sender -> onSortSender()
             R.id.archive, R.id.refile_archive -> onArchive()
             R.id.spam, R.id.refile_spam -> onSpam()
             R.id.move, R.id.refile_move -> onMove()
@@ -945,6 +946,17 @@ class MessageViewFragment :
         val chooserIntent = Intent.createChooser(shareIntent, shareTitle)
 
         startActivity(chooserIntent)
+    }
+
+    private fun onSortSender() {
+        val current = message ?: return
+        val sender = current.from?.firstOrNull()
+        com.fsck.k9.ui.messagelist.SenderSortDialog.show(
+            context = requireContext(),
+            address = sender?.address.orEmpty(),
+            name = sender?.personal.orEmpty(),
+            subject = current.subject.orEmpty(),
+        )
     }
 
     fun onToggleRead() {

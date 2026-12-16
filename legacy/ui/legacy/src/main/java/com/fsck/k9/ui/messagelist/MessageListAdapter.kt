@@ -99,13 +99,17 @@ class MessageListAdapter internal constructor(
         viewItems = rawItems
     }
 
+    private val rulesListener: () -> Unit = { reapplyRules() }
+
     override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
         super.onAttachedToRecyclerView(recyclerView)
         MailCategoryHub.addListener(menuListener)
+        MailCategoryHub.addRulesListener(rulesListener)
     }
 
     override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
         MailCategoryHub.removeListener(menuListener)
+        MailCategoryHub.removeRulesListener(rulesListener)
         super.onDetachedFromRecyclerView(recyclerView)
     }
 

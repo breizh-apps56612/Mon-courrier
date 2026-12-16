@@ -48,6 +48,21 @@ object MailCategoryHub {
         if (selected != key) selected = key
     }
 
+    private val rulesListeners = mutableListOf<() -> Unit>()
+
+    /** Called when the person's sorting rules changed, so the list sorts again. */
+    fun notifyRulesChanged() {
+        rulesListeners.toList().forEach { it() }
+    }
+
+    fun addRulesListener(listener: () -> Unit) {
+        rulesListeners.add(listener)
+    }
+
+    fun removeRulesListener(listener: () -> Unit) {
+        rulesListeners.remove(listener)
+    }
+
     fun addListener(listener: (String?) -> Unit) {
         listeners.add(listener)
     }

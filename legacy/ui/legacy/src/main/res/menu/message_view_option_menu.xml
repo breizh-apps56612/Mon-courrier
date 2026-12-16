@@ -46,6 +46,12 @@
         />
 
     <item
+        android:id="@+id/sort_sender"
+        android:title="@string/sort_sender_action"
+        app:showAsAction="never"
+        />
+
+    <item
         android:id="@+id/move_to_drafts"
         android:title="@string/move_to_drafts_action"
         app:showAsAction="never"
