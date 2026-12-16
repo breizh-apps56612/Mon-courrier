@@ -158,9 +158,11 @@ private fun mapFolderName(
 ): String {
     return when (displayFolder) {
         is MailDisplayFolder ->
-            folderNameFormatter
-                .displayName(displayFolder.folder)
-                .removePrefix("$parentPrefix${displayFolder.pathDelimiter}")
+            prettyFolderName(
+                folderNameFormatter
+                    .displayName(displayFolder.folder)
+                    .removePrefix("$parentPrefix${displayFolder.pathDelimiter}"),
+            )
 
         is UnifiedDisplayFolder -> mapUnifiedFolderName(displayFolder)
 
@@ -216,4 +218,22 @@ private fun mapDisplayUnifiedFolderIcon(folder: UnifiedDisplayFolder): ImageVect
         FolderRole.SPAM -> Icons.Outlined.Report
         FolderRole.TRASH -> Icons.Outlined.Delete
     }
+}
+
+/** Shows the technical folder names of the server (DRAFT, TRASH…) in readable French. */
+private fun prettyFolderName(name: String): String {
+    val known = mapOf(
+        "INBOX" to "Boîte de réception",
+        "DRAFT" to "Brouillons",
+        "DRAFTS" to "Brouillons",
+        "OUTBOX" to "À envoyer",
+        "SENT" to "Envoyés",
+        "TRASH" to "Corbeille",
+        "JUNK" to "Indésirables",
+        "SPAM" to "Indésirables",
+        "ARCHIVE" to "Archives",
+    )
+    known[name]?.let { return it }
+    val isShouting = name.length > 3 && name.any { it.isLetter() } && name == name.uppercase()
+    return if (isShouting) name.lowercase().replaceFirstChar { it.uppercase() } else name
 }
