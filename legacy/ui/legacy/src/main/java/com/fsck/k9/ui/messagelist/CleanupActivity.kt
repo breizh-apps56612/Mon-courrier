@@ -1,6 +1,10 @@
 package com.fsck.k9.ui.messagelist
 
 import android.os.Bundle
+import android.widget.Toast
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -35,6 +39,7 @@ import com.fsck.k9.controller.MessagingController
 import com.fsck.k9.ui.R
 import com.fsck.k9.ui.base.BaseActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import net.thunderbird.feature.navigation.drawer.api.MailCategoryHub
 import net.thunderbird.components.ui.bolt.atom.Surface
 import net.thunderbird.components.ui.bolt.atom.text.TextBodyMedium
 import net.thunderbird.components.ui.bolt.atom.text.TextBodySmall
@@ -86,6 +91,8 @@ class CleanupActivity : BaseActivity() {
     private val themeProvider: FeatureThemeProvider by inject()
     private val messagingController: MessagingController by inject()
     private val mails = mutableStateOf(InboxSnapshot.items)
+    private val rulesVersion = mutableStateOf(0)
+    private val rulesListener: () -> Unit = { rulesVersion.value = rulesVersion.value + 1 }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -93,15 +100,30 @@ class CleanupActivity : BaseActivity() {
         title = "Ménage de ma boîte"
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
+        MailCategoryHub.addRulesListener(rulesListener)
         findViewById<ComposeView>(R.id.cleanup_compose).setContent {
             themeProvider.WithTheme {
                 CleanupScreen(
                     all = mails.value,
+                    rulesVersion = rulesVersion.value,
+                    onRule = { mail ->
+                        SenderSortDialog.show(
+                            context = this,
+                            address = mail.displayAddress?.address.orEmpty(),
+                            name = mail.displayName.toString(),
+                            subject = mail.subject.orEmpty(),
+                        )
+                    },
                     onArchive = { list, what -> confirm("Archiver", list, what) { archive(list) } },
                     onDelete = { list, what -> confirm("Supprimer", list, what) { delete(list) } },
                 )
             }
         }
+    }
+
+    override fun onDestroy() {
+        MailCategoryHub.removeRulesListener(rulesListener)
+        super.onDestroy()
     }
 
     override fun onSupportNavigateUp(): Boolean {
@@ -122,11 +144,13 @@ class CleanupActivity : BaseActivity() {
     private fun archive(list: List<MessageListItem>) {
         messagingController.archiveMessages(list.map { it.messageReference })
         remove(list)
+        Toast.makeText(this, "${list.size} mails archivés", Toast.LENGTH_SHORT).show()
     }
 
     private fun delete(list: List<MessageListItem>) {
         messagingController.deleteMessages(list.map { it.messageReference })
         remove(list)
+        Toast.makeText(this, "${list.size} mails mis à la corbeille", Toast.LENGTH_SHORT).show()
     }
 
     private fun remove(list: List<MessageListItem>) {
@@ -139,14 +163,17 @@ class CleanupActivity : BaseActivity() {
 @Composable
 private fun CleanupScreen(
     all: List<MessageListItem>,
+    rulesVersion: Int,
+    onRule: (MessageListItem) -> Unit,
     onArchive: (List<MessageListItem>, String) -> Unit,
     onDelete: (List<MessageListItem>, String) -> Unit,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val rules = remember(all) { MailRulesStore(context).rules() }
-    val senders = remember(all) { buildSenders(all, rules) }
+    val rules = remember(all, rulesVersion) { MailRulesStore(context).rules() }
+    val senders = remember(all, rules) { buildSenders(all, rules) }
     var filter by remember { mutableStateOf<MailCategory?>(null) }
     var open by remember { mutableStateOf<String?>(null) }
+    var sort by remember { mutableStateOf(SortMode.COUNT) }
 
     Surface(modifier = Modifier.fillMaxSize(), color = BoltTheme.colors.surface) {
         if (all.isEmpty()) {
@@ -159,9 +186,15 @@ private fun CleanupScreen(
         }
 
         val now = System.currentTimeMillis()
-        val shown = senders.filter { filter == null || it.category == filter }
+        val shown = senders.filter { filter == null || it.category == filter }.let { list ->
+            when (sort) {
+                SortMode.COUNT -> list.sortedByDescending { it.mails.size }
+                SortMode.UNREAD -> list.sortedByDescending { it.unread }
+                SortMode.OLDEST -> list.sortedBy { it.oldest }
+            }
+        }
         val maxCount = shown.maxOfOrNull { it.mails.size } ?: 1
-        val suggestions = remember(all) { buildSuggestions(senders, now) }
+        val suggestions = remember(all, rules) { buildSuggestions(senders, now) }
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -169,6 +202,9 @@ private fun CleanupScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item { Totals(all, now) }
+            if (suggestions.isNotEmpty()) {
+                item { Hero(suggestions, all.size, onArchive) }
+            }
             item { CategoryBar(senders, filter) { filter = if (filter == it) null else it } }
             if (suggestions.isNotEmpty()) {
                 item { TextTitleMedium(text = "Propositions") }
@@ -177,10 +213,15 @@ private fun CleanupScreen(
                 }
             }
             item {
+                TextTitleMedium(text = "Arrivées par mois")
+            }
+            item { MonthChart(shown.flatMap { it.mails }, now) }
+            item {
                 TextTitleMedium(
-                    text = if (filter == null) "Qui t'écrit le plus" else "Expéditeurs : ${filter!!.label}",
+                    text = if (filter == null) "Qui t'écrit" else "Expéditeurs : ${filter!!.label}",
                 )
             }
+            item { SortChips(sort) { sort = it } }
             items(shown.take(40), key = { it.key }) { sender ->
                 SenderRow(
                     sender = sender,
@@ -189,6 +230,7 @@ private fun CleanupScreen(
                     onToggle = { open = if (open == sender.key) null else sender.key },
                     onArchive = onArchive,
                     onDelete = onDelete,
+                    onRule = onRule,
                 )
             }
             item { Spacer(Modifier.height(24.dp)) }
@@ -229,6 +271,12 @@ private fun buildSuggestions(senders: List<Sender>, now: Long): List<Suggestion>
         pick(MailCategory.PARCELS, true, 30).takeIf { it.isNotEmpty() }?.let {
             Suggestion("Colis déjà suivis", "Lus, vieux de plus de 30 jours", it, false)
         },
+        everything.filter { (_, m) -> senders.any { s -> s.unread == s.mails.size && s.mails.size >= 3 && m in s.mails } }
+            .filter { (c, _) -> c != MailCategory.PEOPLE }
+            .map { it.second }
+            .takeIf { it.isNotEmpty() }?.let {
+                Suggestion("Expéditeurs jamais ouverts", "Au moins 3 mails, aucun lu", it, true)
+            },
         pick(null, false, 180).takeIf { it.isNotEmpty() }?.let {
             Suggestion("Jamais ouverts depuis 6 mois", "Non lus, tous types confondus", it, true)
         },
@@ -328,6 +376,7 @@ private fun SenderRow(
     onToggle: () -> Unit,
     onArchive: (List<MessageListItem>, String) -> Unit,
     onDelete: (List<MessageListItem>, String) -> Unit,
+    onRule: (MessageListItem) -> Unit,
 ) {
     val (light, dark) = tints.getValue(sender.category)
     val read = sender.mails.size - sender.unread
@@ -378,6 +427,7 @@ private fun SenderRow(
                     ActionButton("Archiver les lus", false) { onArchive(sender.mails.filter { it.isRead }, sender.label + " (lus)") }
                 }
                 ActionButton("Supprimer tout", false) { onDelete(sender.mails, sender.label) }
+                ActionButton("Ranger…", false) { onRule(sender.mails.first()) }
             }
         }
     }
@@ -393,5 +443,106 @@ private fun ActionButton(text: String, filled: Boolean, onClick: () -> Unit) {
             .padding(horizontal = 16.dp, vertical = 9.dp),
     ) {
         TextLabelLarge(text = text, color = if (filled) BoltTheme.colors.onPrimary else BoltTheme.colors.onSurface)
+    }
+}
+
+private enum class SortMode(val label: String) {
+    COUNT("Plus de mails"),
+    UNREAD("Plus de non lus"),
+    OLDEST("Plus anciens"),
+}
+
+@Composable
+private fun SortChips(selected: SortMode, onPick: (SortMode) -> Unit) {
+    Row(
+        modifier = Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        SortMode.entries.forEach { mode ->
+            val on = mode == selected
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(if (on) BoltTheme.colors.primary else BoltTheme.colors.surfaceContainerHigh)
+                    .clickable { onPick(mode) }
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+            ) {
+                TextLabelLarge(
+                    text = mode.label,
+                    color = if (on) BoltTheme.colors.onPrimary else BoltTheme.colors.onSurface,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Hero(
+    suggestions: List<Suggestion>,
+    total: Int,
+    onArchive: (List<MessageListItem>, String) -> Unit,
+) {
+    val all = suggestions.flatMap { it.mails }.distinctBy { it.uniqueId }
+    val percent = all.size * 100 / total.coerceAtLeast(1)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(BoltTheme.colors.primary)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        TextBodySmall(text = "Tu peux ranger tout de suite", color = BoltTheme.colors.onPrimary)
+        TextTitleMedium(text = "${all.size} mails ($percent % de ta boîte)", color = BoltTheme.colors.onPrimary)
+        Spacer(Modifier.height(4.dp))
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(999.dp))
+                .background(BoltTheme.colors.onPrimary)
+                .clickable {
+                    onArchive(all, suggestions.joinToString(", ") { it.title.lowercase() })
+                }
+                .padding(horizontal = 16.dp, vertical = 9.dp),
+        ) {
+            TextLabelLarge(text = "Tout archiver", color = BoltTheme.colors.primary)
+        }
+    }
+}
+
+@Composable
+private fun MonthChart(mails: List<MessageListItem>, now: Long) {
+    val calendar = Calendar.getInstance()
+    val months = (5 downTo 0).map { back ->
+        calendar.timeInMillis = now
+        calendar.set(Calendar.DAY_OF_MONTH, 1)
+        calendar.add(Calendar.MONTH, -back)
+        calendar.get(Calendar.YEAR) * 12 + calendar.get(Calendar.MONTH) to
+            SimpleDateFormat("MMM", Locale.getDefault()).format(calendar.time)
+    }
+    val counts = months.map { (key, _) ->
+        mails.count {
+            calendar.timeInMillis = it.messageDate
+            calendar.get(Calendar.YEAR) * 12 + calendar.get(Calendar.MONTH) == key
+        }
+    }
+    val max = (counts.maxOrNull() ?: 1).coerceAtLeast(1)
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        months.forEachIndexed { index, (_, label) ->
+            Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                TextBodySmall(text = counts[index].toString(), color = BoltTheme.colors.onSurfaceVariant)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height((6 + 54 * counts[index] / max).dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(BoltTheme.colors.primary.copy(alpha = if (index == months.lastIndex) 1f else 0.55f)),
+                )
+                TextBodySmall(text = label, color = BoltTheme.colors.onSurfaceVariant)
+            }
+        }
     }
 }
