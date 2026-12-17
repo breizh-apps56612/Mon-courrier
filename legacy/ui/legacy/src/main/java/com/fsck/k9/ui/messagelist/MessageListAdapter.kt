@@ -118,7 +118,15 @@ class MessageListAdapter internal constructor(
     }
 
     /** Adds the chips and the day titles around the mails, and hides the mails that the chips filter out. */
-    private fun decorate(raw: List<MessageListViewItem>): List<MessageListViewItem> {
+    private fun decorate(raw: List<MessageListViewItem>): List<MessageListViewItem> =
+        try {
+            decorateUnsafe(raw)
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+            // Sorting must never break the list: show the mails as they are.
+            raw
+        }
+
+    private fun decorateUnsafe(raw: List<MessageListViewItem>): List<MessageListViewItem> {
         val allMessages = raw.filterIsInstance<MessageListViewItem.Message>()
         if (allMessages.isEmpty()) return raw
 

@@ -30,10 +30,24 @@ class MailRulesStore(context: Context) {
             preferences.edit().putString(KEY_RULES, value).apply()
         }
 
-    fun rules(): List<MailRule> = parse(text)
+    fun rules(): List<MailRule> {
+        val current = text
+        synchronized(memo) {
+            if (memo.first == current) return memo.second
+        }
+        val parsed = parse(current)
+        synchronized(memo) { memoSet(current, parsed) }
+        return parsed
+    }
 
     companion object {
         private const val KEY_RULES = "rules"
+        private val accents = Regex("\\p{Mn}+")
+        private var memo: Pair<String?, List<MailRule>> = null to emptyList()
+
+        private fun memoSet(text: String, rules: List<MailRule>) {
+            memo = text to rules
+        }
 
         fun parse(text: String): List<MailRule> = text.lines().mapNotNull { line ->
             val index = line.lastIndexOf('=')
@@ -52,7 +66,7 @@ class MailRulesStore(context: Context) {
 
         fun normalize(value: String): String {
             val decomposed = Normalizer.normalize(value.trim().lowercase(), Normalizer.Form.NFD)
-            return decomposed.replace(Regex("\\p{Mn}+"), "")
+            return decomposed.replace(accents, "")
         }
     }
 }
@@ -78,7 +92,27 @@ object MailSorter {
     )
     private val automaticSenders = listOf("noreply", "no-reply", "newsletter", "donotreply", "notification")
 
+    private val cache = HashMap<String, MailCategory>()
+    private var cacheRules: List<MailRule>? = null
+
     fun classify(sender: String, name: String, subject: String, rules: List<MailRule>): MailCategory {
+        val key = "$sender\u0000$name\u0000$subject"
+        synchronized(cache) {
+            if (cacheRules !== rules && cacheRules != rules) {
+                cache.clear()
+                cacheRules = rules
+            }
+            cache[key]?.let { return it }
+        }
+        val result = compute(sender, name, subject, rules)
+        synchronized(cache) {
+            if (cache.size > 6000) cache.clear()
+            cache[key] = result
+        }
+        return result
+    }
+
+    private fun compute(sender: String, name: String, subject: String, rules: List<MailRule>): MailCategory {
         val who = MailRulesStore.normalize("$sender $name")
         val text = MailRulesStore.normalize("$who $subject")
         rules.firstOrNull { rule -> rule.pattern.split(" & ").all { part -> text.contains(part.trim()) } }?.let { return it.category }

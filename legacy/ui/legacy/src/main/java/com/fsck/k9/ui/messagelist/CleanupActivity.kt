@@ -26,6 +26,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -79,6 +82,8 @@ private data class Sender(
     val unread: Int get() = mails.count { !it.isRead }
     val oldest: Long get() = mails.minOf { it.messageDate }
 }
+
+private data class Analysis(val senders: List<Sender>, val suggestions: List<Suggestion>)
 
 private data class Suggestion(
     val title: String,
@@ -142,13 +147,23 @@ class CleanupActivity : BaseActivity() {
     }
 
     private fun archive(list: List<MessageListItem>) {
-        messagingController.archiveMessages(list.map { it.messageReference })
+        try {
+            messagingController.archiveMessages(list.map { it.messageReference })
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+            Toast.makeText(this, "Archivage impossible, réessaie.", Toast.LENGTH_LONG).show()
+            return
+        }
         remove(list)
         Toast.makeText(this, "${list.size} mails archivés", Toast.LENGTH_SHORT).show()
     }
 
     private fun delete(list: List<MessageListItem>) {
-        messagingController.deleteMessages(list.map { it.messageReference })
+        try {
+            messagingController.deleteMessages(list.map { it.messageReference })
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+            Toast.makeText(this, "Suppression impossible, réessaie.", Toast.LENGTH_LONG).show()
+            return
+        }
         remove(list)
         Toast.makeText(this, "${list.size} mails mis à la corbeille", Toast.LENGTH_SHORT).show()
     }
@@ -169,8 +184,13 @@ private fun CleanupScreen(
     onDelete: (List<MessageListItem>, String) -> Unit,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val rules = remember(all, rulesVersion) { MailRulesStore(context).rules() }
-    val senders = remember(all, rules) { buildSenders(all, rules) }
+    val analysis by produceState<Analysis?>(null, all, rulesVersion) {
+        value = withContext(Dispatchers.Default) {
+            val rules = MailRulesStore(context).rules()
+            val senders = buildSenders(all, rules)
+            Analysis(senders, buildSuggestions(senders, System.currentTimeMillis()))
+        }
+    }
     var filter by remember { mutableStateOf<MailCategory?>(null) }
     var open by remember { mutableStateOf<String?>(null) }
     var sort by remember { mutableStateOf(SortMode.COUNT) }
@@ -185,6 +205,15 @@ private fun CleanupScreen(
             return@Surface
         }
 
+        val ready = analysis
+        if (ready == null) {
+            Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+                TextBodyMedium(text = "Analyse de ${all.size} mails…")
+            }
+            return@Surface
+        }
+        val senders = ready.senders
+        val suggestions = ready.suggestions
         val now = System.currentTimeMillis()
         val shown = senders.filter { filter == null || it.category == filter }.let { list ->
             when (sort) {
@@ -194,7 +223,6 @@ private fun CleanupScreen(
             }
         }
         val maxCount = shown.maxOfOrNull { it.mails.size } ?: 1
-        val suggestions = remember(all, rules) { buildSuggestions(senders, now) }
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -215,7 +243,7 @@ private fun CleanupScreen(
             item {
                 TextTitleMedium(text = "Arrivées par mois")
             }
-            item { MonthChart(shown.flatMap { it.mails }, now) }
+            item { MonthChart(remember(shown) { shown.flatMap { it.mails } }, now) }
             item {
                 TextTitleMedium(
                     text = if (filter == null) "Qui t'écrit" else "Expéditeurs : ${filter!!.label}",
@@ -271,9 +299,8 @@ private fun buildSuggestions(senders: List<Sender>, now: Long): List<Suggestion>
         pick(MailCategory.PARCELS, true, 30).takeIf { it.isNotEmpty() }?.let {
             Suggestion("Colis déjà suivis", "Lus, vieux de plus de 30 jours", it, false)
         },
-        everything.filter { (_, m) -> senders.any { s -> s.unread == s.mails.size && s.mails.size >= 3 && m in s.mails } }
-            .filter { (c, _) -> c != MailCategory.PEOPLE }
-            .map { it.second }
+        senders.filter { s -> s.unread == s.mails.size && s.mails.size >= 3 && s.category != MailCategory.PEOPLE }
+            .flatMap { it.mails }
             .takeIf { it.isNotEmpty() }?.let {
                 Suggestion("Expéditeurs jamais ouverts", "Au moins 3 mails, aucun lu", it, true)
             },
