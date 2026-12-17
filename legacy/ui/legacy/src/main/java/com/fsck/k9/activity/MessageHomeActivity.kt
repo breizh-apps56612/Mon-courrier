@@ -703,6 +703,12 @@ open class MessageHomeActivity :
     }
 
     private fun initializeFolderDrawer() {
+        net.thunderbird.feature.navigation.drawer.api.MailCategoryHub.openCleanup = {
+            startActivity(
+                android.content.Intent(this, com.fsck.k9.ui.messagelist.CleanupActivity::class.java),
+            )
+            navigationDrawer?.close()
+        }
         navigationDrawer = DropDownDrawer(
             parent = this,
             openAccount = { accountId -> openRealAccount(accountId) },

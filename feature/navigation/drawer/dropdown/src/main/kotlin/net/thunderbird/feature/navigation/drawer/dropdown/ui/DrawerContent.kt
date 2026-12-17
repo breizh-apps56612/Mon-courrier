@@ -340,6 +340,17 @@ private fun FolderContent(
                 modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp),
             )
             CategoryTiles(inbox = inbox, onEvent = onEvent)
+            Box(
+                modifier = Modifier
+                    .padding(horizontal = 12.dp)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(BoltTheme.colors.primary)
+                    .clickable { MailCategoryHub.openCleanup?.invoke() }
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+            ) {
+                TextLabelLarge(text = "Faire le ménage dans ma boîte", color = BoltTheme.colors.onPrimary)
+            }
             TextLabelLarge(
                 text = "Dossiers",
                 color = BoltTheme.colors.onSurfaceVariant,

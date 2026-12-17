@@ -29,6 +29,9 @@ object MailCategoryHub {
     var selected: String? by mutableStateOf(null)
         private set
 
+    /** Set by the main screen: opens the statistics and clean-up screen. */
+    var openCleanup: (() -> Unit)? = null
+
     private val listeners = mutableListOf<(String?) -> Unit>()
 
     /** Called by the list each time it has sorted its mails. */

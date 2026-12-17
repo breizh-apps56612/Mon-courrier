@@ -122,6 +122,7 @@ class MessageListAdapter internal constructor(
         val allMessages = raw.filterIsInstance<MessageListViewItem.Message>()
         if (allMessages.isEmpty()) return raw
 
+        InboxSnapshot.items = allMessages.map { it.item }
         val rules = rulesStore.rules()
         val categories = allMessages.associate { it.item.uniqueId to MailSorter.classify(it.item, rules) }
         MailCategoryHub.publish(

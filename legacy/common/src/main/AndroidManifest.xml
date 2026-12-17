@@ -155,6 +155,11 @@
             />
 
         <activity
+            android:name="com.fsck.k9.ui.messagelist.CleanupActivity"
+            android:label="Ménage de ma boîte"
+            />
+
+        <activity
             android:name="com.fsck.k9.ui.settings.SettingsActivity"
             android:label="@string/prefs_title"
             />
