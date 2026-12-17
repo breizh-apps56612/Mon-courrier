@@ -3,6 +3,7 @@ package net.thunderbird.feature.widget.message.list
 import android.app.PendingIntent
 import android.content.Context
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -17,6 +18,7 @@ import kotlin.random.Random.Default.nextInt
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import net.thunderbird.core.android.account.SortType
 import net.thunderbird.core.preference.GeneralSettingsManager
@@ -33,14 +35,16 @@ internal class MessageListWidget : GlanceAppWidget(), KoinComponent {
 
     companion object {
         private var lastMailList = emptyList<MessageListItem>()
+        internal val refreshTick = MutableStateFlow(0L)
         private const val MESSAGE_COUNT = 100
     }
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         provideContent {
             var mails by remember { mutableStateOf(lastMailList) }
+            val tick by refreshTick.collectAsState()
 
-            LaunchedEffect(Unit) {
+            LaunchedEffect(tick) {
                 CoroutineScope(Dispatchers.IO).launch {
                     val unifiedInboxSearch = createUnifiedInboxSearch(
                         title = coreResourceProvider.unifiedInboxTitle(),

@@ -3,11 +3,13 @@ package net.thunderbird.android
 import app.k9mail.feature.telemetry.api.TelemetryManager
 import com.fsck.k9.K9
 import net.thunderbird.app.common.FeatureFlagApplication
+import net.thunderbird.feature.widget.message.list.MessageListGlanceUpdater
 import org.koin.android.ext.android.inject
 import org.koin.core.module.Module
 
 class ThunderbirdApp : FeatureFlagApplication() {
     private val telemetryManager: TelemetryManager by inject()
+    private val glanceUpdater: MessageListGlanceUpdater by inject()
 
     override fun provideAppModule(): Module = thunderbirdDiModule
     override val appName: String = "thunderbird"
@@ -18,6 +20,7 @@ class ThunderbirdApp : FeatureFlagApplication() {
         super.onCreate()
 
         initializeTelemetry()
+        glanceUpdater.start()
     }
 
     private fun initializeTelemetry() {

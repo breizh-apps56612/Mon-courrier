@@ -1,8 +1,16 @@
 package net.thunderbird.feature.widget.message.list
 
+import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
 val featureWidgetMessageListGlanceDiModule = module {
+    single {
+        MessageListGlanceUpdater(
+            context = androidContext(),
+            messageListRepository = get(),
+        )
+    }
+
     factory {
         MessageListLoader(
             accountManager = get(),
