@@ -113,7 +113,7 @@ def configurer_compte():
         act = activite()
         xml = ecran()
         log(f"[étape {etape}] activité {act}")
-        if "MessageList" in act and chercher(xml, "Get started", "Commencer") is None:
+        if ("MessageList" in act or "MessageHome" in act) and chercher(xml, "Get started", "Commencer") is None:
             return True
         capture(f"installation-{etape}")
         champs = [n for n in noeuds(xml) if n.get("class") == "android.widget.EditText"]
@@ -151,11 +151,29 @@ def main():
     log(f"[compte] {'configuré' if ok else 'ÉCHEC'}")
     time.sleep(10)  # synchronisation du compte démo
     capture("liste-clair")
-    for puce in ["Non lus", "Colis", "Banque et factures", "Banque", "Réseaux sociaux", "Promos", "Personnes", "Règles"]:
-        if appuyer(puce, nom=f"puce-{puce.replace(' ', '-').lower()}") and puce == "Règles":
+    for puce in ["Non lus", "Colis", "Banque et factures", "Réseaux sociaux", "Promos", "Personnes", "Règles"]:
+        trouve = False
+        for _ in range(4):
+            n = chercher(ecran(), puce, exact=False)
+            if n is not None:
+                break
+            adb("shell", "input", "swipe", "900", "370", "300", "370", "300")  # fait défiler les pastilles
+            time.sleep(1)
+        if n is not None:
+            log(f"[appui] {n.get('text')}")
+            toucher(n)
+            time.sleep(1.5)
+            capture(f"puce-{puce.replace(' ', '-').lower()}")
+            trouve = True
+        else:
+            log(f"[absent] puce {puce}")
+        if trouve and puce == "Règles":
             adb("shell", "input", "keyevent", "4")
             time.sleep(1.5)
-    appuyer("Tout")
+    for _ in range(4):
+        adb("shell", "input", "swipe", "200", "370", "1000", "370", "300")
+    time.sleep(1)
+    appuyer("Tout", exact=False)
     time.sleep(1)
     adb("shell", "input", "swipe", "540", "1800", "540", "700", "400")
     time.sleep(1)
