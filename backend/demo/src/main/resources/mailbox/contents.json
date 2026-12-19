@@ -3,6 +3,21 @@
         "name": "Inbox",
         "type": "INBOX",
         "messageServerIds": [
+            "fr-01-colissimo",
+            "fr-02-amazon",
+            "fr-03-banque",
+            "fr-04-edf",
+            "fr-05-impots",
+            "fr-06-linkedin",
+            "fr-07-facebook",
+            "fr-08-promo",
+            "fr-09-fnac",
+            "fr-10-maman",
+            "fr-11-amelie",
+            "fr-12-club",
+            "fr-13-vieille-promo",
+            "fr-14-vieux-colis",
+            "fr-15-paypal",
             "01-intro",
             "02-many-recipients",
             "03-thread-1",
@@ -15,37 +30,27 @@
     "drafts": {
         "name": "Drafts",
         "type": "DRAFTS",
-        "messageServerIds": [
-            
-        ]
+        "messageServerIds": []
     },
     "sent": {
         "name": "Sent",
         "type": "SENT",
-        "messageServerIds": [
-            
-        ]
+        "messageServerIds": []
     },
     "spam": {
         "name": "Spam",
         "type": "SPAM",
-        "messageServerIds": [
-            
-        ]
+        "messageServerIds": []
     },
     "trash": {
         "name": "Trash",
         "type": "TRASH",
-        "messageServerIds": [
-            
-        ]
+        "messageServerIds": []
     },
     "archive": {
         "name": "Archive",
         "type": "ARCHIVE",
-        "messageServerIds": [
-            
-        ]
+        "messageServerIds": []
     },
     "nested": {
         "name": "Nested",
