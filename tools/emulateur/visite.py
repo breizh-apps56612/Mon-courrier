@@ -104,7 +104,7 @@ def activite():
     return m.group(1) if m else "?"
 
 
-BOUTONS = ["Get started", "Commencer", "Démarrer", "Next", "Suivant", "Continue", "Continuer", "Allow", "Autoriser",
+BOUTONS = ["Ajouter un compte de courriel", "Add email account", "Get started", "Commencer", "Démarrer", "Next", "Suivant", "Continue", "Continuer", "Allow", "Autoriser",
            "Finish", "Terminer", "Terminé", "Done", "OK", "Skip", "Passer", "Ignorer", "Plus tard", "Later"]
 
 
