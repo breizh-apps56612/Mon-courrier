@@ -186,7 +186,7 @@ def main():
         time.sleep(1)
         adb("shell", "input", "keyevent", "4")
         time.sleep(2)
-    appuyer("Open navigation drawer", "Ouvrir le menu", "Ouvrir le volet de navigation", "Navigate up", "Remonter",
+    appuyer("Revenir en haut de la page", "Open navigation drawer", "Ouvrir le menu",
             exact=False, nom="menu")
     adb("shell", "input", "swipe", "300", "1800", "300", "800", "400")
     time.sleep(1)
@@ -207,7 +207,7 @@ def main():
     adb("shell", "cmd", "uimode", "night", "yes")
     time.sleep(4)
     capture("liste-sombre")
-    appuyer("Open navigation drawer", "Ouvrir le menu", "Ouvrir le volet de navigation", exact=False, nom="menu-sombre")
+    appuyer("Revenir en haut de la page", "Open navigation drawer", exact=False, nom="menu-sombre")
     adb("shell", "input", "keyevent", "4")
     time.sleep(1)
     if appuyer("Photos de la randonnée", exact=False, nom="lecture-sombre"):
