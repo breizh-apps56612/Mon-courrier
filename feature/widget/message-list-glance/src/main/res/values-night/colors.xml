@@ -1,13 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="widget_bg_top">#FF0F1916</color>
-    <color name="widget_bg_bottom">#FF070C0A</color>
-    <color name="widget_card">#FF141F1C</color>
-    <color name="widget_card_unread">#FF1A2D28</color>
-    <color name="widget_card_stroke">#1FFFFFFF</color>
-    <color name="widget_text_primary">#FFE8F3EF</color>
-    <color name="widget_text_secondary">#FF97A8A2</color>
+    <color name="widget_bg">#FF111816</color>
+    <color name="widget_bg_stroke">#1AFFFFFF</color>
+    <color name="widget_hero_start">#FF115E57</color>
+    <color name="widget_hero_end">#FF0F766E</color>
+    <color name="widget_on_hero">#FFFFFFFF</color>
+    <color name="widget_on_hero_soft">#CCFFFFFF</color>
+    <color name="widget_hero_button">#FF5EEAD4</color>
+    <color name="widget_hero_button_icon">#FF04302A</color>
+    <color name="widget_text_primary">#FFE8F1EE</color>
+    <color name="widget_text_secondary">#FF95A5A0</color>
     <color name="widget_accent">#FF5EEAD4</color>
-    <color name="widget_accent_end">#FF2DD4BF</color>
-    <color name="widget_on_accent">#FF04302A</color>
+    <color name="widget_dot">#FFFBBF24</color>
+    <color name="widget_avatar_people">#FF0D9488</color>
+    <color name="widget_avatar_parcels">#FFD97706</color>
+    <color name="widget_avatar_bank">#FF3B82F6</color>
+    <color name="widget_avatar_social">#FF8B5CF6</color>
+    <color name="widget_avatar_promo">#FFEC4899</color>
 </resources>

@@ -1,102 +1,126 @@
 package net.thunderbird.feature.widget.message.list
 
-import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.core.app.PendingIntentCompat
 import androidx.glance.GlanceId
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.provideContent
 import com.fsck.k9.CoreResourceProvider
+import com.fsck.k9.activity.MessageCompose
+import com.fsck.k9.activity.MessageHomeActivity
 import com.fsck.k9.activity.MessageHomeActivity.Companion.intentDisplaySearch
-import kotlin.random.Random.Default.nextInt
-import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import net.thunderbird.core.android.account.SortType
 import net.thunderbird.core.preference.GeneralSettingsManager
 import net.thunderbird.feature.search.legacy.SearchAccount.Companion.createUnifiedInboxSearch
 import net.thunderbird.feature.widget.message.list.ui.MessageListWidgetContent
+import net.thunderbird.feature.widget.message.list.ui.WidgetIntents
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
+/**
+ * The Mon Courrier home screen widget.
+ *
+ * Stability rules:
+ * - Mails are read before the first frame, so the widget never shows "no mails" while loading.
+ * - A failed read keeps the last content instead of emptying the widget.
+ * - Taps use real activity intents attached to the widget (no code run in the background), so they
+ *   keep working when the app process has been stopped by Android.
+ */
 internal class MessageListWidget : GlanceAppWidget(), KoinComponent {
 
     private val messageListLoader: MessageListLoader by inject()
     private val coreResourceProvider: CoreResourceProvider by inject()
     private val generalSettingsManager: GeneralSettingsManager by inject()
 
+    override val sizeMode: SizeMode = SizeMode.Exact
+
     companion object {
-        private var lastMailList = emptyList<MessageListItem>()
+        @Volatile
+        private var lastData = WidgetMailData.EMPTY
+
+        @Volatile
+        private var hasLoaded = false
+
         internal val refreshTick = MutableStateFlow(0L)
-        private const val MESSAGE_COUNT = 100
+        private const val MESSAGE_COUNT = 25
     }
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val startTick = refreshTick.value
+        val initial = load() ?: lastData
+        val intents = createIntents(context)
+
         provideContent {
-            var mails by remember { mutableStateOf(lastMailList) }
+            var data by remember { mutableStateOf(initial) }
             val tick by refreshTick.collectAsState()
 
             LaunchedEffect(tick) {
-                CoroutineScope(Dispatchers.IO).launch {
-                    val unifiedInboxSearch = createUnifiedInboxSearch(
-                        title = coreResourceProvider.unifiedInboxTitle(),
-                        detail = coreResourceProvider.unifiedInboxDetail(),
-                    ).relatedSearch
-                    val messageListConfig = MessageListConfig(
-                        search = unifiedInboxSearch,
-                        showingThreadedList = generalSettingsManager.getConfig()
-                            .display.inboxSettings.isThreadedViewEnabled,
-                        sortType = SortType.SORT_DATE,
-                        sortAscending = false,
-                        sortDateAscending = false,
-                    )
-                    val list = messageListLoader.getMessageList(messageListConfig)
-                    mails = list.subList(0, list.size.coerceAtMost(MESSAGE_COUNT))
-                    lastMailList = mails
+                if (tick != startTick) {
+                    load()?.let { data = it }
                 }
             }
 
             MessageListWidgetContent(
-                mails = mails.toImmutableList(),
-                onOpenApp = { openApp(context) },
+                data = data,
+                isLoaded = hasLoaded,
+                intents = intents,
             )
         }
     }
 
-    private fun openApp(context: Context) {
+    private suspend fun load(): WidgetMailData? = withContext(Dispatchers.IO) {
+        val unifiedInboxSearch = createUnifiedInboxSearch(
+            title = coreResourceProvider.unifiedInboxTitle(),
+            detail = coreResourceProvider.unifiedInboxDetail(),
+        ).relatedSearch
+        val messageListConfig = MessageListConfig(
+            search = unifiedInboxSearch,
+            showingThreadedList = generalSettingsManager.getConfig()
+                .display.inboxSettings.isThreadedViewEnabled,
+            sortType = SortType.SORT_DATE,
+            sortAscending = false,
+            sortDateAscending = false,
+        )
+        messageListLoader.getWidgetData(messageListConfig, MESSAGE_COUNT)?.also {
+            lastData = it
+            hasLoaded = true
+        }
+    }
+
+    private fun createIntents(context: Context): WidgetIntents {
         val unifiedFoldersSearch = createUnifiedInboxSearch(
             title = coreResourceProvider.unifiedInboxTitle(),
             detail = coreResourceProvider.unifiedInboxDetail(),
         )
-        val intent = intentDisplaySearch(
+        val openApp = intentDisplaySearch(
             context = context,
             search = unifiedFoldersSearch.relatedSearch,
             noThreading = true,
             newTask = true,
             clearTop = true,
-        ).apply {
-            action = nextInt().toString()
+        )
+        val compose = Intent(context, MessageCompose::class.java).apply {
+            action = MessageCompose.ACTION_COMPOSE
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        // Only returns null when using FLAG_NO_CREATE
-        val pendingIntent = checkNotNull(
-            PendingIntentCompat.getActivity(
-                context,
-                nextInt(),
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT,
-                false,
-            ),
-        ) {
-            "Failed to create activity PendingIntent"
-        }
-        pendingIntent.send()
+        return WidgetIntents(
+            openApp = openApp,
+            compose = compose,
+            openMessage = { item ->
+                MessageHomeActivity.actionDisplayMessageIntent(context, item.messageReference).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+            },
+        )
     }
 }

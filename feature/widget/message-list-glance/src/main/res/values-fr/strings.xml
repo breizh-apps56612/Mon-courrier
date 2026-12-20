@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="message_list_glance_widget_compose_action">Rédiger</string>
-    <string name="message_list_glance_widget_inbox_title">Boîte de réception unifiée</string>
-    <string name="message_list_glance_widget_label">Liste des messages</string>
+    <string name="message_list_glance_widget_compose_action">Écrire</string>
+    <string name="message_list_glance_widget_inbox_title">Mon Courrier</string>
+    <string name="message_list_glance_widget_label">Mon Courrier</string>
+    <string name="message_list_glance_widget_description">Vos non lus et vos derniers mails, triés par catégorie</string>
     <string name="message_list_glance_widget_unread_count">%1$d non lus</string>
-    <string name="message_list_glance_widget_all_read">Tout est lu</string>
-    <string name="message_list_glance_widget_empty">Aucun message</string>
+    <string name="message_list_glance_widget_unread_one">non lu</string>
+    <string name="message_list_glance_widget_unread_many">non lus</string>
+    <string name="message_list_glance_widget_all_read">Tout est lu, bravo</string>
+    <string name="message_list_glance_widget_empty">Aucun mail</string>
+    <string name="message_list_glance_widget_loading">Chargement…</string>
+    <string name="message_list_glance_widget_yesterday">Hier</string>
 </resources>
