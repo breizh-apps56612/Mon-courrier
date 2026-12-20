@@ -12,13 +12,46 @@ enum class MailCategory(val label: String) {
     PEOPLE("Personnes"),
 }
 
+/** Where a mail is sorted: a category and, inside it, a sub-filter (for example Banque et factures / Impôts). */
+data class MailSort(val category: MailCategory, val sub: String)
+
 /** What the chips at the top of the list select. */
-data class MailFilter(val unreadOnly: Boolean = false, val category: MailCategory? = null) {
-    val isAll: Boolean get() = !unreadOnly && category == null
+data class MailFilter(
+    val unreadOnly: Boolean = false,
+    val category: MailCategory? = null,
+    val sub: String? = null,
+    val starredOnly: Boolean = false,
+    val attachmentsOnly: Boolean = false,
+) {
+    val isAll: Boolean get() = !unreadOnly && category == null && !starredOnly && !attachmentsOnly
 }
 
-/** A rule written by the user: if the sender or the subject contains [pattern], use [category]. */
-data class MailRule(val pattern: String, val category: MailCategory)
+/** Where a condition of a rule looks: everywhere (sender and subject), the sender, the subject or the mail text. */
+enum class RuleField { ALL, FROM, SUBJECT, TEXT }
+
+/** One condition of a rule: one of [words] is found in [field] (or none of them when [negated]). */
+data class RuleTerm(val field: RuleField, val words: List<String>, val negated: Boolean)
+
+/**
+ * A rule written by the user. [pattern] is the normalized text left of `=`. Every condition must hold
+ * (conditions are separated by `&`). The mail then goes to [category], and to the sub-filter [sub] if given.
+ */
+data class MailRule(
+    val pattern: String,
+    val category: MailCategory,
+    val sub: String? = null,
+    val terms: List<RuleTerm> = MailRulesStore.parseTerms(pattern),
+) {
+    fun matches(who: String, subject: String, text: String): Boolean = terms.isNotEmpty() && terms.all { term ->
+        val target = when (term.field) {
+            RuleField.ALL -> "$who $subject"
+            RuleField.FROM -> who
+            RuleField.SUBJECT -> subject
+            RuleField.TEXT -> text
+        }
+        term.words.any { target.contains(it) } != term.negated
+    }
+}
 
 /** Keeps the rules of the user as text, one rule per line: `motif = Catégorie`. */
 class MailRulesStore(context: Context) {
@@ -49,12 +82,50 @@ class MailRulesStore(context: Context) {
             memo = text to rules
         }
 
+        private val fieldPrefixes = listOf(
+            "de:" to RuleField.FROM,
+            "expediteur:" to RuleField.FROM,
+            "objet:" to RuleField.SUBJECT,
+            "texte:" to RuleField.TEXT,
+            "contenu:" to RuleField.TEXT,
+        )
+
+        /**
+         * One rule per line: `conditions = Catégorie` or `conditions = Catégorie / Sous-filtre`.
+         * Conditions: `mot`, `de:mot`, `objet:mot`, `texte:mot`, `mot1 | mot2` (one of them),
+         * `!mot` or `sauf mot` (not this word), joined by `&` (all of them). A line starting with `#` is a note.
+         */
         fun parse(text: String): List<MailRule> = text.lines().mapNotNull { line ->
+            if (line.trimStart().startsWith("#")) return@mapNotNull null
             val index = line.lastIndexOf('=')
             if (index <= 0) return@mapNotNull null
             val pattern = normalize(line.substring(0, index))
-            val category = categoryFromName(line.substring(index + 1)) ?: return@mapNotNull null
-            if (pattern.isBlank()) null else MailRule(pattern, category)
+            val target = line.substring(index + 1)
+            val slash = target.indexOf('/')
+            val categoryName = if (slash >= 0) target.substring(0, slash) else target
+            val sub = if (slash >= 0) target.substring(slash + 1).trim().ifBlank { null } else null
+            val category = categoryFromName(categoryName) ?: return@mapNotNull null
+            if (pattern.isBlank()) return@mapNotNull null
+            MailRule(pattern, category, sub?.replaceFirstChar { it.uppercase() }).takeIf { it.terms.isNotEmpty() }
+        }
+
+        fun parseTerms(pattern: String): List<RuleTerm> = pattern.split('&').mapNotNull { raw ->
+            var part = raw.trim()
+            var negated = false
+            if (part.startsWith("!")) {
+                negated = true
+                part = part.removePrefix("!").trim()
+            } else if (part.startsWith("sauf ")) {
+                negated = true
+                part = part.removePrefix("sauf ").trim()
+            }
+            var field = RuleField.ALL
+            fieldPrefixes.firstOrNull { part.startsWith(it.first) }?.let { (prefix, f) ->
+                field = f
+                part = part.removePrefix(prefix).trim()
+            }
+            val words = part.split('|').map { it.trim() }.filter { it.isNotEmpty() }
+            if (words.isEmpty()) null else RuleTerm(field, words, negated)
         }
 
         fun categoryFromName(name: String): MailCategory? {
@@ -100,13 +171,72 @@ object MailSorter {
         Regex("(?<![a-z0-9])" + Regex.escape(stem) + end)
     }
 
+    // Sous-filtres : le premier groupe qui correspond l'emporte, sinon le dernier libellé de la catégorie.
+    private val parcelSubs = listOf(
+        "Livré ou à retirer" to keywords(
+            "livre", "livree", "a ete livre*", "delivered", "disponible", "a retirer", "point relais", "depose",
+            "votre colis vous attend", "en attente de retrait",
+        ),
+        "En route" to keywords(
+            "expedi*", "en cours de livraison", "en route", "shipped", "en transit", "suivi", "tracking", "achemin*",
+        ),
+        "Commandes" to keywords(
+            "votre commande", "confirmation de commande", "commande n", "order", "merci pour votre achat",
+        ),
+        "Retours" to keywords("retour", "return", "rembourse*"),
+    )
+    private val bankSubs = listOf(
+        "Impôts et administration" to keywords(
+            "impot*", "dgfip", "impots.gouv", "caf.fr", "caf", "urssaf", "service-public", "ants", "france travail",
+            "pole emploi", "amende*",
+        ),
+        "Santé et assurance" to keywords("ameli", "mutuelle", "assurance", "sante", "cpam", "doctolib", "pharmacie"),
+        "Factures" to keywords("facture", "invoice", "echeance", "edf", "engie", "totalenergies", "abonnement"),
+        "Paiements" to keywords("paypal", "paiement", "payment", "recu de", "receipt", "prelevement", "lydia"),
+        "Comptes et virements" to keywords("banque", "bank", "releve", "virement", "solde", "carte", "boursobank"),
+    )
+    private val socialNetworks = listOf(
+        "LinkedIn" to "linkedin", "Facebook" to "facebook", "Instagram" to "instagram", "X (Twitter)" to "twitter",
+        "X (Twitter)" to "x.com", "TikTok" to "tiktok", "YouTube" to "youtube", "Twitch" to "twitch",
+        "Discord" to "discord", "Reddit" to "reddit", "Pinterest" to "pinterest", "Snapchat" to "snapchat",
+        "Meetup" to "meetup", "WhatsApp" to "whatsapp",
+    ).map { (label, word) -> label to keywords("$word*") }
+    private val promoSubs = listOf(
+        "Abonnements" to keywords(
+            "netflix", "spotify", "deezer", "disney*", "canal+", "prime video", "apple tv", "abonnement",
+        ),
+        "Offres et soldes" to keywords(
+            "offre", "promo*", "soldes", "% de reduction", "vente flash", "bon plan", "code reduc*", "black friday",
+            "gratuit*", "derniers jours",
+        ),
+        "Newsletters" to keywords("newsletter", "lettre d'information", "hebdo*", "actualite*", "decouvrez"),
+        "Notifications" to keywords("noreply", "no-reply", "donotreply", "notification", "alerte"),
+    )
+    private val replyPrefix = Regex("^(re|fwd?|tr|aw)\\s*:")
+
+    /** Labels of the built-in sub-filters, in the order the chips show them. */
+    fun builtInSubs(category: MailCategory): List<String> = when (category) {
+        MailCategory.PARCELS -> parcelSubs.map { it.first } + OTHERS
+        MailCategory.BANK -> bankSubs.map { it.first } + OTHERS
+        MailCategory.SOCIAL -> socialNetworks.map { it.first }.distinct() + OTHERS
+        MailCategory.PROMO -> promoSubs.map { it.first } + OTHERS
+        MailCategory.PEOPLE -> listOf(CONVERSATIONS, NEW_MESSAGES)
+    }
+
+    const val OTHERS = "Autres"
+    private const val CONVERSATIONS = "Conversations"
+    private const val NEW_MESSAGES = "Nouveaux messages"
+
     private fun List<Regex>.foundIn(text: String): Boolean = any { it.containsMatchIn(text) }
 
-    private val cache = HashMap<String, MailCategory>()
+    private val cache = HashMap<String, MailSort>()
     private var cacheRules: List<MailRule>? = null
 
-    fun classify(sender: String, name: String, subject: String, rules: List<MailRule>): MailCategory {
-        val key = "$sender\u0000$name\u0000$subject"
+    fun classify(sender: String, name: String, subject: String, rules: List<MailRule>): MailCategory =
+        sort(sender, name, subject, rules).category
+
+    fun sort(sender: String, name: String, subject: String, rules: List<MailRule>, preview: String = ""): MailSort {
+        val key = "$sender\u0000$name\u0000$subject\u0000$preview"
         synchronized(cache) {
             if (cacheRules !== rules && cacheRules != rules) {
                 cache.clear()
@@ -114,7 +244,7 @@ object MailSorter {
             }
             cache[key]?.let { return it }
         }
-        val result = compute(sender, name, subject, rules)
+        val result = compute(sender, name, subject, preview, rules)
         synchronized(cache) {
             if (cache.size > 6000) cache.clear()
             cache[key] = result
@@ -122,26 +252,50 @@ object MailSorter {
         return result
     }
 
-    private fun compute(sender: String, name: String, subject: String, rules: List<MailRule>): MailCategory {
+    private fun compute(sender: String, name: String, subject: String, preview: String, rules: List<MailRule>): MailSort {
         val who = MailRulesStore.normalize("$sender $name")
-        val text = MailRulesStore.normalize("$who $subject")
-        rules.firstOrNull { rule -> rule.pattern.split(" & ").all { part -> text.contains(part.trim()) } }?.let { return it.category }
-        return when {
+        val title = MailRulesStore.normalize(subject)
+        val text = "$who $title"
+        val body = if (rules.any { r -> r.terms.any { it.field == RuleField.TEXT } }) {
+            MailRulesStore.normalize(preview)
+        } else {
+            ""
+        }
+        rules.firstOrNull { it.matches(who, title, body) }?.let { rule ->
+            return MailSort(rule.category, rule.sub ?: builtInSub(rule.category, who, title, text))
+        }
+        val category = when {
             parcels.foundIn(text) -> MailCategory.PARCELS
             bank.foundIn(text) -> MailCategory.BANK
             social.foundIn(who) -> MailCategory.SOCIAL
             promo.foundIn(text) || automaticSenders.foundIn(who) -> MailCategory.PROMO
             else -> MailCategory.PEOPLE
         }
+        return MailSort(category, builtInSub(category, who, title, text))
     }
 
-    fun classify(item: MessageListItem, rules: List<MailRule>): MailCategory = classify(
+    private fun builtInSub(category: MailCategory, who: String, title: String, text: String): String = when (category) {
+        MailCategory.PARCELS -> parcelSubs.firstOrNull { it.second.foundIn(text) }?.first ?: OTHERS
+        MailCategory.BANK -> bankSubs.firstOrNull { it.second.foundIn(text) }?.first ?: OTHERS
+        MailCategory.SOCIAL -> socialNetworks.firstOrNull { it.second.foundIn(who) }?.first ?: OTHERS
+        MailCategory.PROMO -> promoSubs.firstOrNull { it.second.foundIn(text) }?.first ?: OTHERS
+        MailCategory.PEOPLE -> if (replyPrefix.containsMatchIn(title)) CONVERSATIONS else NEW_MESSAGES
+    }
+
+    fun classify(item: MessageListItem, rules: List<MailRule>): MailCategory = sort(item, rules).category
+
+    fun sort(item: MessageListItem, rules: List<MailRule>): MailSort = sort(
         sender = item.displayAddress?.address.orEmpty(),
         name = item.displayName.toString(),
         subject = item.subject.orEmpty(),
         rules = rules,
+        preview = item.previewText,
     )
 
-    fun matches(filter: MailFilter, item: MessageListItem, category: MailCategory): Boolean =
-        (!filter.unreadOnly || !item.isRead) && (filter.category == null || filter.category == category)
+    fun matches(filter: MailFilter, item: MessageListItem, sort: MailSort): Boolean =
+        (!filter.unreadOnly || !item.isRead) &&
+            (!filter.starredOnly || item.isStarred) &&
+            (!filter.attachmentsOnly || item.hasAttachments) &&
+            (filter.category == null || filter.category == sort.category) &&
+            (filter.sub == null || filter.sub == sort.sub)
 }

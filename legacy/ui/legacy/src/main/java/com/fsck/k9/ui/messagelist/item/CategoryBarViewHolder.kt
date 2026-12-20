@@ -14,13 +14,18 @@ import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipDrawable
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
-/** The row of chips at the top of the list: all, unread, one chip for each category, and the rules. */
+/**
+ * The chips at the top of the list. First row: all, unread, starred, attachments, one chip for each category, and
+ * the rules. Second row, when a category is picked: its sub-filters (for example Impôts, Factures, Paiements).
+ */
 class CategoryBarViewHolder private constructor(
-    private val scroll: HorizontalScrollView,
+    root: LinearLayout,
     private val row: LinearLayout,
+    private val subScroll: HorizontalScrollView,
+    private val subRow: LinearLayout,
     private val onFilterSelected: (MailFilter) -> Unit,
     private val onRulesChanged: () -> Unit,
-) : MessageListViewHolder(scroll) {
+) : MessageListViewHolder(root) {
 
     fun bind(bar: MessageListViewItem.CategoryBar) {
         row.removeAllViews()
@@ -28,40 +33,89 @@ class CategoryBarViewHolder private constructor(
         row.addView(chip(context, "Tout", bar.selected.isAll) { onFilterSelected(MailFilter()) })
         row.addView(
             chip(context, "Non lus ${bar.unreadCount}", bar.selected.unreadOnly) {
-                onFilterSelected(MailFilter(unreadOnly = !bar.selected.unreadOnly, category = bar.selected.category))
+                onFilterSelected(bar.selected.copy(unreadOnly = !bar.selected.unreadOnly))
             },
         )
+        if (bar.starredCount > 0 || bar.selected.starredOnly) {
+            row.addView(
+                chip(context, "★ Suivis ${bar.starredCount}", bar.selected.starredOnly) {
+                    onFilterSelected(bar.selected.copy(starredOnly = !bar.selected.starredOnly))
+                },
+            )
+        }
+        if (bar.attachmentCount > 0 || bar.selected.attachmentsOnly) {
+            row.addView(
+                chip(context, "Pièces jointes ${bar.attachmentCount}", bar.selected.attachmentsOnly) {
+                    onFilterSelected(bar.selected.copy(attachmentsOnly = !bar.selected.attachmentsOnly))
+                },
+            )
+        }
         MailCategory.entries.forEach { category ->
             val count = bar.counts[category] ?: 0
             val selected = bar.selected.category == category
             if (count > 0 || selected) {
                 row.addView(
                     chip(context, "${category.label} $count", selected) {
-                        onFilterSelected(
-                            MailFilter(
-                                unreadOnly = bar.selected.unreadOnly,
-                                category = if (selected) null else category,
-                            ),
-                        )
+                        onFilterSelected(bar.selected.copy(category = if (selected) null else category, sub = null))
                     },
                 )
             }
         }
         row.addView(chip(context, "Règles", false, checkable = false) { showRules(context) })
+        bindSubs(bar)
+    }
+
+    private fun bindSubs(bar: MessageListViewItem.CategoryBar) {
+        subRow.removeAllViews()
+        val category = bar.selected.category
+        val subs = bar.subCounts.toMutableList()
+        val current = bar.selected.sub
+        if (current != null && subs.none { it.first == current }) subs.add(current to 0)
+        // Un seul sous-filtre n'apporte rien : la deuxième ligne n'apparaît qu'à partir de deux.
+        if (category == null || subs.size < 2) {
+            subScroll.visibility = View.GONE
+            return
+        }
+        subScroll.visibility = View.VISIBLE
+        val context = subRow.context
+        val total = subs.sumOf { it.second }
+        subRow.addView(
+            chip(context, "Tout « ${category.label} » $total", current == null) {
+                onFilterSelected(bar.selected.copy(sub = null))
+            },
+        )
+        subs.forEach { (sub, count) ->
+            val selected = current == sub
+            subRow.addView(
+                chip(context, "$sub $count", selected) {
+                    onFilterSelected(bar.selected.copy(sub = if (selected) null else sub))
+                },
+            )
+        }
     }
 
     private fun showRules(context: Context) {
         val store = MailRulesStore(context)
         val input = EditText(context).apply {
             setText(store.text)
-            hint = "banque postale = Banque et factures\nlinkedin = Réseaux sociaux"
-            minLines = 5
+            hint = "banque postale = Banque et factures\n" +
+                "de:edf & objet:echeance = Banque et factures / Électricité\n" +
+                "colissimo | chronopost = Colis\n" +
+                "de:amazon & sauf objet:livre = Promos / Amazon"
+            minLines = 6
             setPadding(48, 24, 48, 24)
         }
         MaterialAlertDialogBuilder(context)
             .setTitle("Mes règles de tri")
             .setMessage(
-                "Une règle par ligne : mot = catégorie. Le mot est cherché dans l'expéditeur et l'objet.\n" +
+                "Une règle par ligne : condition = catégorie, ou condition = catégorie / sous-filtre " +
+                    "(le sous-filtre est créé s'il n'existe pas).\n" +
+                    "• mot : cherché dans l'expéditeur et l'objet\n" +
+                    "• de:mot, objet:mot, texte:mot : cherché seulement là\n" +
+                    "• mot1 | mot2 : l'un ou l'autre\n" +
+                    "• sauf mot (ou !mot) : sans ce mot\n" +
+                    "• & : toutes les conditions à la fois\n" +
+                    "La première règle qui correspond gagne. Une ligne qui commence par # est une note.\n" +
                     "Catégories : " + MailCategory.entries.joinToString(", ") { it.label },
             )
             .setView(input)
@@ -104,19 +158,34 @@ class CategoryBarViewHolder private constructor(
             onFilterSelected: (MailFilter) -> Unit,
             onRulesChanged: () -> Unit,
         ): CategoryBarViewHolder {
-            val row = LinearLayout(context).apply {
-                orientation = LinearLayout.HORIZONTAL
-                setPadding(24, 12, 24, 12)
+            fun scrollingRow(top: Int, bottom: Int): Pair<HorizontalScrollView, LinearLayout> {
+                val row = LinearLayout(context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    setPadding(24, top, 24, bottom)
+                }
+                val scroll = HorizontalScrollView(context).apply {
+                    isHorizontalScrollBarEnabled = false
+                    layoutParams = LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                    )
+                    addView(row)
+                }
+                return scroll to row
             }
-            val scroll = HorizontalScrollView(context).apply {
-                isHorizontalScrollBarEnabled = false
+            val (scroll, row) = scrollingRow(12, 12)
+            val (subScroll, subRow) = scrollingRow(0, 12)
+            subScroll.visibility = View.GONE
+            val root = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
                 layoutParams = ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                 )
-                addView(row)
+                addView(scroll)
+                addView(subScroll)
             }
-            return CategoryBarViewHolder(scroll, row, onFilterSelected, onRulesChanged)
+            return CategoryBarViewHolder(root, row, subScroll, subRow, onFilterSelected, onRulesChanged)
         }
     }
 }
