@@ -13,7 +13,10 @@ enum class MailCategory(val label: String) {
 }
 
 /** Where a mail is sorted: a category and, inside it, a sub-filter (for example Banque et factures / Impôts). */
-data class MailSort(val category: MailCategory, val sub: String)
+data class MailSort(val category: MailCategory, val sub: String, val source: Source = Source.KEYWORDS) {
+    /** Who decided: a rule of the person, the AI, or the built-in keywords. */
+    enum class Source { RULE, AI, KEYWORDS }
+}
 
 /** What the chips at the top of the list select. */
 data class MailFilter(
@@ -57,6 +60,10 @@ data class MailRule(
 class MailRulesStore(context: Context) {
     private val preferences = context.applicationContext.getSharedPreferences("mon_courrier", Context.MODE_PRIVATE)
 
+    init {
+        MailAi.init(context)
+    }
+
     var text: String
         get() = preferences.getString(KEY_RULES, "").orEmpty()
         set(value) {
@@ -65,6 +72,7 @@ class MailRulesStore(context: Context) {
 
     fun rules(): List<MailRule> {
         val current = text
+        MailAi.rulesText = current
         synchronized(memo) {
             if (memo.first == current) return memo.second
         }
@@ -231,6 +239,7 @@ object MailSorter {
 
     private val cache = HashMap<String, MailSort>()
     private var cacheRules: List<MailRule>? = null
+    private var cacheAiVersion = -1
 
     fun classify(sender: String, name: String, subject: String, rules: List<MailRule>): MailCategory =
         sort(sender, name, subject, rules).category
@@ -238,9 +247,11 @@ object MailSorter {
     fun sort(sender: String, name: String, subject: String, rules: List<MailRule>, preview: String = ""): MailSort {
         val key = "$sender\u0000$name\u0000$subject\u0000$preview"
         synchronized(cache) {
-            if (cacheRules !== rules && cacheRules != rules) {
+            val aiVersion = MailAi.version
+            if ((cacheRules !== rules && cacheRules != rules) || cacheAiVersion != aiVersion) {
                 cache.clear()
                 cacheRules = rules
+                cacheAiVersion = aiVersion
             }
             cache[key]?.let { return it }
         }
@@ -262,8 +273,9 @@ object MailSorter {
             ""
         }
         rules.firstOrNull { it.matches(who, title, body) }?.let { rule ->
-            return MailSort(rule.category, rule.sub ?: builtInSub(rule.category, who, title, text))
+            return MailSort(rule.category, rule.sub ?: builtInSub(rule.category, who, title, text), MailSort.Source.RULE)
         }
+        MailAi.lookup(sender, name, subject)?.let { return it }
         val category = when {
             parcels.foundIn(text) -> MailCategory.PARCELS
             bank.foundIn(text) -> MailCategory.BANK

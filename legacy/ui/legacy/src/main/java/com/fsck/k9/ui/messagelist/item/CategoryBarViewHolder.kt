@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
+import com.fsck.k9.ui.messagelist.MailAi
 import com.fsck.k9.ui.messagelist.MailCategory
 import com.fsck.k9.ui.messagelist.MailFilter
 import com.fsck.k9.ui.messagelist.MailRulesStore
@@ -62,6 +63,12 @@ class CategoryBarViewHolder private constructor(
             }
         }
         row.addView(chip(context, "Règles", false, checkable = false) { showRules(context) })
+        val aiLabel = when {
+            MailAi.isActive -> "✨ IA activée"
+            MailAi.downloadProgress() != null -> "✨ IA ${MailAi.downloadProgress()} %"
+            else -> "✨ IA"
+        }
+        row.addView(chip(context, aiLabel, MailAi.isActive, checkable = false) { showAi(context) })
         bindSubs(bar)
     }
 
@@ -125,6 +132,66 @@ class CategoryBarViewHolder private constructor(
             }
             .setNegativeButton("Annuler", null)
             .show()
+    }
+
+    private fun showAi(context: Context) {
+        val progress = MailAi.downloadProgress()
+        val ready = MailAi.isModelReady
+        val status = buildString {
+            append(
+                "Une IA (Gemma, de Google) range tes mails dans les catégories et les sous-filtres. " +
+                    "Elle tourne entièrement sur ton téléphone : rien n'est envoyé sur Internet. " +
+                    "Elle lit l'expéditeur et l'objet, pas le texte des mails. Tes règles passent toujours avant elle.\n\n",
+            )
+            when {
+                progress != null -> append("Téléchargement du modèle : $progress % (Wi-Fi seulement).")
+                !ready -> append(
+                    "Il faut d'abord télécharger le modèle : environ 2,5 Go, une seule fois, en Wi-Fi. " +
+                        "Le tri se fait ensuite en arrière-plan, quelques mails toutes les 30 secondes environ.",
+                )
+                else -> {
+                    append(if (MailAi.isActive) "État : activée. " else "État : désactivée. ")
+                    append("${MailAi.sortedCount} mails triés par l'IA")
+                    val waiting = MailAi.waitingCount
+                    if (waiting > 0) append(", $waiting en attente")
+                    append(".")
+                }
+            }
+            MailAi.lastError.takeIf { it.isNotBlank() }?.let { append("\n⚠ $it") }
+        }
+        val dialog = MaterialAlertDialogBuilder(context)
+            .setTitle("Tri par l'IA")
+            .setMessage(status)
+        when {
+            progress != null -> dialog.setPositiveButton("OK", null)
+            !ready -> dialog
+                .setPositiveButton("Télécharger") { _, _ ->
+                    MailAi.enabled = true
+                    MailAi.startDownload()
+                }
+                .setNegativeButton("Annuler", null)
+            MailAi.isActive -> dialog
+                .setPositiveButton("OK", null)
+                .setNegativeButton("Désactiver") { _, _ ->
+                    MailAi.enabled = false
+                    onRulesChanged()
+                }
+                .setNeutralButton("Tout retrier") { _, _ ->
+                    MailAi.clear()
+                    onRulesChanged()
+                }
+            else -> dialog
+                .setPositiveButton("Activer") { _, _ ->
+                    MailAi.enabled = true
+                    onRulesChanged()
+                }
+                .setNegativeButton("Annuler", null)
+                .setNeutralButton("Supprimer le modèle") { _, _ ->
+                    MailAi.deleteModel()
+                    onRulesChanged()
+                }
+        }
+        dialog.show()
     }
 
     private fun chip(

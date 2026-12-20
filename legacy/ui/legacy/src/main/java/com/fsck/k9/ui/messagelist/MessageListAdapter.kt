@@ -133,6 +133,14 @@ class MessageListAdapter internal constructor(
         InboxSnapshot.items = allMessages.map { it.item }
         val rules = rulesStore.rules()
         val sorts = allMessages.associate { it.item.uniqueId to MailSorter.sort(it.item, rules) }
+        if (MailAi.isActive) {
+            // Les mails pas encore vus par l'IA partent en arrière-plan, les plus récents d'abord.
+            MailAi.enqueue(
+                allMessages.filter { sorts[it.item.uniqueId]?.source == MailSort.Source.KEYWORDS }.map {
+                    Triple(it.item.displayAddress?.address.orEmpty(), it.item.displayName.toString(), it.item.subject.orEmpty())
+                },
+            )
+        }
         MailCategoryHub.publish(
             counts = sorts.values.groupingBy { it.category.name }.eachCount(),
             unread = allMessages.count { !it.item.isRead },

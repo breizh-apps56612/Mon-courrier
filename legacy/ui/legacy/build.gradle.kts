@@ -26,6 +26,8 @@ dependencies {
     implementation(projects.core.common)
     implementation(projects.feature.navigation.drawer.api)
     implementation(projects.feature.navigation.drawer.dropdown)
+    // Mon Courrier : IA de tri exécutée sur le téléphone (Gemma).
+    implementation(libs.litertlm.android)
     implementation(projects.feature.notification.api)
     // TODO: Remove AccountOauth dependency
     implementation(projects.feature.account.oauth)
