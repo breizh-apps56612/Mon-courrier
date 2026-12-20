@@ -973,4 +973,6 @@
     <string name="account_settings_fetching_and_data_limits">Récupération et limites de données</string>
     <string name="account_settings_sync_and_notifications">Synchronisation et notifications</string>
     <string name="account_settings_folder_visibility">Visibilité des dossiers</string>
+    <string name="mon_courrier_navigation_back">Retour</string>
+    <string name="mon_courrier_navigation_open_menu">Ouvrir le menu</string>
 </resources>

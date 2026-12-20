@@ -4,5 +4,5 @@
     <string name="onboarding_welcome_start_button">Get started</string>
     <string name="onboarding_welcome_import_button">Import K-9 settings</string>
     <!-- Small note at the bottom of the welcome screen. "Mon Courrier Technologies Corporation" and "Mozilla" are company/brand names that shouldn't be translated. -->
-    <string name="onboarding_welcome_developed_by">Developed by a dedicated team at Mon Courrier Technologies Corporation and a global community of volunteers. Proudly part of the Mozilla family.</string>
+    <string name="onboarding_welcome_developed_by">Based on Thunderbird for Android, free software under the Apache 2.0 license.</string>
 </resources>

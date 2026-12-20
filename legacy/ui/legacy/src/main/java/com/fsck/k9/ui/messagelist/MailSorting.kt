@@ -73,24 +73,34 @@ class MailRulesStore(context: Context) {
 
 /** Sorts mails into categories from the sender and the subject. Rules of the user come first. */
 object MailSorter {
-    private val parcels = listOf(
-        "colis", "livraison", "expedi", "suivi de commande", "votre commande", "delivery", "shipped", "parcel",
+    // Mots cherchés en mots entiers (pluriel en s ou x accepté) : « ameli » ne doit pas attraper « Amélie ».
+    // Un mot terminé par * est un début de mot : « expedi* » attrape « expédié » et « expédition ».
+    private val parcels = keywords(
+        "colis", "livraison", "expedi*", "suivi de commande", "votre commande", "delivery", "shipped", "parcel",
         "colissimo", "chronopost", "mondial relay", "point relais", "ups.com", "dhl", "fedex", "amazon.fr/gp",
     )
-    private val bank = listOf(
+    private val bank = keywords(
         "banque", "bank", "boursobank", "boursorama", "releve", "virement", "facture", "invoice", "paiement",
         "payment", "prelevement", "avis d'impot", "impots.gouv", "ameli", "caf.fr", "assurance", "mutuelle",
         "remboursement", "paypal", "recu de", "receipt", "edf", "engie",
     )
-    private val social = listOf(
-        "linkedin", "facebook", "instagram", "twitter", "x.com", "tiktok", "youtube", "twitch", "discord",
-        "reddit", "pinterest", "snapchat", "meetup", "whatsapp",
+    private val social = keywords(
+        "linkedin*", "facebook*", "instagram*", "twitter*", "x.com", "tiktok*", "youtube*", "twitch*", "discord*",
+        "reddit*", "pinterest*", "snapchat*", "meetup*", "whatsapp*",
     )
-    private val promo = listOf(
-        "newsletter", "offre", "promo", "soldes", "% de reduction", "vente flash", "bon plan", "decouvrez",
-        "code reduc", "unsubscribe", "se desinscrire", "marketing", "netflix",
+    private val promo = keywords(
+        "newsletter", "offre", "promo*", "soldes", "% de reduction", "vente flash", "bon plan", "decouvrez",
+        "code reduc*", "unsubscribe", "se desinscrire", "marketing", "netflix",
     )
-    private val automaticSenders = listOf("noreply", "no-reply", "newsletter", "donotreply", "notification")
+    private val automaticSenders = keywords("noreply", "no-reply", "newsletter", "donotreply", "notification")
+
+    private fun keywords(vararg words: String): List<Regex> = words.map { word ->
+        val stem = word.removeSuffix("*")
+        val end = if (word.endsWith("*")) "" else "(?:s|x)?(?![a-z0-9])"
+        Regex("(?<![a-z0-9])" + Regex.escape(stem) + end)
+    }
+
+    private fun List<Regex>.foundIn(text: String): Boolean = any { it.containsMatchIn(text) }
 
     private val cache = HashMap<String, MailCategory>()
     private var cacheRules: List<MailRule>? = null
@@ -117,10 +127,10 @@ object MailSorter {
         val text = MailRulesStore.normalize("$who $subject")
         rules.firstOrNull { rule -> rule.pattern.split(" & ").all { part -> text.contains(part.trim()) } }?.let { return it.category }
         return when {
-            parcels.any { text.contains(it) } -> MailCategory.PARCELS
-            bank.any { text.contains(it) } -> MailCategory.BANK
-            social.any { who.contains(it) } -> MailCategory.SOCIAL
-            promo.any { text.contains(it) } || automaticSenders.any { who.contains(it) } -> MailCategory.PROMO
+            parcels.foundIn(text) -> MailCategory.PARCELS
+            bank.foundIn(text) -> MailCategory.BANK
+            social.foundIn(who) -> MailCategory.SOCIAL
+            promo.foundIn(text) || automaticSenders.foundIn(who) -> MailCategory.PROMO
             else -> MailCategory.PEOPLE
         }
     }

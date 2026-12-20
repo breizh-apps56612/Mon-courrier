@@ -1449,11 +1449,13 @@ open class MessageHomeActivity :
     private fun lockDrawer() {
         navigationDrawer!!.lock()
         actionBar.setHomeAsUpIndicator(Icons.Outlined.ArrowBack)
+        actionBar.setHomeActionContentDescription(R.string.mon_courrier_navigation_back)
     }
 
     private fun unlockDrawer() {
         navigationDrawer!!.unlock()
         actionBar.setHomeAsUpIndicator(Icons.Outlined.Menu)
+        actionBar.setHomeActionContentDescription(R.string.mon_courrier_navigation_open_menu)
     }
 
     private fun initializeFromLocalSearch(search: LocalMessageSearch) {
