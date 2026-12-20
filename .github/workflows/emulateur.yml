@@ -18,7 +18,7 @@ concurrency:
 jobs:
   visite:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
@@ -31,6 +31,26 @@ jobs:
 
       - name: Compiler l'APK de debug
         run: ./gradlew :app-thunderbird:assembleFossDebug --no-daemon
+
+      - name: Modèle d'IA Gemma (mis en cache)
+        id: modele
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/modele
+          key: gemma-4-E2B-it-litertlm-v1
+
+      - name: Télécharger le modèle d'IA si absent du cache
+        if: steps.modele.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/modele"
+          curl -L --fail --retry 3 -o "$RUNNER_TEMP/modele/gemma-4-E2B-it.litertlm" \
+            https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it.litertlm
+          ls -l "$RUNNER_TEMP/modele"
+
+      - name: Faire de la place sur le disque
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
+          df -h /
 
       - name: Activer KVM
         run: |
@@ -46,8 +66,10 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 3072
-          script: python3 tools/emulateur/visite.py app-thunderbird/build/outputs/apk/foss/debug/app-thunderbird-foss-debug.apk "$RUNNER_TEMP/captures"
+          disk-size: 10G
+          ram-size: 6144M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 6144
+          script: python3 tools/emulateur/visite.py app-thunderbird/build/outputs/apk/foss/debug/app-thunderbird-foss-debug.apk "$RUNNER_TEMP/captures" "$RUNNER_TEMP/modele/gemma-4-E2B-it.litertlm"
 
       - name: Publier les captures (branche emulateur-captures)
         if: always()

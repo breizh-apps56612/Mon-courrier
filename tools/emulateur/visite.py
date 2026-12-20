@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Visite de Mon Courrier sur un émulateur : compte démo (mails en dur), captures d'écran de chaque étape.
 
-Usage : python3 tools/emulateur/visite.py <apk> <dossier de sortie>
+Usage : python3 tools/emulateur/visite.py <apk> <dossier de sortie> [modèle .litertlm]
 """
 import os
 import re
@@ -12,6 +12,7 @@ import xml.etree.ElementTree as ET
 
 PKG = "net.thunderbird.android.debug"
 APK, OUT = sys.argv[1], sys.argv[2]
+MODELE = sys.argv[3] if len(sys.argv) > 3 else None
 os.makedirs(OUT, exist_ok=True)
 journal = open(os.path.join(OUT, "journal.txt"), "w", encoding="utf-8")
 numero = 0
@@ -160,10 +161,120 @@ def configurer_compte():
     return False
 
 
+def attendre(*libelles, delai=300, absent=None):
+    """Attend qu'un des libellés apparaisse (ou que « absent » disparaisse). Renvoie True si c'est arrivé."""
+    debut = time.time()
+    while time.time() - debut < delai:
+        xml = ecran()
+        if absent is not None:
+            if chercher(xml, absent, exact=False) is None:
+                return True
+        elif chercher(xml, *libelles, exact=False) is not None:
+            return True
+        time.sleep(5)
+    log(f"[délai dépassé] {libelles or absent} après {delai} s")
+    return False
+
+
+def pastille(libelle):
+    """Fait défiler la rangée de pastilles jusqu'à trouver celle-ci, et la touche."""
+    for sens in range(2):
+        for _ in range(5):
+            n = chercher(ecran(), libelle, exact=False)
+            if n is not None:
+                log(f"[appui] {n.get('text')}")
+                toucher(n)
+                return True
+            if sens == 0:
+                adb("shell", "input", "swipe", "900", "370", "300", "370", "300")
+            else:
+                adb("shell", "input", "swipe", "300", "370", "900", "370", "300")
+            time.sleep(1)
+    log(f"[absent] pastille {libelle}")
+    return False
+
+
+def sous_filtres():
+    log("[test] sous-filtres")
+    if pastille("Banque et factures"):
+        time.sleep(1.5)
+        capture("sous-filtres-banque")
+        n = chercher(ecran(), "Impôts", "Factures", "Paiements", exact=False)
+        if n is not None and "Tout" not in (n.get("text") or ""):
+            toucher(n)
+            capture("sous-filtre-choisi")
+        pastille("Banque et factures")  # désélectionne
+    for libelle in ["Suivis", "Pièces jointes"]:
+        if pastille(libelle):
+            capture(f"puce-{libelle.split()[0].lower()}")
+            pastille(libelle)
+    for _ in range(4):
+        adb("shell", "input", "swipe", "200", "370", "1000", "370", "300")
+    appuyer("Tout", exact=False)
+
+
+def ia():
+    log("[test] IA locale")
+    if not pastille("IA"):
+        return
+    capture("ia-dialogue")
+    if not appuyer("Activer"):
+        log("[ia] pas de bouton Activer (modèle absent ?)")
+        adb("shell", "input", "keyevent", "4")
+        return
+    capture("ia-activee")
+    debut = time.time()
+    time.sleep(150)  # le tri par l'IA se fait en arrière-plan, lot par lot
+    capture("liste-apres-tri-ia")
+    if pastille("IA activée"):
+        capture("ia-etat")
+        adb("shell", "input", "keyevent", "4")
+        time.sleep(1)
+    log(f"[ia] attente du tri : {int(time.time() - debut)} s")
+
+    if not pastille("Assistant"):
+        return
+    time.sleep(2)
+    capture("assistant")
+    if appuyer("Propose-moi des filtres", exact=False):
+        debut = time.time()
+        attendre(absent="réfléchit", delai=600)
+        log(f"[assistant] réponse en {int(time.time() - debut)} s")
+        capture("assistant-filtres")
+        adb("shell", "input", "swipe", "540", "1500", "540", "700", "300")
+        capture("assistant-filtres-bas")
+        if appuyer("Ajouter le filtre", nom="assistant-filtre-ajoute"):
+            appuyer("Annuler", nom="assistant-filtre-annule")
+    champ = next((n for n in noeuds(ecran()) if n.get("class") == "android.widget.EditText"), None)
+    if champ is not None:
+        toucher(champ)
+        adb("shell", "input", "text", "Supprime%sles%spromos%sdeja%slues")
+        adb("shell", "input", "keyevent", "111")
+        time.sleep(1)
+        if appuyer("Envoyer"):
+            debut = time.time()
+            attendre(absent="réfléchit", delai=600)
+            log(f"[assistant] réponse en {int(time.time() - debut)} s")
+            capture("assistant-suppression")
+            appuyer("Supprimer", nom="assistant-supprime")
+    adb("shell", "input", "keyevent", "4")
+    time.sleep(3)
+    capture("liste-apres-assistant")
+    if pastille("À supprimer"):
+        capture("corbeille-attente")
+        appuyer("Tout restaurer", nom="corbeille-restauree")
+
+
 def main():
     adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
     time.sleep(45)  # laisse le système finir de démarrer (sinon « Pixel Launcher ne répond pas »)
     adb("install", "-r", "-g", APK, check=True, timeout=300)
+    if MODELE and os.path.exists(MODELE):
+        dossier = f"/sdcard/Android/data/{PKG}/files"
+        adb("shell", "mkdir", "-p", dossier)
+        debut = time.time()
+        adb("push", MODELE, dossier + "/", timeout=1200)
+        log(f"[modèle] copié en {int(time.time() - debut)} s : {adb('shell', 'ls', '-l', dossier).strip()}")
     adb("shell", "cmd", "locale", "set-app-locales", PKG, "--locales", "fr-FR")
     adb("shell", "pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS")
     adb("logcat", "-c")
@@ -197,6 +308,18 @@ def main():
     time.sleep(1)
     appuyer("Tout", exact=False)
     time.sleep(1)
+    try:
+        sous_filtres()
+    except Exception as e:
+        log(f"[erreur sous-filtres] {e!r}")
+    try:
+        ia()
+    except Exception as e:
+        log(f"[erreur ia] {e!r}")
+    with open(os.path.join(OUT, "ia-journal.txt"), "w", encoding="utf-8") as f:
+        f.write(adb("logcat", "-d", "-t", "4000"))
+    adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+    time.sleep(3)
     adb("shell", "input", "swipe", "540", "1800", "540", "700", "400")
     time.sleep(1)
     capture("liste-defilee")
