@@ -78,7 +78,10 @@ object MailAi {
     /** True when the model is fully downloaded on the phone. The answer is kept: the file is checked once. */
     val isModelReady: Boolean
         get() = modelReady ?: (modelFile()?.let { it.exists() && it.length() == MODEL_SIZE } == true).also {
-            if (it) modelReady = true
+            if (it) {
+                modelReady = true
+                bump() // La liste se remet à jour : pastille Assistant, et le tri par l'IA démarre.
+            }
         }
 
     /** Progress of the download from 0 to 100, or null when no download is running. */
@@ -93,6 +96,7 @@ object MailAi {
             if (status == DownloadManager.STATUS_SUCCESSFUL || status == DownloadManager.STATUS_FAILED) {
                 prefs?.edit()?.remove(KEY_DOWNLOAD_ID)?.apply()
                 if (status == DownloadManager.STATUS_FAILED) setError("Le téléchargement du modèle a échoué.")
+                if (status == DownloadManager.STATUS_SUCCESSFUL && !isModelReady) setError("Le modèle téléchargé est incomplet.")
                 return null
             }
             val done = cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
