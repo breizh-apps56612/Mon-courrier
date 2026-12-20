@@ -62,6 +62,7 @@ class MailRulesStore(context: Context) {
 
     init {
         MailAi.init(context)
+        DeferredTrash.init(context)
     }
 
     var text: String

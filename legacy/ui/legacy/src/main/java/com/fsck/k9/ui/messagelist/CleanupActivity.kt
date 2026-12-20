@@ -138,7 +138,12 @@ class CleanupActivity : BaseActivity() {
     }
 
     private fun confirm(verb: String, list: List<MessageListItem>, what: String, action: () -> Unit) {
-        val warning = if (verb == "Supprimer") "\nLes mails iront dans la corbeille." else "\nIls resteront dans tes archives."
+        val warning = if (verb == "Supprimer") {
+            "\nIls disparaissent tout de suite de la liste, mais tu peux les restaurer pendant " +
+                "${DeferredTrash.KEEP_DAYS} jours (pastille « À supprimer »). Ils ne sont vraiment supprimés qu'après."
+        } else {
+            "\nIls resteront dans tes archives."
+        }
         MaterialAlertDialogBuilder(this)
             .setTitle("$verb ${list.size} mail${if (list.size > 1) "s" else ""} ?")
             .setMessage(what + warning)
@@ -159,14 +164,14 @@ class CleanupActivity : BaseActivity() {
     }
 
     private fun delete(list: List<MessageListItem>) {
-        try {
-            messagingController.deleteMessages(list.map { it.messageReference })
-        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
-            Toast.makeText(this, "Suppression impossible, réessaie.", Toast.LENGTH_LONG).show()
-            return
-        }
+        DeferredTrash.init(this)
+        DeferredTrash.add(list)
         remove(list)
-        Toast.makeText(this, "${list.size} mails mis à la corbeille", Toast.LENGTH_SHORT).show()
+        Toast.makeText(
+            this,
+            "${list.size} mails supprimés dans ${DeferredTrash.KEEP_DAYS} jours, restaurables d'ici là",
+            Toast.LENGTH_LONG,
+        ).show()
     }
 
     private fun remove(list: List<MessageListItem>) {

@@ -28,10 +28,11 @@ object MailAi {
     private const val KEY_LAST_ERROR = "last_error"
     private const val KEY_DOWNLOAD_ID = "download_id"
     private const val RESULT_PREFIX = "r:"
-    private const val BATCH = 15
+    private const val BATCH = 10
     private const val MAX_PER_PASS = 600
     private const val IDLE_CLOSE_MS = 60_000L
-    private const val MAX_TOKENS = 4096
+    private const val MAX_TOKENS = 8192
+    private const val PREVIEW_CHARS = 300
 
     private const val MODEL_FILE = "gemma-4-E2B-it.litertlm"
     private const val MODEL_SIZE = 2_481_831_936L
@@ -42,7 +43,7 @@ object MailAi {
     private var engine: Engine? = null
     private var prefs: SharedPreferences? = null
     private val results = HashMap<String, MailSort>()
-    private val pending = LinkedHashMap<String, Triple<String, String, String>>()
+    private val pending = LinkedHashMap<String, MailForAi>()
 
     // Mails déjà proposés à l'IA pendant cette session, même sans réponse : on ne les redemande pas en boucle.
     private val tried = HashSet<String>()
@@ -153,13 +154,37 @@ object MailAi {
         return synchronized(results) { results[key(sender, name, subject)] }
     }
 
-    /** Asks the AI to sort these mails (sender, name, subject), in the background, newest first. */
-    fun enqueue(mails: List<Triple<String, String, String>>) {
+    /** What the AI reads of a mail: the sender, the subject and the start of the text. */
+    data class MailForAi(val sender: String, val name: String, val subject: String, val preview: String)
+
+    /** True while the assistant screen is open: the sorting waits so the assistant answers quickly. */
+    @Volatile
+    var assistantActive: Boolean = false
+        set(value) {
+            field = value
+            if (!value) synchronized(pending) {
+                if (pending.isNotEmpty() && !running && isActive) {
+                    running = true
+                    executor.execute { work() }
+                }
+            }
+        }
+
+    /** Runs [task] on the thread of the AI, where the model may be used. */
+    fun runOnAiThread(task: () -> Unit) {
+        executor.execute(task)
+    }
+
+    /** The loaded model, for the assistant. Call it only from [runOnAiThread]. */
+    fun engineForAssistant(): Engine? = loadEngine()
+
+    /** Asks the AI to sort these mails in the background, newest first. */
+    fun enqueue(mails: List<MailForAi>) {
         if (!isActive) return
         synchronized(pending) {
             for (mail in mails) {
                 if (pending.size >= MAX_PER_PASS) break
-                val k = key(mail.first, mail.second, mail.third)
+                val k = key(mail.sender, mail.name, mail.subject)
                 val known = synchronized(results) { results.containsKey(k) }
                 if (!known && k !in tried && !pending.containsKey(k)) pending[k] = mail
             }
@@ -173,9 +198,9 @@ object MailAi {
         try {
             while (true) {
                 val batch = synchronized(pending) {
-                    if (pending.isEmpty() || !isActive) {
+                    if (pending.isEmpty() || !isActive || assistantActive) {
                         running = false
-                        scheduleClose()
+                        if (!assistantActive) scheduleClose()
                         return
                     }
                     pending.entries.take(BATCH).map { it.key to it.value }
@@ -231,11 +256,13 @@ object MailAi {
         return MailSort(category, value.substringAfter('|', MailSorter.OTHERS), MailSort.Source.AI)
     }
 
-    private fun scheduleClose() {
+    /** Called when the assistant screen closes: the model is freed after a minute without use. */
+    fun scheduleClose() {
         lastUse = System.currentTimeMillis()
         main.postDelayed({
             executor.execute {
-                val idle = synchronized(pending) { !running } && System.currentTimeMillis() - lastUse >= IDLE_CLOSE_MS
+                val idle = synchronized(pending) { !running } && !assistantActive &&
+                    System.currentTimeMillis() - lastUse >= IDLE_CLOSE_MS
                 if (idle) closeEngine()
             }
         }, IDLE_CLOSE_MS)
@@ -272,7 +299,8 @@ object MailAi {
             "- ${category.name} (${category.label}) : ${subs.joinToString(", ")}"
         }
         return """
-            Tu ranges les mails d'une boîte personnelle française. Pour chaque mail, tu reçois l'expéditeur et l'objet.
+            Tu ranges les mails d'une boîte personnelle française. Pour chaque mail, tu reçois l'expéditeur, l'objet et
+            le début du texte.
             Choisis une catégorie et un sous-filtre parmi cette liste :
             $lines
             PEOPLE est pour les vraies personnes qui écrivent (famille, amis, collègues, artisans), pas les envois
@@ -290,13 +318,15 @@ object MailAi {
     var rulesText: String = ""
 
     /** Returns one sorting per mail (null for a mail the AI skipped), or null when the model could not run. */
-    private fun ask(mails: List<Triple<String, String, String>>): List<MailSort?>? {
+    private fun ask(mails: List<MailForAi>): List<MailSort?>? {
         val model = loadEngine() ?: run {
             setError("Le modèle n'est pas sur le téléphone.")
             return null
         }
-        val list = mails.mapIndexed { index, (sender, name, subject) ->
-            "${index + 1}. De : ${name.take(60)} <${sender.take(80)}> | Objet : ${subject.take(150)}"
+        val list = mails.mapIndexed { index, mail ->
+            val text = mail.preview.replace(Regex("\\s+"), " ").trim().take(PREVIEW_CHARS)
+            "${index + 1}. De : ${mail.name.take(60)} <${mail.sender.take(80)}> | Objet : ${mail.subject.take(150)}" +
+                " | Texte : $text"
         }.joinToString("\n")
         // Une conversation neuve par lot : le modèle ne garde rien d'un lot à l'autre.
         val reply = model.createConversation(

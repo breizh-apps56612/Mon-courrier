@@ -127,8 +127,8 @@ class MessageListAdapter internal constructor(
         }
 
     private fun decorateUnsafe(raw: List<MessageListViewItem>): List<MessageListViewItem> {
-        val allMessages = raw.filterIsInstance<MessageListViewItem.Message>()
-        if (allMessages.isEmpty()) return raw
+        val allMessages = raw.filterIsInstance<MessageListViewItem.Message>().filter { !DeferredTrash.isHidden(it.item) }
+        if (allMessages.isEmpty()) return raw.filter { it !is MessageListViewItem.Message }
 
         InboxSnapshot.items = allMessages.map { it.item }
         val rules = rulesStore.rules()
@@ -137,7 +137,12 @@ class MessageListAdapter internal constructor(
             // Les mails pas encore vus par l'IA partent en arrière-plan, les plus récents d'abord.
             MailAi.enqueue(
                 allMessages.filter { sorts[it.item.uniqueId]?.source == MailSort.Source.KEYWORDS }.map {
-                    Triple(it.item.displayAddress?.address.orEmpty(), it.item.displayName.toString(), it.item.subject.orEmpty())
+                    MailAi.MailForAi(
+                        sender = it.item.displayAddress?.address.orEmpty(),
+                        name = it.item.displayName.toString(),
+                        subject = it.item.subject.orEmpty(),
+                        preview = it.item.previewText,
+                    )
                 },
             )
         }
@@ -180,7 +185,7 @@ class MessageListAdapter internal constructor(
                 result.add(bar)
                 barAdded = true
             }
-            val sort = sorts.getValue(item.item.uniqueId)
+            val sort = sorts[item.item.uniqueId] ?: continue // Mail dans la corbeille d'attente.
             if (!MailSorter.matches(filter, item.item, sort)) continue
 
             val day = dayNumber(item.item.messageDate)

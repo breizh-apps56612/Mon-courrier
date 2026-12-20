@@ -1,11 +1,18 @@
 package com.fsck.k9.ui.messagelist.item
 
 import android.content.Context
+import android.content.Intent
+import android.os.Handler
+import android.os.Looper
+import android.widget.ProgressBar
+import android.widget.TextView
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
+import com.fsck.k9.ui.messagelist.AssistantActivity
+import com.fsck.k9.ui.messagelist.DeferredTrash
 import com.fsck.k9.ui.messagelist.MailAi
 import com.fsck.k9.ui.messagelist.MailCategory
 import com.fsck.k9.ui.messagelist.MailFilter
@@ -69,6 +76,17 @@ class CategoryBarViewHolder private constructor(
             else -> "✨ IA"
         }
         row.addView(chip(context, aiLabel, MailAi.isActive, checkable = false) { showAi(context) })
+        if (MailAi.isModelReady) {
+            row.addView(
+                chip(context, "💬 Assistant", false, checkable = false) {
+                    context.startActivity(Intent(context, AssistantActivity::class.java))
+                },
+            )
+        }
+        val waiting = DeferredTrash.count
+        if (waiting > 0) {
+            row.addView(chip(context, "🗑 À supprimer $waiting", false, checkable = false) { showTrash(context) })
+        }
         bindSubs(bar)
     }
 
@@ -144,7 +162,7 @@ class CategoryBarViewHolder private constructor(
                     "Elle lit l'expéditeur et l'objet, pas le texte des mails. Tes règles passent toujours avant elle.\n\n",
             )
             when {
-                progress != null -> append("Téléchargement du modèle : $progress % (Wi-Fi seulement).")
+                progress != null -> append("Téléchargement du modèle en cours (Wi-Fi seulement).")
                 !ready -> append(
                     "Il faut d'abord télécharger le modèle : environ 2,5 Go, une seule fois, en Wi-Fi. " +
                         "Le tri se fait ensuite en arrière-plan, quelques mails toutes les 30 secondes environ.",
@@ -162,12 +180,14 @@ class CategoryBarViewHolder private constructor(
         val dialog = MaterialAlertDialogBuilder(context)
             .setTitle("Tri par l'IA")
             .setMessage(status)
+        if (progress != null) dialog.setView(downloadView(context))
         when {
             progress != null -> dialog.setPositiveButton("OK", null)
             !ready -> dialog
                 .setPositiveButton("Télécharger") { _, _ ->
                     MailAi.enabled = true
                     MailAi.startDownload()
+                    showAi(context)
                 }
                 .setNegativeButton("Annuler", null)
             MailAi.isActive -> dialog
@@ -192,6 +212,70 @@ class CategoryBarViewHolder private constructor(
                 }
         }
         dialog.show()
+    }
+
+    /** A progress bar that follows the download of the model, refreshed every second while it is shown. */
+    private fun downloadView(context: Context): View {
+        val label = TextView(context)
+        val bar = ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+        val box = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(64, 16, 64, 0)
+            addView(bar)
+            addView(label)
+        }
+        val handler = Handler(Looper.getMainLooper())
+        val tick = object : Runnable {
+            private var shown = false
+            private var ticks = 0
+
+            override fun run() {
+                if (box.isAttachedToWindow) shown = true
+                if ((shown && !box.isAttachedToWindow) || ticks++ > 3_600) return
+                val percent = MailAi.downloadProgress()
+                when {
+                    percent != null -> {
+                        bar.progress = percent
+                        label.text = "$percent % sur environ 2,5 Go"
+                    }
+                    MailAi.isModelReady -> {
+                        bar.progress = 100
+                        label.text = "Téléchargé. L'IA commence à trier."
+                        onRulesChanged()
+                        return
+                    }
+                    else -> {
+                        label.text = MailAi.lastError.ifBlank { "En attente du Wi-Fi…" }
+                    }
+                }
+                handler.postDelayed(this, 1_000)
+            }
+        }
+        handler.post(tick)
+        return box
+    }
+
+    private fun showTrash(context: Context) {
+        val entries = DeferredTrash.entries()
+        if (entries.isEmpty()) return
+        val labels = entries.map { e ->
+            "${e.who.ifBlank { "?" }} : ${e.subject.ifBlank { "(sans objet)" }}\nsupprimé dans ${e.daysLeft} j"
+        }.toTypedArray()
+        val checked = BooleanArray(entries.size)
+        MaterialAlertDialogBuilder(context)
+            .setTitle("À supprimer dans ${DeferredTrash.KEEP_DAYS} jours")
+            .setMultiChoiceItems(labels, checked) { _, which, isChecked -> checked[which] = isChecked }
+            .setPositiveButton("Restaurer la sélection") { _, _ ->
+                DeferredTrash.restore(entries.filterIndexed { index, _ -> checked[index] }.map { it.reference })
+            }
+            .setNeutralButton("Tout restaurer") { _, _ ->
+                DeferredTrash.restore(entries.map { it.reference })
+            }
+            .setNegativeButton("Fermer", null)
+            .show()
     }
 
     private fun chip(

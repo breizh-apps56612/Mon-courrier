@@ -646,6 +646,9 @@ open class MessageHomeActivity :
 
     public override fun onResume() {
         super.onResume()
+        // Mon Courrier : les mails de la corbeille d'attente sont vraiment supprimés après 7 jours.
+        com.fsck.k9.ui.messagelist.DeferredTrash.init(this)
+        com.fsck.k9.ui.messagelist.DeferredTrash.purge(messagingController)
 
         if (messageListActivityConfig == null) {
             messageListActivityConfig = MessageListActivityConfig.create(generalSettingsManager)
