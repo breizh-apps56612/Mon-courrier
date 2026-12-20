@@ -215,24 +215,38 @@ def sous_filtres():
 
 def ia():
     log("[test] IA locale")
-    if not pastille("IA"):
+    if not pastille("✨ IA"):
         return
     capture("ia-dialogue")
-    if not appuyer("Activer"):
-        log("[ia] pas de bouton Activer (modèle absent ?)")
+    if appuyer("Télécharger"):
+        time.sleep(15)
+        capture("ia-telechargement")
+        dossier = f"/sdcard/Android/data/{PKG}/files"
+        debut = time.time()
+        while time.time() - debut < 1500:
+            taille = adb("shell", "ls", "-l", dossier)
+            if "2481831936" in taille:
+                break
+            time.sleep(15)
+        log(f"[ia] téléchargement : {int(time.time() - debut)} s | {adb('shell', 'ls', '-l', dossier).strip()}")
+        capture("ia-telechargement-fin")
         adb("shell", "input", "keyevent", "4")
-        return
+        time.sleep(2)
+        adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+        time.sleep(5)
+    else:
+        adb("shell", "input", "keyevent", "4")
     capture("ia-activee")
     debut = time.time()
     time.sleep(150)  # le tri par l'IA se fait en arrière-plan, lot par lot
     capture("liste-apres-tri-ia")
-    if pastille("IA activée"):
+    if pastille("✨ IA"):
         capture("ia-etat")
         adb("shell", "input", "keyevent", "4")
         time.sleep(1)
     log(f"[ia] attente du tri : {int(time.time() - debut)} s")
 
-    if not pastille("Assistant"):
+    if not pastille("💬 Assistant"):
         return
     time.sleep(2)
     capture("assistant")
@@ -269,12 +283,6 @@ def main():
     adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
     time.sleep(45)  # laisse le système finir de démarrer (sinon « Pixel Launcher ne répond pas »)
     adb("install", "-r", "-g", APK, check=True, timeout=300)
-    if MODELE and os.path.exists(MODELE):
-        dossier = f"/sdcard/Android/data/{PKG}/files"
-        adb("shell", "mkdir", "-p", dossier)
-        debut = time.time()
-        adb("push", MODELE, dossier + "/", timeout=1200)
-        log(f"[modèle] copié en {int(time.time() - debut)} s : {adb('shell', 'ls', '-l', dossier).strip()}")
     adb("shell", "cmd", "locale", "set-app-locales", PKG, "--locales", "fr-FR")
     adb("shell", "pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS")
     adb("logcat", "-c")
