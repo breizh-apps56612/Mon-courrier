@@ -45,7 +45,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/modele"
           URL=https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it.litertlm
-          curl -sSIL "$URL" | grep -iE "^(HTTP|location|content-length|x-error)" || true
+          curl -sSIL "$URL" | grep -iE "^(HTTP|location|content-length|x-error)" | while IFS= read -r l; do echo "::warning::$l"; done || true
           curl -L --fail --retry 3 -o "$RUNNER_TEMP/modele/gemma-4-E2B-it.litertlm" \
             https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it.litertlm
           ls -l "$RUNNER_TEMP/modele"
