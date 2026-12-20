@@ -302,7 +302,7 @@ object MailAi {
         val reply = model.createConversation(
             ConversationConfig(
                 systemInstruction = Contents.of(prompt()),
-                samplerConfig = SamplerConfig(topK = 1),
+                samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0),
             ),
         ).use { conversation -> conversation.sendMessage(list).toString() }
         return parse(reply, mails.size)
