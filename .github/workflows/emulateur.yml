@@ -52,7 +52,7 @@ jobs:
 
       - name: Faire de la place sur le disque
         run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost || true
           df -h /
 
       - name: Activer KVM
