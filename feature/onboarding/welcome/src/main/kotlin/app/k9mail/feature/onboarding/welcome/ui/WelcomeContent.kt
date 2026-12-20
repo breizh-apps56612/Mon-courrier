@@ -1,7 +1,6 @@
 package app.k9mail.feature.onboarding.welcome.ui
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,12 +8,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -33,11 +29,8 @@ import net.thunderbird.components.ui.bolt.template.ResponsiveContent
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
 import org.jetbrains.compose.resources.painterResource
 
-private const val CIRCLE_COLOR = 0xFFEEEEEE
 private const val CIRCLE_SIZE_DP = 200
 private const val CIRCLE_SIZE_SMALL_DP = 125
-private const val LOGO_SIZE_DP = 125
-private const val LOGO_SIZE_SMALL_DP = 80
 
 @Composable
 internal fun WelcomeContent(
@@ -101,26 +94,19 @@ private fun WelcomeLogo(
     } else {
         CIRCLE_SIZE_DP
     }
-    val logoSize = if (isSmallScreen) {
-        LOGO_SIZE_SMALL_DP
-    } else {
-        LOGO_SIZE_DP
-    }
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
             modifier = Modifier
-                .clip(CircleShape)
-                .background(Color(CIRCLE_COLOR))
                 .size(circleSize.dp),
         ) {
             Image(
                 painter = painterResource(BoltTheme.images.logo),
                 contentDescription = null,
                 modifier = Modifier
-                    .size(logoSize.dp)
+                    .size((circleSize * 3 / 4).dp)
                     .align(Alignment.Center),
             )
         }

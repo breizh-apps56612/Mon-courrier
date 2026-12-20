@@ -14,6 +14,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import net.thunderbird.components.ui.bolt.atom.icon.Icon
@@ -201,6 +203,7 @@ private fun RailButton(icon: ImageVector, label: String, selected: Boolean, onCl
     Box(
         modifier = Modifier
             .size(44.dp)
+            .fillMaxHeight()
             .clip(RoundedCornerShape(14.dp))
             .background(if (selected) BoltTheme.colors.primary else Color.Transparent)
             .clickable(onClick = onClick),
@@ -252,6 +255,15 @@ private val categoryTints = mapOf(
     "PEOPLE" to (Color(0xFFB5D4F4) to Color(0xFF042C53)),
 )
 
+// Mode sombre : fond foncé et texte clair de la même teinte, pour ne pas éblouir.
+private val categoryTintsDark = mapOf(
+    "PARCELS" to (Color(0xFF0E4A3F) to Color(0xFF9FE1CB)),
+    "BANK" to (Color(0xFF553807) to Color(0xFFFAC775)),
+    "SOCIAL" to (Color(0xFF34306B) to Color(0xFFCECBF6)),
+    "PROMO" to (Color(0xFF5A2A1A) to Color(0xFFF5C4B3)),
+    "PEOPLE" to (Color(0xFF0F3A62) to Color(0xFFB5D4F4)),
+)
+
 @Composable
 private fun CategoryTile(
     label: String,
@@ -264,6 +276,7 @@ private fun CategoryTile(
 ) {
     Column(
         modifier = modifier
+            .fillMaxHeight()
             .clip(RoundedCornerShape(14.dp))
             .background(if (selected) BoltTheme.colors.primary else background)
             .clickable(onClick = onClick)
@@ -272,7 +285,7 @@ private fun CategoryTile(
         TextLabelLarge(
             text = label,
             color = if (selected) BoltTheme.colors.onPrimary else foreground,
-            maxLines = 1,
+            maxLines = 2,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         )
         TextTitleMedium(
@@ -290,10 +303,13 @@ private fun CategoryTiles(inbox: DisplayFolder?, onEvent: (Event) -> Unit) {
         MailCategoryHub.select(key)
         inbox?.let { onEvent(Event.OnFolderClick(it)) }
     }
+    val dark = BoltTheme.colors.surface.luminance() < 0.5f
+    val tints = if (dark) categoryTintsDark else categoryTints
+    val unreadTint = if (dark) Color(0xFF2A3633) to Color(0xFFE1E8E5) else Color(0xFFE1E8E5) to Color(0xFF13201C)
     val tiles = buildList {
-        add(Triple(null as String?, "Tout" to MailCategoryHub.unread, Color(0xFFE1E8E5) to Color(0xFF13201C)))
+        add(Triple(null as String?, "Tout" to MailCategoryHub.unread, unreadTint))
         MailCategoryHub.entries.filter { (counts[it.key] ?: 0) > 0 }.forEach {
-            val tint = categoryTints.getValue(it.key)
+            val tint = tints.getValue(it.key)
             add(Triple(it.key as String?, it.label to (counts[it.key] ?: 0), tint))
         }
     }
@@ -304,7 +320,10 @@ private fun CategoryTiles(inbox: DisplayFolder?, onEvent: (Event) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         tiles.chunked(2).forEach { rowTiles ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.height(IntrinsicSize.Min),
+            ) {
                 rowTiles.forEach { (key, labelCount, tint) ->
                     CategoryTile(
                         label = if (key == null) "Non lus" else labelCount.first,
@@ -344,7 +363,8 @@ private fun FolderContent(
                 modifier = Modifier
                     .padding(horizontal = 12.dp)
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
+                    .fillMaxHeight()
+            .clip(RoundedCornerShape(14.dp))
                     .background(BoltTheme.colors.primary)
                     .clickable { MailCategoryHub.openCleanup?.invoke() }
                     .padding(horizontal = 14.dp, vertical = 12.dp),

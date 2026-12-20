@@ -177,9 +177,18 @@ class MessageListAdapter internal constructor(
     private fun dayLabel(day: Long, today: Long, time: Long): String = when (today - day) {
         0L -> "Aujourd'hui"
         1L -> "Hier"
-        else -> java.text.SimpleDateFormat("EEEE d MMMM", java.util.Locale.getDefault()).format(time)
-            .replaceFirstChar { it.uppercase() }
+        else -> {
+            // L'année n'apparaît que pour les mails d'une autre année.
+            val calendar = java.util.Calendar.getInstance()
+            val thisYear = calendar.get(java.util.Calendar.YEAR)
+            calendar.timeInMillis = time
+            val pattern = if (calendar.get(java.util.Calendar.YEAR) == thisYear) "EEEE d MMMM" else "EEEE d MMMM yyyy"
+            java.text.SimpleDateFormat(pattern, java.util.Locale.getDefault()).format(time)
+                .replaceFirstChar { it.uppercase() }
+        }
     }
+
+    private val timeFormat = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT)
 
     private val messages get() = viewItems.filterMessageListItem()
     private var messagesMap = emptyMap<Long, MessageListItem>()
@@ -432,7 +441,8 @@ class MessageListAdapter internal constructor(
     }
 
     private fun MessageListItem.withFormattedDate(): MessageListItem {
-        return copy(displayMessageDateTime = formatDate(messageDate))
+        // Le jour est déjà dans le titre au-dessus des mails : on affiche seulement l'heure.
+        return copy(displayMessageDateTime = timeFormat.format(java.util.Date(messageDate)))
     }
 
     fun isSelected(item: MessageListItem): Boolean {
