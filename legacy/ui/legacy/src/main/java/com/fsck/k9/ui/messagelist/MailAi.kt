@@ -72,8 +72,14 @@ object MailAi {
 
     private fun modelFile(): File? = appContext?.getExternalFilesDir(null)?.let { File(it, MODEL_FILE) }
 
-    /** True when the model is fully downloaded on the phone. */
-    val isModelReady: Boolean get() = modelFile()?.let { it.exists() && it.length() == MODEL_SIZE } == true
+    @Volatile
+    private var modelReady: Boolean? = null
+
+    /** True when the model is fully downloaded on the phone. The answer is kept: the file is checked once. */
+    val isModelReady: Boolean
+        get() = modelReady ?: (modelFile()?.let { it.exists() && it.length() == MODEL_SIZE } == true).also {
+            if (it) modelReady = true
+        }
 
     /** Progress of the download from 0 to 100, or null when no download is running. */
     fun downloadProgress(): Int? {
@@ -117,6 +123,7 @@ object MailAi {
         enabled = false
         executor.execute { closeEngine() }
         modelFile()?.delete()
+        modelReady = false
     }
 
     var enabled: Boolean
