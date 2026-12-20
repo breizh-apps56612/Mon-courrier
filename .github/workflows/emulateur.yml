@@ -41,8 +41,11 @@ jobs:
 
       - name: Télécharger le modèle d'IA si absent du cache
         if: steps.modele.outputs.cache-hit != 'true'
+        continue-on-error: true
         run: |
           mkdir -p "$RUNNER_TEMP/modele"
+          URL=https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it.litertlm
+          curl -sSIL "$URL" | grep -iE "^(HTTP|location|content-length|x-error)" || true
           curl -L --fail --retry 3 -o "$RUNNER_TEMP/modele/gemma-4-E2B-it.litertlm" \
             https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it.litertlm
           ls -l "$RUNNER_TEMP/modele"
