@@ -104,6 +104,7 @@ class CleanupActivity : BaseActivity() {
         setLayout(R.layout.activity_cleanup)
         title = "Ménage de ma boîte"
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        supportActionBar?.setHomeActionContentDescription(com.fsck.k9.ui.R.string.mon_courrier_navigation_back)
 
         MailCategoryHub.addRulesListener(rulesListener)
         findViewById<ComposeView>(R.id.cleanup_compose).setContent {

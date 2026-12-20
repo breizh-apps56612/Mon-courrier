@@ -203,7 +203,6 @@ private fun RailButton(icon: ImageVector, label: String, selected: Boolean, onCl
     Box(
         modifier = Modifier
             .size(44.dp)
-            .fillMaxHeight()
             .clip(RoundedCornerShape(14.dp))
             .background(if (selected) BoltTheme.colors.primary else Color.Transparent)
             .clickable(onClick = onClick),
@@ -363,8 +362,7 @@ private fun FolderContent(
                 modifier = Modifier
                     .padding(horizontal = 12.dp)
                     .fillMaxWidth()
-                    .fillMaxHeight()
-            .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(14.dp))
                     .background(BoltTheme.colors.primary)
                     .clickable { MailCategoryHub.openCleanup?.invoke() }
                     .padding(horizontal = 14.dp, vertical = 12.dp),
