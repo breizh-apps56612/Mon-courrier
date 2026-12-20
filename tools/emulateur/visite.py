@@ -43,10 +43,18 @@ def capture(nom):
 
 
 def ecran():
-    for _ in range(3):
+    for _ in range(5):
         adb("shell", "uiautomator", "dump", "/sdcard/ui.xml", timeout=40)
         xml = adb("shell", "cat", "/sdcard/ui.xml")
         if xml.strip().startswith("<?xml"):
+            if "responding" in xml or "ne répond pas" in xml:  # fenêtre « appli qui ne répond pas » du système
+                n = chercher_brut(xml, "Wait", "Attendre")
+                if n is not None:
+                    log("[système] fenêtre « ne répond pas » fermée")
+                    x, y = centre(n)
+                    adb("shell", "input", "tap", str(x), str(y))
+                    time.sleep(2)
+                    continue
             return xml
         time.sleep(1)
     return "<hierarchy/>"
@@ -72,6 +80,13 @@ def toucher(n):
     x, y = centre(n)
     adb("shell", "input", "tap", str(x), str(y))
     time.sleep(1.5)
+
+
+def chercher_brut(xml, *libelles):
+    for n in noeuds(xml):
+        if (n.get("text") or "").strip() in libelles:
+            return n
+    return None
 
 
 def chercher(xml, *libelles, exact=True):
