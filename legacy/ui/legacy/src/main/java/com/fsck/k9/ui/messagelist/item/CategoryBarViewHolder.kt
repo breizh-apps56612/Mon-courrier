@@ -1,11 +1,19 @@
 package com.fsck.k9.ui.messagelist.item
 
 import android.content.Context
+import android.content.Intent
+import android.os.Handler
+import android.os.Looper
+import android.widget.ProgressBar
+import android.widget.TextView
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
+import com.fsck.k9.ui.messagelist.AssistantActivity
+import com.fsck.k9.ui.messagelist.DeferredTrash
+import com.fsck.k9.ui.messagelist.MailAi
 import com.fsck.k9.ui.messagelist.MailCategory
 import com.fsck.k9.ui.messagelist.MailFilter
 import com.fsck.k9.ui.messagelist.MailRulesStore
@@ -14,13 +22,18 @@ import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipDrawable
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
-/** The row of chips at the top of the list: all, unread, one chip for each category, and the rules. */
+/**
+ * The chips at the top of the list. First row: all, unread, starred, attachments, one chip for each category, and
+ * the rules. Second row, when a category is picked: its sub-filters (for example Impôts, Factures, Paiements).
+ */
 class CategoryBarViewHolder private constructor(
-    private val scroll: HorizontalScrollView,
+    root: LinearLayout,
     private val row: LinearLayout,
+    private val subScroll: HorizontalScrollView,
+    private val subRow: LinearLayout,
     private val onFilterSelected: (MailFilter) -> Unit,
     private val onRulesChanged: () -> Unit,
-) : MessageListViewHolder(scroll) {
+) : MessageListViewHolder(root) {
 
     fun bind(bar: MessageListViewItem.CategoryBar) {
         row.removeAllViews()
@@ -28,40 +41,106 @@ class CategoryBarViewHolder private constructor(
         row.addView(chip(context, "Tout", bar.selected.isAll) { onFilterSelected(MailFilter()) })
         row.addView(
             chip(context, "Non lus ${bar.unreadCount}", bar.selected.unreadOnly) {
-                onFilterSelected(MailFilter(unreadOnly = !bar.selected.unreadOnly, category = bar.selected.category))
+                onFilterSelected(bar.selected.copy(unreadOnly = !bar.selected.unreadOnly))
             },
         )
+        if (bar.starredCount > 0 || bar.selected.starredOnly) {
+            row.addView(
+                chip(context, "★ Suivis ${bar.starredCount}", bar.selected.starredOnly) {
+                    onFilterSelected(bar.selected.copy(starredOnly = !bar.selected.starredOnly))
+                },
+            )
+        }
+        if (bar.attachmentCount > 0 || bar.selected.attachmentsOnly) {
+            row.addView(
+                chip(context, "Pièces jointes ${bar.attachmentCount}", bar.selected.attachmentsOnly) {
+                    onFilterSelected(bar.selected.copy(attachmentsOnly = !bar.selected.attachmentsOnly))
+                },
+            )
+        }
         MailCategory.entries.forEach { category ->
             val count = bar.counts[category] ?: 0
             val selected = bar.selected.category == category
             if (count > 0 || selected) {
                 row.addView(
                     chip(context, "${category.label} $count", selected) {
-                        onFilterSelected(
-                            MailFilter(
-                                unreadOnly = bar.selected.unreadOnly,
-                                category = if (selected) null else category,
-                            ),
-                        )
+                        onFilterSelected(bar.selected.copy(category = if (selected) null else category, sub = null))
                     },
                 )
             }
         }
         row.addView(chip(context, "Règles", false, checkable = false) { showRules(context) })
+        val aiLabel = when {
+            MailAi.isActive -> "✨ IA activée"
+            MailAi.downloadProgress() != null -> "✨ IA ${MailAi.downloadProgress()} %"
+            else -> "✨ IA"
+        }
+        row.addView(chip(context, aiLabel, MailAi.isActive, checkable = false) { showAi(context) })
+        if (MailAi.isModelReady) {
+            row.addView(
+                chip(context, "💬 Assistant", false, checkable = false) {
+                    context.startActivity(Intent(context, AssistantActivity::class.java))
+                },
+            )
+        }
+        val waiting = DeferredTrash.count
+        if (waiting > 0) {
+            row.addView(chip(context, "🗑 À supprimer $waiting", false, checkable = false) { showTrash(context) })
+        }
+        bindSubs(bar)
+    }
+
+    private fun bindSubs(bar: MessageListViewItem.CategoryBar) {
+        subRow.removeAllViews()
+        val category = bar.selected.category
+        val subs = bar.subCounts.toMutableList()
+        val current = bar.selected.sub
+        if (current != null && subs.none { it.first == current }) subs.add(current to 0)
+        // Un seul sous-filtre n'apporte rien : la deuxième ligne n'apparaît qu'à partir de deux.
+        if (category == null || subs.size < 2) {
+            subScroll.visibility = View.GONE
+            return
+        }
+        subScroll.visibility = View.VISIBLE
+        val context = subRow.context
+        val total = subs.sumOf { it.second }
+        subRow.addView(
+            chip(context, "Tout « ${category.label} » $total", current == null) {
+                onFilterSelected(bar.selected.copy(sub = null))
+            },
+        )
+        subs.forEach { (sub, count) ->
+            val selected = current == sub
+            subRow.addView(
+                chip(context, "$sub $count", selected) {
+                    onFilterSelected(bar.selected.copy(sub = if (selected) null else sub))
+                },
+            )
+        }
     }
 
     private fun showRules(context: Context) {
         val store = MailRulesStore(context)
         val input = EditText(context).apply {
             setText(store.text)
-            hint = "banque postale = Banque et factures\nlinkedin = Réseaux sociaux"
-            minLines = 5
+            hint = "banque postale = Banque et factures\n" +
+                "de:edf & objet:echeance = Banque et factures / Électricité\n" +
+                "colissimo | chronopost = Colis\n" +
+                "de:amazon & sauf objet:livre = Promos / Amazon"
+            minLines = 6
             setPadding(48, 24, 48, 24)
         }
         MaterialAlertDialogBuilder(context)
             .setTitle("Mes règles de tri")
             .setMessage(
-                "Une règle par ligne : mot = catégorie. Le mot est cherché dans l'expéditeur et l'objet.\n" +
+                "Une règle par ligne : condition = catégorie, ou condition = catégorie / sous-filtre " +
+                    "(le sous-filtre est créé s'il n'existe pas).\n" +
+                    "• mot : cherché dans l'expéditeur et l'objet\n" +
+                    "• de:mot, objet:mot, texte:mot : cherché seulement là\n" +
+                    "• mot1 | mot2 : l'un ou l'autre\n" +
+                    "• sauf mot (ou !mot) : sans ce mot\n" +
+                    "• & : toutes les conditions à la fois\n" +
+                    "La première règle qui correspond gagne. Une ligne qui commence par # est une note.\n" +
                     "Catégories : " + MailCategory.entries.joinToString(", ") { it.label },
             )
             .setView(input)
@@ -70,6 +149,132 @@ class CategoryBarViewHolder private constructor(
                 onRulesChanged()
             }
             .setNegativeButton("Annuler", null)
+            .show()
+    }
+
+    private fun showAi(context: Context) {
+        val progress = MailAi.downloadProgress()
+        val ready = MailAi.isModelReady
+        val status = buildString {
+            append(
+                "Une IA (Gemma, de Google) range tes mails dans les catégories et les sous-filtres. " +
+                    "Elle tourne entièrement sur ton téléphone : rien n'est envoyé sur Internet. " +
+                    "Elle lit l'expéditeur et l'objet, pas le texte des mails. Tes règles passent toujours avant elle.\n\n",
+            )
+            when {
+                progress != null -> append("Téléchargement du modèle en cours (Wi-Fi seulement).")
+                !ready -> append(
+                    "Il faut d'abord télécharger le modèle : environ 2,5 Go, une seule fois, en Wi-Fi. " +
+                        "Le tri se fait ensuite en arrière-plan, quelques mails toutes les 30 secondes environ.",
+                )
+                else -> {
+                    append(if (MailAi.isActive) "État : activée. " else "État : désactivée. ")
+                    append("${MailAi.sortedCount} mails triés par l'IA")
+                    val waiting = MailAi.waitingCount
+                    if (waiting > 0) append(", $waiting en attente")
+                    append(".")
+                }
+            }
+            MailAi.lastError.takeIf { it.isNotBlank() }?.let { append("\n⚠ $it") }
+        }
+        val dialog = MaterialAlertDialogBuilder(context)
+            .setTitle("Tri par l'IA")
+            .setMessage(status)
+        if (progress != null) dialog.setView(downloadView(context))
+        when {
+            progress != null -> dialog.setPositiveButton("OK", null)
+            !ready -> dialog
+                .setPositiveButton("Télécharger") { _, _ ->
+                    MailAi.enabled = true
+                    MailAi.startDownload()
+                    showAi(context)
+                }
+                .setNegativeButton("Annuler", null)
+            MailAi.isActive -> dialog
+                .setPositiveButton("OK", null)
+                .setNegativeButton("Désactiver") { _, _ ->
+                    MailAi.enabled = false
+                    onRulesChanged()
+                }
+                .setNeutralButton("Tout retrier") { _, _ ->
+                    MailAi.clear()
+                    onRulesChanged()
+                }
+            else -> dialog
+                .setPositiveButton("Activer") { _, _ ->
+                    MailAi.enabled = true
+                    onRulesChanged()
+                }
+                .setNegativeButton("Annuler", null)
+                .setNeutralButton("Supprimer le modèle") { _, _ ->
+                    MailAi.deleteModel()
+                    onRulesChanged()
+                }
+        }
+        dialog.show()
+    }
+
+    /** A progress bar that follows the download of the model, refreshed every second while it is shown. */
+    private fun downloadView(context: Context): View {
+        val label = TextView(context)
+        val bar = ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+        val box = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(64, 16, 64, 0)
+            addView(bar)
+            addView(label)
+        }
+        val handler = Handler(Looper.getMainLooper())
+        val tick = object : Runnable {
+            private var shown = false
+            private var ticks = 0
+
+            override fun run() {
+                if (box.isAttachedToWindow) shown = true
+                if ((shown && !box.isAttachedToWindow) || ticks++ > 3_600) return
+                val percent = MailAi.downloadProgress()
+                when {
+                    percent != null -> {
+                        bar.progress = percent
+                        label.text = "$percent % sur environ 2,5 Go"
+                    }
+                    MailAi.isModelReady -> {
+                        bar.progress = 100
+                        label.text = "Téléchargé. L'IA commence à trier."
+                        onRulesChanged()
+                        return
+                    }
+                    else -> {
+                        label.text = MailAi.lastError.ifBlank { "En attente du Wi-Fi…" }
+                    }
+                }
+                handler.postDelayed(this, 1_000)
+            }
+        }
+        handler.post(tick)
+        return box
+    }
+
+    private fun showTrash(context: Context) {
+        val entries = DeferredTrash.entries()
+        if (entries.isEmpty()) return
+        val labels = entries.map { e ->
+            "${e.who.ifBlank { "?" }} : ${e.subject.ifBlank { "(sans objet)" }}\nsupprimé dans ${e.daysLeft} j"
+        }.toTypedArray()
+        val checked = BooleanArray(entries.size)
+        MaterialAlertDialogBuilder(context)
+            .setTitle("À supprimer dans ${DeferredTrash.KEEP_DAYS} jours")
+            .setMultiChoiceItems(labels, checked) { _, which, isChecked -> checked[which] = isChecked }
+            .setPositiveButton("Restaurer la sélection") { _, _ ->
+                DeferredTrash.restore(entries.filterIndexed { index, _ -> checked[index] }.map { it.reference })
+            }
+            .setNeutralButton("Tout restaurer") { _, _ ->
+                DeferredTrash.restore(entries.map { it.reference })
+            }
+            .setNegativeButton("Fermer", null)
             .show()
     }
 
@@ -104,19 +309,34 @@ class CategoryBarViewHolder private constructor(
             onFilterSelected: (MailFilter) -> Unit,
             onRulesChanged: () -> Unit,
         ): CategoryBarViewHolder {
-            val row = LinearLayout(context).apply {
-                orientation = LinearLayout.HORIZONTAL
-                setPadding(24, 12, 24, 12)
+            fun scrollingRow(top: Int, bottom: Int): Pair<HorizontalScrollView, LinearLayout> {
+                val row = LinearLayout(context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    setPadding(24, top, 24, bottom)
+                }
+                val scroll = HorizontalScrollView(context).apply {
+                    isHorizontalScrollBarEnabled = false
+                    layoutParams = LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                    )
+                    addView(row)
+                }
+                return scroll to row
             }
-            val scroll = HorizontalScrollView(context).apply {
-                isHorizontalScrollBarEnabled = false
+            val (scroll, row) = scrollingRow(12, 12)
+            val (subScroll, subRow) = scrollingRow(0, 12)
+            subScroll.visibility = View.GONE
+            val root = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
                 layoutParams = ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                 )
-                addView(row)
+                addView(scroll)
+                addView(subScroll)
             }
-            return CategoryBarViewHolder(scroll, row, onFilterSelected, onRulesChanged)
+            return CategoryBarViewHolder(root, row, subScroll, subRow, onFilterSelected, onRulesChanged)
         }
     }
 }

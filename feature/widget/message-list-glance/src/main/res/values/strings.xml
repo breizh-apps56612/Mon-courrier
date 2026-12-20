@@ -1,8 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="message_list_glance_widget_compose_action">Compose</string>
-    <string name="message_list_glance_widget_inbox_title">Unified Inbox</string>
-    <string name="message_list_glance_widget_label">Message List</string>
+    <string name="message_list_glance_widget_inbox_title">Mon Courrier</string>
+    <string name="message_list_glance_widget_label">Mon Courrier</string>
+    <string name="message_list_glance_widget_description">Your unread count and latest mails, sorted by category</string>
+    <string name="message_list_glance_widget_brand" translatable="false">Mon Courrier</string>
+    <string name="message_list_glance_widget_unread_one">unread</string>
+    <string name="message_list_glance_widget_unread_many">unread</string>
+    <string name="message_list_glance_widget_loading">Loading…</string>
+    <string name="message_list_glance_widget_yesterday">Yesterday</string>
     <string name="message_list_glance_widget_unread_count">%1$d unread</string>
     <string name="message_list_glance_widget_all_read">All caught up</string>
     <string name="message_list_glance_widget_empty">No messages</string>

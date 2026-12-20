@@ -95,7 +95,7 @@ class MessageListAdapter internal constructor(
 
     private val menuListener: (String?) -> Unit = { key ->
         val category = key?.let { name -> MailCategory.entries.firstOrNull { it.name == name } }
-        filter = filter.copy(category = category)
+        if (filter.category != category) filter = filter.copy(category = category, sub = null)
         viewItems = rawItems
     }
 
@@ -127,20 +127,49 @@ class MessageListAdapter internal constructor(
         }
 
     private fun decorateUnsafe(raw: List<MessageListViewItem>): List<MessageListViewItem> {
-        val allMessages = raw.filterIsInstance<MessageListViewItem.Message>()
-        if (allMessages.isEmpty()) return raw
+        val allMessages = raw.filterIsInstance<MessageListViewItem.Message>().filter { !DeferredTrash.isHidden(it.item) }
+        if (allMessages.isEmpty()) return raw.filter { it !is MessageListViewItem.Message }
 
         InboxSnapshot.items = allMessages.map { it.item }
         val rules = rulesStore.rules()
-        val categories = allMessages.associate { it.item.uniqueId to MailSorter.classify(it.item, rules) }
+        val sorts = allMessages.associate { it.item.uniqueId to MailSorter.sort(it.item, rules) }
+        if (MailAi.isActive) {
+            // Les mails pas encore vus par l'IA partent en arrière-plan, les plus récents d'abord.
+            MailAi.enqueue(
+                allMessages.filter { sorts[it.item.uniqueId]?.source == MailSort.Source.KEYWORDS }.map {
+                    MailAi.MailForAi(
+                        sender = it.item.displayAddress?.address.orEmpty(),
+                        name = it.item.displayName.toString(),
+                        subject = it.item.subject.orEmpty(),
+                        preview = it.item.previewText,
+                    )
+                },
+            )
+        }
         MailCategoryHub.publish(
-            counts = categories.values.groupingBy { it.name }.eachCount(),
+            counts = sorts.values.groupingBy { it.category.name }.eachCount(),
             unread = allMessages.count { !it.item.isRead },
         )
+        val selectedCategory = filter.category
         val bar = MessageListViewItem.CategoryBar(
             selected = filter,
             unreadCount = allMessages.count { !it.item.isRead },
-            counts = categories.values.groupingBy { it }.eachCount(),
+            counts = sorts.values.groupingBy { it.category }.eachCount(),
+            starredCount = allMessages.count { it.item.isStarred },
+            attachmentCount = allMessages.count { it.item.hasAttachments },
+            subCounts = if (selectedCategory == null) {
+                emptyList()
+            } else {
+                val inCategory = sorts.values.filter { it.category == selectedCategory }.groupingBy { it.sub }.eachCount()
+                val order = MailSorter.builtInSubs(selectedCategory)
+                inCategory.toList().sortedWith(
+                    compareBy<Pair<String, Int>> { (sub, _) ->
+                        // Les sous-filtres de l'utilisateur d'abord, puis ceux de l'appli, « Autres » en dernier.
+                        val index = order.indexOf(sub)
+                        if (index < 0) -1 else index
+                    }.thenByDescending { it.second },
+                )
+            },
         )
 
         val today = dayNumber(System.currentTimeMillis())
@@ -156,8 +185,8 @@ class MessageListAdapter internal constructor(
                 result.add(bar)
                 barAdded = true
             }
-            val category = categories.getValue(item.item.uniqueId)
-            if (!MailSorter.matches(filter, item.item, category)) continue
+            val sort = sorts[item.item.uniqueId] ?: continue // Mail dans la corbeille d'attente.
+            if (!MailSorter.matches(filter, item.item, sort)) continue
 
             val day = dayNumber(item.item.messageDate)
             if (day != lastDay) {
@@ -576,6 +605,9 @@ sealed interface MessageListViewItem {
         val selected: MailFilter,
         val unreadCount: Int,
         val counts: Map<MailCategory, Int>,
+        val starredCount: Int = 0,
+        val attachmentCount: Int = 0,
+        val subCounts: List<Pair<String, Int>> = emptyList(),
     ) : MessageListViewItem {
         override val viewId: Long = CATEGORY_BAR_ID
         override val viewType: Int = TYPE_CATEGORY_BAR

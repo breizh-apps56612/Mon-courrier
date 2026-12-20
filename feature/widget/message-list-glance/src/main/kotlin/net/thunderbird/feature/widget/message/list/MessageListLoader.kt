@@ -1,10 +1,15 @@
 package net.thunderbird.feature.widget.message.list
 
+import android.content.Context
 import app.k9mail.legacy.mailstore.MessageListRepository
 import com.fsck.k9.helper.MessageHelper
 import com.fsck.k9.mailstore.MessageColumns
 import com.fsck.k9.search.conditionsFor
 import com.fsck.k9.search.getLegacyAccounts
+import com.fsck.k9.ui.messagelist.MailCategory
+import com.fsck.k9.ui.messagelist.MailRule
+import com.fsck.k9.ui.messagelist.MailRulesStore
+import com.fsck.k9.ui.messagelist.MailSorter
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
@@ -17,6 +22,7 @@ import net.thunderbird.feature.search.legacy.sql.SqlWhereClause
 private const val TAG = "MessageListLoader"
 
 internal class MessageListLoader(
+    private val context: Context,
     private val accountManager: LegacyAccountManager,
     private val messageListRepository: MessageListRepository,
     private val messageHelper: MessageHelper,
@@ -25,17 +31,34 @@ internal class MessageListLoader(
     private val logger: Logger,
 ) {
 
+    /**
+     * Returns the [maxMails] latest mails with the unread counts, or null when the mails could not be read.
+     * On null, the widget keeps what it showed before instead of claiming that the inbox is empty.
+     */
     @Suppress("TooGenericExceptionCaught")
-    fun getMessageList(config: MessageListConfig): List<MessageListItem> {
+    fun getWidgetData(config: MessageListConfig, maxMails: Int): WidgetMailData? {
         return try {
-            getMessageListInfo(config)
+            val all = getMessageListInfo(config)
+            val rules = MailRulesStore(context).rules()
+            val unread = all.filter { !it.isRead }
+            val unreadByCategory = unread
+                .groupingBy { classify(it, rules) }
+                .eachCount()
+                .toList()
+                .sortedWith(compareByDescending<Pair<MailCategory, Int>> { it.second }.thenBy { it.first.ordinal })
+            WidgetMailData(
+                mails = all.take(maxMails).map { it.copy(category = classify(it, rules)) },
+                unreadCount = unread.size,
+                unreadByCategory = unreadByCategory,
+            )
         } catch (e: Exception) {
             logger.error(tag = TAG, throwable = e) { "Error while fetching message list" }
-
-            // TODO: Return an error object instead of an empty list
-            emptyList()
+            null
         }
     }
+
+    private fun classify(item: MessageListItem, rules: List<MailRule>): MailCategory =
+        MailSorter.classify(item.senderAddress, item.displayName, item.subject, rules)
 
     private fun getMessageListInfo(config: MessageListConfig): List<MessageListItem> {
         val accounts = config.search.getLegacyAccounts(accountManager)
@@ -52,7 +75,13 @@ internal class MessageListLoader(
         val accountId = account.id
         val conditions = config.search.conditionsFor(account, outboxFolderManager) ?: return emptyList()
         val sortOrder = buildSortOrder(config)
-        val mapper = MessageListItemMapper(messageHelper, account, messageListPreferencesManager, outboxFolderManager)
+        val mapper = MessageListItemMapper(
+            context,
+            messageHelper,
+            account,
+            messageListPreferencesManager,
+            outboxFolderManager,
+        )
         val (selection, selectionArgs) = buildSelection(conditions)
 
         return if (config.showingThreadedList) {

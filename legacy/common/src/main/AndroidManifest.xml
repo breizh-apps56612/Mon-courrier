@@ -160,6 +160,12 @@
             />
 
         <activity
+            android:name="com.fsck.k9.ui.messagelist.AssistantActivity"
+            android:label="Assistant"
+            android:windowSoftInputMode="adjustResize"
+            />
+
+        <activity
             android:name="com.fsck.k9.ui.settings.SettingsActivity"
             android:label="@string/prefs_title"
             />

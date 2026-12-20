@@ -1,23 +1,29 @@
 package net.thunderbird.feature.widget.message.list
 
+import android.content.Context
+import android.text.format.DateFormat
 import app.k9mail.legacy.mailstore.MessageDetailsAccessor
 import app.k9mail.legacy.mailstore.MessageMapper
 import app.k9mail.legacy.message.controller.MessageReference
 import com.fsck.k9.helper.MessageHelper
 import com.fsck.k9.ui.helper.DisplayAddressHelper
 import java.util.Calendar
+import java.util.Date
 import java.util.Locale
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.preference.display.visualSettings.message.list.MessageListPreferencesManager
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 
 internal class MessageListItemMapper(
+    private val context: Context,
     private val messageHelper: MessageHelper,
     private val account: LegacyAccount,
     private val messageListPreferencesManager: MessageListPreferencesManager,
     private val outboxFolderManager: OutboxFolderManager,
 ) : MessageMapper<MessageListItem> {
     private val calendar: Calendar = Calendar.getInstance()
+    private val today: Calendar = Calendar.getInstance()
+    private val timeFormat = DateFormat.getTimeFormat(context)
 
     override fun map(message: MessageDetailsAccessor): MessageListItem {
         val fromAddresses = message.fromAddresses
@@ -50,6 +56,7 @@ internal class MessageListItemMapper(
             accountColor = account.profile.color,
             messageReference = MessageReference(account.id, message.folderId, message.messageServerId),
             uniqueId = uniqueId,
+            senderAddress = fromAddresses.firstOrNull()?.address.orEmpty(),
             sortSubject = message.subject,
             sortMessageDate = message.messageDate,
             sortInternalDate = message.internalDate,
@@ -58,13 +65,35 @@ internal class MessageListItemMapper(
         )
     }
 
+    /** Today: the time. Yesterday: "Hier". This week: the day. Older: "12 déc.". */
     @Suppress("ImplicitDefaultLocale")
     private fun formatDate(date: Long): String {
         calendar.timeInMillis = date
-        val dayOfMonth = calendar.get(Calendar.DAY_OF_MONTH)
-        val month = calendar.getDisplayName(Calendar.MONTH, Calendar.SHORT, Locale.getDefault())
+        val days = daysBetween(calendar, today)
+        return when {
+            days <= 0 -> timeFormat.format(Date(date))
+            days == 1 -> context.getString(R.string.message_list_glance_widget_yesterday)
+            days < WEEK_DAYS -> calendar.getDisplayName(Calendar.DAY_OF_WEEK, Calendar.SHORT, Locale.getDefault())
+                .orEmpty()
+            else -> {
+                val dayOfMonth = calendar.get(Calendar.DAY_OF_MONTH)
+                val month = calendar.getDisplayName(Calendar.MONTH, Calendar.SHORT, Locale.getDefault())
+                String.format("%d %s", dayOfMonth, month)
+            }
+        }
+    }
 
-        return String.format("%d %s", dayOfMonth, month)
+    private fun daysBetween(from: Calendar, to: Calendar): Int {
+        val start = (from.clone() as Calendar).apply { setNoon() }
+        val end = (to.clone() as Calendar).apply { setNoon() }
+        return ((end.timeInMillis - start.timeInMillis) / DAY_MS).toInt()
+    }
+
+    private fun Calendar.setNoon() {
+        set(Calendar.HOUR_OF_DAY, 12)
+        set(Calendar.MINUTE, 0)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
     }
 
     private fun createUniqueId(account: LegacyAccount, messageId: Long): Long {
@@ -73,5 +102,7 @@ internal class MessageListItemMapper(
 
     private companion object {
         const val ACCOUNT_NUMBER_BIT_SHIFT = 52
+        const val WEEK_DAYS = 7
+        const val DAY_MS = 24L * 60 * 60 * 1000
     }
 }

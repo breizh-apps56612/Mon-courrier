@@ -13,6 +13,7 @@ val featureWidgetMessageListGlanceDiModule = module {
 
     factory {
         MessageListLoader(
+            context = androidContext(),
             accountManager = get(),
             messageListRepository = get(),
             messageHelper = get(),

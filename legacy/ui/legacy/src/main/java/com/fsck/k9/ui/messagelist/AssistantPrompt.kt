@@ -1,0 +1,157 @@
+package com.fsck.k9.ui.messagelist
+
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import org.json.JSONObject
+
+/** Builds what the assistant knows: how it may act, and a short summary of the mailbox. */
+internal object AssistantPrompt {
+    private const val DAY_MS = 86_400_000L
+
+    fun build(mails: List<MessageListItem>, rules: List<MailRule>, rulesText: String): String {
+        val now = System.currentTimeMillis()
+        val sorts = mails.associateWith { MailSorter.sort(it, rules) }
+        val today = SimpleDateFormat("EEEE d MMMM yyyy", Locale.FRENCH).format(Date(now))
+
+        val perCategory = MailCategory.entries.mapNotNull { category ->
+            val inCategory = sorts.values.filter { it.category == category }
+            if (inCategory.isEmpty()) return@mapNotNull null
+            val subs = inCategory.groupingBy { it.sub }.eachCount().entries.sortedByDescending { it.value }
+                .take(6).joinToString(", ") { "${it.key} ${it.value}" }
+            "- ${category.label} : ${inCategory.size} ($subs)"
+        }.joinToString("\n")
+
+        val senders = mails.groupBy { it.displayAddress?.address.orEmpty().lowercase() }
+            .filterKeys { it.isNotBlank() }
+            .entries.sortedByDescending { it.value.size }.take(12)
+            .joinToString("\n") { (address, list) ->
+                val first = list.first()
+                val unread = list.count { !it.isRead }
+                val age = (now - list.maxOf { it.messageDate }) / DAY_MS
+                val sort = sorts[first]
+                "- ${first.displayName} <$address> : ${list.size} mails, $unread non lus, " +
+                    "${sort?.category?.label}/${sort?.sub}, dernier il y a $age j"
+            }
+
+        val recent = mails.sortedByDescending { it.messageDate }.take(12).joinToString("\n") { mail ->
+            val flag = if (mail.isRead) "" else "[non lu] "
+            val text = mail.previewText.replace(Regex("\\s+"), " ").take(90)
+            "- $flag${mail.displayName} : ${mail.subject.orEmpty().take(80)} — $text"
+        }
+
+        val categories = MailCategory.entries.joinToString(", ") { it.label }
+
+        return """
+            Tu es l'assistant de tri de l'appli de mails Mon Courrier. Tu tournes sur le téléphone de la personne.
+            Réponds en français, simplement et brièvement. N'invente jamais de chiffres : utilise ceux donnés plus bas.
+
+            Tu peux proposer des actions. L'appli les montre à la personne, qui confirme ou refuse, et peut annuler.
+            Pour proposer une action, écris une ligne seule au format exact :
+            ACTION {"action":"...", ...}
+            Actions possibles :
+            - "chercher", "marquer_lu", "archiver", "supprimer" : choisissent des mails avec ces champs, tous facultatifs :
+              "de" (expéditeur), "objet", "texte", "categorie", "sous_filtre", "non_lus" (true), "lus" (true),
+              "jours" (plus vieux que ce nombre de jours).
+              Exemple : ACTION {"action":"supprimer","categorie":"Promos","lus":true,"jours":30}
+            - "creer_filtre" : range automatiquement les mails futurs et passés. Champs : "regle", "categorie",
+              "sous_filtre" (facultatif, peut être un nouveau nom).
+              Syntaxe de "regle" : mot cherché dans l'expéditeur et l'objet ; de:mot ; objet:mot ; texte:mot ;
+              mot1 | mot2 (l'un ou l'autre) ; sauf mot ; & pour combiner.
+              Exemple : ACTION {"action":"creer_filtre","regle":"de:amazon & objet:livr","categorie":"Colis","sous_filtre":"Amazon"}
+            Quand on te demande des filtres, propose 2 à 5 actions creer_filtre utiles d'après les expéditeurs ci-dessous.
+            Une suppression ne part pas tout de suite : les mails attendent 7 jours, restaurables.
+            Catégories : $categories.
+
+            Nous sommes le $today.
+            Boîte (mails chargés) : ${mails.size} mails, ${mails.count { !it.isRead }} non lus.
+            Par catégorie :
+            $perCategory
+            Expéditeurs les plus fréquents :
+            $senders
+            Mails les plus récents :
+            $recent
+            Règles déjà écrites par la personne :
+            ${rulesText.take(800).ifBlank { "(aucune)" }}
+        """.trimIndent()
+    }
+}
+
+/** Turns an action written by the assistant into a card, after choosing the mails it concerns. */
+internal object AssistantActions {
+    private const val DAY_MS = 86_400_000L
+
+    fun fromJson(json: JSONObject, mails: List<MessageListItem>, rules: List<MailRule>): ProposedAction? {
+        val kind = when (MailRulesStore.normalize(json.optString("action"))) {
+            "chercher", "rechercher", "search" -> ActionKind.SEARCH
+            "marquer_lu", "marquer lu", "lu" -> ActionKind.MARK_READ
+            "archiver", "archive" -> ActionKind.ARCHIVE
+            "supprimer", "delete" -> ActionKind.DELETE
+            "creer_filtre", "filtre", "regle" -> ActionKind.RULE
+            else -> return null
+        }
+        if (kind == ActionKind.RULE) return rule(json)
+
+        val what = describe(json)
+        // Sans aucun critère, une action viserait toute la boîte : on ne la propose pas.
+        if (what.isEmpty() && kind != ActionKind.SEARCH) return null
+        val selected = select(json, mails, rules)
+        val verb = when (kind) {
+            ActionKind.SEARCH -> "Trouvé"
+            ActionKind.MARK_READ -> "Marquer comme lus"
+            ActionKind.ARCHIVE -> "Archiver"
+            ActionKind.DELETE -> "Supprimer"
+            ActionKind.RULE -> ""
+        }
+        val count = "${selected.size} mail${if (selected.size > 1) "s" else ""}"
+        return ProposedAction(kind, "$verb : $count$what", selected)
+    }
+
+    private fun rule(json: JSONObject): ProposedAction? {
+        val condition = json.optString("regle").replace("=", " ").trim()
+        val category = MailRulesStore.categoryFromName(json.optString("categorie")) ?: return null
+        if (condition.isBlank() || MailRulesStore.parseTerms(MailRulesStore.normalize(condition)).isEmpty()) return null
+        val sub = json.optString("sous_filtre").replace("/", " ").replace("=", " ").trim()
+        val target = if (sub.isBlank()) category.label else "${category.label} / $sub"
+        val line = "$condition = $target"
+        return ProposedAction(ActionKind.RULE, "Nouveau filtre : « $condition » vers $target", ruleLine = line)
+    }
+
+    private fun select(json: JSONObject, mails: List<MessageListItem>, rules: List<MailRule>): List<MessageListItem> {
+        val from = MailRulesStore.normalize(json.optString("de"))
+        val subject = MailRulesStore.normalize(json.optString("objet"))
+        val text = MailRulesStore.normalize(json.optString("texte"))
+        val category = json.optString("categorie").takeIf { it.isNotBlank() }?.let { MailRulesStore.categoryFromName(it) }
+        val sub = MailRulesStore.normalize(json.optString("sous_filtre"))
+        val unreadOnly = json.optBoolean("non_lus", false)
+        val readOnly = json.optBoolean("lus", false)
+        val days = json.optInt("jours", 0)
+        val limit = System.currentTimeMillis() - days * DAY_MS
+        return mails.filter { mail ->
+            val who = MailRulesStore.normalize("${mail.displayAddress?.address.orEmpty()} ${mail.displayName}")
+            val sort by lazy { MailSorter.sort(mail, rules) }
+            (from.isEmpty() || who.contains(from)) &&
+                (subject.isEmpty() || MailRulesStore.normalize(mail.subject.orEmpty()).contains(subject)) &&
+                (text.isEmpty() || MailRulesStore.normalize(mail.previewText).contains(text)) &&
+                (!unreadOnly || !mail.isRead) &&
+                (!readOnly || mail.isRead) &&
+                (days <= 0 || mail.messageDate < limit) &&
+                (category == null || sort.category == category) &&
+                (sub.isEmpty() || MailRulesStore.normalize(sort.sub) == sub)
+        }
+    }
+
+    private fun describe(json: JSONObject): String {
+        val parts = buildList {
+            json.optString("categorie").takeIf { it.isNotBlank() }?.let { add(it) }
+            json.optString("sous_filtre").takeIf { it.isNotBlank() }?.let { add(it) }
+            json.optString("de").takeIf { it.isNotBlank() }?.let { add("de « $it »") }
+            json.optString("objet").takeIf { it.isNotBlank() }?.let { add("objet « $it »") }
+            json.optString("texte").takeIf { it.isNotBlank() }?.let { add("texte « $it »") }
+            if (json.optBoolean("non_lus", false)) add("non lus")
+            if (json.optBoolean("lus", false)) add("déjà lus")
+            json.optInt("jours", 0).takeIf { it > 0 }?.let { add("de plus de $it jours") }
+        }
+        return if (parts.isEmpty()) "" else " (${parts.joinToString(", ")})"
+    }
+}

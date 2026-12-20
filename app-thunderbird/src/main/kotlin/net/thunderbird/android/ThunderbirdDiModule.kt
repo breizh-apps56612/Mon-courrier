@@ -9,8 +9,6 @@ import net.thunderbird.android.dev.developmentModuleAdditions
 import net.thunderbird.android.feature.featureDiModule
 import net.thunderbird.android.featureflag.featureFlagDiModule
 import net.thunderbird.android.provider.providerDiModule
-import net.thunderbird.android.widget.provider.MessageListWidgetProvider
-import net.thunderbird.android.widget.provider.UnreadWidgetProvider
 import net.thunderbird.android.widget.widgetDiModule
 import net.thunderbird.app.common.appCommonDiModule
 import net.thunderbird.core.common.oauth.OAuthConfigurationFactory
@@ -37,7 +35,6 @@ val appConfig = DefaultAppConfig(
     componentsToDisable = listOf(
         MessageCompose::class.java,
         LauncherShortcutActivity::class.java,
-        UnreadWidgetProvider::class.java,
-        MessageListWidgetProvider::class.java,
+        // Mon Courrier: the old Thunderbird widgets are handled by ThunderbirdApp.hideOldWidgets().
     ),
 )
