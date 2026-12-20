@@ -229,7 +229,7 @@ def main():
     adb("shell", "cmd", "uimode", "night", "yes")
     time.sleep(4)
     capture("liste-sombre")
-    appuyer("Revenir en haut de la page", "Open navigation drawer", exact=False, nom="menu-sombre")
+    appuyer("Ouvrir le menu", "Revenir en haut de la page", exact=False, nom="menu-sombre")
     adb("shell", "input", "keyevent", "4")
     time.sleep(1)
     if appuyer("Photos de la randonnée", exact=False, nom="lecture-sombre"):
