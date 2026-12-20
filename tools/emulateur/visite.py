@@ -136,8 +136,13 @@ def configurer_compte():
         if vide is not None and chercher(xml, *BOUTONS) is not None and etape < 25:
             mot_de_passe = vide.get("password") == "true"
             texte = "demo" if mot_de_passe else ("demo@example.com" if not champs.index(vide) else "Alexis")
-            toucher(vide)
-            adb("shell", "input", "text", texte)
+            for _ in range(3):  # l'émulateur peut perdre la saisie s'il est lent : on vérifie
+                toucher(vide)
+                adb("shell", "input", "text", texte)
+                time.sleep(1.5)
+                if any(texte in (n.get("text") or "") for n in noeuds(ecran())):
+                    break
+                log("[saisie perdue] nouvel essai")
             adb("shell", "input", "keyevent", "111")  # ferme le clavier
             log(f"[saisie] {texte}")
             time.sleep(1)
@@ -156,6 +161,8 @@ def configurer_compte():
 
 
 def main():
+    adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
+    time.sleep(45)  # laisse le système finir de démarrer (sinon « Pixel Launcher ne répond pas »)
     adb("install", "-r", "-g", APK, check=True, timeout=300)
     adb("shell", "cmd", "locale", "set-app-locales", PKG, "--locales", "fr-FR")
     adb("shell", "pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS")
