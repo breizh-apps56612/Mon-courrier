@@ -159,7 +159,8 @@ class CategoryBarViewHolder private constructor(
             append(
                 "Une IA (Gemma, de Google) range tes mails dans les catégories et les sous-filtres. " +
                     "Elle tourne entièrement sur ton téléphone : rien n'est envoyé sur Internet. " +
-                    "Elle lit l'expéditeur et l'objet, pas le texte des mails. Tes règles passent toujours avant elle.\n\n",
+                    "Elle lit l'expéditeur, l'objet et le début du texte de chaque mail. " +
+                    "Tes règles passent toujours avant elle.\n\n",
             )
             when {
                 progress != null -> append("Téléchargement du modèle en cours (Wi-Fi seulement).")
