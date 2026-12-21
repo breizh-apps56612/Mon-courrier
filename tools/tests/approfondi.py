@@ -20,7 +20,7 @@ import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "banc"))
 from banc import (  # noqa: E402
-    adb, appuyer, attendre, capture, ecran, ecrire_resume, info, ko, menu_outil, noeuds, ouvrir_appli,
+    adb, appuyer, attendre, capture, chercher, ecran, ecrire_resume, info, ko, menu_outil, noeuds, ouvrir_appli,
     plantages, preparer, retour, saisir, toucher, verifier,
 )
 
@@ -31,7 +31,9 @@ TYPES = {".pdf": "pdf", ".jpg": "jpeg", ".jpeg": "jpeg", ".png": "png", ".docx":
 # Mots entiers sans accent : « adb input text » ne sait pas taper les accents.
 MOT = re.compile(r"(?<![\wÀ-ÿ])[A-Za-z]{6,}(?![\wÀ-ÿ])")
 COURANTS = {"bonjour", "madame", "monsieur", "message", "aujourd", "demain", "décembre", "novembre", "messages",
-            "réception", "boîte", "courrier", "dossier", "ouvrir", "options", "rechercher", "chercher"}
+            "réception", "boîte", "courrier", "dossier", "ouvrir", "options", "rechercher", "chercher", "synced", "messages",
+            "unifiée", "assistant", "rédiger"}
+VIDE = ("Not synced", "No messages", "Aucun message", "Pull down to sync")
 
 
 def _vu_par_visionneuse():
@@ -98,7 +100,10 @@ def mots_de_la_liste(nombre=8):
     time.sleep(3)
     mots = []
     for _ in range(3):
-        for n in noeuds(capture("liste-mots")):
+        xml = capture("liste-mots")
+        if any(v in xml for v in VIDE):
+            return []
+        for n in noeuds(xml):
             t = (n.get("text") or "").strip()
             if len(t) < 12 or int(re.findall(r"\d+", n.get("bounds"))[1]) < 520:
                 continue
@@ -155,6 +160,11 @@ def lire_des_mails(nombre=10):
                 adb("shell", "input", "swipe", "540", "1800", "540", "600", "300")
                 time.sleep(1)
             xml = capture(f"mail-{lus + 1}")
+            if chercher(xml, "Répondre", "Reply", "Répondre à tous", "Reply all", "Transférer", "Forward") is None:
+                if "Ouvrir le menu" not in xml:
+                    retour()
+                    time.sleep(2)
+                continue  # ce n'était pas un mail (bandeau, titre de jour…)
             if len([x for x in noeuds(xml) if (x.get("text") or "").strip()]) < 3 and "WebView" not in xml:
                 vides += 1
             lus += 1
