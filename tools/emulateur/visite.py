@@ -335,7 +335,6 @@ def ia():
         attendre(absent="J'écris ma réponse", delai=600)
         log(f"[resume-jour] {int(time.time() - debut)} s")
         capture("resume-jour")
-    autotest()
     adb("shell", "input", "keyevent", "4")
     time.sleep(3)
     capture("liste-apres-assistant")
@@ -347,6 +346,15 @@ def ia():
             time.sleep(1)
             pastille("À supprimer")
         appuyer("Tout restaurer", nom="corbeille-restauree")
+        adb("shell", "input", "keyevent", "4")
+        time.sleep(2)
+    # Bouton flottant en bas à gauche : il ouvre l'assistant. L'autotest tourne sur la boîte complète (corbeille restaurée).
+    if appuyer("✨ Assistant", nom="bouton-assistant"):
+        time.sleep(3)
+        appuyer("＋ Nouvelle")
+        autotest()
+        adb("shell", "input", "keyevent", "4")
+        time.sleep(2)
 
 
 def autotest():
