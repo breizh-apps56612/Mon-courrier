@@ -317,6 +317,22 @@ def ia():
     if appuyer("＋ Nouvelle", nom="assistant-nouvelle"):
         if appuyer("🕘 Historique", nom="assistant-historique"):
             appuyer("Propose-moi des filtres", exact=False, nom="assistant-historique-rouverte")
+    if appuyer("📜 Journal", nom="assistant-journal"):
+        adb("shell", "input", "keyevent", "4")
+        time.sleep(1)
+    if appuyer("⏰ Rappels", nom="assistant-rappels"):
+        adb("shell", "input", "keyevent", "4")
+        time.sleep(1)
+    if appuyer("📭 Désabonnement", nom="assistant-desabonnement"):
+        adb("shell", "input", "keyevent", "4")
+        time.sleep(1)
+    if appuyer("＋ Nouvelle") and appuyer("☀️ Résumé du jour", exact=False):
+        debut = time.time()
+        time.sleep(15)
+        capture("resume-jour-en-cours")
+        attendre(absent="J'écris ma réponse", delai=600)
+        log(f"[resume-jour] {int(time.time() - debut)} s")
+        capture("resume-jour")
     adb("shell", "input", "keyevent", "4")
     time.sleep(3)
     capture("liste-apres-assistant")
@@ -381,7 +397,34 @@ def main():
     time.sleep(1)
     if appuyer("Repas de Noël", exact=False, nom="lecture-mail"):
         appuyer("More options", "Plus d'options", nom="lecture-menu")
-        adb("shell", "input", "keyevent", "4")
+        if appuyer("✨ Résumer avec l'IA", exact=False):
+            debut = time.time()
+            capture("resume-mail-debut")
+            attendre("écrit sur ton téléphone", "pas réussi", delai=600)
+            log(f"[resume] {int(time.time() - debut)} s")
+            capture("resume-mail")
+            appuyer("Fermer")
+            time.sleep(1)
+            appuyer("More options", "Plus d'options")
+            if appuyer("✨ Répondre avec l'IA", exact=False, nom="reponse-idees"):
+                if appuyer("Remercier"):
+                    debut = time.time()
+                    time.sleep(10)
+                    capture("reponse-en-cours")
+                    attendre(absent="▌", delai=600)
+                    time.sleep(2)
+                    log(f"[reponse] {int(time.time() - debut)} s")
+                    capture("reponse-brouillon")
+                    if appuyer("Ouvrir dans la réponse", nom="reponse-editeur"):
+                        time.sleep(2)
+                        capture("reponse-editeur-2")
+                        adb("shell", "input", "keyevent", "4")
+                        time.sleep(1)
+                        adb("shell", "input", "keyevent", "4")
+                        time.sleep(1)
+                        capture("reponse-apres-retour")
+        else:
+            adb("shell", "input", "keyevent", "4")
         time.sleep(1)
         adb("shell", "input", "keyevent", "4")
         time.sleep(2)
