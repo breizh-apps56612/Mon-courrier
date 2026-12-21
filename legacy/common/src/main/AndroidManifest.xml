@@ -165,6 +165,40 @@
             />
 
         <activity
+<<<<<<< HEAD
+=======
+            android:name="com.fsck.k9.ui.messagelist.ToolsActivity"
+            android:label="Mes outils"
+            />
+
+        <activity
+            android:name="com.fsck.k9.ui.messagelist.SmartSearchActivity"
+            android:label="Rechercher"
+            android:windowSoftInputMode="adjustResize"
+            />
+
+        <activity
+            android:name="com.fsck.k9.ui.messagelist.AttachmentsActivity"
+            android:label="Pièces jointes"
+            />
+
+        <activity
+            android:name="com.fsck.k9.ui.messagelist.TourActivity"
+            android:label="Découvrir Mon Courrier"
+            />
+
+        <receiver
+            android:name="com.fsck.k9.ui.messagelist.MonCourrierReceiver"
+            android:exported="false"
+            >
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <activity
+>>>>>>> claude/project-thread-n1hyok
             android:name="com.fsck.k9.ui.messagelist.AssistantActivity"
             android:label="Assistant"
             android:windowSoftInputMode="adjustResize"

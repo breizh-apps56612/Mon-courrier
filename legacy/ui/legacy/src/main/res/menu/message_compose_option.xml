@@ -16,6 +16,10 @@
         app:showAsAction="always"
         />
     <item
+        android:id="@+id/send_later"
+        android:title="@string/send_later_action"
+        />
+    <item
         android:id="@+id/add_from_contacts"
         android:title="@string/add_from_contacts"
         />

@@ -340,6 +340,11 @@ def ia():
     capture("liste-apres-assistant")
     if pastille("À supprimer"):
         capture("corbeille-attente")
+        # Vider à la main : une confirmation est demandée, on annule.
+        if appuyer("Supprimer…", nom="corbeille-confirmation"):
+            appuyer("Annuler")
+            time.sleep(1)
+            pastille("À supprimer")
         appuyer("Tout restaurer", nom="corbeille-restauree")
 
 

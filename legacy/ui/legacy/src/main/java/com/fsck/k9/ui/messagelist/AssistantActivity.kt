@@ -54,7 +54,7 @@ import org.koin.android.ext.android.inject
 /**
  * The assistant: a conversation with the AI that runs on the phone. It sees a summary of the mailbox and can
  * propose actions (search, sort with a new filter, mark as read, archive, delete). Nothing is done before the
- * person confirms, and every action can be undone: deleted mails wait [DeferredTrash.KEEP_DAYS] days.
+ * person confirms, and every action can be undone: deleted mails wait in the bin until the person empties it.
  */
 class AssistantActivity : BaseActivity() {
     private val themeProvider: FeatureThemeProvider by inject()
@@ -141,8 +141,13 @@ class AssistantActivity : BaseActivity() {
         fromUser = false,
         text = "Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des " +
             "mails, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. " +
+<<<<<<< HEAD
             "Je te demande toujours de confirmer, et tout peut être annulé : un mail supprimé attend " +
             "${DeferredTrash.KEEP_DAYS} jours avant de partir vraiment.",
+=======
+            "Je te demande toujours de confirmer, et tout peut être annulé : un mail supprimé reste dans " +
+            "« À supprimer » tant que tu ne la vides pas toi-même.",
+>>>>>>> claude/project-thread-n1hyok
     )
 
     private fun saveHistory() {
@@ -680,7 +685,7 @@ private fun doneLabel(kind: ActionKind) = when (kind) {
     ActionKind.RULE -> "Filtre ajouté."
     ActionKind.MARK_READ -> "Marqués comme lus."
     ActionKind.ARCHIVE -> "Archivés : ils sont dans le dossier Archives."
-    ActionKind.DELETE -> "Supprimés dans ${DeferredTrash.KEEP_DAYS} jours, restaurables d'ici là."
+    ActionKind.DELETE -> "Mis dans « À supprimer » : rien n'est effacé tant que tu ne la vides pas."
     ActionKind.SEARCH -> ""
 }
 

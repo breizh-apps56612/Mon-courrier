@@ -369,6 +369,29 @@ private fun FolderContent(
             ) {
                 TextLabelLarge(text = "Faire le ménage dans ma boîte", color = BoltTheme.colors.onPrimary)
             }
+            Row(
+                modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp).fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                listOf(
+                    Triple("search", "🔎", "Chercher"),
+                    Triple("attachments", "📎", "Fichiers"),
+                    Triple("tools", "🧰", "Outils"),
+                ).forEach { (key, emoji, label) ->
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(BoltTheme.colors.surfaceContainerHighest)
+                            .clickable { MailCategoryHub.openTool?.invoke(key) }
+                            .padding(horizontal = 6.dp, vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        TextLabelLarge(text = emoji)
+                        TextLabelLarge(text = label, color = BoltTheme.colors.onSurface)
+                    }
+                }
+            }
             TextLabelLarge(
                 text = "Dossiers",
                 color = BoltTheme.colors.onSurfaceVariant,

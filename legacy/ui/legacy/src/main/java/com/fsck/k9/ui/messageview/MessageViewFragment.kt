@@ -490,6 +490,10 @@ class MessageViewFragment :
             R.id.share -> onSendAlternate()
             R.id.toggle_unread -> onToggleRead()
             R.id.sort_sender -> onSortSender()
+<<<<<<< HEAD
+=======
+            R.id.snooze -> onSnooze()
+>>>>>>> claude/project-thread-n1hyok
             R.id.ai_summary -> onAiSummary()
             R.id.ai_reply -> onAiReply()
             R.id.archive, R.id.refile_archive -> onArchive()
@@ -961,6 +965,20 @@ class MessageViewFragment :
         )
     }
 
+<<<<<<< HEAD
+=======
+    private fun onSnooze() {
+        val current = message ?: return
+        val sender = current.from?.firstOrNull()
+        com.fsck.k9.ui.messagelist.Snooze.ask(
+            context = requireContext(),
+            reference = current.makeMessageReference(),
+            who = sender?.personal ?: sender?.address.orEmpty(),
+            subject = current.subject.orEmpty(),
+        )
+    }
+
+>>>>>>> claude/project-thread-n1hyok
     private fun onAiSummary() {
         val current = message ?: return
         val info = mMessageViewInfo ?: return

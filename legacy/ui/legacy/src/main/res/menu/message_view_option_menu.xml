@@ -58,6 +58,15 @@
         />
 
     <item
+<<<<<<< HEAD
+=======
+        android:id="@+id/snooze"
+        android:title="@string/snooze_action"
+        app:showAsAction="never"
+        />
+
+    <item
+>>>>>>> claude/project-thread-n1hyok
         android:id="@+id/sort_sender"
         android:title="@string/sort_sender_action"
         app:showAsAction="never"
