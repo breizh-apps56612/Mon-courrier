@@ -155,6 +155,7 @@ class CleanupActivity : BaseActivity() {
     private fun archive(list: List<MessageListItem>) {
         try {
             messagingController.archiveMessages(list.map { it.messageReference })
+            ActionJournal.add(this, ActionJournal.Kind.ARCHIVE, "Ménage : ${list.size} mails archivés")
         } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
             Toast.makeText(this, "Archivage impossible, réessaie.", Toast.LENGTH_LONG).show()
             return
@@ -165,7 +166,8 @@ class CleanupActivity : BaseActivity() {
 
     private fun delete(list: List<MessageListItem>) {
         DeferredTrash.init(this)
-        DeferredTrash.add(list)
+        val keys = DeferredTrash.add(list)
+        ActionJournal.add(this, ActionJournal.Kind.DELETE, "Ménage : ${list.size} mails mis à supprimer", refs = keys)
         remove(list)
         Toast.makeText(
             this,

@@ -208,6 +208,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     public static final String EXTRA_ACCOUNT = "account";
     public static final String EXTRA_MESSAGE_REFERENCE = "message_reference";
     public static final String EXTRA_MESSAGE_DECRYPTION_RESULT = "message_decryption_result";
+    public static final String EXTRA_AI_DRAFT = "mon_courrier_ai_draft";
 
     private static final String STATE_KEY_SOURCE_MESSAGE_PROCED =
             "com.fsck.k9.activity.MessageCompose.stateKeySourceMessageProced";
@@ -498,6 +499,13 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
 
         if (intentData.getExtraText() != null && messageContentView.getText().length() == 0) {
             messageContentView.setText(CrLfConverter.toLf(intentData.getExtraText()));
+        }
+
+        // Mon Courrier : brouillon de réponse préparé par l'IA, à relire avant l'envoi.
+        String aiDraft = intent.getStringExtra(EXTRA_AI_DRAFT);
+        if (savedInstanceState == null && aiDraft != null && messageContentView.getText().length() == 0) {
+            messageContentView.setText(CrLfConverter.toLf(aiDraft));
+            changesMadeSinceLastSave = true;
         }
 
         List<Uri> uriList = intentData.getExtraStream();

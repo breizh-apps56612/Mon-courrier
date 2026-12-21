@@ -490,6 +490,8 @@ class MessageViewFragment :
             R.id.share -> onSendAlternate()
             R.id.toggle_unread -> onToggleRead()
             R.id.sort_sender -> onSortSender()
+            R.id.ai_summary -> onAiSummary()
+            R.id.ai_reply -> onAiReply()
             R.id.archive, R.id.refile_archive -> onArchive()
             R.id.spam, R.id.refile_spam -> onSpam()
             R.id.move, R.id.refile_move -> onMove()
@@ -956,6 +958,33 @@ class MessageViewFragment :
             address = sender?.address.orEmpty(),
             name = sender?.personal.orEmpty(),
             subject = current.subject.orEmpty(),
+        )
+    }
+
+    private fun onAiSummary() {
+        val current = message ?: return
+        val info = mMessageViewInfo ?: return
+        val body = info.text?.let { com.fsck.k9.message.html.HtmlConverter.htmlToText(it) }.orEmpty()
+        val sender = current.from?.firstOrNull()
+        com.fsck.k9.ui.messagelist.MailSummaryDialog.show(
+            context = requireContext(),
+            sender = sender?.personal ?: sender?.address.orEmpty(),
+            subject = current.subject.orEmpty(),
+            body = body,
+        )
+    }
+
+    private fun onAiReply() {
+        val current = message ?: return
+        val info = mMessageViewInfo ?: return
+        val body = info.text?.let { com.fsck.k9.message.html.HtmlConverter.htmlToText(it) }.orEmpty()
+        val sender = current.from?.firstOrNull()
+        com.fsck.k9.ui.messagelist.QuickReplyDialog.show(
+            context = requireContext(),
+            reference = current.makeMessageReference(),
+            sender = sender?.personal ?: sender?.address.orEmpty(),
+            subject = current.subject.orEmpty(),
+            body = body,
         )
     }
 
