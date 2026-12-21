@@ -1,0 +1,111 @@
+name: Correctifs Thunderbird (chaque semaine)
+
+# Each Monday, compares the official Thunderbird for Android repository with the version Mon Courrier was
+# built from (.github/thunderbird-base.txt). It tries to apply the new upstream changes on top of dev, pushes
+# the result to the branch "thunderbird-correctifs" when it applies cleanly, and opens or updates one issue
+# that lists what is new (security-related commits first). Nothing is merged into dev automatically.
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+env:
+  UPSTREAM: https://github.com/thunderbird/thunderbird-android
+  SYNC_BRANCH: thunderbird-correctifs
+  ISSUE_TITLE: Nouveaux correctifs Thunderbird à intégrer
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+          fetch-depth: 0
+
+      - name: Récupérer Thunderbird officiel
+        id: upstream
+        run: |
+          set -euo pipefail
+          base="$(tr -d '[:space:]' < .github/thunderbird-base.txt)"
+          git fetch --quiet "$UPSTREAM" main
+          head="$(git rev-parse FETCH_HEAD)"
+          count="$(git rev-list --count "$base..$head")"
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo "head=$head" >> "$GITHUB_OUTPUT"
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          latest_tag="$(git ls-remote --tags --refs "$UPSTREAM" 'THUNDERBIRD_*' | sed 's#.*refs/tags/##' \
+            | grep -E '^THUNDERBIRD_[0-9]+_[0-9]+$' | sort -t_ -k2,2n -k3,3n | tail -1 || true)"
+          echo "latest_tag=$latest_tag" >> "$GITHUB_OUTPUT"
+          echo "Commits officiels depuis la base : $count (dernière version stable : $latest_tag)"
+
+      - name: Essayer d'appliquer sur dev
+        id: apply
+        if: steps.upstream.outputs.count != '0'
+        env:
+          BASE: ${{ steps.upstream.outputs.base }}
+          HEAD_SHA: ${{ steps.upstream.outputs.head }}
+        run: |
+          set -uo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$SYNC_BRANCH"
+          git diff --binary "$BASE" "$HEAD_SHA" -- . ":(exclude).github" > upstream.patch
+          if git apply --3way --index upstream.patch > apply.log 2>&1; then
+            echo "$HEAD_SHA" > .github/thunderbird-base.txt
+            git add .github/thunderbird-base.txt
+            git commit --quiet -m "chore: correctifs Thunderbird jusqu'à ${HEAD_SHA:0:9}"
+            git push --force origin "$SYNC_BRANCH"
+            echo "clean=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "clean=false" >> "$GITHUB_OUTPUT"
+            git reset --hard --quiet
+            grep -E '^(error|CONFLICT|U )' apply.log | head -30 > conflicts.txt || true
+          fi
+
+      - name: Ouvrir ou mettre à jour l'alerte
+        if: steps.upstream.outputs.count != '0'
+        uses: actions/github-script@v7
+        env:
+          BASE: ${{ steps.upstream.outputs.base }}
+          HEAD_SHA: ${{ steps.upstream.outputs.head }}
+          COUNT: ${{ steps.upstream.outputs.count }}
+          LATEST_TAG: ${{ steps.upstream.outputs.latest_tag }}
+          CLEAN: ${{ steps.apply.outputs.clean }}
+        with:
+          script: |
+            const { execSync } = require('child_process');
+            const fs = require('fs');
+            const sh = (cmd) => execSync(cmd, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+            const env = process.env;
+            const log = sh(`git log --no-merges --format='%h %s' ${env.BASE}..${env.HEAD_SHA}`).trim().split('\n');
+            const security = log.filter((l) => /secur|cve|vulnerab|xss|injection|sanitiz|tls|certificat|crypt/i.test(l));
+            const lines = [];
+            lines.push(`Thunderbird officiel a **${env.COUNT} nouveaux commits** depuis la base de Mon Courrier.`);
+            if (env.LATEST_TAG) lines.push(`Dernière version stable publiée : \`${env.LATEST_TAG}\`.`);
+            lines.push('');
+            if (env.CLEAN === 'true') {
+              lines.push(`✅ Les changements s'appliquent sans conflit sur dev : branche [\`${env.SYNC_BRANCH}\`](https://github.com/${context.repo.owner}/${context.repo.repo}/compare/dev...${env.SYNC_BRANCH}). Il reste à la compiler et à la fusionner dans dev.`);
+            } else {
+              lines.push('⚠️ Les changements ne s\'appliquent pas tout seuls sur dev (conflits avec les modifications de Mon Courrier). Intégration à faire à la main.');
+              if (fs.existsSync('conflicts.txt')) lines.push('', '```', fs.readFileSync('conflicts.txt', 'utf8').trim(), '```');
+            }
+            lines.push('', `### Liés à la sécurité (${security.length})`);
+            lines.push(...(security.length ? security.map((l) => `- ${l}`) : ['- aucun repéré par mots-clés']));
+            lines.push('', `<details><summary>Tous les commits (${log.length})</summary>`, '');
+            lines.push(...log.slice(0, 300).map((l) => `- ${l}`));
+            lines.push('', '</details>', '', `Base : \`${env.BASE}\` → officiel : \`${env.HEAD_SHA}\``);
+            const body = lines.join('\n');
+            const { data: issues } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', per_page: 100 });
+            const existing = issues.find((i) => i.title === env.ISSUE_TITLE && !i.pull_request);
+            if (existing) {
+              await github.rest.issues.update({ ...context.repo, issue_number: existing.number, body });
+            } else {
+              await github.rest.issues.create({ ...context.repo, title: env.ISSUE_TITLE, body });
+            }
