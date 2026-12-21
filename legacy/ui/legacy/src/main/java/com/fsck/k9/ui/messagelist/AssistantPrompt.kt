@@ -24,7 +24,7 @@ internal object AssistantPrompt {
 
         val senders = mails.groupBy { it.displayAddress?.address.orEmpty().lowercase() }
             .filterKeys { it.isNotBlank() }
-            .entries.sortedByDescending { it.value.size }.take(12)
+            .entries.sortedByDescending { it.value.size }.take(10)
             .joinToString("\n") { (address, list) ->
                 val first = list.first()
                 val unread = list.count { !it.isRead }
@@ -34,7 +34,7 @@ internal object AssistantPrompt {
                     "${sort?.category?.label}/${sort?.sub}, dernier il y a $age j"
             }
 
-        val recent = mails.sortedByDescending { it.messageDate }.take(12).joinToString("\n") { mail ->
+        val recent = mails.sortedByDescending { it.messageDate }.take(8).joinToString("\n") { mail ->
             val flag = if (mail.isRead) "" else "[non lu] "
             val text = mail.previewText.replace(Regex("\\s+"), " ").take(90)
             "- $flag${mail.displayName} : ${mail.subject.orEmpty().take(80)} — $text"
