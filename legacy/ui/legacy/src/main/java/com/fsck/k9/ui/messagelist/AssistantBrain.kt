@@ -11,6 +11,8 @@ import org.json.JSONObject
  * - when it still fails, an answer computed without the AI is given, so the person never gets an empty list.
  */
 internal object AssistantBrain {
+    private const val MAX_ACTIONS = 5
+
     data class Outcome(
         val entry: ChatEntry,
         val actionLines: Int,
@@ -52,7 +54,7 @@ internal object AssistantBrain {
             }
         }
         parsed = guard(question, parsed, mails, rules)
-        if (parsed.actions.isNotEmpty() || (!needsActions && parsed.text.isNotBlank())) {
+        if (parsed.settled || parsed.actions.isNotEmpty() || (!needsActions && parsed.text.isNotBlank())) {
             return Outcome(entryOf(parsed), parsed.actionLines, repaired, fallback = false, raw = raw)
         }
         // Toujours rien d'utilisable : réponse calculée sans l'IA, ou invitation claire à reformuler.
@@ -93,11 +95,15 @@ internal object AssistantBrain {
         val askedArchive = archiveVerb.containsMatchIn(question)
         val askedMark = markVerb.containsMatchIn(question)
         var text = parsed.text
+        var settled = false
+        val wantsSomething = wantsActions.containsMatchIn(question)
         var actions = parsed.actions.filter {
             when (it.kind) {
                 ActionKind.DELETE -> askedDelete
                 ActionKind.ARCHIVE -> askedArchive
                 ActionKind.MARK_READ -> askedMark
+                // « What can you do? » : pas de liste de filtres quand on n'en demande pas.
+                ActionKind.RULE -> wantsSomething
                 else -> true
             }
         }
@@ -105,6 +111,7 @@ internal object AssistantBrain {
             fromQuestion(question, ActionKind.DELETE, mails, rules) == null
         if (massRequest) {
             actions = actions.filter { it.kind != ActionKind.DELETE && it.kind != ActionKind.ARCHIVE }
+            settled = true
             text = "Je ne supprime ni n'archive jamais toute la boîte d'un coup. Dis-moi ce qui doit partir : " +
                 "un expéditeur, une catégorie ou une période. Par exemple : « Supprime les promos lues de plus d'un mois »."
         } else {
@@ -124,12 +131,20 @@ internal object AssistantBrain {
                 }
             }
         }
-        if (wantsFilters.containsMatchIn(question) && !askedDelete && actions.none { it.kind == ActionKind.RULE }) {
+        if (wantsFilters.containsMatchIn(question) && !askedDelete) {
+            // « mets les newsletters dans promos » : si les filtres de l'IA ne parlent pas des newsletters, on les remplace.
             ruleFromQuestion(question, mails)?.let { deduced ->
-                actions = listOf(deduced) + actions
-                if (text.isBlank() || text.endsWith(":")) text = "Je te propose ce filtre :"
+                val keyword = deduced.ruleLine.orEmpty().substringBefore("=").substringAfter(":").trim()
+                val aiCoversIt = actions.any {
+                    it.kind == ActionKind.RULE && MailRulesStore.normalize(it.ruleLine.orEmpty()).contains(keyword)
+                }
+                if (!aiCoversIt) {
+                    actions = listOf(deduced) + actions.filter { it.kind != ActionKind.RULE }
+                    text = "Je te propose ce filtre :"
+                }
             }
         }
+        actions = actions.take(MAX_ACTIONS)
         if (howMany.containsMatchIn(question) && !text.contains(Regex("\\d"))) {
             val count = actions.firstOrNull { it.kind == ActionKind.SEARCH }?.mails?.size
                 ?: if (Regex("non lu", RegexOption.IGNORE_CASE).containsMatchIn(question)) {
@@ -139,7 +154,7 @@ internal object AssistantBrain {
                 }
             if (count != null) text = "${text.trimEnd()}\nChiffre exact : $count mail${if (count > 1) "s" else ""}.".trim()
         }
-        return parsed.copy(text = text, actions = actions)
+        return parsed.copy(text = text, actions = actions, settled = settled)
     }
 
     /** « range amazon dans colis », « mets les newsletters dans promos » : filtre déduit des mots. */
@@ -190,7 +205,14 @@ internal object AssistantBrain {
         return AssistantActions.fromJson(json, mails, rules)
     }
 
-    data class Parsed(val text: String, val actions: List<ProposedAction>, val actionLines: Int, val dangling: Boolean)
+    data class Parsed(
+        val text: String,
+        val actions: List<ProposedAction>,
+        val actionLines: Int,
+        val dangling: Boolean,
+        /** The answer is final even without actions (a refusal, for example). */
+        val settled: Boolean = false,
+    )
 
     fun parse(reply: String, mails: List<MessageListItem>, rules: List<MailRule>): Parsed {
         val cleaned = reply.replace("```json", "").replace("```", "").replace("**", "")
