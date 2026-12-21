@@ -15,7 +15,7 @@ on:
         default: "25"
   push:
     branches: ["claude/project-thread-mm1wu6"]
-    paths: ["tools/banc/**", "tools/tests/continu.sh", "tools/tests/compte_imap.py", "tools/tests/mon-courrier.toml", ".github/workflows/banc-continu.yml"]
+    paths: ["tools/banc/**", "tools/tests/continu.sh", "tools/tests/approfondi.py", "tools/tests/serveur_mails.py", "tools/tests/compte_imap.py", "tools/tests/mon-courrier.toml", ".github/workflows/banc-continu.yml"]
 
 permissions:
   contents: read
@@ -32,7 +32,7 @@ jobs:
       statuses: write   # annonce de l'écran en direct (appli Banc)
     if: github.repository == 'breizh-apps56612/mon-courrier'
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 110
     env:
       MINUTES: ${{ github.event.inputs.minutes || '25' }}
     steps:
@@ -68,7 +68,7 @@ jobs:
           nohup java -Dgreenmail.setup.test.smtp -Dgreenmail.setup.test.imap -Dgreenmail.hostname=0.0.0.0 \
             -Dgreenmail.users=testeur:banc@banc.test -jar "$RUNNER_TEMP/greenmail.jar" > "$RUNNER_TEMP/greenmail.log" 2>&1 &
           for i in $(seq 30); do nc -z 127.0.0.1 3025 && break; sleep 1; done
-          python3 tools/tests/serveur_mails.py 127.0.0.1 3025 testeur@banc.test
+          python3 tools/tests/serveur_mails.py 127.0.0.1 3025 testeur@banc.test --gros 300
 
       - name: Faire de la place sur le disque
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost || true
@@ -120,7 +120,7 @@ jobs:
       - name: Résumé
         if: always()
         run: |
-          cat "$RUNNER_TEMP/captures/scenarios/resume.md" "$RUNNER_TEMP/captures/exploration/resume.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "Pas de résumé" >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/captures/scenarios/resume.md" "$RUNNER_TEMP/captures/approfondi/resume.md" "$RUNNER_TEMP/captures/exploration/resume.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "Pas de résumé" >> "$GITHUB_STEP_SUMMARY"
           echo "Run ${{ github.run_number }} - commit ${{ github.sha }}" > "$RUNNER_TEMP/captures/LISEZMOI.txt" || true
           cp "$RUNNER_TEMP/greenmail.log" "$RUNNER_TEMP/captures/" 2>/dev/null || true
 
@@ -173,7 +173,7 @@ jobs:
         run: |
           gh label create banc --color D93F0B --description "Trouvé par le banc continu" 2>/dev/null || true
           NUM=$(gh issue list --label banc --state open --json number --jq '.[0].number')
-          { echo "Commit ${GITHUB_SHA:0:7} — $LIEN — captures : branche captures/continu"; echo; cat captures/scenarios/resume.md captures/exploration/resume.md 2>/dev/null; } > corps.md
+          { echo "Commit ${GITHUB_SHA:0:7} — $LIEN — captures : branche captures/continu"; echo; cat captures/scenarios/resume.md captures/approfondi/resume.md captures/exploration/resume.md 2>/dev/null; } > corps.md
           if [ "$RESULTAT" = success ]; then
             [ -n "$NUM" ] && gh issue close "$NUM" --comment "Plus aucun problème vu : $LIEN"
           elif [ -n "$NUM" ]; then

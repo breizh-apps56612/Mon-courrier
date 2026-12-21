@@ -4,8 +4,8 @@
 Lancé seulement par le dépôt PRIVÉ banc-de-test (workflow ma-boite.yml) : la base, les journaux et les captures
 contiennent de vrais mails et ne doivent jamais aller dans le dépôt public.
 
-Lecture seule : on restaure la base, on laisse l'appli se synchroniser, puis on ouvre des pièces jointes
-depuis l'écran « Pièces jointes », comme Alexis. La visionneuse du banc vérifie chaque fichier reçu.
+Lecture seule : on restaure la base, on laisse l'appli se synchroniser, puis les tests approfondis
+(approfondi.py) : toutes les pièces jointes, recherche de mots vus dans la liste, lecture, catégories.
 
 Usage : python3 tools/tests/ma_boite.py <apk> <apk visionneuse> <base .tar> <dossier de sortie>
 """
@@ -14,13 +14,12 @@ import sys
 import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "banc"))
-from banc import (  # noqa: E402
-    PKG, adb, appuyer, attendre, capture, ecran, ecrire_resume, info, ko, log, menu_outil, noeuds, ouvrir_appli,
-    plantages, preparer, retour, toucher, verifier,
-)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import approfondi  # noqa: E402
+from banc import PKG, adb, capture, ecrire_resume, ko, log, noeuds, ouvrir_appli, preparer, verifier  # noqa: E402
 
 APK, VISIONNEUSE, BASE, OUT = sys.argv[1:5]
-MAX_FICHIERS = 8
+MAX_FICHIERS = 40
 
 
 def attendre_demarrage():
@@ -46,45 +45,6 @@ def restaurer():
     verifier(sortie.strip().isdigit() and int(sortie.strip()) > 0, "Base restaurée sur l'émulateur", f"{sortie.strip()} fichier(s) de base")
 
 
-def pieces_jointes():
-    if not menu_outil("Fichiers", None):
-        ko("Écran Pièces jointes", "bouton « Fichiers » introuvable dans le menu")
-        return
-    attendre("Tout", "Aucune pièce jointe", delai=90)
-    time.sleep(3)
-    vus = set()
-    ouverts = 0
-    for _ in range(6):  # quelques écrans de liste
-        xml = capture("pieces-jointes")
-        lignes = [n for n in noeuds(xml) if (n.get("text") or "").lower().endswith((".pdf", ".jpg", ".png", ".jpeg", ".docx"))]
-        nouvelles = [n for n in lignes if n.get("text") not in vus]
-        if not nouvelles:
-            break
-        for n in nouvelles:
-            if ouverts >= MAX_FICHIERS:
-                return
-            nom = n.get("text")
-            vus.add(nom)
-            adb("logcat", "-c")
-            toucher(n)
-            appuyer("Visionneuse du banc", exact=False)
-            appuyer("Toujours", "Always", "Une seule fois", "Just once", exact=False)
-            time.sleep(8)
-            capture(f"ouverture-{ouverts + 1}")
-            recu = [l.split("BancVisionneuse", 1)[-1].strip(" :") for l in adb("logcat", "-d", "-s", "BancVisionneuse:I").splitlines()
-                    if "BancVisionneuse" in l]
-            ouverts += 1
-            verifier(bool(recu) and recu[-1].startswith("OK"), f"Ouvrir « {nom} »", recu[-1] if recu else "aucun fichier reçu par la visionneuse")
-            retour()
-            time.sleep(2)
-            if "Pièces jointes" not in ecran():
-                menu_outil("Fichiers", None)
-                time.sleep(3)
-        adb("shell", "input", "swipe", "540", "1700", "540", "800", "400")
-        time.sleep(1)
-    info("Pièces jointes ouvertes", str(ouverts))
-
-
 def main():
     preparer(OUT)
     attendre_demarrage()
@@ -102,12 +62,7 @@ def main():
     ouvrir_appli()
     xml = capture("liste")
     verifier(len([n for n in noeuds(xml) if (n.get("text") or "").strip()]) > 10, "Liste des mails affichée")
-    try:
-        pieces_jointes()
-    except Exception as e:
-        ko("Pièces jointes", f"erreur du banc : {e!r}"[:300])
-    crashs = plantages()
-    verifier(not crashs, "Aucun plantage", " | ".join(crashs)[:300] if crashs else "")
+    approfondi.tout(MAX_FICHIERS)
     echecs = ecrire_resume("Ma vraie boîte sur le banc")
     sys.exit(1 if echecs else 0)
 

@@ -5,18 +5,32 @@ les mails français du compte démo, plus des factures avec de vrais PDF de diff
 Les gros PDF (plus de 32 Ko) ne sont pas téléchargés tout de suite par l'appli : c'est le cas
 des vraies boîtes, où l'ouverture des pièces jointes a déjà échoué sur téléphone.
 
-Usage : python3 tools/tests/serveur_mails.py [hôte] [port SMTP] [destinataire]
+Option --gros N : ajoute une grosse boîte synthétique de N mails (fils de discussion, HTML, images dans le texte,
+pièces jointes de tous types, noms de fichiers accentués ou très longs, PDF annoncé sans type, gros fichiers,
+dates étalées sur deux ans). Tout est inventé : aucune vraie donnée.
+
+Usage : python3 tools/tests/serveur_mails.py [hôte] [port SMTP] [destinataire] [--gros N]
 """
+import base64
+import io
+import struct
+import zipfile
 import email
 import glob
 import os
 import random
 import smtplib
 import sys
+import time
 import zlib
 from email.message import EmailMessage
 from email.utils import formatdate
 
+GROS = 0
+if "--gros" in sys.argv:
+    i = sys.argv.index("--gros")
+    GROS = int(sys.argv[i + 1])
+    del sys.argv[i:i + 2]
 HOTE = sys.argv[1] if len(sys.argv) > 1 else "127.0.0.1"
 PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 3025
 A = sys.argv[3] if len(sys.argv) > 3 else "testeur@banc.test"
@@ -58,6 +72,134 @@ FACTURES = [
 ]
 
 
+def png(graine, cote=64):
+    """Vraie image PNG (dégradé) de cote x cote pixels."""
+    def bloc(nom, data):
+        return struct.pack(">I", len(data)) + nom + data + struct.pack(">I", zlib.crc32(nom + data) & 0xffffffff)
+    lignes = b"".join(b"\0" + bytes((x * 4 + y + graine) % 256 for x in range(cote) for _ in range(3)) for y in range(cote))
+    return (b"\x89PNG\r\n\x1a\n" + bloc(b"IHDR", struct.pack(">IIBBBBB", cote, cote, 8, 2, 0, 0, 0))
+            + bloc(b"IDAT", zlib.compress(lignes)) + bloc(b"IEND", b""))
+
+
+# Plus petite image JPEG valide (1 x 1 pixel).
+JPEG = base64.b64decode(
+    "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////"
+    "////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=")
+
+
+def bureautique(nom, texte):
+    """Document Office minimal (zip) : .docx ou .xlsx."""
+    tampon = io.BytesIO()
+    with zipfile.ZipFile(tampon, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("[Content_Types].xml", '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>')
+        z.writestr("word/document.xml" if nom.endswith(".docx") else "xl/workbook.xml", f"<doc>{texte}</doc>")
+    return tampon.getvalue()
+
+
+def archive(texte):
+    tampon = io.BytesIO()
+    with zipfile.ZipFile(tampon, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("lisez-moi.txt", texte)
+        z.writestr("photos/photo.png", png(7))
+    return tampon.getvalue()
+
+
+EXPEDITEURS = [
+    "Camille Exemple <camille@famille.example>", "Club de Hand Exemple <bureau@club.example>",
+    "Banque Exemple <alertes@banque.example>", "Boutique Exemple <commandes@boutique.example>",
+    "Lycée Exemple <vie-scolaire@lycee.example>", "Mutuelle Exemple <remboursements@mutuelle.example>",
+    "Voisin Exemple <voisin@quartier.example>", "Impôts Exemple <ne-pas-repondre@impots.example>",
+    "Transporteur Exemple <suivi@colis.example>", "Agence Exemple <locations@agence.example>",
+    "Énergie Exemple <factures@energie.example>", "Covoiturage Exemple <trajets@covoit.example>",
+]
+THEMES = [
+    ("Compte rendu de la réunion du {n}", "Voici le compte rendu, avec les décisions prises sur le gymnase."),
+    ("Relevé de compte n° {n}", "Votre relevé mensuel est disponible en pièce jointe."),
+    ("Commande {n} expédiée", "Votre commande quitte notre entrepôt aujourd'hui, livraison sous trois jours."),
+    ("Bulletin trimestriel {n}", "Les appréciations des professeurs et le calendrier des conseils de classe."),
+    ("Remboursement de soins {n}", "Un remboursement de lunettes a été versé sur votre compte."),
+    ("Photos du barbecue {n}", "Les photos de samedi, la tarte aux mirabelles a eu beaucoup de succès."),
+    ("Avis d'imposition {n}", "Votre avis est disponible dans votre espace particulier."),
+    ("Quittance de loyer {n}", "Veuillez trouver la quittance de loyer de ce mois."),
+    ("Échéancier électricité {n}", "Nouvel échéancier de mensualisation pour votre contrat."),
+    ("Trajet Rennes Nantes {n}", "Votre réservation de covoiturage est confirmée, départ place de la gare."),
+]
+# Pièces jointes de tous types : (nom, type MIME annoncé, fabrique). Le PDF « octet-stream » imite les serveurs
+# qui n'annoncent pas le type : l'appli doit quand même le donner comme PDF.
+PIECES = [
+    ("releve_{n}.pdf", "application/pdf", lambda n: pdf(f"Releve {n}", 40_000 + n * 997 % 300_000)),
+    ("Compte rendu réunion n°{n} (version finale).pdf", "application/pdf", lambda n: pdf(f"CR {n}", 120_000)),
+    ("scan_{n}.pdf", "application/octet-stream", lambda n: pdf(f"Scan {n}", 90_000)),
+    ("photo_{n}.png", "image/png", lambda n: png(n, 96)),
+    ("IMG_{n}.jpg", "image/jpeg", lambda n: JPEG),
+    ("bulletin_{n}.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+     lambda n: bureautique("a.docx", f"Bulletin {n}")),
+    ("budget_{n}.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+     lambda n: bureautique("a.xlsx", f"Budget {n}")),
+    ("photos_{n}.zip", "application/zip", lambda n: archive(f"Archive {n}")),
+    ("invitation_{n}.ics", "text/calendar", lambda n: b"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n"),
+    ("liste_{n}.csv", "text/csv", lambda n: "nom;quantité\npommes;3\n".encode()),
+    ("un nom de fichier vraiment très long pour voir si l'écran le coupe proprement sans rien casser {n}.pdf",
+     "application/pdf", lambda n: pdf(f"Long {n}", 30_000)),
+]
+
+
+def grosse_boite(smtp, nombre):
+    alea = random.Random(2026)
+    maintenant = time.time()
+    fils = {}
+    for n in range(1, nombre + 1):
+        de = alea.choice(EXPEDITEURS)
+        sujet, texte = alea.choice(THEMES)
+        sujet = sujet.format(n=n)
+        msg = EmailMessage()
+        msg["From"], msg["To"] = de, A
+        msg["Date"] = formatdate(maintenant - alea.randint(0, 730) * 86400 - alea.randint(0, 86400), localtime=True)
+        msg["Message-ID"] = f"<synthetique-{n}@banc.test>"
+        if fils and alea.random() < 0.15:  # réponse dans un fil existant
+            parent, sujet_parent = alea.choice(list(fils.items()))
+            msg["In-Reply-To"] = msg["References"] = parent
+            sujet = "Re: " + sujet_parent
+        else:
+            fils[msg["Message-ID"]] = sujet
+        msg["Subject"] = sujet
+        corps = f"Bonjour,\n\n{texte}\n\nRéférence {n}.\n\nBonne journée"
+        msg.set_content(corps)
+        if alea.random() < 0.3:  # version HTML, parfois avec une image dans le texte
+            image = alea.random() < 0.4
+            html = f"<p>Bonjour,</p><p><b>{texte}</b></p>" + ('<p><img src="cid:image1"></p>' if image else "")
+            msg.add_alternative(html, subtype="html")
+            if image:
+                msg.get_payload()[1].add_related(png(n), maintype="image", subtype="png", cid="<image1>")
+        for _ in range(alea.choice([0, 0, 1, 1, 1, 2, 3])):
+            nom, mime, fabrique = alea.choice(PIECES)
+            principal, secondaire = mime.split("/")
+            msg.add_attachment(fabrique(n), maintype=principal, subtype=secondaire, filename=nom.format(n=n))
+        smtp.send_message(msg)
+    # Cas limites, une fois chacun : très gros PDF, mail avec dix pièces jointes, mail transféré en pièce jointe.
+    gros = EmailMessage()
+    gros["From"], gros["To"], gros["Subject"] = EXPEDITEURS[1], A, "Plans du gymnase en haute définition"
+    gros.set_content("Le plan complet est joint (gros fichier).")
+    gros.add_attachment(pdf("Plans", 9_000_000), maintype="application", subtype="pdf", filename="plans_gymnase_HD.pdf")
+    smtp.send_message(gros)
+    dix = EmailMessage()
+    dix["From"], dix["To"], dix["Subject"] = EXPEDITEURS[0], A, "Toutes les photos des vacances"
+    dix.set_content("Dix photos d'un coup.")
+    for i in range(10):
+        dix.add_attachment(png(i, 128), maintype="image", subtype="png", filename=f"vacances_{i + 1}.png")
+    smtp.send_message(dix)
+    transfere = EmailMessage()
+    transfere["From"], transfere["To"], transfere["Subject"] = EXPEDITEURS[6], A, "Tr: message de la copropriété"
+    transfere.set_content("Je te transfère le message ci-joint.")
+    interne = EmailMessage()
+    interne["From"], interne["Subject"] = "Syndic Exemple <syndic@copro.example>", "Assemblée générale"
+    interne.set_content("Convocation à l'assemblée générale.")
+    interne.add_attachment(pdf("Convocation", 50_000), maintype="application", subtype="pdf", filename="convocation_AG.pdf")
+    transfere.add_attachment(interne)
+    smtp.send_message(transfere)
+    return nombre + 3
+
+
 def main():
     envoyes = 0
     with smtplib.SMTP(HOTE, PORT, timeout=30) as smtp:
@@ -75,6 +217,8 @@ def main():
             msg.add_attachment(pdf(sujet, taille), maintype="application", subtype="pdf", filename=fichier)
             smtp.send_message(msg)
             envoyes += 1
+        if GROS:
+            envoyes += grosse_boite(smtp, GROS)
     print(f"{envoyes} mails déposés dans la boîte de {A}")
 
 
