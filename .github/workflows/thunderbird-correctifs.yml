@@ -1,9 +1,13 @@
 name: Correctifs Thunderbird (chaque semaine)
 
-# Each Monday, compares the official Thunderbird for Android repository with the version Mon Courrier was
-# built from (.github/thunderbird-base.txt). It tries to apply the new upstream changes on top of dev, pushes
-# the result to the branch "thunderbird-correctifs" when it applies cleanly, and opens or updates one issue
-# that lists what is new (security-related commits first). Nothing is merged into dev automatically.
+# Each Monday, brings the changes of the official Thunderbird for Android repository into Mon Courrier.
+#
+# 1. Three-way merge of the official "main" branch into dev, using the last integrated official commit
+#    (.github/thunderbird-base.txt) as the common base. Mon Courrier's own workflows (.github) are always kept.
+# 2. If there is no conflict, the result is compiled.
+# 3. If it compiles, it is pushed to dev as one commit, and the usual "Build APK" run is started: a new Release
+#    is published, and the app installs it by itself (SHA-256 check).
+# Otherwise nothing changes on dev, and the issue "Nouveaux correctifs Thunderbird à intégrer" explains why.
 
 on:
   schedule:
@@ -13,97 +17,155 @@ on:
 permissions:
   contents: write
   issues: write
+  actions: write
+
+concurrency:
+  group: thunderbird-correctifs
+  cancel-in-progress: false
 
 env:
   UPSTREAM: https://github.com/thunderbird/thunderbird-android
-  SYNC_BRANCH: thunderbird-correctifs
   ISSUE_TITLE: Nouveaux correctifs Thunderbird à intégrer
 
 jobs:
-  check:
+  sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
           ref: dev
           fetch-depth: 0
 
-      - name: Récupérer Thunderbird officiel
-        id: upstream
+      - name: Fusionner Thunderbird officiel
+        id: merge
         run: |
           set -euo pipefail
-          base="$(tr -d '[:space:]' < .github/thunderbird-base.txt)"
-          git fetch --quiet "$UPSTREAM" main
-          head="$(git rev-parse FETCH_HEAD)"
-          count="$(git rev-list --count "$base..$head")"
-          echo "base=$base" >> "$GITHUB_OUTPUT"
-          echo "head=$head" >> "$GITHUB_OUTPUT"
-          echo "count=$count" >> "$GITHUB_OUTPUT"
-          latest_tag="$(git ls-remote --tags --refs "$UPSTREAM" 'THUNDERBIRD_*' | sed 's#.*refs/tags/##' \
-            | grep -E '^THUNDERBIRD_[0-9]+_[0-9]+$' | sort -t_ -k2,2n -k3,3n | tail -1 || true)"
-          echo "latest_tag=$latest_tag" >> "$GITHUB_OUTPUT"
-          echo "Commits officiels depuis la base : $count (dernière version stable : $latest_tag)"
-
-      - name: Essayer d'appliquer sur dev
-        id: apply
-        if: steps.upstream.outputs.count != '0'
-        env:
-          BASE: ${{ steps.upstream.outputs.base }}
-          HEAD_SHA: ${{ steps.upstream.outputs.head }}
-        run: |
-          set -uo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B "$SYNC_BRANCH"
-          git diff --binary "$BASE" "$HEAD_SHA" -- . ":(exclude).github" > upstream.patch
-          if git apply --3way --index upstream.patch > apply.log 2>&1; then
-            echo "$HEAD_SHA" > .github/thunderbird-base.txt
-            git add .github/thunderbird-base.txt
-            git commit --quiet -m "chore: correctifs Thunderbird jusqu'à ${HEAD_SHA:0:9}"
-            git push --force origin "$SYNC_BRANCH"
-            echo "clean=true" >> "$GITHUB_OUTPUT"
+          dev="$(git rev-parse HEAD)"
+          base="$(tr -d '[:space:]' < .github/thunderbird-base.txt)"
+          git fetch --quiet "$UPSTREAM" main
+          up="$(git rev-parse FETCH_HEAD)"
+          count="$(git rev-list --count "$base..$up")"
+          {
+            echo "dev=$dev"
+            echo "base=$base"
+            echo "up=$up"
+            echo "count=$count"
+          } >> "$GITHUB_OUTPUT"
+          echo "Commits officiels à intégrer : $count"
+          if [ "$count" = "0" ]; then
+            echo "state=uptodate" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Mon Courrier's tree, seen as a change on top of the last integrated official commit.
+          fork="$(git commit-tree "$dev^{tree}" -p "$base" -m "Mon Courrier")"
+          git checkout --quiet --detach "$fork"
+          git -c merge.renameLimit=20000 merge --no-commit --no-ff "$up" > merge.log 2>&1 || true
+          # Mon Courrier keeps its own workflows.
+          git rm -r -q --cached --ignore-unmatch .github
+          git checkout "$dev" -- .github
+          git clean -fdq .github
+          unmerged="$(git diff --name-only --diff-filter=U)"
+          if [ -n "$unmerged" ]; then
+            echo "$unmerged" > conflicts.txt
+            echo "state=conflict" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "$up" > .github/thunderbird-base.txt
+          git add .github/thunderbird-base.txt
+          tree="$(git write-tree)"
+          git merge --abort 2>/dev/null || true
+          commit="$(git commit-tree "$tree" -p "$dev" \
+            -m "chore: correctifs officiels de Thunderbird jusqu'à ${up:0:9} ($count commits)")"
+          git checkout --quiet --force --detach "$commit"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "state=merged" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v5
+        if: steps.merge.outputs.state == 'merged'
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.merge.outputs.state == 'merged'
+
+      - name: Compiler le résultat
+        id: build
+        if: steps.merge.outputs.state == 'merged'
+        run: |
+          set -o pipefail
+          if ./gradlew :app-thunderbird:assembleFossDebug --continue --no-daemon 2>&1 | tee build.log; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
           else
-            echo "clean=false" >> "$GITHUB_OUTPUT"
-            git reset --hard --quiet
-            grep -E '^(error|CONFLICT|U )' apply.log | head -30 > conflicts.txt || true
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            grep -E '^e: |error:' build.log | sed 's#file:///home/runner/work/[^/]*/[^/]*/##' | head -40 > errors.txt || true
           fi
 
-      - name: Ouvrir ou mettre à jour l'alerte
-        if: steps.upstream.outputs.count != '0'
+      - name: Pousser sur dev et lancer le build de la Release
+        id: push
+        if: steps.build.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ steps.merge.outputs.commit }}
+        run: |
+          set -euo pipefail
+          # Fast-forward only: if dev moved during the build, nothing is overwritten (next run will retry).
+          if git push origin "$COMMIT:refs/heads/dev"; then
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/build-apk.yml/dispatches" -f ref=dev
+            echo "pushed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Mettre à jour l'alerte
+        if: always() && steps.merge.outputs.state != 'uptodate'
         uses: actions/github-script@v7
         env:
-          BASE: ${{ steps.upstream.outputs.base }}
-          HEAD_SHA: ${{ steps.upstream.outputs.head }}
-          COUNT: ${{ steps.upstream.outputs.count }}
-          LATEST_TAG: ${{ steps.upstream.outputs.latest_tag }}
-          CLEAN: ${{ steps.apply.outputs.clean }}
+          BASE: ${{ steps.merge.outputs.base }}
+          UP: ${{ steps.merge.outputs.up }}
+          COUNT: ${{ steps.merge.outputs.count }}
+          STATE: ${{ steps.merge.outputs.state }}
+          BUILD_OK: ${{ steps.build.outputs.ok }}
+          PUSHED: ${{ steps.push.outputs.pushed }}
         with:
           script: |
-            const { execSync } = require('child_process');
             const fs = require('fs');
-            const sh = (cmd) => execSync(cmd, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+            const { execSync } = require('child_process');
             const env = process.env;
-            const log = sh(`git log --no-merges --format='%h %s' ${env.BASE}..${env.HEAD_SHA}`).trim().split('\n');
+            const { data: issues } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', per_page: 100 });
+            const existing = issues.find((i) => i.title === env.ISSUE_TITLE && !i.pull_request);
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            if (env.PUSHED === 'true') {
+              if (existing) {
+                await github.rest.issues.createComment({ ...context.repo, issue_number: existing.number,
+                  body: `✅ ${env.COUNT} correctifs officiels intégrés automatiquement dans dev ([run](${runUrl})).` });
+                await github.rest.issues.update({ ...context.repo, issue_number: existing.number, state: 'closed' });
+              }
+              return;
+            }
+            let log = [];
+            try {
+              log = execSync(`git log --no-merges --format='%h %s' ${env.BASE}..${env.UP}`, { encoding: 'utf8' }).trim().split('\n');
+            } catch (e) { /* history not available */ }
             const security = log.filter((l) => /secur|cve|vulnerab|xss|injection|sanitiz|tls|certificat|crypt/i.test(l));
-            const lines = [];
-            lines.push(`Thunderbird officiel a **${env.COUNT} nouveaux commits** depuis la base de Mon Courrier.`);
-            if (env.LATEST_TAG) lines.push(`Dernière version stable publiée : \`${env.LATEST_TAG}\`.`);
-            lines.push('');
-            if (env.CLEAN === 'true') {
-              lines.push(`✅ Les changements s'appliquent sans conflit sur dev : branche [\`${env.SYNC_BRANCH}\`](https://github.com/${context.repo.owner}/${context.repo.repo}/compare/dev...${env.SYNC_BRANCH}). Il reste à la compiler et à la fusionner dans dev.`);
+            const read = (f) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8').trim() : '');
+            const lines = [`Thunderbird officiel a **${env.COUNT} nouveaux commits** à intégrer ([run](${runUrl})).`, ''];
+            if (env.STATE === 'conflict') {
+              lines.push('⚠️ Conflits avec les modifications de Mon Courrier, intégration à faire à la main :', '', '```', read('conflicts.txt'), '```');
+            } else if (env.BUILD_OK === 'false') {
+              lines.push('⚠️ La fusion se fait sans conflit, mais ne compile pas. Erreurs :', '', '```', read('errors.txt'), '```');
+            } else if (env.PUSHED === 'false') {
+              lines.push('⏳ dev a changé pendant la compilation, nouvel essai au prochain passage (ou relancer le workflow).');
             } else {
-              lines.push('⚠️ Les changements ne s\'appliquent pas tout seuls sur dev (conflits avec les modifications de Mon Courrier). Intégration à faire à la main.');
-              if (fs.existsSync('conflicts.txt')) lines.push('', '```', fs.readFileSync('conflicts.txt', 'utf8').trim(), '```');
+              lines.push('⚠️ Le passage a échoué avant la fin, voir le run.');
             }
             lines.push('', `### Liés à la sécurité (${security.length})`);
             lines.push(...(security.length ? security.map((l) => `- ${l}`) : ['- aucun repéré par mots-clés']));
-            lines.push('', `<details><summary>Tous les commits (${log.length})</summary>`, '');
-            lines.push(...log.slice(0, 300).map((l) => `- ${l}`));
-            lines.push('', '</details>', '', `Base : \`${env.BASE}\` → officiel : \`${env.HEAD_SHA}\``);
+            lines.push('', `<details><summary>Tous les commits (${log.length})</summary>`, '', ...log.slice(0, 300).map((l) => `- ${l}`), '', '</details>');
             const body = lines.join('\n');
-            const { data: issues } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', per_page: 100 });
-            const existing = issues.find((i) => i.title === env.ISSUE_TITLE && !i.pull_request);
             if (existing) {
               await github.rest.issues.update({ ...context.repo, issue_number: existing.number, body });
             } else {
