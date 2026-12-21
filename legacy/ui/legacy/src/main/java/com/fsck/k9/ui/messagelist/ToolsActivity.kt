@@ -73,7 +73,8 @@ class ToolsActivity : BaseActivity() {
             val message = runCatching {
                 if (export) {
                     val s = SettingsBackup.export(this, uri)
-                    "Réglages sauvegardés : ${s.rules} règle(s), ${s.values} réglages, ${s.files} historique."
+                    "Réglages sauvegardés : ${s.rules} règle(s) de tri, ${s.values} réglage(s)" +
+                        (if (s.files > 0) ", historique de l'assistant." else ".")
                 } else {
                     val s = SettingsBackup.restore(this, uri)
                     "Réglages restaurés : ${s.rules} règle(s). Ferme puis rouvre l'appli pour que tout soit pris en compte."
@@ -212,7 +213,7 @@ class ToolsActivity : BaseActivity() {
                 if (enabled) {
                     TextBodySmall(text = "Me prévenir tout de suite pour :", color = BoltTheme.colors.onSurfaceVariant)
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        MailCategory.entries.forEach { category ->
+                        MailCategory.entries.sortedBy { it != MailCategory.PEOPLE }.forEach { category ->
                             val on = SmartNotifications.notifies(this@ToolsActivity, category)
                             ToolPill((if (on) "✓ " else "") + category.label, filled = on) {
                                 SmartNotifications.setNotifies(this@ToolsActivity, category, !on)

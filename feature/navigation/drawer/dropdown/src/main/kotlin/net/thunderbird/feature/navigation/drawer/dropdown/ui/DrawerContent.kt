@@ -373,16 +373,21 @@ private fun FolderContent(
                 modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp).fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                listOf("search" to "🔎 Chercher", "attachments" to "📎 Fichiers", "tools" to "🧰 Outils").forEach { (key, label) ->
-                    Box(
+                listOf(
+                    Triple("search", "🔎", "Chercher"),
+                    Triple("attachments", "📎", "Fichiers"),
+                    Triple("tools", "🧰", "Outils"),
+                ).forEach { (key, emoji, label) ->
+                    Column(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(14.dp))
                             .background(BoltTheme.colors.surfaceContainerHighest)
                             .clickable { MailCategoryHub.openTool?.invoke(key) }
-                            .padding(horizontal = 8.dp, vertical = 10.dp),
-                        contentAlignment = Alignment.Center,
+                            .padding(horizontal = 6.dp, vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
+                        TextLabelLarge(text = emoji)
                         TextLabelLarge(text = label, color = BoltTheme.colors.onSurface)
                     }
                 }
