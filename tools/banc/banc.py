@@ -184,9 +184,24 @@ def activite():
     return m.group(1) if m else "?"
 
 
+# Repère de l'écran d'accueil de l'appli (réglable) : on y revient avant chaque étape.
+ACCUEIL = [x for x in os.environ.get("BANC_ACCUEIL", "Ouvrir le menu|Open navigation drawer").split("|") if x]
+
+
 def ouvrir_appli():
+    """Ramène l'appli au premier plan, sur son écran d'accueil (une étape ratée peut laisser un mail ouvert)."""
     adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
     time.sleep(4)
+    for _ in range(4):
+        xml = ecran()
+        if not ACCUEIL or chercher(xml, *ACCUEIL) is not None:
+            return
+        if PKG not in xml:
+            adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+            time.sleep(3)
+            continue
+        log("[accueil] pas sur l'écran d'accueil : retour")
+        retour()
 
 
 def attendre(*libelles, delai=300, absent=None):
@@ -204,11 +219,17 @@ def attendre(*libelles, delai=300, absent=None):
     return False
 
 
+def _dans_rangee(n):
+    """La rangée de pastilles est en haut de la liste : on ignore un mail qui contiendrait le même mot."""
+    return 200 <= centre(n)[1] <= 520
+
+
 def pastille(libelle):
     """Fait défiler la rangée de pastilles jusqu'à trouver celle-ci, et la touche."""
     for sens in range(2):
         for _ in range(5):
-            n = chercher(ecran(), libelle, exact=False)
+            xml = ecran()
+            n = next((x for x in noeuds(xml) if _dans_rangee(x) and libelle.lower() in (x.get("text") or "").lower()), None)
             if n is not None:
                 log(f"[appui] {n.get('text')}")
                 toucher(n)

@@ -88,12 +88,14 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   tests:
+    name: Émulateurs (tests ciblés)
     needs: zones
     if: needs.zones.outputs.zones != ''
     runs-on: ubuntu-latest
     timeout-minutes: ${{ needs.zones.outputs.nuit == 'true' && 180 || 60 }}
     permissions:
       contents: read
+      statuses: write   # annonce de l'écran en direct (appli Banc)
     env:
       ZONES: ${{ needs.zones.outputs.zones }}
       NUIT: ${{ needs.zones.outputs.nuit }}
@@ -101,6 +103,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+
+      - name: Écran en direct (appli Banc)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIRECT_JOB: Émulateurs (tests ciblés)
+          DIRECT_NOMS: emulator-5554=Téléphone
+        run: nohup bash tools/banc/ecran-direct.sh > "$RUNNER_TEMP/ecran-direct.log" 2>&1 &
 
       - uses: actions/setup-java@v5
         with:

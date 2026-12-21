@@ -8,19 +8,22 @@ Usage : python3 tools/tests/cibles.py <apk> <dossier de sortie> <zones séparée
 Chaque vérification donne une ligne OK / ECHEC / INFO (journal + resume.md). Code de sortie 1 s'il y a un échec.
 """
 import os
+import re
 import sys
 import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "banc"))
 from banc import (  # noqa: E402
     DOSSIER_APPLI, PKG, adb, appuyer, attendre, capture, champ_saisie, chercher, configurer_compte, ecran,
-    ecrire_resume, info, ko, log, menu_outil, ok, ouvrir_appli, pastille, pastilles_au_debut, plantages, preparer,
+    ecrire_resume, info, ko, log, menu_outil, noeuds, ok, ouvrir_appli, pastille, pastilles_au_debut, plantages, preparer,
     present, retour, saisir, toucher, verifier,
 )
 
 APK, OUT, ZONES = sys.argv[1], sys.argv[2], [z for z in sys.argv[3].split(",") if z]
 MODELE = sys.argv[sys.argv.index("--modele") + 1] if "--modele" in sys.argv else None
 NUIT = "--nuit" in sys.argv
+# Banc continu : l'appli est déjà installée avec un vrai compte IMAP (tools/tests/compte_imap.py).
+COMPTE_EXISTANT = "--compte-existant" in sys.argv
 MODELE_NOM = "gemma-4-E2B-it.litertlm"
 MODELE_TAILLE = 2_481_831_936
 
@@ -35,6 +38,14 @@ def socle_debut():
             break
         time.sleep(2)
     time.sleep(10)
+    if COMPTE_EXISTANT:
+        adb("logcat", "-c")
+        adb("logcat", "-c", "-b", "crash")
+        ouvrir_appli()
+        time.sleep(5)
+        xml = capture("liste-imap")
+        verifier(chercher(xml, "Repas de Noël", exact=False) is not None, "Vrai compte IMAP : mails reçus", "mail « Repas de Noël » visible")
+        return
     try:
         adb("install", "-r", "-g", APK, check=True, timeout=300)
         ok("Installation de l'APK")
@@ -259,13 +270,50 @@ def zone_assistant():
     retour()
 
 
+# Phrase tapée → sujets qui doivent sortir, sujets qui ne doivent pas sortir (mails français du compte de test).
+RECHERCHES = [
+    ("la facture free de novembre", ["Votre facture Free Mobile de novembre"], ["Soldes d'hiver", "Repas de Noël"]),
+    ("colis", ["Votre colis 6A123456789 arrive demain"], ["Repas de Noël", "Soldes d'hiver"]),
+    ("mails de maman", ["Repas de Noël"], ["Vente flash", "Vous avez 3 nouvelles invitations"]),
+    ("photos de la rando", ["Photos de la randonnée"], ["Votre facture Free Mobile"]),
+    ("fete de l'ecole", ["Programme de la fête de fin d'année"], ["Repas de Noël"]),
+    ("paiement leboncoin", ["Reçu de votre paiement à Leboncoin"], ["Planning des entraînements"]),
+]
+
+
+def resultats_recherche(xml):
+    """Textes affichés sous la case de recherche (les résultats), sans la case elle-même."""
+    tous = noeuds(xml)
+    case = next((n for n in tous if n.get("class") == "android.widget.EditText"), None)
+    bas = 0
+    if case is not None:
+        bas = int(re.findall(r"\d+", case.get("bounds"))[3])
+    sortie = []
+    for n in tous:
+        t = (n.get("text") or "").strip()
+        if not t or n.get("class") == "android.widget.EditText":
+            continue
+        if int(re.findall(r"\d+", n.get("bounds"))[1]) >= bas:
+            sortie.append(t)
+    return sortie
+
+
 def zone_outils():
     if menu_outil("Chercher", None):
         time.sleep(2)
-        for phrase, attendu in [("la facture free de novembre", "Free"), ("colis", "colis"), ("mails de maman", "Noël")]:
+        # Comme un humain : des phrases variées, et on regarde si les BONS mails sortent (et pas les autres).
+        # Le texte tapé reste dans la case : seuls les textes sous la case comptent comme résultats.
+        for phrase, voulus, interdits in RECHERCHES:
             saisir(phrase, vider=True)
-            xml = capture("recherche-" + phrase.split()[-1])
-            verifier(chercher(xml, attendu, exact=False) is not None, f"Recherche « {phrase} »")
+            time.sleep(2)
+            xml = capture("recherche-" + "-".join(phrase.split()[-2:]))
+            textes_resultats = resultats_recherche(xml)
+            trouves = [v for v in voulus if any(v.lower() in t.lower() for t in textes_resultats)]
+            intrus = [i for i in interdits if any(i.lower() in t.lower() for t in textes_resultats)]
+            detail = (f"manque : {', '.join(v for v in voulus if v not in trouves)}" if len(trouves) < len(voulus) else "") + \
+                     (f" ; en trop : {', '.join(intrus)}" if intrus else "")
+            verifier(len(trouves) == len(voulus) and not intrus, f"Recherche « {phrase} »",
+                     detail.strip(" ;") or f"{len(textes_resultats)} texte(s) de résultats, les bons mails y sont")
         retour(2)
     else:
         ko("Recherche", "bouton « Chercher » introuvable dans le menu")
