@@ -1,6 +1,7 @@
 package com.fsck.k9.ui.messagelist
 
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import android.util.Base64
 import java.io.DataOutputStream
@@ -24,9 +25,9 @@ import javax.crypto.spec.SecretKeySpec
  * key; this file cannot be read by anyone else, including on the way. Scheduled mails are left out, so the bench can
  * never send anything.
  *
- * Light copy: the mail stores of each account (<uuid>.db, its journal and its attachments folder) are left out, as
- * are big files. The bench gets the accounts (with their passwords) and settings, then downloads the mails again
- * from the server, so the file stays small enough to send from the phone.
+ * Light copy: the mail store of each account (<uuid>.db) is copied without its mails (folders and settings only), its
+ * attachments folder and big files are left out. The bench gets the accounts (with their passwords), folders and
+ * settings, then downloads the mails again from the server, so the file stays small enough to send from the phone.
  *
  * File format: "MCBANC01", length of the RSA-OAEP(SHA-256) encrypted AES key, that key, 12-byte IV, AES-256-GCM(zip).
  */
@@ -75,9 +76,19 @@ object BancDump {
                 folders.map { name -> File(base, name) }.filter { dir -> dir.isDirectory }.forEach { folder ->
                     folder.walkTopDown()
                         .onEnter { dir -> dir.name !in skipped && !mailStore.matches(dir.name) }
-                        .filter { file -> file.isFile && file.length() in 1..MAX_FILE }
-                        .filter { file -> !mailStore.matches(file.name) }
+                        .filter { file -> file.isFile && (file.length() in 1..MAX_FILE || isStore(file)) }
+                        .filter { file -> !mailStore.matches(file.name) || isStore(file) }
                         .forEach { file ->
+                            if (isStore(file)) {
+                                val emptied = emptiedStore(app, file)
+                                out.putNextEntry(ZipEntry(file.relativeTo(base).path))
+                                emptied.inputStream().use { input -> input.copyTo(out) }
+                                out.closeEntry()
+                                count++
+                                total += emptied.length()
+                                emptied.parentFile?.deleteRecursively()
+                                return@forEach
+                            }
                             out.putNextEntry(ZipEntry(file.relativeTo(base).path))
                             file.inputStream().use { input -> input.copyTo(out) }
                             out.closeEntry()
@@ -88,5 +99,25 @@ object BancDump {
             }
         }
         return Summary(count, total)
+    }
+
+    private fun isStore(file: File) = file.name.endsWith(".db") && mailStore.matches(file.name)
+
+    /** A copy of an account's mail store with its folders but without any mail (the bench downloads them again). */
+    private fun emptiedStore(context: Context, store: File): File {
+        val dir = File(context.cacheDir, "banc-copie").apply { deleteRecursively(); mkdirs() }
+        listOf("", "-wal", "-journal").forEach { suffix ->
+            val source = File(store.path + suffix)
+            if (source.isFile) source.copyTo(File(dir, store.name + suffix), overwrite = true)
+        }
+        val copy = File(dir, store.name)
+        SQLiteDatabase.openDatabase(copy.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+            listOf("messages_fulltext", "message_parts", "threads", "messages", "pending_commands", "outbox_state", "notifications")
+                .forEach { table -> runCatching { db.execSQL("DELETE FROM $table") } }
+            runCatching { db.execSQL("UPDATE folders SET last_updated = 0") }
+            runCatching { db.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null).use { it.moveToFirst() } }
+            runCatching { db.execSQL("VACUUM") }
+        }
+        return copy
     }
 }
