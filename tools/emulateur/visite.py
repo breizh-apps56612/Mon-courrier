@@ -346,6 +346,8 @@ def ia():
             time.sleep(1)
             pastille("À supprimer")
         appuyer("Tout restaurer", nom="corbeille-restauree")
+        time.sleep(2)
+    if not chercher(ecran(), "✨ Assistant"):
         adb("shell", "input", "keyevent", "4")
         time.sleep(2)
     # Bouton flottant en bas à gauche : il ouvre l'assistant. L'autotest tourne sur la boîte complète (corbeille restaurée).
