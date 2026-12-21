@@ -23,7 +23,7 @@ from email.utils import formatdate
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "banc"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from banc import (  # noqa: E402
-    DOSSIER_APPLI, PKG, activite, adb, appuyer, attendre, capture, chercher, ecran, info, log, menu_outil, noeuds,
+    DOSSIER_APPLI, PKG, activite, adb, ouvrir_menu, appuyer, attendre, capture, chercher, ecran, info, log, menu_outil, noeuds,
     ouvrir_appli, pastille, pastilles_au_debut, plantages, preparer, retour, saisir, textes, toucher,
 )
 from cibles import MODELE_NOM, resultats_recherche  # noqa: E402
@@ -136,8 +136,7 @@ def accueil():
 def menu_entree(libelle):
     """Ouvre le menu de gauche et touche une entrée (texte partiel), en faisant défiler le menu."""
     ouvrir_appli()
-    appuyer("Ouvrir le menu", exact=False)
-    time.sleep(2)
+    ouvrir_menu()
     for _ in range(5):
         if appuyer(libelle, exact=False):
             return True
@@ -228,10 +227,15 @@ def resultat_assistant(question, attente=300):
 @test("1.1")
 def t11():
     if "--ancienne-ok" in sys.argv:
+        ouvrir_appli()
+        time.sleep(5)
         xml = capture("1.1-apres-mise-a-jour")
-        compte = chercher(xml, "Repas de Noël", "Programme de la fête", exact=False) is not None
-        note("1.1", "OK" if compte else "KO", "nouvelle version installée par-dessus la précédente Release : compte et mails toujours là"
-             if compte else "après l'installation par-dessus, la boîte ne montre plus les mails du compte")
+        compte = chercher(xml, "Repas de Noël", "Programme de la fête", "Plans du gymnase", exact=False) is not None
+        note("1.1", "OK" if compte else "KO", "nouvelle version installée par-dessus la précédente Release (où le compte avait ses mails) : "
+             + ("compte et mails toujours là" if compte else "la boîte ne montre plus les mails"))
+    elif "--ancienne-vide" in sys.argv:
+        note("1.1", "non vérifié", "la Release précédente installée par le banc n'a pas synchronisé le compte de test : "
+             "comparaison impossible, nouvelle version installée seule")
     else:
         note("1.1", "non vérifié", "la Release précédente n'a pas pu être installée avant : appli installée directement")
 
@@ -251,13 +255,13 @@ def t12_fin():
                         os.path.join(OUT, "compte-1.2")], timeout=900)
         time.sleep(10)
         capture("1.2-apres-compte")
-        premiers = adb("logcat", "-d").count("TourActivity")
+        premiers = len(re.findall(r"START u0.*TourActivity", adb("logcat", "-d")))
         adb("logcat", "-c")
         adb("shell", "am", "force-stop", PKG)
         adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
         time.sleep(8)
         capture("1.2-second-lancement")
-        seconds = adb("logcat", "-d").count("TourActivity") + ("Tour" in activite())
+        seconds = len(re.findall(r"START u0.*TourActivity", adb("logcat", "-d"))) + ("TourActivity" in activite())
         if premiers and not seconds:
             note("1.2", "OK", "tour affiché au premier lancement (après l'ajout du compte), plus au second")
         elif not premiers:

@@ -22,10 +22,33 @@ sleep 6
 timeout 900 python3 tools/tests/compte_imap.py "$OUT/compte" || echo "[banc] ECHEC Compte IMAP"
 timeout 30 adb shell cmd locale set-app-locales $PKG --locales fr-FR
 sleep 60   # première synchronisation (plus de 300 mails)
+# La boîte doit montrer les mails du compte AVANT la mise à jour, sinon le test 1.1 ne veut rien dire.
+a_des_mails() {
+  timeout 30 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 > /dev/null
+  sleep 5
+  timeout 20 adb shell input swipe 540 800 540 1900 300   # tirer la liste pour synchroniser
+  sleep 40
+  timeout 40 adb shell uiautomator dump /sdcard/ui.xml > /dev/null
+  timeout 20 adb shell cat /sdcard/ui.xml | grep -q -E "Repas de No|Plans du gymnase|Programme de la f"
+}
 if [ "$OPTION" = --ancienne-ok ]; then
-  timeout 300 adb install -r -g "$APK" || OPTION=--ancienne-ko
-  timeout 30 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
-  sleep 20
+  if a_des_mails; then
+    echo "[banc] Release précédente : le compte a ses mails"
+    timeout 300 adb install -r -g "$APK" || OPTION=--ancienne-ko
+    timeout 30 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
+    sleep 20
+  else
+    echo "[banc] Release précédente : compte sans mails, nouvelle version installée seule"
+    OPTION=--ancienne-vide
+    timeout 120 adb uninstall $PKG
+    timeout 300 adb install -g "$APK"
+    timeout 30 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
+    timeout 30 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1
+    sleep 6
+    timeout 900 python3 tools/tests/compte_imap.py "$OUT/compte-nouvelle" || echo "[banc] ECHEC Compte IMAP"
+    timeout 30 adb shell cmd locale set-app-locales $PKG --locales fr-FR
+    sleep 60
+  fi
 fi
 timeout 6000 python3 tools/tests/feuille.py "$APK" "$OUT/feuille" $OPTION "$@"
 timeout 60 adb logcat -d -b crash > "$OUT/plantages.txt"
