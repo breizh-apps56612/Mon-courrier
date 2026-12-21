@@ -95,6 +95,7 @@ class AssistantActivity : BaseActivity() {
         MailAi.assistantActive = true
 
         if (entries.isEmpty()) entries.add(greeting())
+        warmUp()
 
         findViewById<ComposeView>(R.id.cleanup_compose).setContent {
             themeProvider.WithTheme {
@@ -122,6 +123,17 @@ class AssistantActivity : BaseActivity() {
                     onCancel = { it.state = ActionState.CANCELLED },
                 )
             }
+        }
+    }
+
+    /** Loads the model and prepares the conversation while the person reads and types. */
+    private fun warmUp() {
+        val mails = InboxSnapshot.items.filter { !DeferredTrash.isHidden(it) }
+        val store = MailRulesStore(this)
+        val rules = store.rules()
+        val rulesText = store.text
+        MailAi.runOnAiThread {
+            if (conversation == null) runCatching { newConversation(mails, rules, rulesText) }
         }
     }
 
@@ -155,9 +167,9 @@ class AssistantActivity : BaseActivity() {
     private fun newChat() {
         if (busy.value) return
         saveHistory()
-        resetConversation()
         historyId = System.currentTimeMillis()
         recap = ""
+        resetConversation()
         entries.clear()
         entries.add(greeting())
     }
@@ -167,6 +179,7 @@ class AssistantActivity : BaseActivity() {
             runCatching { conversation?.close() }
             conversation = null
         }
+        warmUp()
     }
 
     private fun showHistory() {
@@ -199,9 +212,9 @@ class AssistantActivity : BaseActivity() {
     /** Shows a past conversation. A new question goes on from it: the model gets the end of it as a reminder. */
     private fun openSaved(saved: AssistantHistory.Saved) {
         saveHistory()
-        resetConversation()
         historyId = saved.id
         recap = AssistantHistory.recap(saved.lines)
+        resetConversation()
         entries.clear()
         saved.lines.forEach { entries.add(ChatEntry(fromUser = it.fromUser, text = it.text)) }
     }
@@ -318,6 +331,20 @@ class AssistantActivity : BaseActivity() {
         val question = text.trim()
         if (question.isEmpty() || busy.value) return
         entries.add(ChatEntry(fromUser = true, text = question))
+        if (forModel == null && (question == InstantAnswers.FILTERS || question == InstantAnswers.CLEANUP)) {
+            // Réponse immédiate, calculée sans l'IA.
+            val mails = InboxSnapshot.items.filter { !DeferredTrash.isHidden(it) }
+            val rules = MailRulesStore(this).rules()
+            entries.add(
+                if (question == InstantAnswers.FILTERS) {
+                    InstantAnswers.filters(mails, rules)
+                } else {
+                    InstantAnswers.cleanup(mails, rules)
+                },
+            )
+            saveHistory()
+            return
+        }
         busy.value = true
         streaming.value = null
         askedAt.value = System.currentTimeMillis()
@@ -538,8 +565,9 @@ private fun AssistantScreen(
                 ) {
                     Pill("☀️ Résumé du jour", filled = false, onClick = onDaySummary)
                     listOf(
-                        "Propose-moi des filtres",
-                        "Quels mails puis-je supprimer ?",
+                        InstantAnswers.FILTERS,
+                        InstantAnswers.CLEANUP,
+                        "D'autres idées de filtres ?",
                         "Résume mes mails non lus",
                     ).forEach { idea -> Pill(idea, filled = false) { onSend(idea) } }
                 }

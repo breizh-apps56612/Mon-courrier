@@ -35,6 +35,8 @@ object MailAi {
     private const val PREVIEW_CHARS = 300
 
     private const val KEY_WANT_DOWNLOAD = "want_download"
+    private const val KEY_GPU_TRYING = "gpu_trying"
+    private const val KEY_GPU_BROKEN = "gpu_broken"
 
     internal const val MODEL_FILE = "gemma-4-E2B-it.litertlm"
     internal const val MODEL_SIZE = 2_481_831_936L
@@ -206,6 +208,14 @@ object MailAi {
     var assistantActive: Boolean = false
         set(value) {
             field = value
+            // L'assistant passe avant : le lot de tri en cours est interrompu tout de suite.
+            if (value) runCatching { sortConversation?.cancelProcess() }
+        }
+
+    @Volatile
+    private var sortConversation: com.google.ai.edge.litertlm.Conversation? = null
+        set(value) {
+            field = value
             if (!value) synchronized(pending) {
                 if (pending.isNotEmpty() && !running && isActive) {
                     running = true
@@ -252,7 +262,15 @@ object MailAi {
                 }
                 val started = System.currentTimeMillis()
                 AiLive.batchStarted(batch.map { it.second })
-                val answers = ask(batch.map { it.second })
+                val answers = try {
+                    ask(batch.map { it.second })
+                } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
+                    if (!assistantActive) throw e
+                    // Interrompu pour l'assistant : ces mails restent à trier, on reprendra plus tard.
+                    synchronized(pending) { running = false }
+                    AiLive.idle(paused = true)
+                    return
+                }
                 answers?.let { AiLive.batchDone(it) }
                 // Journal sans données personnelles : seulement des nombres.
                 android.util.Log.i(
@@ -335,19 +353,53 @@ object MailAi {
         val file = modelFile()?.takeIf { isModelReady } ?: return null
         val loadStarted = System.currentTimeMillis()
         AiLive.loading()
-        val created = Engine(
-            EngineConfig(
-                modelPath = file.path,
-                backend = Backend.CPU(),
-                maxNumTokens = MAX_TOKENS,
-                cacheDir = appContext?.cacheDir?.path,
-            ),
-        )
-        created.initialize()
+        val created = createEngine(file)
         AiLive.loaded(System.currentTimeMillis() - loadStarted)
         engine = created
         return created
     }
+
+    /** Which part of the phone runs the AI: "GPU" (graphics chip, much faster) or "CPU". */
+    @Volatile
+    var backendName: String = ""
+        private set
+
+    /**
+     * Tries the graphics chip first, then the processor. If the app stopped while starting on the graphics chip
+     * (a crash inside the driver), the next start goes straight to the processor.
+     */
+    private fun createEngine(file: File): Engine {
+        val p = prefs
+        val gpuBroken = p?.getBoolean(KEY_GPU_BROKEN, false) == true || p?.getBoolean(KEY_GPU_TRYING, false) == true
+        if (!gpuBroken) {
+            p?.edit()?.putBoolean(KEY_GPU_TRYING, true)?.commit()
+            val gpu = runCatching {
+                Engine(engineConfig(file, Backend.GPU())).also { it.initialize() }
+            }
+            p?.edit()?.putBoolean(KEY_GPU_TRYING, false)?.apply()
+            gpu.onSuccess {
+                backendName = "GPU"
+                Log.i("MonCourrierIA", "modèle chargé sur la puce graphique")
+                return it
+            }
+            Log.i("MonCourrierIA", "puce graphique indisponible : ${gpu.exceptionOrNull()?.javaClass?.simpleName}")
+            p?.edit()?.putBoolean(KEY_GPU_BROKEN, true)?.apply()
+        } else if (p?.getBoolean(KEY_GPU_TRYING, false) == true) {
+            p.edit().putBoolean(KEY_GPU_TRYING, false).putBoolean(KEY_GPU_BROKEN, true).apply()
+        }
+        val cpu = Engine(engineConfig(file, Backend.CPU()))
+        cpu.initialize()
+        backendName = "CPU"
+        Log.i("MonCourrierIA", "modèle chargé sur le processeur")
+        return cpu
+    }
+
+    private fun engineConfig(file: File, backend: Backend) = EngineConfig(
+        modelPath = file.path,
+        backend = backend,
+        maxNumTokens = MAX_TOKENS,
+        cacheDir = appContext?.cacheDir?.path,
+    )
 
     private fun prompt(): String {
         val ownSubs = runCatching { MailRulesStore.parse(rulesText).mapNotNull { r -> r.sub?.let { r.category to it } } }
@@ -394,7 +446,13 @@ object MailAi {
                 samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0),
             ),
         ).use { conversation ->
-            conversation.sendStreaming(list) { text -> AiLive.streamed(text, ::parse) }
+            sortConversation = conversation
+            try {
+                if (assistantActive) error("assistant ouvert")
+                conversation.sendStreaming(list) { text -> AiLive.streamed(text, ::parse) }
+            } finally {
+                sortConversation = null
+            }
         }
         return parse(reply, mails.size)
     }

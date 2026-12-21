@@ -228,6 +228,10 @@
             android:exported="false"
             />
 
+        <!-- IA sur la puce graphique (LiteRT-LM) : bibliothèques du téléphone, facultatives. -->
+        <uses-native-library android:name="libvndksupport.so" android:required="false" />
+        <uses-native-library android:name="libOpenCL.so" android:required="false" />
+
         <service
             android:name="com.fsck.k9.ui.messagelist.ModelDownloadService"
             android:exported="false"
