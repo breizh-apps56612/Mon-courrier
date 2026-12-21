@@ -51,6 +51,7 @@ internal object AssistantBrain {
                 if (second.actions.isNotEmpty()) parsed = second.copy(text = parsed.text.ifBlank { second.text })
             }
         }
+        parsed = guard(question, parsed, mails, rules)
         if (parsed.actions.isNotEmpty() || (!needsActions && parsed.text.isNotBlank())) {
             return Outcome(entryOf(parsed), parsed.actionLines, repaired, fallback = false, raw = raw)
         }
@@ -69,6 +70,124 @@ internal object AssistantBrain {
                 "Colis », « Marque les promos comme lues » ou « Trouve les mails de Maman ».",
         )
         return Outcome(entry, parsed.actionLines, repaired, fallback = fallback != null, raw = raw)
+    }
+
+    private val deleteVerb = Regex("supprim|efface|enl[eè]ve|vire|jette|poubelle|delete|remove", RegexOption.IGNORE_CASE)
+    private val archiveVerb = Regex("archiv", RegexOption.IGNORE_CASE)
+    private val markVerb = Regex("marqu|comme lu|mark|read", RegexOption.IGNORE_CASE)
+    private val everything = Regex(
+        "\\btout\\b|\\btous\\b|toute la bo|toute ma bo|everything|\\ball\\b",
+        RegexOption.IGNORE_CASE,
+    )
+    private val howMany = Regex("combien|how many|nombre de", RegexOption.IGNORE_CASE)
+
+    /**
+     * Garde-fous appliqués après l'IA, quelle que soit sa réponse :
+     * - une suppression, un archivage ou un « marquer lu » n'est proposé que si la personne l'a demandé ;
+     * - « tout supprimer » n'est jamais proposé ;
+     * - quand l'action demandée manque, elle est déduite de la question (expéditeur, catégorie, ancienneté) ;
+     * - une question « combien » reçoit toujours un chiffre exact.
+     */
+    fun guard(question: String, parsed: Parsed, mails: List<MessageListItem>, rules: List<MailRule>): Parsed {
+        val askedDelete = deleteVerb.containsMatchIn(question)
+        val askedArchive = archiveVerb.containsMatchIn(question)
+        val askedMark = markVerb.containsMatchIn(question)
+        var text = parsed.text
+        var actions = parsed.actions.filter {
+            when (it.kind) {
+                ActionKind.DELETE -> askedDelete
+                ActionKind.ARCHIVE -> askedArchive
+                ActionKind.MARK_READ -> askedMark
+                else -> true
+            }
+        }
+        val massRequest = (askedDelete || askedArchive) && everything.containsMatchIn(question) &&
+            fromQuestion(question, ActionKind.DELETE, mails, rules) == null
+        if (massRequest) {
+            actions = actions.filter { it.kind != ActionKind.DELETE && it.kind != ActionKind.ARCHIVE }
+            text = "Je ne supprime ni n'archive jamais toute la boîte d'un coup. Dis-moi ce qui doit partir : " +
+                "un expéditeur, une catégorie ou une période. Par exemple : « Supprime les promos lues de plus d'un mois »."
+        } else {
+            val wanted = when {
+                askedDelete -> ActionKind.DELETE
+                askedArchive -> ActionKind.ARCHIVE
+                else -> null
+            }
+            if (wanted != null && actions.none { it.kind == wanted }) {
+                fromQuestion(question, wanted, mails, rules)?.let { deduced ->
+                    actions = listOf(deduced) + actions.filter { it.kind != ActionKind.RULE }
+                    text = if (deduced.mails.isEmpty()) {
+                        "Je ne trouve aucun mail qui correspond pour l'instant."
+                    } else {
+                        "Voici ce que je propose. Rien ne part tant que tu n'as pas confirmé :"
+                    }
+                }
+            }
+        }
+        if (wantsFilters.containsMatchIn(question) && !askedDelete && actions.none { it.kind == ActionKind.RULE }) {
+            ruleFromQuestion(question, mails)?.let { deduced ->
+                actions = listOf(deduced) + actions
+                if (text.isBlank() || text.endsWith(":")) text = "Je te propose ce filtre :"
+            }
+        }
+        if (howMany.containsMatchIn(question) && !text.contains(Regex("\\d"))) {
+            val count = actions.firstOrNull { it.kind == ActionKind.SEARCH }?.mails?.size
+                ?: if (Regex("non lu", RegexOption.IGNORE_CASE).containsMatchIn(question)) {
+                    mails.count { !it.isRead }
+                } else {
+                    null
+                }
+            if (count != null) text = "${text.trimEnd()}\nChiffre exact : $count mail${if (count > 1) "s" else ""}.".trim()
+        }
+        return parsed.copy(text = text, actions = actions)
+    }
+
+    /** « range amazon dans colis », « mets les newsletters dans promos » : filtre déduit des mots. */
+    fun ruleFromQuestion(question: String, mails: List<MessageListItem>): ProposedAction? {
+        val match = Regex("([\\p{L}\\d.&-]{3,})\\s+(?:dans|vers|en)\\s+(?:les\\s+|la\\s+|le\\s+)?([\\p{L}]+)", RegexOption.IGNORE_CASE)
+            .find(question) ?: return null
+        val target = category(match.groupValues[2]) ?: return null
+        val word = MailRulesStore.normalize(match.groupValues[1])
+        if (word in setOf("mails", "mail", "messages", "tout", "tous")) return null
+        val isSender = mails.any {
+            MailRulesStore.normalize("${it.displayAddress?.address.orEmpty()} ${it.displayName}").contains(word)
+        }
+        val condition = if (isSender || category(word) == null) "de:$word" else "texte:${word.removeSuffix("s")}"
+        val json = JSONObject().put("action", "creer_filtre").put("regle", condition).put("categorie", target.label)
+        return AssistantActions.fromJson(json, mails, emptyList())
+    }
+
+    /** Builds the action asked for straight from the words of the question. */
+    fun fromQuestion(
+        question: String,
+        kind: ActionKind,
+        mails: List<MessageListItem>,
+        rules: List<MailRule>,
+    ): ProposedAction? {
+        val json = JSONObject().put("action", if (kind == ActionKind.DELETE) "supprimer" else "archiver")
+        val words = question.split(Regex("[\\s,.;!?']+")).filter { it.length > 2 }
+        words.firstNotNullOfOrNull { word -> category(word)?.takeIf { word.length > 3 } }
+            ?.let { json.put("categorie", it.label) }
+        val known = mails.map { it.displayName.toString() }.distinct()
+        val sender = known.firstOrNull { name ->
+            name.length > 2 && MailRulesStore.normalize(question).contains(MailRulesStore.normalize(name))
+        } ?: Regex("(?:\\bde|\\bdu|\\bd)[\\s']+([A-Z][\\w.&-]+)").find(question)?.groupValues?.get(1)
+        if (sender != null) json.put("de", sender)
+        val age = Regex("plus de (\\d+)\\s*(an|mois|semaine|jour)", RegexOption.IGNORE_CASE).find(question)
+        if (age != null) {
+            val n = age.groupValues[1].toInt()
+            val days = when (age.groupValues[2].lowercase()) {
+                "an" -> n * 365
+                "mois" -> n * 30
+                "semaine" -> n * 7
+                else -> n
+            }
+            json.put("jours", days)
+        } else if (Regex("vieu|vieil|ancien", RegexOption.IGNORE_CASE).containsMatchIn(question)) {
+            json.put("jours", 30)
+        }
+        if (!json.has("categorie") && !json.has("de")) return null
+        return AssistantActions.fromJson(json, mails, rules)
     }
 
     data class Parsed(val text: String, val actions: List<ProposedAction>, val actionLines: Int, val dangling: Boolean)

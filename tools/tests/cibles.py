@@ -1,0 +1,353 @@
+#!/usr/bin/env python3
+"""Tests ciblés de Mon Courrier sur émulateur : le socle, puis seulement les zones touchées par la modification.
+
+Usage : python3 tools/tests/cibles.py <apk> <dossier de sortie> <zones séparées par des virgules> [options]
+  --modele <fichier .litertlm>  modèle d'IA déjà téléchargé, copié dans l'appli (évite 2,5 Go de téléchargement)
+  --nuit                        veille de nuit : vrai téléchargement du modèle depuis l'appli et 20 questions pièges
+
+Chaque vérification donne une ligne OK / ECHEC / INFO (journal + resume.md). Code de sortie 1 s'il y a un échec.
+"""
+import os
+import sys
+import time
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "banc"))
+from banc import (  # noqa: E402
+    DOSSIER_APPLI, PKG, adb, appuyer, attendre, capture, champ_saisie, chercher, configurer_compte, ecran,
+    ecrire_resume, info, ko, log, menu_outil, ok, ouvrir_appli, pastille, pastilles_au_debut, plantages, preparer,
+    present, retour, saisir, toucher, verifier,
+)
+
+APK, OUT, ZONES = sys.argv[1], sys.argv[2], [z for z in sys.argv[3].split(",") if z]
+MODELE = sys.argv[sys.argv.index("--modele") + 1] if "--modele" in sys.argv else None
+NUIT = "--nuit" in sys.argv
+MODELE_NOM = "gemma-4-E2B-it.litertlm"
+MODELE_TAILLE = 2_481_831_936
+
+
+# ---------------------------------------------------------------- socle (toujours)
+
+def socle_debut():
+    adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
+    adb("wait-for-device", timeout=120)
+    for _ in range(60):  # attend la fin du démarrage (sinon « Pixel Launcher ne répond pas »)
+        if adb("shell", "getprop", "sys.boot_completed").strip() == "1":
+            break
+        time.sleep(2)
+    time.sleep(10)
+    try:
+        adb("install", "-r", "-g", APK, check=True, timeout=300)
+        ok("Installation de l'APK")
+        visionneuse = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "banc", "visionneuse", "build", "outputs",
+                                   "apk", "debug", "banc-visionneuse-debug.apk")
+        if os.path.exists(visionneuse):
+            adb("install", "-r", "-g", visionneuse, timeout=120)
+    except Exception as e:
+        ko("Installation de l'APK", str(e)[:200])
+        raise
+    adb("shell", "cmd", "locale", "set-app-locales", PKG, "--locales", "fr-FR")
+    adb("shell", "pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS")
+    if MODELE and not NUIT and ("ia" in ZONES or "assistant" in ZONES):
+        adb("shell", "mkdir", "-p", DOSSIER_APPLI)
+        debut = time.time()
+        adb("push", MODELE, f"{DOSSIER_APPLI}/{MODELE_NOM}", timeout=900)
+        taille = adb("shell", "stat", "-c", "%s", f"{DOSSIER_APPLI}/{MODELE_NOM}").strip()
+        verifier(taille == str(MODELE_TAILLE), "Modèle d'IA copié dans l'appli", f"{taille} octets en {int(time.time() - debut)} s")
+    adb("logcat", "-c")
+    adb("logcat", "-c", "-b", "crash")
+    ouvrir_appli()
+    verifier(PKG in adb("shell", "pidof", PKG) or PKG in adb("shell", "ps", "-A"), "Lancement de l'appli")
+    verifier(configurer_compte(), "Compte démo configuré (demo@example.com)")
+    time.sleep(8)  # synchronisation du compte démo
+    xml = capture("liste")
+    verifier(chercher(xml, "Repas de Noël", exact=False) is not None, "Boîte de réception affiche les mails démo",
+             "mail « Repas de Noël » visible")
+    verifier(chercher(xml, "Personnes", "Colis", "Non lus", exact=False) is not None, "Pastilles de tri visibles")
+    if appuyer("Ouvrir le menu", "Revenir en haut de la page", exact=False):
+        time.sleep(1.5)
+        xml = capture("menu")
+        verifier(chercher(xml, "Chercher", "Outils", "Boîte de réception", "Inbox", exact=False) is not None, "Menu ouvert")
+        retour()
+    else:
+        ko("Menu ouvert", "bouton « Ouvrir le menu » introuvable")
+
+
+def socle_fin():
+    ouvrir_appli()
+    adb("shell", "cmd", "uimode", "night", "yes")
+    time.sleep(4)
+    xml = capture("liste-sombre")
+    verifier(chercher(xml, "Repas de Noël", exact=False) is not None, "Thème sombre : liste lisible")
+    if appuyer("Photos de la randonnée", exact=False, nom="lecture-sombre"):
+        retour()
+    adb("shell", "cmd", "uimode", "night", "no")
+    crashs = plantages()
+    verifier(not crashs, "Aucun plantage", " | ".join(crashs)[:300] if crashs else "")
+
+
+# ---------------------------------------------------------------- zones
+
+def zone_tri():
+    for puce in ["Colis", "Banque et factures", "Réseaux sociaux", "Promos", "Personnes"]:
+        if pastille(puce):
+            time.sleep(1.5)
+            xml = capture(f"puce-{puce.split()[0].lower()}")
+            verifier(len([n for n in xml.split("<node") if 'text="' in n]) > 5, f"Pastille « {puce} »")
+            pastille(puce)  # désélectionne
+        else:
+            ko(f"Pastille « {puce} »", "introuvable")
+    pastilles_au_debut()
+    if pastille("Banque et factures"):
+        time.sleep(1.5)
+        xml = capture("sous-filtres-banque")
+        verifier(chercher(xml, "Impôts", "Factures", "Paiements", exact=False) is not None, "Sous-filtres de Banque")
+        pastille("Banque et factures")
+    pastilles_au_debut()
+    appuyer("Tout", exact=False)
+    if pastille("Règles"):
+        capture("regles")
+        ok("Écran des règles")
+        retour()
+    # Ménage : ouverture et analyse seulement (aucune suppression).
+    if menu_outil("ménage", None) or appuyer("ménage", exact=False):
+        time.sleep(4)
+        xml = capture("menage")
+        verifier("Cleanup" in adb("shell", "dumpsys", "activity", "activities") or len(xml) > 2000, "Écran de ménage")
+        retour()
+    else:
+        info("Écran de ménage", "entrée introuvable dans le menu")
+    ouvrir_appli()
+
+
+def zone_lecture():
+    ouvrir_appli()
+    if not appuyer("Repas de Noël", exact=False, nom="lecture-mail"):
+        ko("Ouvrir un mail", "« Repas de Noël » introuvable")
+        return
+    xml = ecran()
+    verifier(chercher(xml, "Repas", "Noël", exact=False) is not None, "Ouvrir un mail")
+    if appuyer("More options", "Plus d'options", nom="lecture-menu"):
+        verifier(present("Me le rappeler plus tard", "Résumer", "Transférer", "Forward"), "Menu d'un mail")
+        retour()
+    retour()
+
+
+def ia_activee():
+    """Active l'IA depuis la pastille ✨ IA (modèle copié : « Activer » ; sinon téléchargement réel)."""
+    if not pastille("✨ IA"):
+        ko("IA : pastille ✨ IA", "introuvable")
+        return False
+    xml = capture("ia-dialogue")
+    if chercher(xml, "Activer") is not None:
+        appuyer("Activer")
+        ok("IA activée avec le modèle déjà présent")
+        return True
+    if chercher(xml, "Télécharger") is not None:
+        appuyer("Télécharger")
+        debut = time.time()
+        while time.time() - debut < 1500:
+            liste = adb("shell", "ls", "-l", DOSSIER_APPLI)
+            if str(MODELE_TAILLE) in liste and ".part" not in liste:
+                break
+            time.sleep(15)
+        fini = str(MODELE_TAILLE) in adb("shell", "ls", "-l", DOSSIER_APPLI)
+        verifier(fini, "IA : téléchargement du modèle depuis l'appli", f"{int(time.time() - debut)} s")
+        retour()
+        ouvrir_appli()
+        return fini
+    if chercher(xml, "Tout retrier", "Désactiver") is not None:
+        appuyer("OK")
+        ok("IA déjà active")
+        return True
+    ko("IA : activation", "dialogue inattendu")
+    retour()
+    return False
+
+
+def zone_ia():
+    if not ia_activee():
+        return
+    debut = time.time()
+    while time.time() - debut < 900:
+        if "réponses" in adb("logcat", "-d", "-s", "MonCourrierIA:I"):
+            break
+        time.sleep(10)
+    journal = adb("logcat", "-d", "-s", "MonCourrierIA:I", "litert:W", "native:W")
+    with open(os.path.join(OUT, "ia-journal.txt"), "w", encoding="utf-8") as f:
+        f.write(journal)
+    verifier("réponses" in journal, "IA : tri des mails par Gemma", f"{int(time.time() - debut)} s")
+    capture("liste-apres-tri-ia")
+    ouvrir_appli()
+    if appuyer("Repas de Noël", exact=False):
+        appuyer("More options", "Plus d'options")
+        if appuyer("✨ Résumer avec l'IA", exact=False):
+            debut = time.time()
+            fini = attendre("écrit sur ton téléphone", "pas réussi", delai=600)
+            xml = capture("resume-mail")
+            verifier(fini and chercher(xml, "pas réussi", exact=False) is None, "IA : résumé d'un mail",
+                     f"{int(time.time() - debut)} s")
+            appuyer("Fermer")
+        else:
+            ko("IA : résumé d'un mail", "entrée « Résumer avec l'IA » absente")
+            retour()
+        retour()
+
+
+def autotest():
+    """20 questions variées, mal écrites ou pièges, notées par l'appli elle-même (AssistantSelfTest)."""
+    if champ_saisie() is None:
+        ko("Assistant : 20 questions pièges", "champ de saisie absent")
+        return
+    saisir("\\#autotest")
+    appuyer("Envoyer")
+    fichier = f"{DOSSIER_APPLI}/autotest.txt"
+    debut, contenu = time.time(), ""
+    while time.time() - debut < 3000:
+        contenu = adb("shell", "cat", fichier)
+        if "Autotest terminé" in contenu:
+            break
+        if time.time() - debut > 120 and "No such file" in contenu:
+            info("Assistant : 20 questions pièges", "pas encore dans cette version de l'appli")
+            return
+        time.sleep(30)
+    with open(os.path.join(OUT, "autotest.txt"), "w", encoding="utf-8") as f:
+        f.write(contenu)
+    resultat = next((l for l in contenu.splitlines() if l.startswith("Résultat")), "")
+    capture("autotest")
+    verifier("Autotest terminé" in contenu and "échec" not in resultat.lower(), "Assistant : 20 questions pièges",
+             resultat or f"inachevé après {int(time.time() - debut)} s")
+
+
+def zone_assistant():
+    ouvrir_appli()
+    if not pastille("💬 Assistant"):
+        ko("Assistant : ouverture", "pastille 💬 Assistant introuvable")
+        return
+    time.sleep(2)
+    capture("assistant")
+    ok("Assistant : ouverture")
+    if appuyer("Propose-moi des filtres", exact=False):
+        debut = time.time()
+        fini = attendre(absent="J'écris ma réponse", delai=600)
+        xml = capture("assistant-filtres")
+        verifier(fini and len(xml) > 3000, "Assistant : propose des filtres", f"{int(time.time() - debut)} s")
+    if saisir("Supprime les promos") and appuyer("Envoyer"):
+        debut = time.time()
+        attendre(absent="J'écris ma réponse", delai=600)
+        xml = capture("assistant-suppression")
+        if chercher(xml, "Supprimer") is not None:
+            appuyer("Supprimer")
+            time.sleep(2)
+            ok("Assistant : demande de suppression", f"{int(time.time() - debut)} s")
+            # Exigence : toute suppression va dans la corbeille d'attente et se restaure.
+            retour()
+            ouvrir_appli()
+            if pastille("À supprimer"):
+                capture("corbeille-attente")
+                verifier(appuyer("Tout restaurer", nom="corbeille-restauree"), "Corbeille d'attente : tout restaurer")
+            else:
+                ko("Corbeille d'attente", "pastille « À supprimer » absente après la suppression")
+            pastille("💬 Assistant")
+        else:
+            info("Assistant : demande de suppression", "pas de bouton Supprimer proposé")
+    if appuyer("📜 Journal", nom="assistant-journal"):
+        ok("Assistant : journal des actions")
+        retour()
+    if NUIT or "autotest" in ZONES:
+        appuyer("＋ Nouvelle")
+        autotest()
+    retour()
+
+
+def zone_outils():
+    if menu_outil("Chercher", None):
+        time.sleep(2)
+        for phrase, attendu in [("la facture free de novembre", "Free"), ("colis", "colis"), ("mails de maman", "Noël")]:
+            saisir(phrase, vider=True)
+            xml = capture("recherche-" + phrase.split()[-1])
+            verifier(chercher(xml, attendu, exact=False) is not None, f"Recherche « {phrase} »")
+        retour(2)
+    else:
+        ko("Recherche", "bouton « Chercher » introuvable dans le menu")
+    if menu_outil("Fichiers", None):
+        attendre("Factures", "Aucune pièce jointe", "Tout", delai=60)
+        xml = capture("pieces-jointes")
+        ok("Pièces jointes regroupées")
+        pdf = chercher(xml, ".pdf", exact=False)
+        if pdf is not None:
+            # Comme Alexis : toucher le PDF. La visionneuse du banc vérifie qu'il arrive entier et lisible.
+            adb("logcat", "-c")
+            nom = pdf.get("text")
+            toucher(pdf)
+            appuyer("Visionneuse du banc", exact=False)
+            appuyer("Toujours", "Always", "Une seule fois", "Just once", exact=False)
+            time.sleep(6)
+            capture("piece-jointe-ouverte")
+            vu = [l.split("BancVisionneuse", 1)[-1].strip(" :") for l in adb("logcat", "-d", "-s", "BancVisionneuse:I").splitlines()
+                  if "BancVisionneuse" in l]
+            verifier(bool(vu) and vu[-1].startswith("OK"), f"Ouvrir le PDF « {nom} »", vu[-1] if vu else "aucun fichier reçu")
+            retour()
+        else:
+            info("Ouvrir un PDF", "aucun PDF dans la liste")
+        retour()
+    else:
+        ko("Pièces jointes regroupées", "bouton « Fichiers » introuvable")
+    ouvrir_appli()
+    if appuyer("Repas de Noël", exact=False):
+        appuyer("More options", "Plus d'options")
+        if appuyer("Me le rappeler plus tard", exact=False):
+            appuyer("Dans 3 heures", exact=False)
+            time.sleep(2)
+            retour()
+            time.sleep(2)
+            xml = capture("liste-sans-le-mail")
+            verifier(chercher(xml, "Repas de Noël", exact=False) is None, "Me le rappeler plus tard : mail caché")
+        else:
+            ko("Me le rappeler plus tard", "entrée absente du menu")
+            retour(2)
+    if menu_outil("Outils", "outils"):
+        ok("Mes outils")
+        adb("shell", "input", "swipe", "540", "500", "540", "1900", "400")
+        if appuyer("Repas de Noël", exact=False):
+            verifier(appuyer("Le remettre maintenant"), "Mail reporté remis tout de suite")
+        retour()
+    else:
+        ko("Mes outils", "bouton « Outils » introuvable")
+    ouvrir_appli()
+
+
+def zone_widget():
+    info("Widget", "compilé ; l'ajout sur l'écran d'accueil n'est pas automatisable ici, à vérifier sur le téléphone")
+
+
+ZONES_TESTS = {"tri": zone_tri, "lecture": zone_lecture, "ia": zone_ia, "assistant": zone_assistant,
+               "outils": zone_outils, "widget": zone_widget}
+
+
+def main():
+    preparer(OUT)
+    log(f"[banc] zones : {', '.join(ZONES) or 'aucune'}{' (veille de nuit)' if NUIT else ''}")
+    debut = time.time()
+    try:
+        socle_debut()
+        for zone in [z for z in ZONES_TESTS if z in ZONES]:
+            log(f"[zone] {zone}")
+            t = time.time()
+            try:
+                ZONES_TESTS[zone]()
+            except Exception as e:
+                ko(f"Zone {zone}", f"erreur du banc : {e!r}"[:300])
+                try:
+                    capture(f"erreur-{zone}")
+                except Exception:
+                    pass
+            info(f"Durée zone {zone}", f"{int(time.time() - t)} s")
+        socle_fin()
+    except Exception as e:
+        ko("Banc", f"arrêt : {e!r}"[:300])
+    info("Durée totale sur l'émulateur", f"{int(time.time() - debut)} s")
+    echecs = ecrire_resume("Tests " + ("de nuit" if NUIT else "ciblés") + " : " + ", ".join(ZONES))
+    sys.exit(1 if echecs else 0)
+
+if __name__ == "__main__":
+    main()

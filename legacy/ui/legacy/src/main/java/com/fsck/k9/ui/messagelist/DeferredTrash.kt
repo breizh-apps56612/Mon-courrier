@@ -39,6 +39,10 @@ object DeferredTrash {
     fun isHidden(item: MessageListItem): Boolean =
         hidden.isNotEmpty() && item.messageReference.toIdentityString() in hidden
 
+    /** Same check from a mail reference (used by the home screen widget). */
+    fun isHidden(reference: MessageReference): Boolean =
+        hidden.isNotEmpty() && reference.toIdentityString() in hidden
+
     val count: Int get() = hidden.size
 
     fun entries(): List<Entry> = prefs?.all.orEmpty().mapNotNull { (key, value) ->
