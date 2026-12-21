@@ -104,6 +104,10 @@ def main():
     xml = capture("liste")
     verifier(len([n for n in noeuds(xml) if (n.get("text") or "").strip()]) > 10, "Liste des mails affichée")
     approfondi.tout(MAX_FICHIERS)
+    try:
+        approfondi.pdf_du_serveur(6)  # le PDF illisible d'Alexis : on va chercher des PDF plus loin dans la boîte
+    except Exception as e:
+        ko("PDF du serveur", f"erreur du banc : {e!r}"[:300])
     surveiller_memoire()
     info("Tas Java maximal de l'appli", f"{MEMOIRE['max'] // 1024} Mo (limite de l'émulateur : 192 Mo)")
     echecs = ecrire_resume("Ma vraie boîte sur le banc")

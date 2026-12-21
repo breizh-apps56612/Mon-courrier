@@ -195,6 +195,71 @@ def categories():
     info("Catégories visitées", str(faites))
 
 
+def _ouvrir_piece_du_mail(motif=".pdf"):
+    """Dans un mail ouvert : touche la pièce jointe (puis le fichier dans la feuille « Fichiers joints »)."""
+    n = None
+    for _ in range(4):
+        n = next((x for x in noeuds(ecran()) if (x.get("text") or "").lower().strip().endswith(motif)), None)
+        if n is not None:
+            break
+        adb("shell", "input", "swipe", "540", "1800", "540", "800", "400")
+        time.sleep(1)
+    if n is None:
+        return None
+    nom = n.get("text").strip()
+    adb("logcat", "-c")
+    toucher(n)
+    time.sleep(3)
+    xml = ecran()
+    if "Fichiers joints" in xml or "Enregistrer le fichier joint" in xml:
+        dedans = [x for x in noeuds(xml) if nom[:20] in (x.get("text") or "")]
+        if dedans:
+            toucher(dedans[-1])
+            time.sleep(3)
+    appuyer("Visionneuse du banc", exact=False)
+    appuyer("Toujours", "Always", "Une seule fois", "Just once", exact=False)
+    for _ in range(18):  # gros PDF : téléchargé depuis le serveur avant l'ouverture
+        vu = _vu_par_visionneuse()
+        if vu:
+            return vu[-1]
+        time.sleep(5)
+    return ""
+
+
+def pdf_du_serveur(nombre=6):
+    """Cherche « pdf » dans tous les dossiers (recherche sur le serveur), ouvre les mails trouvés et leur PDF."""
+    if not menu_outil("Chercher", None):
+        ko("PDF du serveur", "bouton « Chercher » introuvable")
+        return
+    attendre("Par exemple", "mails gardés", delai=60)
+    saisir("pdf", vider=True)
+    time.sleep(4)
+    if not appuyer("dans tous les dossiers", exact=False):
+        info("PDF du serveur", "pas de bouton « dans tous les dossiers » (les PDF sont déjà sur le téléphone)")
+        retour(2)
+        return
+    time.sleep(20)
+    capture("pdf-serveur-liste")
+    ouverts = 0
+    for i in range(nombre * 2):
+        lignes = [x for x in noeuds(ecran()) if len((x.get("text") or "").strip()) > 12
+                  and int(re.findall(r"\d+", x.get("bounds"))[1]) > 400]
+        if i >= len(lignes) or ouverts >= nombre:
+            break
+        toucher(lignes[i])
+        time.sleep(6)
+        vu = _ouvrir_piece_du_mail(".pdf")
+        if vu is not None:
+            ouverts += 1
+            capture(f"pdf-serveur-{ouverts}")
+            verifier(vu.startswith("OK"), f"PDF du serveur n° {ouverts}", vu or "aucun fichier reçu après 90 s")
+            retour()
+        retour()
+        time.sleep(3)
+    info("PDF du serveur ouverts", str(ouverts))
+    retour(2)
+
+
 def tout(max_pieces=25):
     for nom, etape in (("Pièces jointes", lambda: pieces_jointes(max_pieces)), ("Recherche", recherche_coherente),
                        ("Lecture", lire_des_mails), ("Catégories", categories)):
