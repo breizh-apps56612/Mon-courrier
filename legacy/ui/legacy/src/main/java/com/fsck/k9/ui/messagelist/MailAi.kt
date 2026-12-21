@@ -72,12 +72,18 @@ object MailAi {
 
     private fun modelFile(): File? = appContext?.getExternalFilesDir(null)?.let { File(it, MODEL_FILE) }
 
+    // Le téléchargement écrit dans un fichier à part, renommé une fois complet : un modèle à moitié écrit
+    // n'est jamais chargé.
+    private fun partFile(): File? = appContext?.getExternalFilesDir(null)?.let { File(it, "$MODEL_FILE.part") }
+
     @Volatile
     private var modelReady: Boolean? = null
 
     /** True when the model is fully downloaded on the phone. The answer is kept: the file is checked once. */
     val isModelReady: Boolean
-        get() = modelReady ?: (modelFile()?.let { it.exists() && it.length() == MODEL_SIZE } == true).also {
+        get() = modelReady ?: (
+            downloadProgress() == null && modelFile()?.let { it.exists() && it.length() == MODEL_SIZE } == true
+            ).also {
             if (it) {
                 modelReady = true
                 bump() // La liste se remet à jour : pastille Assistant, et le tri par l'IA démarre.
@@ -96,7 +102,16 @@ object MailAi {
             if (status == DownloadManager.STATUS_SUCCESSFUL || status == DownloadManager.STATUS_FAILED) {
                 prefs?.edit()?.remove(KEY_DOWNLOAD_ID)?.apply()
                 if (status == DownloadManager.STATUS_FAILED) setError("Le téléchargement du modèle a échoué.")
-                if (status == DownloadManager.STATUS_SUCCESSFUL && !isModelReady) setError("Le modèle téléchargé est incomplet.")
+                if (status == DownloadManager.STATUS_SUCCESSFUL) {
+                    val part = partFile()
+                    val target = modelFile()
+                    if (part != null && target != null && part.length() == MODEL_SIZE && part.renameTo(target)) {
+                        if (!isModelReady) setError("Le modèle téléchargé est incomplet.")
+                    } else {
+                        part?.delete()
+                        setError("Le modèle téléchargé est incomplet : relance le téléchargement.")
+                    }
+                }
                 return null
             }
             val done = cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
@@ -110,13 +125,14 @@ object MailAi {
         val context = appContext ?: return
         if (isModelReady || downloadProgress() != null) return
         modelFile()?.delete()
+        partFile()?.delete()
         val request = DownloadManager.Request(Uri.parse(MODEL_URL))
             .setTitle("Mon Courrier : IA de tri")
             .setDescription("Modèle Gemma, environ 2,5 Go")
             .setAllowedOverMetered(false)
             .setAllowedOverRoaming(false)
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-            .setDestinationInExternalFilesDir(context, null, MODEL_FILE)
+            .setDestinationInExternalFilesDir(context, null, "$MODEL_FILE.part")
         val manager = context.getSystemService(DownloadManager::class.java) ?: return
         val id = manager.enqueue(request)
         prefs?.edit()?.putLong(KEY_DOWNLOAD_ID, id)?.putString(KEY_LAST_ERROR, "")?.apply()
@@ -216,7 +232,14 @@ object MailAi {
                     }
                     pending.entries.take(BATCH).map { it.key to it.value }
                 }
+                val started = System.currentTimeMillis()
                 val answers = ask(batch.map { it.second })
+                // Journal sans données personnelles : seulement des nombres.
+                android.util.Log.i(
+                    "MonCourrierIA",
+                    "lot de ${batch.size} mails : ${answers?.count { it != null } ?: -1} réponses en " +
+                        "${(System.currentTimeMillis() - started) / 1000} s",
+                )
                 synchronized(pending) {
                     batch.forEach {
                         pending.remove(it.first)
