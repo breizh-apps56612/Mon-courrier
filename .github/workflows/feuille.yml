@@ -65,6 +65,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           URL=$(grep -oE 'https://huggingface.co/[^"]+' legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MailAi.kt | head -1)
+          FICHIER=$(grep -oE 'MODEL_FILE = "[^"]+"' legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MailAi.kt | cut -d'"' -f2)
+          URL=${URL/\$MODEL_FILE/$FICHIER}
           mkdir -p "$RUNNER_TEMP/modele"
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/modele/modele.litertlm" "$URL"
           ls -l "$RUNNER_TEMP/modele"
