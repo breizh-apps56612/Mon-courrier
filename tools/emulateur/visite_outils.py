@@ -62,19 +62,40 @@ def tour():
     time.sleep(2)
 
 
+# Chaque phrase : sujets qui DOIVENT apparaître dans les résultats, sujets qui ne doivent PAS apparaître.
+# On lit les résultats sous la case, jamais la case elle-même (sinon le mot tapé donne un faux vert).
+RECHERCHES = [
+    ("repas de noel", ["Repas de No"], ["Programme de la f", "Soldes d"]),
+    ("le pere noel", ["Programme de la f"], ["Repas de No", "Soldes d"]),
+    ("la facture free de novembre", ["Votre facture Free Mobile"], ["Repas de No", "Votre colis"]),
+    ("mails de maman", ["Repas de No"], ["Votre colis", "Programme de la f"]),
+    ("colis", ["Votre colis 6A123456789", "Votre colis a "], ["Repas de No"]),
+    ("noel", ["Repas de No", "Programme de la f"], ["Votre colis"]),
+    ("zzqx introuvable", ["dans tous les dossiers"], ["Repas de No"]),
+]
+
+
+def resultats_affiches():
+    """Textes de l'écran de recherche, sans la case de saisie. Attend la fin du calcul."""
+    for _ in range(20):
+        xml = ecran()
+        vus = [t for n in noeuds(xml) if n.get("class") != "android.widget.EditText"
+               for t in ((n.get("text") or n.get("content-desc") or "").strip(),) if t]
+        if any("compris" in t for t in vus) and not any(t.startswith("Je cherche") for t in vus):
+            return vus
+        time.sleep(1)
+    return vus
+
+
 def recherche():
     log("[test] recherche avec ses mots")
     if not menu_outil("Chercher", "recherche-vide"):
+        log("[ÉCHEC recherche] écran de recherche introuvable")
         return
     time.sleep(3)
     capture("recherche-exemples")
-    for phrase, nom in [
-        ("la facture free de novembre", "recherche-facture"),
-        ("colis", "recherche-colis"),
-        ("pdf", "recherche-pdf"),
-        ("mails de maman", "recherche-maman"),
-        ("le pere noel", "recherche-pere-noel"),
-    ]:
+    bilan = []
+    for i, (phrase, voulus, intrus) in enumerate(RECHERCHES, 1):
         champ = next((n for n in noeuds(ecran()) if n.get("class") == "android.widget.EditText"), None)
         if champ is not None:
             toucher(champ)
@@ -82,7 +103,18 @@ def recherche():
             for _ in range(40):
                 adb("shell", "input", "keyevent", "67")
         saisir(phrase)
-        capture(nom)
+        vus = resultats_affiches()
+        capture(f"recherche-{i}")
+        manquants = [v for v in voulus if not any(v.lower() in t.lower() for t in vus)]
+        en_trop = [x for x in intrus if any(x.lower() in t.lower() for t in vus)]
+        if manquants or en_trop:
+            ligne = f"[ÉCHEC recherche] « {phrase} » : manque {manquants}, en trop {en_trop}"
+        else:
+            ligne = f"[OK recherche] « {phrase} »"
+        log(ligne)
+        bilan.append(ligne + "\n    écran : " + " | ".join(vus[:14]))
+    with open(os.path.join(OUT, "recherche.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(bilan) + "\n")
     retour(2)
 
 
