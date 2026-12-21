@@ -1,5 +1,6 @@
 package net.thunderbird.feature.widget.message.list.ui
 
+import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -20,6 +21,7 @@ import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
+import androidx.glance.layout.RowScope
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
@@ -66,6 +68,8 @@ internal fun MessageListWidgetContent(
             CompactCounter(data, intents)
         } else {
             HeroCard(data, intents)
+            Spacer(GlanceModifier.height(6.dp))
+            Shortcuts(intents)
             MailList(data, isLoaded, intents)
         }
     }
@@ -149,6 +153,50 @@ private fun BrandLine() {
         Box(
             GlanceModifier.size(6.dp).background(ImageProvider(R.drawable.widget_dot)).cornerRadius(3.dp),
         ) {}
+    }
+}
+
+/** The tools of Mon Courrier, one tap away: Assistant, Chercher, Fichiers, Outils. */
+@Composable
+private fun Shortcuts(intents: WidgetIntents) {
+    val context = LocalContext.current
+    Row(GlanceModifier.fillMaxWidth()) {
+        ShortcutTile("✨", context.getString(R.string.message_list_glance_widget_assistant), intents.assistant)
+        Spacer(GlanceModifier.width(6.dp))
+        ShortcutTile("🔎", context.getString(R.string.message_list_glance_widget_search), intents.search)
+        Spacer(GlanceModifier.width(6.dp))
+        ShortcutTile("📎", context.getString(R.string.message_list_glance_widget_files), intents.attachments)
+        Spacer(GlanceModifier.width(6.dp))
+        ShortcutTile("🧰", context.getString(R.string.message_list_glance_widget_tools), intents.tools)
+    }
+}
+
+@Composable
+private fun RowScope.ShortcutTile(emoji: String, label: String, intent: Intent) {
+    Column(
+        GlanceModifier
+            .defaultWeight()
+            .background(ImageProvider(R.drawable.widget_chip))
+            .cornerRadius(14.dp)
+            .clickable(actionStartActivity(intent))
+            .padding(vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = emoji,
+            style = TextStyle(fontSize = 15.sp, textAlign = TextAlign.Center),
+            maxLines = 1,
+        )
+        Text(
+            text = label,
+            style = TextStyle(
+                color = WidgetPalette.textPrimary,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium,
+                textAlign = TextAlign.Center,
+            ),
+            maxLines = 1,
+        )
     }
 }
 
@@ -278,6 +326,17 @@ private fun CompactCounter(data: WidgetMailData, intents: WidgetIntents) {
     ) {
         Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Box(GlanceModifier.defaultWeight()) { BrandLine() }
+            Box(
+                GlanceModifier
+                    .size(32.dp)
+                    .background(ImageProvider(R.drawable.widget_hero_button))
+                    .cornerRadius(16.dp)
+                    .clickable(actionStartActivity(intents.assistant)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("✨", style = TextStyle(fontSize = 14.sp, textAlign = TextAlign.Center), maxLines = 1)
+            }
+            Spacer(GlanceModifier.width(6.dp))
             Box(
                 GlanceModifier
                     .size(32.dp)

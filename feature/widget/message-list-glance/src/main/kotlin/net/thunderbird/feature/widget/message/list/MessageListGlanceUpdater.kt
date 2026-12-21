@@ -10,9 +10,11 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import net.thunderbird.feature.navigation.drawer.api.MailCategoryHub
 
 /**
- * Refreshes the home screen widget when mails arrive or change.
+ * Refreshes the home screen widget when mails arrive or change, and when sorting, the waiting bin or "later"
+ * change in the app.
  * Changes often come in bursts, so the refresh waits a moment and runs once.
  */
 class MessageListGlanceUpdater(
@@ -24,11 +26,15 @@ class MessageListGlanceUpdater(
     private var started = false
     private val listener = MessageListChangedListener { requestUpdate() }
 
+    // Rules, AI sorting, waiting bin and "later" change nothing on the server: the app announces them here.
+    private val rulesListener: () -> Unit = { requestUpdate() }
+
     @Synchronized
     fun start() {
         if (started) return
         started = true
         messageListRepository.addListener(listener)
+        MailCategoryHub.addRulesListener(rulesListener)
         requestUpdate()
     }
 

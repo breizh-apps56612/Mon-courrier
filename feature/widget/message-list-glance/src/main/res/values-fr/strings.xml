@@ -11,4 +11,8 @@
     <string name="message_list_glance_widget_empty">Aucun mail</string>
     <string name="message_list_glance_widget_loading">Chargement…</string>
     <string name="message_list_glance_widget_yesterday">Hier</string>
+    <string name="message_list_glance_widget_assistant">Assistant</string>
+    <string name="message_list_glance_widget_search">Chercher</string>
+    <string name="message_list_glance_widget_files">Fichiers</string>
+    <string name="message_list_glance_widget_tools">Outils</string>
 </resources>
