@@ -120,7 +120,7 @@ jobs:
       - name: Résumé
         if: always()
         run: |
-          cat "$RUNNER_TEMP/captures/exploration/resume.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "Pas de résumé" >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/captures/scenarios/resume.md" "$RUNNER_TEMP/captures/exploration/resume.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "Pas de résumé" >> "$GITHUB_STEP_SUMMARY"
           echo "Run ${{ github.run_number }} - commit ${{ github.sha }}" > "$RUNNER_TEMP/captures/LISEZMOI.txt" || true
           cp "$RUNNER_TEMP/greenmail.log" "$RUNNER_TEMP/captures/" 2>/dev/null || true
 
@@ -173,7 +173,7 @@ jobs:
         run: |
           gh label create banc --color D93F0B --description "Trouvé par le banc continu" 2>/dev/null || true
           NUM=$(gh issue list --label banc --state open --json number --jq '.[0].number')
-          { echo "Commit ${GITHUB_SHA:0:7} — $LIEN — captures : branche captures/continu"; echo; cat captures/exploration/resume.md 2>/dev/null; } > corps.md
+          { echo "Commit ${GITHUB_SHA:0:7} — $LIEN — captures : branche captures/continu"; echo; cat captures/scenarios/resume.md captures/exploration/resume.md 2>/dev/null; } > corps.md
           if [ "$RESULTAT" = success ]; then
             [ -n "$NUM" ] && gh issue close "$NUM" --comment "Plus aucun problème vu : $LIEN"
           elif [ -n "$NUM" ]; then

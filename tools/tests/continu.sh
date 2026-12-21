@@ -20,7 +20,11 @@ else
 fi
 timeout 30 adb shell cmd locale set-app-locales $PKG --locales fr-FR
 sleep 25   # première synchronisation de la boîte
+# Parcours écrits (recherche avec vérification des résultats, PDF, lecture…) sur le vrai compte IMAP.
+timeout 1500 python3 tools/tests/cibles.py "$APK" "$OUT/scenarios" tri,lecture,outils --compte-existant
+SCENARIOS=$?
 timeout $(( MINUTES * 60 + 600 )) python3 tools/banc/explorateur.py tools/tests/mon-courrier.toml "$OUT/exploration" "$MINUTES"
 CODE=$?
 timeout 60 adb logcat -d -b crash > "$OUT/plantages.txt"
+[ "$SCENARIOS" != 0 ] && CODE=1
 exit $CODE
