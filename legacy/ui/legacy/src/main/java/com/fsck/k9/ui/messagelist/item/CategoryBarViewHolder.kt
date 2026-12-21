@@ -73,6 +73,7 @@ class CategoryBarViewHolder private constructor(
         val aiLabel = when {
             MailAi.isActive -> "✨ IA activée"
             MailAi.downloadProgress() != null -> "✨ IA ${MailAi.downloadProgress()} %"
+            MailAi.pausedProgress() != null -> "✨ IA en pause"
             else -> "✨ IA"
         }
         row.addView(chip(context, aiLabel, MailAi.isActive, checkable = false) { showAi(context) })
@@ -154,6 +155,7 @@ class CategoryBarViewHolder private constructor(
 
     private fun showAi(context: Context) {
         val progress = MailAi.downloadProgress()
+        val paused = MailAi.pausedProgress()
         val ready = MailAi.isModelReady
         val status = buildString {
             append(
@@ -163,7 +165,14 @@ class CategoryBarViewHolder private constructor(
                     "Tes règles passent toujours avant elle.\n\n",
             )
             when {
-                progress != null -> append("Téléchargement du modèle en cours (Wi-Fi seulement).")
+                progress != null -> append(
+                    "Téléchargement du modèle en cours (Wi-Fi seulement). Tu peux fermer l'appli : " +
+                        "il continue, et s'il est coupé il reprend là où il s'est arrêté.",
+                )
+                paused != null -> append(
+                    "Téléchargement en pause à $paused %. Il reprend là où il s'est arrêté, " +
+                        "sans tout recommencer.",
+                )
                 !ready -> append(
                     "Il faut d'abord télécharger le modèle : environ 2,5 Go, une seule fois, en Wi-Fi. " +
                         "Le tri se fait ensuite en arrière-plan, quelques mails toutes les 30 secondes environ.",
@@ -184,6 +193,16 @@ class CategoryBarViewHolder private constructor(
         if (progress != null) dialog.setView(downloadView(context))
         when {
             progress != null -> dialog.setPositiveButton("OK", null)
+            paused != null -> dialog
+                .setPositiveButton("Reprendre") { _, _ ->
+                    MailAi.startDownload()
+                    showAi(context)
+                }
+                .setNegativeButton("Annuler", null)
+                .setNeutralButton("Abandonner") { _, _ ->
+                    MailAi.deleteModel()
+                    onRulesChanged()
+                }
             !ready -> dialog
                 .setPositiveButton("Télécharger") { _, _ ->
                     MailAi.enabled = true
@@ -238,6 +257,10 @@ class CategoryBarViewHolder private constructor(
                 if ((shown && !box.isAttachedToWindow) || ticks++ > 3_600) return
                 val percent = MailAi.downloadProgress()
                 when {
+                    percent != null && MailAi.isWaitingWifi -> {
+                        bar.progress = percent
+                        label.text = "$percent % : en attente du Wi-Fi…"
+                    }
                     percent != null -> {
                         bar.progress = percent
                         label.text = "$percent % sur environ 2,5 Go"
@@ -249,7 +272,9 @@ class CategoryBarViewHolder private constructor(
                         return
                     }
                     else -> {
-                        label.text = MailAi.lastError.ifBlank { "En attente du Wi-Fi…" }
+                        label.text = MailAi.lastError.ifBlank { "Téléchargement arrêté." }
+                        onRulesChanged()
+                        return
                     }
                 }
                 handler.postDelayed(this, 1_000)
