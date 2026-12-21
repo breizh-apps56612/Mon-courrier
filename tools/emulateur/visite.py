@@ -259,12 +259,24 @@ def ia():
         adb("shell", "input", "keyevent", "4")
     capture("ia-activee")
     debut = time.time()
-    # Le tri par l'IA se fait en arrière-plan, lot par lot (l'émulateur est bien plus lent qu'un téléphone).
+    # Pendant le tri, l'écran « IA en direct » montre le lot en cours et la réponse mot à mot.
+    direct = pastille("👁 IA en direct")
+    n = 0
     while time.time() - debut < 900:
         lots = adb("logcat", "-d", "-s", "MonCourrierIA:I")
+        if direct and n < 6:
+            n += 1
+            capture(f"ia-direct-{n}")
         if "réponses" in lots:
             break
-        time.sleep(20)
+        time.sleep(10)
+    if direct:
+        time.sleep(2)
+        capture("ia-direct-fin")
+        adb("shell", "input", "swipe", "540", "1800", "540", "500", "300")
+        capture("ia-direct-graphique")
+        adb("shell", "input", "keyevent", "4")
+        time.sleep(2)
     log("[ia] " + adb("logcat", "-d", "-s", "MonCourrierIA:I").strip()[-800:])
     capture("liste-apres-tri-ia")
     if pastille("✨ IA"):
@@ -279,7 +291,10 @@ def ia():
     capture("assistant")
     if appuyer("Propose-moi des filtres", exact=False):
         debut = time.time()
-        attendre(absent="réfléchit", delai=600)
+        for k in range(1, 5):
+            time.sleep(12)
+            capture(f"assistant-en-direct-{k}")
+        attendre(absent="J'écris ma réponse", delai=600)
         log(f"[assistant] réponse en {int(time.time() - debut)} s")
         capture("assistant-filtres")
         adb("shell", "input", "swipe", "540", "1500", "540", "700", "300")
@@ -294,10 +309,14 @@ def ia():
         time.sleep(1)
         if appuyer("Envoyer"):
             debut = time.time()
-            attendre(absent="réfléchit", delai=600)
+            attendre(absent="J'écris ma réponse", delai=600)
             log(f"[assistant] réponse en {int(time.time() - debut)} s")
             capture("assistant-suppression")
             appuyer("Supprimer", nom="assistant-supprime")
+    # Historique : nouvelle conversation, puis on rouvre l'ancienne.
+    if appuyer("＋ Nouvelle", nom="assistant-nouvelle"):
+        if appuyer("🕘 Historique", nom="assistant-historique"):
+            appuyer("Propose-moi des filtres", exact=False, nom="assistant-historique-rouverte")
     adb("shell", "input", "keyevent", "4")
     time.sleep(3)
     capture("liste-apres-assistant")
