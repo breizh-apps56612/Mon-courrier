@@ -5,6 +5,7 @@
 Chaque test donne un statut : OK, KO, bizarre, impossible (sur émulateur) ou « non vérifié » (le banc n'a pas su
 faire le geste : ce n'est PAS un défaut de l'appli). Le résultat est écrit dans feuille.json et feuille.md.
 
+La base synthétique est envoyée avant les mails démo : l'appli ne télécharge que les plus récents.
 Lancé par feuille.sh (workflow feuille.yml). L'appli est déjà installée par-dessus l'ancienne version, avec le compte.
 Usage : python3 tools/tests/feuille.py <apk> <dossier de sortie> [--modele fichier] [--ancienne-ok|--ancienne-ko]
 """

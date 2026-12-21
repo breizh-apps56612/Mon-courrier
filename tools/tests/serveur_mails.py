@@ -206,6 +206,10 @@ def grosse_boite(smtp, nombre):
 def main():
     envoyes = 0
     with smtplib.SMTP(HOTE, PORT, timeout=30) as smtp:
+        # La grosse boîte d'abord : l'appli ne télécharge que les mails les plus récents (numéros les plus hauts
+        # sur le serveur) ; les mails démo et les factures, que les scénarios cherchent, doivent arriver en dernier.
+        if GROS:
+            envoyes += grosse_boite(smtp, GROS)
         for chemin in sorted(glob.glob(os.path.join(RACINE, "backend/demo/src/main/resources/mailbox/inbox/fr-*.eml"))):
             msg = email.message_from_bytes(open(chemin, "rb").read())
             del msg["To"]
@@ -220,8 +224,6 @@ def main():
             msg.add_attachment(pdf(sujet, taille), maintype="application", subtype="pdf", filename=fichier)
             smtp.send_message(msg)
             envoyes += 1
-        if GROS:
-            envoyes += grosse_boite(smtp, GROS)
     print(f"{envoyes} mails déposés dans la boîte de {A}")
 
 
