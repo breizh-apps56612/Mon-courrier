@@ -1,0 +1,156 @@
+name: Feuille de test
+
+# La « feuille de test d'utilisation » (tests 1.1 à 6.8) passée sur l'émulateur avec la base synthétique du banc
+# (serveur GreenMail, 300 mails inventés). Lancement à la main, ou à l'envoi des scripts de la feuille.
+# Résultat : feuille.json / feuille.md et captures sur la branche captures/feuille. Ne bloque rien.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/project-thread-mm1wu6"]
+    paths: ["tools/tests/feuille.py", "tools/tests/feuille.sh", ".github/workflows/feuille.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: feuille-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  explorer:
+    name: Émulateurs (feuille de test)
+    permissions:
+      contents: read
+      statuses: write   # annonce de l'écran en direct (appli Banc)
+    if: github.repository == 'breizh-apps56612/mon-courrier'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Écran en direct (appli Banc)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIRECT_JOB: Émulateurs (feuille de test)
+          DIRECT_NOMS: emulator-5554=Téléphone
+        run: nohup bash tools/banc/ecran-direct.sh > "$RUNNER_TEMP/ecran-direct.log" 2>&1 &
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/dev' }}
+
+      - name: Compiler l'appli et la visionneuse du banc
+        run: |
+          ./gradlew :app-thunderbird:assembleFossDebug --no-daemon
+          ./gradlew -p tools/banc/visionneuse assembleDebug --no-daemon
+          ls tools/banc/visionneuse/build/outputs/apk/debug/
+
+      - name: Serveur de mails de test (GreenMail) rempli comme une vraie boîte
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/greenmail.jar" https://repo1.maven.org/maven2/com/icegreen/greenmail-standalone/2.1.18/greenmail-standalone-2.1.18.jar
+          nohup java -Dgreenmail.setup.test.smtp -Dgreenmail.setup.test.imap -Dgreenmail.hostname=0.0.0.0 -Dgreenmail.auth.disabled \
+            -Dgreenmail.users=testeur:banc@banc.test -jar "$RUNNER_TEMP/greenmail.jar" > "$RUNNER_TEMP/greenmail.log" 2>&1 &
+          for i in $(seq 30); do nc -z 127.0.0.1 3025 && break; sleep 1; done
+          python3 tools/tests/serveur_mails.py 127.0.0.1 3025 testeur@banc.test --gros 300
+
+      - name: Modèle d'IA (Gemma) et Release précédente (test 1.1)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          URL=$(grep -oE 'https://huggingface.co/[^"]+' legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MailAi.kt | head -1)
+          mkdir -p "$RUNNER_TEMP/modele"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/modele/modele.litertlm" "$URL"
+          ls -l "$RUNNER_TEMP/modele"
+          TAG=$(gh api "repos/${{ github.repository }}/releases?per_page=3" --jq '.[1].tag_name')
+          echo "Release précédente : $TAG"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/ancienne.apk" \
+            "https://github.com/${{ github.repository }}/releases/download/$TAG/app-thunderbird-foss-debug.apk" || rm -f "$RUNNER_TEMP/ancienne.apk"
+
+      - name: Faire de la place sur le disque
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost || true
+
+      - name: Activer KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Émulateur figé en cache
+        id: avd
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-api34-pixel6-6g-v1
+
+      - name: Préparer l'émulateur figé (premier passage seulement)
+        if: steps.avd.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disk-size: 8G
+          ram-size: 6144M
+          force-avd-creation: false
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -memory 6144
+          script: echo "Émulateur figé prêt"
+
+      - name: Passer la feuille de test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disk-size: 8G
+          ram-size: 6144M
+          force-avd-creation: false
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -memory 6144
+          script: tools/tests/feuille.sh app-thunderbird/build/outputs/apk/foss/debug/app-thunderbird-foss-debug.apk tools/banc/visionneuse/build/outputs/apk/debug/banc-visionneuse-debug.apk "$RUNNER_TEMP/ancienne.apk" "$RUNNER_TEMP/captures" --modele "$RUNNER_TEMP/modele/modele.litertlm"
+
+      - name: Résumé
+        if: always()
+        run: |
+          cat "$RUNNER_TEMP/captures/feuille/feuille.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "Pas de résumé" >> "$GITHUB_STEP_SUMMARY"
+          echo "Run ${{ github.run_number }} - commit ${{ github.sha }}" > "$RUNNER_TEMP/captures/LISEZMOI.txt" || true
+          cp "$RUNNER_TEMP/greenmail.log" "$RUNNER_TEMP/captures/" 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: feuille
+          path: ${{ runner.temp }}/captures
+          retention-days: 7
+
+  captures:
+    needs: explorer
+    if: always() && needs.explorer.result != 'skipped' && needs.explorer.result != 'cancelled'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: feuille
+          path: captures
+        continue-on-error: true
+      - name: Publier les captures (branche captures/feuille)
+        run: |
+          cd captures 2>/dev/null || exit 0
+          git init -q -b captures/feuille
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A && git commit -qm "Feuille de test run ${{ github.run_number }} (${{ github.sha }})"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" captures/feuille
