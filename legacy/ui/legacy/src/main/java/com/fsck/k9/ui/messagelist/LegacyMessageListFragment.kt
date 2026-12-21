@@ -521,6 +521,7 @@ class LegacyMessageListFragment :
     }
 
     private fun initializeFloatingActionButton(view: View) {
+        AiFab.setup(view)
         isShowFloatingActionButton = generalSettingsManager.getConfig()
             .display
             .inboxSettings
