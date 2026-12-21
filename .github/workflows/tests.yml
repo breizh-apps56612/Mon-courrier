@@ -111,8 +111,10 @@ jobs:
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/dev' }}
 
-      - name: Compiler l'APK de debug
-        run: ./gradlew :app-thunderbird:assembleFossDebug --no-daemon
+      - name: Compiler l'APK de debug et la visionneuse du banc
+        run: |
+          ./gradlew :app-thunderbird:assembleFossDebug --no-daemon
+          ./gradlew -p tools/banc/visionneuse assembleDebug --no-daemon
 
       - name: Faire de la place sur le disque
         run: |

@@ -22,12 +22,14 @@ ML = r"legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/"
 RIEN = [
     r".*\.md$", r"^docs/", r"^images/", r"^LICENSE", r"^NOTICE$", r"^\.github/ISSUE_TEMPLATE/",
     r"^\.github/workflows/(build-apk|thunderbird-correctifs|veille)\.yml$", r"^\.github/dependabot",
-    r"^tools/emulateur/", r"^tools/tests/nuit\.py$",
+    r"^tools/emulateur/", r"^tools/banc/explorateur\.py$", r"^tools/banc/LISEZMOI",
+    r"^tools/tests/(continu\.sh|compte_imap\.py|serveur_mails\.py|mon-courrier\.toml)$",
+    r"^\.github/workflows/banc-continu\.yml$",
 ]
 
 # Premier motif qui correspond = zones de ce fichier.
 CARTE = [
-    (r"^tools/tests/|^\.github/workflows/tests\.yml$", TOUTES),  # le banc lui-même : tout revérifier
+    (r"^tools/tests/|^tools/banc/|^\.github/workflows/tests\.yml$", TOUTES),  # le banc lui-même : tout revérifier
     (ML + r"(Assistant[^/]*|ActionJournal|InstantAnswers)\.kt$", ["assistant", "ia", "autotest"]),
     (ML + r"(MailAi|AiLive[^/]*|ModelDownloadService|MailSummaryDialog|QuickReplyDialog)\.kt$", ["ia", "lecture"]),
     (ML + r"(SmartSearch|Later|AttachmentsActivity|SettingsBackup|TourActivity|ToolsActivity|SmartNotifications|MonCourrierUi)\.kt$",

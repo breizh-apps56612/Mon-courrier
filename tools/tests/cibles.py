@@ -11,11 +11,11 @@ import os
 import sys
 import time
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "banc"))
 from banc import (  # noqa: E402
     DOSSIER_APPLI, PKG, adb, appuyer, attendre, capture, champ_saisie, chercher, configurer_compte, ecran,
     ecrire_resume, info, ko, log, menu_outil, ok, ouvrir_appli, pastille, pastilles_au_debut, plantages, preparer,
-    present, retour, saisir, verifier,
+    present, retour, saisir, toucher, verifier,
 )
 
 APK, OUT, ZONES = sys.argv[1], sys.argv[2], [z for z in sys.argv[3].split(",") if z]
@@ -38,6 +38,10 @@ def socle_debut():
     try:
         adb("install", "-r", "-g", APK, check=True, timeout=300)
         ok("Installation de l'APK")
+        visionneuse = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "banc", "visionneuse", "build", "outputs",
+                                   "apk", "debug", "banc-visionneuse-debug.apk")
+        if os.path.exists(visionneuse):
+            adb("install", "-r", "-g", visionneuse, timeout=120)
     except Exception as e:
         ko("Installation de l'APK", str(e)[:200])
         raise
@@ -267,8 +271,24 @@ def zone_outils():
         ko("Recherche", "bouton « Chercher » introuvable dans le menu")
     if menu_outil("Fichiers", None):
         attendre("Factures", "Aucune pièce jointe", "Tout", delai=60)
-        capture("pieces-jointes")
+        xml = capture("pieces-jointes")
         ok("Pièces jointes regroupées")
+        pdf = chercher(xml, ".pdf", exact=False)
+        if pdf is not None:
+            # Comme Alexis : toucher le PDF. La visionneuse du banc vérifie qu'il arrive entier et lisible.
+            adb("logcat", "-c")
+            nom = pdf.get("text")
+            toucher(pdf)
+            appuyer("Visionneuse du banc", exact=False)
+            appuyer("Toujours", "Always", "Une seule fois", "Just once", exact=False)
+            time.sleep(6)
+            capture("piece-jointe-ouverte")
+            vu = [l.split("BancVisionneuse", 1)[-1].strip(" :") for l in adb("logcat", "-d", "-s", "BancVisionneuse:I").splitlines()
+                  if "BancVisionneuse" in l]
+            verifier(bool(vu) and vu[-1].startswith("OK"), f"Ouvrir le PDF « {nom} »", vu[-1] if vu else "aucun fichier reçu")
+            retour()
+        else:
+            info("Ouvrir un PDF", "aucun PDF dans la liste")
         retour()
     else:
         ko("Pièces jointes regroupées", "bouton « Fichiers » introuvable")

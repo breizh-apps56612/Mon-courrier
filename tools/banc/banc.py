@@ -1,4 +1,6 @@
-"""Outils communs du banc de test de Mon Courrier (émulateur piloté par adb + uiautomator).
+"""Outils communs du banc de test (émulateur Android piloté par adb + uiautomator), pour n'importe quelle appli.
+
+Le paquet de l'appli testée vient de la variable d'environnement BANC_PAQUET (Mon Courrier par défaut).
 
 Chaque vérification écrit une ligne « OK  », « ECHEC » ou « INFO » dans le journal et dans resume.md.
 Repris de tools/emulateur/visite.py (branche emulateur), avec un délai sur chaque commande adb.
@@ -9,7 +11,7 @@ import subprocess
 import time
 import xml.etree.ElementTree as ET
 
-PKG = "net.thunderbird.android.debug"
+PKG = os.environ.get("BANC_PAQUET", "net.thunderbird.android.debug")
 DOSSIER_APPLI = f"/sdcard/Android/data/{PKG}/files"
 
 OUT = "captures"
@@ -311,3 +313,58 @@ def plantages():
     with open(os.path.join(OUT, "plantages.txt"), "w", encoding="utf-8") as f:
         f.write(brut)
     return [l for l in brut.splitlines() if PKG in l and ("FATAL" in l or "Process:" in l)]
+
+
+def premier_plan():
+    """Paquet de l'appli au premier plan."""
+    m = re.search(r"\s(\S+)/\S+", activite())
+    return m.group(1) if m else (activite().split("/")[0] if "/" in activite() else "?")
+
+
+def champs(xml):
+    return [n for n in noeuds(xml) if n.get("class") == "android.widget.EditText"]
+
+
+def _descendants_textes(n):
+    return [(d.get("text") or d.get("hint") or "").strip() for d in n.iter("node")]
+
+
+def champ_pour(xml, *libelles):
+    """Champ de saisie qui porte ce libellé (texte d'aide, étiquette dedans ou juste au-dessus)."""
+    voulus = [l.lower() for l in libelles]
+    tous = champs(xml)
+    for n in tous:
+        if any(t.lower() in voulus for t in _descendants_textes(n) + [(n.get("hint") or "").strip()]):
+            return n
+    etiquette = chercher(xml, *libelles)
+    if etiquette is None:
+        return None
+    _, haut = centre(etiquette)
+    dessous = [n for n in tous if centre(n)[1] >= haut - 20]
+    return min(dessous, key=lambda n: centre(n)[1] - haut, default=None)
+
+
+def remplir(texte, *libelles):
+    """Remplace le contenu du champ qui porte ce libellé. Renvoie True si le texte est bien dans le champ."""
+    n = champ_pour(ecran(), *libelles)
+    if n is None:
+        log(f"[absent] champ {libelles}")
+        return False
+    toucher(n)
+    adb("shell", "input", "keycombination", "113", "29")  # Ctrl+A
+    adb("shell", "input", "keyevent", "67")
+    adb("shell", "input", "text", texte.replace(" ", "%s"))
+    time.sleep(1)
+    adb("shell", "input", "keyevent", "111")
+    time.sleep(0.8)
+    present_ = any(texte in (c.get("text") or "") for c in champs(ecran()))
+    log(f"[saisie] {libelles[0]} = {texte} {'ok' if present_ else '(non vérifiée)'}")
+    return present_
+
+
+def defiler(bas=True):
+    if bas:
+        adb("shell", "input", "swipe", "540", "1700", "540", "700", "400")
+    else:
+        adb("shell", "input", "swipe", "540", "700", "540", "1700", "400")
+    time.sleep(1)
