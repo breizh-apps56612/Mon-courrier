@@ -295,15 +295,21 @@ def t22():
     ouvrir_appli()
     debut = time.time()
     arrive = False
-    while time.time() - debut < 330:
+    # On attend jusqu'à 16 min pour mesurer le vrai délai (relève toutes les 15 min par défaut, sans push).
+    while time.time() - debut < 960:
         if "Test d'arrivée automatique 2.2" in ecran():
             arrive = True
             break
         time.sleep(20)
     capture("2.2-arrivee")
     duree = int(time.time() - debut)
-    note("2.2", "OK" if arrive else "KO", f"arrivé en {duree} s sans tirer l'écran" if arrive
-         else "pas arrivé après 5 min 30 sans tirer l'écran (relève automatique ou push absents)")
+    t22.arrive = arrive
+    if arrive and duree <= 330:
+        note("2.2", "OK", f"arrivé en {duree} s sans tirer l'écran")
+    elif arrive:
+        note("2.2", "KO", f"arrivé tout seul, mais en {duree // 60} min {duree % 60} s (plus de 5 min)")
+    else:
+        note("2.2", "KO", "pas arrivé après 16 min sans tirer l'écran (relève automatique ou push absents)")
 
 
 @test("2.3")
@@ -354,7 +360,16 @@ def t25():
         note("2.5", "non vérifié", "bouton Envoyer introuvable")
         retour(3)
         return
-    time.sleep(30)
+    time.sleep(5)
+    xml = ecran()
+    if chercher(xml, "Attribuer un dossier Envoyé", "Assign Sent Folder", exact=False) is not None:
+        capture("2.5-pas-de-dossier-envoyes")
+        appuyer("Annuler", "Cancel", "OK")
+        note("2.5", "KO", "l'appli demande d'attribuer un dossier Envoyé : le serveur n'a pas de dossier reconnu")
+        retour(3)
+        ouvrir_appli()
+        return
+    time.sleep(25)
     destinataire = boite_serveur("maman.lebreton@laposte.net", "maman.lebreton@laposte.net") or []
     tous = []
     for dossier in dossiers_serveur():
@@ -1006,7 +1021,7 @@ def t55_56_apres():
 
 @test("5.7")
 def t57():
-    if RESULTATS.get("2.2", {}).get("statut") != "OK":
+    if not getattr(t22, "arrive", False):
         note("5.7", "non vérifié", "les mails de test ne sont pas arrivés tout seuls (test 2.2) : pas de notification possible")
         return
     n = notifications()
@@ -1018,7 +1033,7 @@ def t57():
 
 @test("5.8")
 def t58():
-    if RESULTATS.get("2.2", {}).get("statut") != "OK":
+    if not getattr(t22, "arrive", False):
         note("5.8", "non vérifié", "les mails de test ne sont pas arrivés tout seuls (test 2.2)")
         return
     n = notifications()
