@@ -259,6 +259,7 @@ def menu_outil(libelle, nom=None):
             return True
         adb("shell", "input", "swipe", "300", "1800", "300", "700", "400")
         time.sleep(1)
+    capture(f"menu-sans-{re.sub(r'[^a-z]', '', libelle.lower())[:12]}")
     return False
 
 

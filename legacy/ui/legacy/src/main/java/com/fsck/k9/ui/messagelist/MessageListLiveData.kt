@@ -6,6 +6,7 @@ import app.k9mail.legacy.mailstore.MessageListRepository
 import com.fsck.k9.search.getLegacyAccountUuids
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.thunderbird.core.android.account.LegacyAccountManager
@@ -23,13 +24,36 @@ class MessageListLiveData(
         loadMessageListAsync()
     }
 
+    // Only one load at a time: during the sync of a big mailbox, every new mail asked for a new full load, and the
+    // loads ran side by side (each one holds every mail of the list), until the app ran out of memory (bench, real
+    // mailbox, 21 Dec. 2026). Changes that arrive during a load are merged into a single new load afterwards.
+    private var loading = false
+    private var changedWhileLoading = false
+
     private fun loadMessageListAsync() {
         coroutineScope.launch(Dispatchers.Main) {
-            val messageList = withContext(Dispatchers.IO) {
-                messageListLoader.getMessageList(config)
+            if (loading) {
+                changedWhileLoading = true
+                return@launch
             }
-            value = messageList
+            loading = true
+            try {
+                do {
+                    changedWhileLoading = false
+                    val messageList = withContext(Dispatchers.IO) {
+                        messageListLoader.getMessageList(config)
+                    }
+                    value = messageList
+                    if (changedWhileLoading) delay(RELOAD_PAUSE_MS)
+                } while (changedWhileLoading)
+            } finally {
+                loading = false
+            }
         }
+    }
+
+    private companion object {
+        const val RELOAD_PAUSE_MS = 500L
     }
 
     override fun onActive() {
