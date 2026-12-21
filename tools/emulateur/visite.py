@@ -291,9 +291,8 @@ def ia():
     capture("assistant")
     if appuyer("Propose-moi des filtres", exact=False):
         debut = time.time()
-        for k in range(1, 5):
-            time.sleep(12)
-            capture(f"assistant-en-direct-{k}")
+        time.sleep(2)
+        capture("assistant-filtres-immediats")
         attendre(absent="J'écris ma réponse", delai=600)
         log(f"[assistant] réponse en {int(time.time() - debut)} s")
         capture("assistant-filtres")
