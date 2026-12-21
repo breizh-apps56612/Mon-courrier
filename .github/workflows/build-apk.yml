@@ -2,7 +2,9 @@ name: Build APK Mon Courrier
 
 on:
   push:
-    branches: [dev]
+    # Branches claude/** are only compiled (to check them before they reach dev): no Release, so phones
+    # never update to them.
+    branches: [dev, "claude/**"]
   workflow_dispatch:
 
 permissions:
@@ -46,6 +48,7 @@ jobs:
           if-no-files-found: error
 
       - name: Publier l'APK en Release (lien direct)
+        if: github.ref == 'refs/heads/dev'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
