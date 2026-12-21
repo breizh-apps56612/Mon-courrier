@@ -11,7 +11,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from visite import (  # noqa: E402
-    PKG, APK, OUT, adb, appuyer, attendre, capture, chercher, configurer_compte, ecran, log, noeuds, toucher, activite,
+    PKG, APK, OUT, adb, appuyer, attendre, capture, chercher, configurer_compte, ecran, log, noeuds, textes, toucher, activite,
 )
 
 
