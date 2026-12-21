@@ -249,10 +249,22 @@ def pastilles_au_debut():
     time.sleep(1)
 
 
+def ouvrir_menu():
+    """Ouvre le menu de gauche ; s'il ne s'ouvre pas (appli occupée par une synchro), réessaie, puis glisse du bord."""
+    for essai in range(3):
+        if essai < 2:
+            appuyer("Ouvrir le menu", "Open menu", "Revenir en haut de la page", exact=False)
+        else:
+            adb("shell", "input", "swipe", "5", "1000", "800", "1000", "300")
+        time.sleep(2)
+        if chercher(ecran(), "Réglages", "Settings", "Synchroniser", "Chercher", "Outils", exact=False) is not None:
+            return True
+    return False
+
+
 def menu_outil(libelle, nom=None):
     ouvrir_appli()
-    appuyer("Ouvrir le menu", "Revenir en haut de la page", exact=False)
-    time.sleep(1.5)
+    ouvrir_menu()
     # Avec une vraie boîte, la longue liste de dossiers pousse les outils plus bas dans le menu : on fait défiler.
     for _ in range(5):
         if appuyer(libelle, nom=nom):
