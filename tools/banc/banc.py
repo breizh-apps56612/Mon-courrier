@@ -329,14 +329,19 @@ def _descendants_textes(n):
     return [(d.get("text") or d.get("hint") or "").strip() for d in n.iter("node")]
 
 
+def _net(t):
+    return (t or "").strip().rstrip("*").strip().lower()
+
+
 def champ_pour(xml, *libelles):
-    """Champ de saisie qui porte ce libellé (texte d'aide, étiquette dedans ou juste au-dessus)."""
-    voulus = [l.lower() for l in libelles]
+    """Champ de saisie qui porte ce libellé (texte d'aide, étiquette dedans ou juste au-dessus).
+    Une étoile de champ obligatoire (« Server* ») est ignorée."""
+    voulus = [_net(l) for l in libelles]
     tous = champs(xml)
     for n in tous:
-        if any(t.lower() in voulus for t in _descendants_textes(n) + [(n.get("hint") or "").strip()]):
+        if any(_net(t) in voulus for t in _descendants_textes(n) + [n.get("hint") or ""]):
             return n
-    etiquette = chercher(xml, *libelles)
+    etiquette = next((n for n in noeuds(xml) if _net(n.get("text")) in voulus and n.get("class") != "android.widget.EditText"), None)
     if etiquette is None:
         return None
     _, haut = centre(etiquette)
