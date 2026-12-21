@@ -35,6 +35,7 @@ import com.fsck.k9.mail.internet.MimeUtility
 import com.fsck.k9.mailstore.LocalPart
 import com.fsck.k9.mailstore.LocalStoreProvider
 import com.fsck.k9.provider.AttachmentProvider
+import com.fsck.k9.provider.AttachmentTempFileProvider
 import com.fsck.k9.ui.R
 import com.fsck.k9.ui.base.BaseActivity
 import java.text.SimpleDateFormat
@@ -113,16 +114,28 @@ class AttachmentsActivity : BaseActivity() {
     }
 
     private fun open(file: AttachmentFile) {
-        val uri = AttachmentProvider.getAttachmentUri(file.mail.messageReference.accountId, file.partId)
-        val intent = Intent(Intent.ACTION_VIEW)
-            .setDataAndType(uri, file.mime.ifBlank { "application/octet-stream" })
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        try {
-            startActivity(intent)
-        } catch (e: ActivityNotFoundException) {
-            Toast.makeText(this, "Aucune appli pour ouvrir ce fichier : j'ouvre le mail.", Toast.LENGTH_SHORT).show()
-            openMail(this, file.mail)
-        }
+        val internal = AttachmentProvider.getAttachmentUri(file.mail.messageReference.accountId, file.partId)
+        Thread {
+            // Comme l'écran de lecture : le fichier est d'abord copié (décodé) dans un fichier temporaire partagé.
+            val uri = runCatching { AttachmentTempFileProvider.createTempUriForContentUri(this, internal, file.name) }
+                .getOrNull()
+            runOnUiThread {
+                if (uri == null) {
+                    Toast.makeText(this, "Ce fichier n'est pas encore sur le téléphone : j'ouvre le mail.", Toast.LENGTH_SHORT).show()
+                    openMail(this, file.mail)
+                    return@runOnUiThread
+                }
+                val intent = Intent(Intent.ACTION_VIEW)
+                    .setDataAndType(uri, file.mime.ifBlank { "application/octet-stream" })
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                try {
+                    startActivity(intent)
+                } catch (e: ActivityNotFoundException) {
+                    Toast.makeText(this, "Aucune appli pour ouvrir ce fichier : j'ouvre le mail.", Toast.LENGTH_SHORT).show()
+                    openMail(this, file.mail)
+                }
+            }
+        }.start()
     }
 
     override fun onSupportNavigateUp(): Boolean {
