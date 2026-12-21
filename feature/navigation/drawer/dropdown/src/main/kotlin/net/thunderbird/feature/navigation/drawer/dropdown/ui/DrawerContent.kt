@@ -146,7 +146,7 @@ private fun allFolders(tree: DisplayTreeFolder): List<DisplayFolder> =
     tree.children.flatMap { listOfNotNull(it.displayFolder) + allFolders(it) }
 
 private fun List<DisplayFolder>.findByType(type: FolderType, role: FolderRole): DisplayFolder? =
-    firstOrNull { it is MailDisplayFolder && it.folder.type == type && !it.isPlaceholder }
+    firstOrNull { it is MailDisplayFolder && it.folder.type == type }
         ?: firstOrNull { it is UnifiedDisplayFolder && it.role == role }
 
 @Composable

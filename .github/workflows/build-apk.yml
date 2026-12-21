@@ -27,7 +27,7 @@ jobs:
       - name: Build debug APK
         run: |
           set -o pipefail
-          ./gradlew :app-thunderbird:assembleFossDebug -PmonCourrierBuild=${{ github.run_number }} --no-daemon 2>&1 | tee build.log
+          ./gradlew :app-thunderbird:assembleFossDebug --continue -PmonCourrierBuild=${{ github.run_number }} --no-daemon 2>&1 | tee build.log
 
       - name: Show compile errors
         if: failure()
