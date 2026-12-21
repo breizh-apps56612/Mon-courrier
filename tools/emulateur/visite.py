@@ -268,7 +268,7 @@ def ia():
     champ = next((n for n in noeuds(ecran()) if n.get("class") == "android.widget.EditText"), None)
     if champ is not None:
         toucher(champ)
-        adb("shell", "input", "text", "Supprime%sles%spromos%sdeja%slues")
+        adb("shell", "input", "text", "Supprime%sles%spromos")
         adb("shell", "input", "keyevent", "111")
         time.sleep(1)
         if appuyer("Envoyer"):
