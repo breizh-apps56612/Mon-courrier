@@ -1195,7 +1195,11 @@ def t63():
     adb("shell", "input", "keyevent", "3")
     time.sleep(2)
     xml = ecran()
-    mail = next((n for n in noeuds(xml) if len(n.get("text") or "") > 12 and "Mon Courrier" not in n.get("text")), None)
+    # Les mails sont sous les boutons (… Outils) ; la ligne « Personnes 44 · Banque 36 » ouvre la boîte, pas un mail.
+    tous = [n for n in noeuds(xml) if (n.get("text") or "").strip()]
+    apres = next((i for i, n in enumerate(tous) if n.get("text") == "Outils"), -1)
+    mail = next((n for n in tous[apres + 1:] if len(n.get("text")) > 12 and "·" not in n.get("text")
+                 and ":" not in n.get("text")[:6]), None)
     if mail is None:
         note("6.3", "non vérifié", "aucun mail lisible dans le widget")
         return
