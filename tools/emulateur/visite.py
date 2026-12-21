@@ -225,7 +225,7 @@ def ia():
         debut = time.time()
         while time.time() - debut < 1500:
             taille = adb("shell", "ls", "-l", dossier)
-            if "2481831936" in taille:
+            if "2481831936" in taille and ".part" not in taille:
                 break
             time.sleep(15)
         log(f"[ia] téléchargement : {int(time.time() - debut)} s | {adb('shell', 'ls', '-l', dossier).strip()}")
@@ -238,7 +238,13 @@ def ia():
         adb("shell", "input", "keyevent", "4")
     capture("ia-activee")
     debut = time.time()
-    time.sleep(150)  # le tri par l'IA se fait en arrière-plan, lot par lot
+    # Le tri par l'IA se fait en arrière-plan, lot par lot (l'émulateur est bien plus lent qu'un téléphone).
+    while time.time() - debut < 900:
+        lots = adb("logcat", "-d", "-s", "MonCourrierIA:I")
+        if "réponses" in lots:
+            break
+        time.sleep(20)
+    log("[ia] " + adb("logcat", "-d", "-s", "MonCourrierIA:I").strip()[-800:])
     capture("liste-apres-tri-ia")
     if pastille("✨ IA"):
         capture("ia-etat")
@@ -325,7 +331,7 @@ def main():
     except Exception as e:
         log(f"[erreur ia] {e!r}")
     with open(os.path.join(OUT, "ia-journal.txt"), "w", encoding="utf-8") as f:
-        f.write(adb("logcat", "-d", "-t", "4000"))
+        f.write(adb("logcat", "-d", "-s", "MonCourrierIA:I", "litert:W", "native:W", "AndroidRuntime:E"))
     adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
     time.sleep(3)
     adb("shell", "input", "swipe", "540", "1800", "540", "700", "400")
