@@ -1,0 +1,50 @@
+# Tests ciblés : socle, tri, lecture, ia, assistant, outils, widget
+
+**Tout est vert**
+
+- ✅ Installation de l'APK
+- ✅ Modèle d'IA copié dans l'appli : 2481831936 octets en 24 s
+- ✅ Lancement de l'appli
+- ✅ Compte démo configuré (demo@example.com)
+- ✅ Boîte de réception affiche les mails démo : mail « Repas de Noël » visible
+- ✅ Pastilles de tri visibles
+- ✅ Menu ouvert
+- ✅ Pastille « Colis »
+- ✅ Pastille « Banque et factures »
+- ✅ Pastille « Réseaux sociaux »
+- ✅ Pastille « Promos »
+- ✅ Pastille « Personnes »
+- ✅ Sous-filtres de Banque
+- ✅ Écran des règles
+- ✅ Écran de ménage
+- ℹ️ Durée zone tri : 157 s
+- ✅ Ouvrir un mail
+- ✅ Menu d'un mail
+- ℹ️ Durée zone lecture : 28 s
+- ✅ IA activée avec le modèle déjà présent
+- ✅ IA : tri des mails par Gemma : 51 s
+- ✅ IA : résumé d'un mail : 28 s
+- ℹ️ Durée zone ia : 120 s
+- ✅ Assistant : ouverture
+- ✅ Assistant : propose des filtres : 4 s
+- ✅ Assistant : demande de suppression : 46 s
+- ✅ Corbeille d'attente : tout restaurer
+- ✅ Assistant : journal des actions
+- ℹ️ Durée zone assistant : 122 s
+- ✅ Recherche « la facture free de novembre » : 5 texte(s) de résultats, les bons mails y sont
+- ✅ Recherche « colis » : 13 texte(s) de résultats, les bons mails y sont
+- ✅ Recherche « mails de maman » : 5 texte(s) de résultats, les bons mails y sont
+- ✅ Recherche « photos de la rando » : 5 texte(s) de résultats, les bons mails y sont
+- ✅ Recherche « fete de l'ecole » : 5 texte(s) de résultats, les bons mails y sont
+- ✅ Recherche « paiement leboncoin » : 5 texte(s) de résultats, les bons mails y sont
+- ✅ Pièces jointes regroupées
+- ✅ Ouvrir le PDF « 🧾 Facture_Free_novembre_2026.pdf » : OK type=application/pdf taille=567 octets signature %PDF
+- ✅ Me le rappeler plus tard : mail caché
+- ✅ Mes outils
+- ✅ Mail reporté remis tout de suite
+- ℹ️ Durée zone outils : 234 s
+- ℹ️ Widget : compilé ; l'ajout sur l'écran d'accueil n'est pas automatisable ici, à vérifier sur le téléphone
+- ℹ️ Durée zone widget : 0 s
+- ✅ Thème sombre : liste lisible
+- ✅ Aucun plantage
+- ℹ️ Durée totale sur l'émulateur : 899 s
