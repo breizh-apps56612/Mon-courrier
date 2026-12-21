@@ -38,8 +38,11 @@ def restaurer():
     adb("shell", "am", "force-stop", PKG)
     adb("push", BASE, "/data/local/tmp/boite.tar", timeout=600)
     adb("shell", "chmod", "644", "/data/local/tmp/boite.tar")
-    sortie = adb("shell", "run-as", PKG, "sh", "-c",
-                 f"'cd /data/data/{PKG} && tar -xf /data/local/tmp/boite.tar && ls databases | wc -l'", timeout=600)
+    contenu = adb("shell", "run-as", PKG, "sh", "-c",
+                  f"'cd /data/data/{PKG} && mkdir -p databases shared_prefs files no_backup && "
+                  f"tar -xvf /data/local/tmp/boite.tar 2>&1; ls -la databases'", timeout=600)
+    log("[restauration] " + contenu.replace("\n", " | ")[:1500])
+    sortie = adb("shell", "run-as", PKG, "sh", "-c", f"'ls /data/data/{PKG}/databases | wc -l'")
     adb("shell", "rm", "/data/local/tmp/boite.tar")
     log(f"[restauration] {sortie.strip()}")
     verifier(sortie.strip().isdigit() and int(sortie.strip()) > 0, "Base restaurée sur l'émulateur", f"{sortie.strip()} fichier(s) de base")
