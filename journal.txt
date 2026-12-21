@@ -1,0 +1,143 @@
+[banc] zones : socle, ia, assistant, outils, autotest
+[banc] OK   Installation de l'APK
+[banc] OK   Modèle d'IA copié dans l'appli : 2481831936 octets en 20 s
+[banc] OK   Lancement de l'appli
+[étape 0] activité net.thunderbird.android.debug/com.fsck.k9.activity.UpgradeDatabaseActivity
+[capture] 01-installation-0 | textes : Mon Courrier / Une appli libre de courriel pour Android axée sur la protection des données personnelles et sans publicité. / Commencer / Importer les paramètres de K-9 / Basé sur Thunderbird pour Android, logiciel libre sous licence Apache 2.0.
+[appui] Commencer
+[étape 1] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[saisie] demo@example.com
+[étape 2] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[appui] Suivant
+[étape 3] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[capture] 02-installation-3 | textes : Mon Courrier / La configuration a été trouvée / Configurer automatiquement / demo@example.com / Adresse courriel / Mot de passe / Afficher le mot de passe / Précédent / Suivant
+[saisie] demo
+[appui] Suivant
+[étape 4] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[saisie] Alexis
+[appui] Suivant
+[étape 5] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[appui] Suivant
+[étape 6] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[appui] Suivant
+[étape 7] activité net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.TourActivity
+[capture] 03-tour | textes : Retour / Découvrir Mon Courrier / 👋 / Bienvenue dans Mon Courrier / Ta boîte mail, triée et rangée pour toi. Ce petit tour te montre tout ce que l'appli sait faire. Tu pourras le revoir quand tu veux depuis « Mes outils », dans le menu à gauche. / Passer / Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[absent] ('Suivant',)
+[appui] Terminer
+[étape 8] activité net.thunderbird.android.debug/com.fsck.k9.activity.MessageHomeActivity
+[banc] OK   Compte démo configuré (demo@example.com)
+[capture] 04-liste | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 23 / Pièces jointes 2 / Colis 3 / Banque et factures 5 / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – Vous avez envoyé un paiement de 25,00 EUR. / Ajouter une 
+[banc] OK   Boîte de réception affiche les mails démo : mail « Repas de Noël » visible
+[banc] OK   Pastilles de tri visibles
+[appui] Ouvrir le menu
+[capture] 05-menu | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 23 / Pièces jointes 2 / Colis 3 / Banque et factures 5 / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – Vous avez envoyé un paiement de 25,00 EUR. / Ajouter une 
+[banc] OK   Menu ouvert
+[zone] ia
+[appui] ✨ IA
+[capture] 06-ia-dialogue | textes : Tri par l'IA / Une IA (Gemma, de Google) range tes mails dans les catégories et les sous-filtres. Elle tourne entièrement sur ton téléphone : rien n'est envoyé sur Internet. Elle lit l'expéditeur, l'objet et le début du texte de chaque mail. Tes règles passent toujours avant elle.
+
+État : désactivée
+[appui] Activer
+[banc] OK   IA activée avec le modèle déjà présent
+[banc] OK   IA : tri des mails par Gemma : 50 s
+[capture] 07-liste-apres-tri-ia | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Réseaux sociaux 2 / Promos 3 / Personnes 10 / Règles / ✨ IA activée / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – Vous avez envoyé un paiement de 25,00 EUR. / Ajouter une ét
+[appui] Repas de Noël
+[appui] Plus d'options
+[appui] ✨ Résumer avec l'IA
+[capture] 08-resume-mail | textes : Résumé par l'IA / On se retrouve le 24 à 19h à la maison pour le repas de Noël. Maman te demande d'apporter le dessert.
+
+À faire : Apporter le dessert. Date limite : 24 décembre.
+Dates : 24 décembre.
+Montants : Aucun.
+
+(écrit sur ton téléphone en 23 s) / Fermer
+[banc] OK   IA : résumé d'un mail : 27 s
+[appui] Fermer
+[banc] INFO Durée zone ia : 119 s
+[zone] assistant
+[appui] 💬 Assistant
+[capture] 09-assistant | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. Je te demande toujours de confirmer, et tout peut
+[banc] OK   Assistant : ouverture
+[appui] Propose-moi des filtres
+[capture] 10-assistant-filtres | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. Je te demande toujours de confirmer, et tout peut
+[banc] OK   Assistant : propose des filtres : 4 s
+[appui] Envoyer
+[capture] 11-assistant-suppression | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. Je te demande toujours de confirmer, et tout peut
+[appui] Supprimer
+[banc] OK   Assistant : demande de suppression : 46 s
+[appui] 🗑 À supprimer 3
+[capture] 12-corbeille-attente | textes : À supprimer (3) / Cdiscount : Bon plan : la friteuse à -40 %
+mis de côté aujourd'hui / Décathlon : Soldes d'hiver : jusqu'à -50 % sur le ski
+mis de côté aujourd'hui / Fnac : Vente flash : 24 h pour en profiter
+mis de côté aujourd'hui / Restaurer la sélection / Supprimer… / Tout restaurer
+[appui] Tout restaurer
+[capture] 13-corbeille-restauree | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Règles / ✨ IA activée / 💬 Assistant / 👁 IA en direct / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – Vous avez envoyé un paiement de 25,00 EUR. / Ajouter une étoile / Ajouter 
+[banc] OK   Corbeille d'attente : tout restaurer
+[appui] 💬 Assistant
+[appui] 📜 Journal
+[capture] 14-assistant-journal | textes : Journal des actions / 3 mails mis à supprimer
+21 déc., 17:30 · touche pour annuler / Fermer
+[banc] OK   Assistant : journal des actions
+[appui] ＋ Nouvelle
+[appui] Envoyer
+[capture] 15-autotest | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Autotest de l'assistant : 20 questions, 20 mails
+
+[OK] D'autres idées de filtres ? · 67 s
+  actions : RULE: Nouveau filtre : « de:Amazon.fr & objet:commande » vers Colis / Commandes | RULE: Nouveau filtre : « de:PayPal & o
+[banc] OK   Assistant : 20 questions pièges : Résultat : 20/20 réussies.
+[banc] INFO Durée zone assistant : 1100 s
+[zone] outils
+[appui] Ouvrir le menu
+[appui] Chercher
+[capture] 16-recherche-novembre | textes : Retour / Rechercher / la facture free de novembre / Écris ce que tu cherches, avec tes mots / J'ai compris : catégorie Banque et factures · en novembre 2026 · expression « facture free »
+1 résultat(s), les plus pertinents en premier / ● Free / 3 déc. 2026 / Votre facture Free Mobile de novembre / Bo
+[banc] OK   Recherche « la facture free de novembre »
+[capture] 17-recherche-colis | textes : Retour / Rechercher / colis / Écris ce que tu cherches, avec tes mots / J'ai compris : catégorie Colis · mot « colis »
+3 résultat(s), les plus pertinents en premier / ● Colissimo / 17 déc. 2026 / Votre colis 6A123456789 arrive demain / Bonjour, Votre colis sera livré demain entre 9h et 13h. Suivez-l
+[banc] OK   Recherche « colis »
+[capture] 18-recherche-maman | textes : Retour / Rechercher / mails de maman / Écris ce que tu cherches, avec tes mots / J'ai compris : de « maman » en priorité · mot « maman »
+1 résultat(s), les plus pertinents en premier / Maman / 18 déc. 2026 / Repas de Noël / Coucou, On se retrouve le 24 à 19h à la maison. Tu peux apporter le dessert 
+[banc] OK   Recherche « mails de maman »
+[appui] Ouvrir le menu
+[appui] Fichiers
+[capture] 19-pieces-jointes | textes : Retour / Pièces jointes / Tout 2 / 🧾 Factures 1 / 🎫 Billets 1 / Touche un fichier pour l'ouvrir, ou « Mail » pour voir le mail qui l'a apporté. / 🧾 Facture_Free_novembre_2026.pdf / Free · 3 déc. 2026 · 1 Ko / Mail / 🎫 Billet_TGV_Rennes_Paris.pdf / Free · 3 déc. 2026 · 1 Ko / Mail
+[banc] OK   Pièces jointes regroupées
+[appui] Visionneuse du banc
+[appui] Always
+[capture] 20-piece-jointe-ouverte | textes : Visionneuse du banc / Visionneuse du banc
+
+OK type=application/pdf taille=567 octets signature %PDF
+[banc] OK   Ouvrir le PDF « 🧾 Facture_Free_novembre_2026.pdf » : OK type=application/pdf taille=567 octets signature %PDF
+[appui] Repas de Noël
+[appui] Plus d'options
+[appui] ⏰ Me le rappeler plus tard…
+[appui] Dans 3 heures
+lundi 21 décembre à 20h49
+[capture] 21-liste-sans-le-mail | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 22 / Pièces jointes 2 / Colis 3 / Banque et factures 5 / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – Vous avez envoyé un paiement de 25,00 EUR. / Ajouter une 
+[banc] OK   Me le rappeler plus tard : mail caché
+[appui] Ouvrir le menu
+[appui] Outils
+[capture] 22-outils | textes : Retour / Mes outils / Retrouver / 🔎 Rechercher avec mes mots / « la facture Free de novembre », « pdf de 2026 »… / 📎 Toutes mes pièces jointes / Factures, billets, PDF et photos au même endroit / ⏰ Plus tard / 💤 Maman : Repas de Noël / Revient lundi 21 décembre à 20h49 / 🔔 Notifications intelligente
+[banc] OK   Mes outils
+[appui] 💤 Maman : Repas de Noël
+[appui] Le remettre maintenant
+[banc] OK   Mail reporté remis tout de suite
+[banc] INFO Durée zone outils : 155 s
+[capture] 23-liste-sombre | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 23 / Pièces jointes 2 / Colis 3 / Banque et factures 5 / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – Vous avez envoyé un paiement de 25,00 EUR. / Ajouter une 
+[banc] OK   Thème sombre : liste lisible
+[appui] Photos de la randonnée
+[capture] 24-lecture-sombre | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Photos de la randonnée / Amélie Le Goff / jeu. / à moi / Répondre / Autres options / Salut !
+
+Je t'envoie les photos de dimanche dès que possible. On remet ça en janvier ?
+
+Amélie
+[banc] OK   Aucun plantage
+[banc] INFO Durée totale sur l'émulateur : 1585 s
