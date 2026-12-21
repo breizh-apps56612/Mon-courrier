@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.pm.PackageManager
 import app.k9mail.feature.telemetry.api.TelemetryManager
 import com.fsck.k9.K9
+import net.thunderbird.android.update.AppUpdater
 import net.thunderbird.android.widget.provider.MessageListWidgetProvider
 import net.thunderbird.android.widget.provider.UnreadWidgetProvider
 import net.thunderbird.app.common.FeatureFlagApplication
@@ -26,6 +27,7 @@ class ThunderbirdApp : FeatureFlagApplication() {
         initializeTelemetry()
         hideOldWidgets()
         glanceUpdater.start()
+        AppUpdater.onAppStart(this)
     }
 
     /**

@@ -25,12 +25,18 @@ jobs:
       - name: Build debug APK
         run: |
           set -o pipefail
-          ./gradlew :app-thunderbird:assembleFossDebug --no-daemon 2>&1 | tee build.log
+          ./gradlew :app-thunderbird:assembleFossDebug -PmonCourrierBuild=${{ github.run_number }} --no-daemon 2>&1 | tee build.log
 
       - name: Show compile errors
         if: failure()
         run: |
           grep -E '^e: |error:|FAILED|What went wrong' -A2 build.log | head -40 | while IFS= read -r line; do echo "::error::${line}"; done
+
+      - name: Empreinte SHA-256 de l'APK
+        run: |
+          cd app-thunderbird/build/outputs/apk/foss/debug
+          sha256sum app-thunderbird-foss-debug.apk > app-thunderbird-foss-debug.apk.sha256
+          cat app-thunderbird-foss-debug.apk.sha256
 
       - name: Publish APK
         uses: actions/upload-artifact@v4
@@ -46,4 +52,6 @@ jobs:
           name: Mon Courrier build ${{ github.run_number }}
           prerelease: true
           target_commitish: ${{ github.sha }}
-          files: app-thunderbird/build/outputs/apk/foss/debug/*.apk
+          files: |
+            app-thunderbird/build/outputs/apk/foss/debug/app-thunderbird-foss-debug.apk
+            app-thunderbird/build/outputs/apk/foss/debug/app-thunderbird-foss-debug.apk.sha256
