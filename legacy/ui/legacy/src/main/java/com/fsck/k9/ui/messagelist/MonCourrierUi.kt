@@ -14,7 +14,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import app.k9mail.legacy.message.controller.MessageReference
 import com.fsck.k9.activity.MessageHomeActivity
+import com.fsck.k9.mailstore.LocalStoreProvider
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -22,6 +24,7 @@ import net.thunderbird.components.ui.bolt.atom.text.TextBodyMedium
 import net.thunderbird.components.ui.bolt.atom.text.TextBodySmall
 import net.thunderbird.components.ui.bolt.atom.text.TextLabelLarge
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
+import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.android.account.SortType
 import net.thunderbird.feature.mail.folder.FolderRole
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
@@ -91,6 +94,49 @@ internal fun openMail(context: Context, item: MessageListItem) {
 
 /** Reads the mails kept on the phone (inbox and archives of every account), newest first. Blocking. */
 internal object LocalMails {
+    private fun config(search: LocalMessageSearch) = MessageListConfig(
+        search = search,
+        showingThreadedList = false,
+        sortType = SortType.SORT_DATE,
+        sortAscending = false,
+        sortDateAscending = false,
+        activeMessage = null,
+        sortOverrides = emptyMap(),
+    )
+
+    /**
+     * Reads the text of every mail kept on the phone (inbox and archives: subject and downloaded body) and gives it,
+     * without accents, to [check]. Returns the mails for which [check] said yes, by their reference. Blocking.
+     */
+    fun scanFullText(check: (String) -> Boolean): Set<String> {
+        val found = mutableSetOf<String>()
+        val accounts = runCatching { getKoin().get<LegacyAccountManager>().findAll() }.getOrDefault(emptyList())
+        val stores = getKoin().get<LocalStoreProvider>()
+        for (account in accounts) {
+            val folders = listOfNotNull(account.inboxFolderId, account.archiveFolderId)
+            if (folders.isEmpty()) continue
+            runCatching {
+                stores.getInstance(account.id).database.execute(false) { db ->
+                    db.rawQuery(
+                        "SELECT m.folder_id, m.uid, f.fulltext FROM messages_fulltext f " +
+                            "JOIN messages m ON m.id = f.docid " +
+                            "WHERE m.deleted = 0 AND m.folder_id IN (${folders.joinToString(",")})",
+                        null,
+                    ).use { cursor ->
+                        while (cursor.moveToNext()) {
+                            val text = cursor.getString(2) ?: continue
+                            if (check(MailRulesStore.normalize(text))) {
+                                found += MessageReference(account.id, cursor.getLong(0), cursor.getString(1))
+                                    .toIdentityString()
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return found
+    }
+
     fun load(roles: List<FolderRole> = listOf(FolderRole.INBOX, FolderRole.ARCHIVE)): List<MessageListItem> {
         val loader = getKoin().get<MessageListLoader>()
         return roles.flatMap { role ->
