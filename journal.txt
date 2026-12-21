@@ -1,0 +1,167 @@
+[étape 0] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[capture] 01-installation-0 | textes : Mon Courrier / Une appli libre de courriel pour Android axée sur la protection des données personnelles et sans publicité. / Commencer / Importer les paramètres de K-9 / Basé sur Thunderbird pour Android, logiciel libre sous licence Apache 2.0.
+[appui] Commencer
+[étape 1] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[capture] 02-installation-1 | textes : Mon Courrier / Adresse courriel / Précédent / Suivant
+[saisie] demo@example.com
+[étape 2] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[capture] 03-installation-2 | textes : Mon Courrier / demo@example.com / Adresse courriel / Précédent / Suivant
+[appui] Suivant
+[étape 3] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[capture] 04-installation-3 | textes : Mon Courrier / La configuration a été trouvée / Configurer automatiquement / demo@example.com / Adresse courriel / Mot de passe / Afficher le mot de passe / Précédent / Suivant
+[saisie] demo
+[appui] Suivant
+[étape 4] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[capture] 05-installation-4 | textes : Mon Courrier / Options d’affichage / demo@example.com / Nom du compte / Votre nom* / Signature du courriel / Précédent / Suivant
+[saisie] Alexis
+[appui] Suivant
+[étape 5] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[capture] 06-installation-5 | textes : Mon Courrier / Options de synchronisation / Toutes les 15 minutes / Fréquence de relève / 100 courriels / Nombre de courriels à afficher / Afficher les notifications / Précédent / Suivant
+[appui] Suivant
+[étape 6] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[capture] 07-installation-6 | textes : Mon Courrier / Amélioration de l’expérience / Contacts / Autoriser l’accès afin de donner des suggestions de contact et d’afficher le nom et la photo des contacts. / Notifications / Activation des notifications afin que vous ne ratiez aucun courriel. / Suivant
+[appui] Suivant
+[étape 7] activité net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.TourActivity
+[capture] 08-installation-7 | textes : Retour / Découvrir Mon Courrier / 👋 / Bienvenue dans Mon Courrier / Ta boîte mail, triée et rangée pour toi. Ce petit tour te montre tout ce que l'appli sait faire. Tu pourras le revoir quand tu veux depuis « Mes outils », dans le menu à gauche. / Passer / Suivant
+[appui] Suivant
+[étape 8] activité net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.TourActivity
+[capture] 09-installation-8 | textes : Retour / Découvrir Mon Courrier / 🏷 / Le tri automatique / En haut de la liste, les pastilles rangent tes mails : Colis, Banque et factures, Réseaux sociaux, Promos, Personnes, avec des sous-filtres. Rien n'est déplacé sur le serveur. Avec « Règles », tu décides toi-même où va un expéditeur, et depu
+[appui] Suivant
+[étape 9] activité net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.TourActivity
+[capture] 10-installation-9 | textes : Retour / Découvrir Mon Courrier / ✨ / L'IA, sur ton téléphone / Une IA (Gemma) trie tes mails et répond à tes questions dans l'Assistant. Elle tourne entièrement sur ton téléphone, sans Internet et gratuitement. Dans un mail : « Résumer avec l'IA » et « Répondre avec l'IA » (tu relis toujours avant 
+[appui] Suivant
+[étape 10] activité net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.TourActivity
+[capture] 11-installation-10 | textes : Retour / Découvrir Mon Courrier / 🔎 / Chercher avec tes mots / Écris comme tu parles : « la facture Free de novembre », « colis de la semaine dernière », « pdf de 2026 ». La recherche comprend la période, l'expéditeur, les non lus et les pièces jointes. / Passer / Retour / Suivant
+[appui] Suivant
+[étape 11] activité net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.TourActivity
+[capture] 12-installation-11 | textes : Retour / Découvrir Mon Courrier / 📎 / Toutes tes pièces jointes / Factures, billets, PDF et photos rangés au même endroit. Touche un fichier pour l'ouvrir, ou « Mail » pour retrouver le mail qui l'a apporté. / Passer / Retour / Suivant
+[appui] Suivant
+[étape 12] activité net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.TourActivity
+[capture] 13-installation-12 | textes : Retour / Découvrir Mon Courrier / ⏰ / Plus tard / Dans un mail : menu ⋮ > « Me le rappeler plus tard ». Il quitte la liste et revient à l'heure choisie, non lu, avec une notification. En écrivant un mail : menu ⋮ > « Envoyer plus tard ». / Passer / Retour / Suivant
+[appui] Suivant
+[étape 13] activité net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.TourActivity
+[capture] 14-installation-13 | textes : Retour / Découvrir Mon Courrier / 🔔 / Des notifications qui comptent / Tu es prévenu pour tes proches, ta banque et tes colis. Les promos et les réseaux sociaux sont regroupés en un seul résumé par jour (18 h par défaut). Tout se règle dans « Mes outils ». / Passer / Retour / Suivant
+[appui] Suivant
+[étape 14] activité net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.TourActivity
+[capture] 15-installation-14 | textes : Retour / Découvrir Mon Courrier / 🧹 / Le ménage, sans risque / « Faire le ménage dans ma boîte » propose quoi archiver ou supprimer. Tout ce qui est supprimé attend dans « À supprimer » sans être effacé : tu le restaures quand tu veux, et c'est toi qui vides. Le journal de l'assistant permet d'annul
+[appui] Suivant
+[étape 15] activité net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.TourActivity
+[capture] 16-installation-15 | textes : Retour / Découvrir Mon Courrier / 💾 / Ne rien perdre / « Mes outils » > « Sauvegarder mes réglages » garde tes règles, tes choix et l'historique dans un fichier. Sur un nouveau téléphone, « Restaurer » les remet en place. C'est parti ! / Retour / Terminer
+[appui] Terminer
+[étape 16] activité net.thunderbird.android.debug/com.fsck.k9.activity.MessageHomeActivity
+[compte] configuré
+[test] tour du propriétaire
+[absent] le tour ne s'est pas ouvert tout seul
+[capture] 17-liste | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 23 / Pièces jointes 2 / Colis 3 / Banque et factures 5 / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – Vous avez envoyé un paiement de 25,00 EUR. / Ajouter une 
+[appui] Ouvrir le menu
+[capture] 18-menu | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 23 / Pièces jointes 2 / Colis 3 / Banque et factures 5 / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – Vous avez envoyé un paiement de 25,00 EUR. / Ajouter une 
+[test] recherche avec ses mots
+[appui] Ouvrir le menu
+[appui] Chercher
+[capture] 19-recherche-vide | textes : Retour / Rechercher / Écris ce que tu cherches, avec tes mots / Par exemple (touche pour essayer). Je cherche dans les 24 mails gardés sur le téléphone (boîte de réception et archives), sans Internet. / la facture de novembre / colis de la semaine dernière
+[capture] 20-recherche-exemples | textes : Retour / Rechercher / Écris ce que tu cherches, avec tes mots / Par exemple (touche pour essayer). Je cherche dans les 24 mails gardés sur le téléphone (boîte de réception et archives), sans Internet. / la facture de novembre / colis de la semaine dernière
+[capture] 21-recherche-clavier | textes : Retour / Rechercher / Écris ce que tu cherches, avec tes mots / Par exemple (touche pour essayer). Je cherche dans les 24 mails gardés sur le téléphone (boîte de réception et archives), sans Internet. / la facture de novembre / colis de la semaine dernière
+[OK affichage] recherche-clavier
+[capture] 22-recherche-1 | textes : Retour / Rechercher / repas de noel / Écris ce que tu cherches, avec tes mots / J'ai compris : de « noel » en priorité · expression « repas noel »
+1 résultat(s), les plus pertinents en premier / ● Maman / 18 déc. 2026 / Repas de Noël / Coucou, On se retrouve le 24 à 19h à la maison. Tu peux apporter
+[OK recherche] « repas de noel »
+[capture] 23-recherche-2 | textes : Retour / Rechercher / le pere noel / Écris ce que tu cherches, avec tes mots / J'ai compris : expression « pere noel »
+1 résultat(s), les plus pertinents en premier / ● École Jules Verne / 11 déc. 2026 / Programme de la fête de fin d'année / Bonjour à toutes et à tous, Voici le programme de la fête 
+[OK recherche] « le pere noel »
+[capture] 24-recherche-3 | textes : Retour / Rechercher / la facture free de novembre / Écris ce que tu cherches, avec tes mots / J'ai compris : catégorie Banque et factures · en novembre 2026 · expression « facture free »
+1 résultat(s), les plus pertinents en premier / ● Free / 3 déc. 2026 / Votre facture Free Mobile de novembre / Bo
+[OK recherche] « la facture free de novembre »
+[capture] 25-recherche-4 | textes : Retour / Rechercher / mails de maman / Écris ce que tu cherches, avec tes mots / J'ai compris : de « maman » en priorité · mot « maman »
+1 résultat(s), les plus pertinents en premier / ● Maman / 18 déc. 2026 / Repas de Noël / Coucou, On se retrouve le 24 à 19h à la maison. Tu peux apporter le desser
+[OK recherche] « mails de maman »
+[capture] 26-recherche-5 | textes : Retour / Rechercher / colis / Écris ce que tu cherches, avec tes mots / J'ai compris : catégorie Colis · mot « colis »
+3 résultat(s), les plus pertinents en premier / ● Colissimo / 17 déc. 2026 / Votre colis 6A123456789 arrive demain / Bonjour, Votre colis sera livré demain entre 9h et 13h. Suivez-l
+[OK recherche] « colis »
+[capture] 27-recherche-6 | textes : Retour / Rechercher / noel / Écris ce que tu cherches, avec tes mots / J'ai compris : mot « noel »
+3 résultat(s), les plus pertinents en premier / ● Maman / 18 déc. 2026 / Repas de Noël / Coucou, On se retrouve le 24 à 19h à la maison. Tu peux apporter le dessert ? Bisous, Mama / ● Décathlon / 18 dé
+[OK recherche] « noel »
+[capture] 28-recherche-7 | textes : Retour / Rechercher / zzqx introuvable / Écris ce que tu cherches, avec tes mots / J'ai compris : expression « zzqx introuvable »
+Aucun résultat. / 🔎 Chercher « zzqx introuvable » dans tous les dossiers
+[OK recherche] « zzqx introuvable »
+[test] pièces jointes
+[appui] Ouvrir le menu
+[appui] Fichiers
+[capture] 29-pieces-jointes | textes : Retour / Pièces jointes / Tout 2 / 🧾 Factures 1 / 🎫 Billets 1 / Touche un fichier pour l'ouvrir, ou « Mail » pour voir le mail qui l'a apporté. / 🧾 Facture_Free_novembre_2026.pdf / Free · 3 déc. 2026 · 1 Ko / Mail / 🎫 Billet_TGV_Rennes_Paris.pdf / Free · 3 déc. 2026 · 1 Ko / Mail
+[appui] 🎫 Billets 1
+[capture] 30-pieces-jointes-billets | textes : Retour / Pièces jointes / Tout 2 / 🧾 Factures 1 / 🎫 Billets 1 / Touche un fichier pour l'ouvrir, ou « Mail » pour voir le mail qui l'a apporté. / 🎫 Billet_TGV_Rennes_Paris.pdf / Free · 3 déc. 2026 · 1 Ko / Mail
+[appui] 🎫 Billet_TGV_Rennes_Paris.pdf
+[capture] 31-pieces-jointes-ouverture | textes : page 1 / Billet_TGV_Rennes_Paris.pdf / Find / Add to Drive / More options / Annotation
+[test] me le rappeler plus tard
+[appui] Repas de Noël
+[capture] 32-mail-a-reporter | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Repas de Noël / Maman / ven. / à moi / Répondre / Autres options
+[appui] Plus d'options
+[capture] 33-mail-menu | textes : ✨ Résumer avec l'IA / ✨ Répondre avec l'IA / ⏰ Me le rappeler plus tard… / Ranger cet expéditeur… / Reclasser… / Afficher les en-têtes / Exporter en tant que EML / Imprimer / Afficher le courriel non mis en forme / Rédiger
+[appui] ⏰ Me le rappeler plus tard…
+[capture] 34-plus-tard-choix | textes : Me le rappeler quand ? / Dans 3 heures
+lundi 21 décembre à 20h31 / Demain matin à 8 h
+mardi 22 décembre à 08h00 / Samedi matin à 9 h
+samedi 26 décembre à 09h00 / Dans une semaine
+lundi 28 décembre à 08h00 / Choisir le jour et l'heure… / Annuler
+[appui] Dans 3 heures
+lundi 21 décembre à 20h31
+[capture] 35-plus-tard-confirme | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Repas de Noël / Maman / ven. / à moi / Répondre / Autres options / Coucou,
+
+On se retrouve le 24 à 19h à la maison. Tu peux apporter le dessert ?
+
+Bisous,
+Maman
+[capture] 36-liste-sans-le-mail | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 22 / Pièces jointes 2 / Colis 3 / Banque et factures 5 / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – Vous avez envoyé un paiement de 25,00 EUR. / Ajouter une 
+[test] envoyer plus tard
+[capture] 37-ecrire | textes : Revenir en haut de la page / Rédiger / Ajouter un fichier joint / Envoyer / Plus d'options / De / demo@example.com / Développer / À / paul@example.com,  / Développer / Objet / Texte du courriel
+[ecrire] 2 champs
+[appui] Plus d'options
+[capture] 38-ecrire-menu | textes : ⏰ Envoyer plus tard… / Ajouter à partir des contacts / Enregistrer comme brouillon / Abandonner / Accusé de lecture
+[appui] ⏰ Envoyer plus tard…
+[capture] 39-envoi-choix | textes : Envoyer quand ? / Dans 3 heures
+lundi 21 décembre à 20h32 / Demain matin à 8 h
+mardi 22 décembre à 08h00 / Samedi matin à 9 h
+samedi 26 décembre à 09h00 / Dans une semaine
+lundi 28 décembre à 08h00 / Choisir le jour et l'heure… / Annuler
+[appui] Demain matin à 8 h
+mardi 22 décembre à 08h00
+[capture] 40-envoi-programme | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 22 / Pièces jointes 2 / Colis 3 / Banque et factures 5 / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – Vous avez envoyé un paiement de 25,00 EUR. / Ajouter une 
+[test] mes outils
+[appui] Ouvrir le menu
+[appui] Outils
+[capture] 41-outils | textes : Retour / Mes outils / Retrouver / 🔎 Rechercher avec mes mots / « la facture Free de novembre », « pdf de 2026 »… / 📎 Toutes mes pièces jointes / Factures, billets, PDF et photos au même endroit / ⏰ Plus tard / 📤 Test du banc / À paul@example.com · envoi mardi 22 décembre à 08h00 / 💤 Maman : Repas de
+[capture] 42-outils-bas | textes : Retour / Mes outils / 📎 Toutes mes pièces jointes / Factures, billets, PDF et photos au même endroit / ⏰ Plus tard / 📤 Test du banc / À paul@example.com · envoi mardi 22 décembre à 08h00 / 💤 Maman : Repas de Noël / Revient lundi 21 décembre à 20h31 / 🔔 Notifications intelligentes / Une notification 
+[absent] ('Promos',)
+[capture] 43-outils-fin | textes : Retour / Mes outils / 📎 Toutes mes pièces jointes / Factures, billets, PDF et photos au même endroit / ⏰ Plus tard / 📤 Test du banc / À paul@example.com · envoi mardi 22 décembre à 08h00 / 💤 Maman : Repas de Noël / Revient lundi 21 décembre à 20h31 / 🔔 Notifications intelligentes / Une notification 
+[appui] 📤 Test du banc
+[capture] 44-outils-programme | textes : Test du banc / À paul@example.com
+Envoi prévu mardi 22 décembre à 08h00. / Envoyer maintenant / Fermer / Annuler l'envoi
+[appui] Envoyer maintenant
+[capture] 45-outils-envoye | textes : Retour / Mes outils / Retrouver / 🔎 Rechercher avec mes mots / « la facture Free de novembre », « pdf de 2026 »… / 📎 Toutes mes pièces jointes / Factures, billets, PDF et photos au même endroit / ⏰ Plus tard / 💤 Maman : Repas de Noël / Revient lundi 21 décembre à 20h31 / 🔔 Notifications intelligente
+[capture] 46-outils-apres-envoi | textes : Retour / Mes outils / Retrouver / 🔎 Rechercher avec mes mots / « la facture Free de novembre », « pdf de 2026 »… / 📎 Toutes mes pièces jointes / Factures, billets, PDF et photos au même endroit / ⏰ Plus tard / 💤 Maman : Repas de Noël / Revient lundi 21 décembre à 20h31 / 🔔 Notifications intelligente
+[appui] 💤 Maman : Repas de Noël
+[capture] 47-outils-reporte | textes : Maman / Repas de Noël
+
+Revient lundi 21 décembre à 20h31. / Fermer / Le remettre maintenant
+[appui] Le remettre maintenant
+[capture] 48-outils-remis | textes : Retour / Mes outils / Retrouver / 🔎 Rechercher avec mes mots / « la facture Free de novembre », « pdf de 2026 »… / 📎 Toutes mes pièces jointes / Factures, billets, PDF et photos au même endroit / ⏰ Plus tard / Rien en attente. Dans un mail : menu ⋮ > « Me le rappeler plus tard ». En écrivant : menu 
+[appui] Sauvegarder mes réglages
+[capture] 49-sauvegarde-fichier | textes : Downloads / Files in Downloads / List view / Show roots / Downloads / New folder / More options / No items / mon-courrier-reglages-2026-12-21.json / SAVE
+[appui] SAVE
+[capture] 50-sauvegarde-resultat | textes : Sauvegarde / Réglages sauvegardés : 0 règle(s) de tri, 1 réglage(s). / OK
+[appui] OK
+[capture] 51-liste-mail-revenu | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 24 / Pièces jointes 2 / Colis 3 / Banque et factures 5 / Aujourd'hui / Sélectionner / Test du banc / 17:33 / Alexis / Ajouter une étoile / Ajouter une étoile / Samedi 19 décembre / Sélectionner / Reçu de 
+[test] réglages et à propos
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] Comptes et mots de passe
+[capture] 52-reglages | textes : Remonter / Paramètres / Paramètres du compte / Mon Courrier : notifications, sauvegarde, outils / Paramètres du compte / Paramètres généraux / Comptes / Paramètres du compte / demo@example.com / demo@example.com / Paramètres du compte / Ajouter un compte / Sauvegarde / Paramètres du compte / Exporte
+[appui] À propos
+[capture] 53-a-propos | textes : Remonter / À propos / À propos de Mon Courrier / Version / 28.0-SNAPSHOT / Auteurs / Mon Courrier, basé sur Thunderbird pour Android et K-9 Mail / Merci à leurs auteurs (licence Apache 2.0) / Licence / Licence Apache, Version 2.0 / Projet à code source ouvert / Code source de Mon Courrier / https://
+[capture] 54-a-propos-bas | textes : Remonter / À propos / Licence / Licence Apache, Version 2.0 / Projet à code source ouvert / Code source de Mon Courrier / https://github.com/breizh-apps56612/Mon-courrier / Signaler un problème / https://github.com/breizh-apps56612/Mon-courrier/issues / Bibliothèques / Android Jetpack libraries / Ap
+[absent] ('Ouvrir le menu', 'Revenir en haut de la page')
+[absent] ('Outils',)
+[appui] Ouvrir le menu
+[appui] Chercher
+[capture] 55-recherche-sombre | textes : Retour / Rechercher / colis / Écris ce que tu cherches, avec tes mots / J'ai compris : catégorie Colis · mot « colis »
+3 résultat(s), les plus pertinents en premier / ● Colissimo / 17 déc. 2026 / Votre colis 6A123456789 arrive demain / Bonjour, Votre colis sera livré demain entre 9h et 13h. Suivez-l
+[fin]
