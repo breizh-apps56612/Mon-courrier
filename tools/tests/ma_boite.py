@@ -16,7 +16,7 @@ import time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "banc"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import approfondi  # noqa: E402
-from banc import PKG, adb, capture, ecrire_resume, ko, log, noeuds, ouvrir_appli, preparer, verifier  # noqa: E402
+from banc import PKG, adb, capture, ecran, ecrire_resume, ko, log, noeuds, ouvrir_appli, preparer, verifier  # noqa: E402
 
 APK, VISIONNEUSE, BASE, OUT = sys.argv[1:5]
 MAX_FICHIERS = 40
@@ -58,7 +58,18 @@ def main():
     adb("logcat", "-c")
     adb("logcat", "-c", "-b", "crash")
     ouvrir_appli()
-    time.sleep(180)  # copie légère : la boîte est retéléchargée depuis le vrai serveur
+    # Copie légère : la boîte est retéléchargée depuis le vrai serveur. Sans base de mails, l'appli attend
+    # « Pull down to sync » : on tire la liste vers le bas, comme un humain, jusqu'à voir des mails.
+    debut = time.time()
+    while time.time() - debut < 420:
+        adb("shell", "input", "swipe", "540", "700", "540", "1700", "500")
+        time.sleep(30)
+        xml = ecran()
+        if "Not synced" not in xml and "No messages" not in xml and "Aucun message" not in xml \
+                and len([n for n in noeuds(xml) if (n.get("text") or "").strip()]) > 10:
+            break
+    log(f"[synchro] {int(time.time() - debut)} s")
+    time.sleep(30)
     ouvrir_appli()
     xml = capture("liste")
     verifier(len([n for n in noeuds(xml) if (n.get("text") or "").strip()]) > 10, "Liste des mails affichée")
