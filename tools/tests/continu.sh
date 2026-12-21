@@ -19,12 +19,16 @@ else
   echo "[banc] ECHEC Compte IMAP : configuration manuelle bloquée (voir $OUT/compte)"
 fi
 timeout 30 adb shell cmd locale set-app-locales $PKG --locales fr-FR
-sleep 25   # première synchronisation de la boîte
+sleep 60   # première synchronisation de la boîte (plus de 300 mails)
 # Parcours écrits (recherche avec vérification des résultats, PDF, lecture…) sur le vrai compte IMAP.
 timeout 1500 python3 tools/tests/cibles.py "$APK" "$OUT/scenarios" tri,lecture,outils --compte-existant
 SCENARIOS=$?
+# Tests approfondis sur la grosse boîte synthétique : pièces jointes de tous types, recherche de mots vus, lecture.
+timeout 2400 python3 tools/tests/approfondi.py "$OUT/approfondi" 40
+APPROFONDI=$?
 timeout $(( MINUTES * 60 + 600 )) python3 tools/banc/explorateur.py tools/tests/mon-courrier.toml "$OUT/exploration" "$MINUTES"
 CODE=$?
 timeout 60 adb logcat -d -b crash > "$OUT/plantages.txt"
 [ "$SCENARIOS" != 0 ] && CODE=1
+[ "$APPROFONDI" != 0 ] && CODE=1
 exit $CODE
