@@ -98,7 +98,7 @@ def main():
     adb("logcat", "-c")
     adb("logcat", "-c", "-b", "crash")
     ouvrir_appli()
-    time.sleep(90)  # synchronisation avec le vrai serveur
+    time.sleep(180)  # copie légère : la boîte est retéléchargée depuis le vrai serveur
     ouvrir_appli()
     xml = capture("liste")
     verifier(len([n for n in noeuds(xml) if (n.get("text") or "").strip()]) > 10, "Liste des mails affichée")
