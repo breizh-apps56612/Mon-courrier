@@ -17,10 +17,10 @@ internal object InstantAnswers {
     )
 
     /** Filters for the senders who write often and are not covered by a rule yet. */
-    fun filters(mails: List<MessageListItem>, rules: List<MailRule>): ChatEntry {
+    fun filters(mails: List<MessageListItem>, rules: List<MailRule>, minMails: Int = 3): ChatEntry {
         val bySender = mails.groupBy { senderKey(it) }.filterKeys { it.isNotBlank() }
         val actions = bySender.entries
-            .filter { (_, list) -> list.size >= 3 && list.none { MailSorter.sort(it, rules).source == MailSort.Source.RULE } }
+            .filter { (_, list) -> list.size >= minMails && list.none { MailSorter.sort(it, rules).source == MailSort.Source.RULE } }
             .sortedByDescending { it.value.size }
             .take(5)
             .mapNotNull { (key, list) ->
