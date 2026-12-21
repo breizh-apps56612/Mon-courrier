@@ -24,6 +24,7 @@ import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.feature.account.AccountIdFactory
 import org.json.JSONObject
 import org.koin.java.KoinJavaComponent.getKoin
+import net.thunderbird.feature.mail.message.MessageId
 
 /** Called with the time the person picked, in milliseconds. */
 fun interface OnTimePicked {
@@ -258,7 +259,7 @@ object ScheduledSend {
         context: Context,
         accountId: String,
         message: Message,
-        draftId: Long?,
+        draftId: MessageId?,
         at: Long,
         related: MessageReference?,
         relatedFlag: Flag?,
