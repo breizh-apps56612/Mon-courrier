@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,6 +24,9 @@ import androidx.compose.ui.unit.dp
 import com.fsck.k9.ui.R
 import com.fsck.k9.ui.base.BaseActivity
 import java.util.Calendar
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import net.thunderbird.components.ui.bolt.atom.Surface
 import net.thunderbird.components.ui.bolt.atom.text.TextBodySmall
 import net.thunderbird.components.ui.bolt.atom.textfield.TextFieldOutlined
@@ -58,7 +62,8 @@ object SmartSearch {
             if (unread) add("non lus")
             if (starred) add("suivis")
             if (attachments) add("avec pièce jointe")
-            if (words.isNotEmpty()) add("mots : " + words.joinToString(", "))
+            if (words.size > 1) add("expression « " + words.joinToString(" ") + " »")
+            if (words.size == 1) add("mot « " + words.first() + " »")
         }.joinToString(" · ")
     }
 
@@ -178,44 +183,109 @@ object SmartSearch {
 
     private fun yearStart(year: Int) = Calendar.getInstance().apply { clear(); set(year, 0, 1) }.timeInMillis
 
-    data class Hit(val item: MessageListItem, val score: Int)
+    data class Hit(val item: MessageListItem, val score: Int, val exact: Boolean = false)
 
-    fun run(query: Query, mails: List<MessageListItem>, rules: List<MailRule>): List<Hit> = mails.mapNotNull { mail ->
-        if (query.unread && mail.isRead) return@mapNotNull null
-        if (query.starred && !mail.isStarred) return@mapNotNull null
-        if (query.attachments && !mail.hasAttachments) return@mapNotNull null
-        val who = MailRulesStore.normalize("${mail.displayName} ${mail.displayAddress?.address.orEmpty()}")
-        if (query.from != null && !who.contains(query.from)) return@mapNotNull null
-        val subject = MailRulesStore.normalize(mail.subject.orEmpty())
-        val preview = MailRulesStore.normalize(mail.previewText)
-        val inPeriod = (query.start == null || mail.messageDate >= query.start) &&
-            (query.end == null || mail.messageDate < query.end)
-        // « La facture de novembre » arrive souvent début décembre : le nom du mois dans le mail suffit aussi.
-        val monthNamed = query.monthWord != null && (subject.contains(query.monthWord) || preview.contains(query.monthWord))
-        if (!inPeriod && !monthNamed) return@mapNotNull null
-        val category = MailSorter.sort(mail, rules).category
-        var score = 0
-        if (query.category != null && category == query.category) score += 3
-        var missing = 0
-        for (word in query.words) {
-            val stem = word.trimEnd('s', 'x').ifEmpty { word }
-            val inSubject = subject.contains(stem)
-            val inWho = who.contains(stem)
-            val inPreview = preview.contains(stem)
-            val isCategoryWord = query.category != null && categoryWords[query.category]?.contains(word) == true
+    /** Mails whose whole text (kept on the phone) holds the expression, or all the words. */
+    data class BodyHits(val phrase: Set<String> = emptySet(), val allWords: Set<String> = emptySet())
+
+    /** Result of a search: [partial] is true when no mail holds every word and the closest ones are shown. */
+    data class Result(val hits: List<Hit>, val partial: Boolean)
+
+    private val tokenSplit = Regex("[^\\p{L}\\p{N}]+")
+
+    private fun tokens(text: String): List<String> = MailRulesStore.normalize(text).split(tokenSplit).filter { it.isNotEmpty() }
+
+    /** Words the search must find: the category words are left out when the category already says it. */
+    private fun contentWords(query: Query): List<String> =
+        query.words.filter { word -> query.category == null || categoryWords[query.category]?.contains(word) != true }
+
+    private fun stemOf(word: String) = if (word.length > 4) word.trimEnd('s', 'x') else word
+
+    /** Searches the whole text of the mails kept on the phone, accents ignored. Blocking. */
+    @Suppress("UNUSED_PARAMETER")
+    fun searchBodies(text: String, query: Query): BodyHits {
+        val words = contentWords(query)
+        if (words.isEmpty()) return BodyHits()
+        val stems = words.map { Regex("(^|[^\\p{L}\\p{N}])" + Regex.escape(stemOf(it))) }
+        val phrase = if (words.size > 1) {
+            Regex("(^|[^\\p{L}\\p{N}])" + words.joinToString("[^\\p{L}\\p{N}]+") { Regex.escape(it) } + "($|[^\\p{L}\\p{N}])")
+        } else {
+            null
+        }
+        val phraseBodies = mutableSetOf<String>()
+        val all = LocalMails.scanFullText { body ->
+            val hasAll = stems.all { it.containsMatchIn(body) }
+            hasAll
+        }
+        if (phrase != null && all.isNotEmpty()) {
+            phraseBodies += LocalMails.scanFullText { body -> phrase.containsMatchIn(body) }
+        }
+        return BodyHits(phraseBodies.intersect(all), all)
+    }
+
+    fun run(query: Query, mails: List<MessageListItem>, rules: List<MailRule>, bodies: BodyHits = BodyHits()): Result {
+        val words = contentWords(query)
+        val phrase = if (words.size > 1) " " + words.joinToString(" ") + " " else null
+        val full = mutableListOf<Hit>()
+        val near = mutableListOf<Hit>()
+        for (mail in mails) {
+            if (query.unread && mail.isRead) continue
+            if (query.starred && !mail.isStarred) continue
+            if (query.attachments && !mail.hasAttachments) continue
+            val whoText = "${mail.displayName} ${mail.displayAddress?.address.orEmpty()}"
+            val who = MailRulesStore.normalize(whoText)
+            if (query.from != null && !who.contains(query.from)) continue
+            val subjectTokens = tokens(mail.subject.orEmpty())
+            val previewTokens = tokens(mail.previewText)
+            val whoTokens = tokens(whoText)
+            val subjectLine = " " + subjectTokens.joinToString(" ") + " "
+            val previewLine = " " + previewTokens.joinToString(" ") + " "
+            val inPeriod = (query.start == null || mail.messageDate >= query.start) &&
+                (query.end == null || mail.messageDate < query.end)
+            // « La facture de novembre » arrive souvent début décembre : le nom du mois dans le mail suffit aussi.
+            val monthNamed = query.monthWord != null &&
+                (query.monthWord in subjectTokens || query.monthWord in previewTokens)
+            if (!inPeriod && !monthNamed) continue
+            val category = MailSorter.sort(mail, rules).category
+            if (words.isEmpty()) {
+                if (query.category != null && category != query.category) continue
+                full += Hit(mail, if (category == query.category) 3 else 0)
+                continue
+            }
+            val key = mail.messageReference.toIdentityString()
+            var score = 0
+            var found = 0
+            for (word in words) {
+                // Début de mot seulement : « père » ne trouve plus « repéré ».
+                val stem = stemOf(word)
+                fun List<String>.has() = any { it.startsWith(stem) }
+                when {
+                    subjectTokens.has() || whoTokens.has() -> { score += 4; found++ }
+                    previewTokens.has() -> { score += 2; found++ }
+                    key in bodies.allWords -> { score += 1; found++ }
+                }
+            }
+            var exact = false
+            if (phrase != null) {
+                when {
+                    subjectLine.contains(phrase) -> { score += 20; exact = true }
+                    previewLine.contains(phrase) || key in bodies.phrase -> { score += 12; exact = true }
+                }
+            }
+            if (query.category != null && category == query.category) score += 3
+            val hasAll = found == words.size || key in bodies.allWords
             when {
-                inSubject || inWho -> score += 4
-                inPreview -> score += 2
-                isCategoryWord && category == query.category -> Unit
-                else -> missing++
+                hasAll -> full += Hit(mail, score, exact)
+                found > 0 -> near += Hit(mail, score - (words.size - found) * 3)
             }
         }
-        // Un mot introuvable est permis quand la phrase en a plusieurs ; tous introuvables, le mail est écarté.
-        val wordCount = query.words.size
-        if (wordCount > 0 && (missing == wordCount || (wordCount <= 2 && missing > 0 && score < 3))) return@mapNotNull null
-        if (wordCount == 0 && query.category != null && category != query.category) return@mapNotNull null
-        Hit(mail, score - missing * 2)
-    }.sortedWith(compareByDescending<Hit> { it.score }.thenByDescending { it.item.messageDate })
+        val order = compareByDescending<Hit> { it.score }.thenByDescending { it.item.messageDate }
+        // Quand l'expression entière (« père noël ») se trouve quelque part, seuls ces mails comptent.
+        val exactOnes = full.filter { it.exact }
+        if (exactOnes.isNotEmpty()) return Result(exactOnes.sortedWith(order), partial = false)
+        return if (full.isNotEmpty() || words.isEmpty()) Result(full.sortedWith(order), partial = false)
+        else Result(near.sortedWith(order), partial = true)
+    }
 }
 
 /** The search screen. */
@@ -266,9 +336,17 @@ private fun SearchScreen(
 ) {
     var text by remember { mutableStateOf(start) }
     val query = remember(text) { SmartSearch.parse(text) }
-    val hits = remember(query, mails) {
-        if (mails == null || text.isBlank()) emptyList() else SmartSearch.run(query, mails, rules).take(200)
+    var bodies by remember { mutableStateOf(SmartSearch.BodyHits()) }
+    LaunchedEffect(text) {
+        bodies = SmartSearch.BodyHits()
+        if (text.isBlank()) return@LaunchedEffect
+        delay(350) // attend que la personne ait fini d'écrire
+        bodies = withContext(Dispatchers.IO) { runCatching { SmartSearch.searchBodies(text, query) }.getOrDefault(SmartSearch.BodyHits()) }
     }
+    val result = remember(query, mails, bodies) {
+        if (mails == null || text.isBlank()) SmartSearch.Result(emptyList(), false) else SmartSearch.run(query, mails, rules, bodies)
+    }
+    val hits = result.hits.take(200)
     Surface(modifier = Modifier.fillMaxSize().imePadding(), color = BoltTheme.colors.surface) {
         Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             TextFieldOutlined(
@@ -290,7 +368,12 @@ private fun SearchScreen(
                     }
                 }
                 else -> TextBodySmall(
-                    text = "J'ai compris : ${query.explain().ifBlank { "rien de précis" }}\n${hits.size} résultat(s)",
+                    text = "J'ai compris : ${query.explain().ifBlank { "rien de précis" }}\n" + when {
+                        result.partial && hits.isNotEmpty() ->
+                            "Aucun mail ne contient tous ces mots. Voici les plus proches (${hits.size}) :"
+                        result.partial || hits.isEmpty() -> "Aucun résultat."
+                        else -> "${hits.size} résultat(s), les plus pertinents en premier"
+                    },
                     color = BoltTheme.colors.onSurfaceVariant,
                 )
             }
