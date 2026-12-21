@@ -73,6 +73,7 @@ def recherche():
         ("colis", "recherche-colis"),
         ("pdf", "recherche-pdf"),
         ("mails de maman", "recherche-maman"),
+        ("le pere noel", "recherche-pere-noel"),
     ]:
         champ = next((n for n in noeuds(ecran()) if n.get("class") == "android.widget.EditText"), None)
         if champ is not None:
