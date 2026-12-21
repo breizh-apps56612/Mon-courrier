@@ -60,7 +60,7 @@ internal object AssistantPrompt {
               mot1 | mot2 (l'un ou l'autre) ; sauf mot ; & pour combiner.
               Exemple : ACTION {"action":"creer_filtre","regle":"de:amazon & objet:livr","categorie":"Colis","sous_filtre":"Amazon"}
             Quand on te demande des filtres, propose 2 à 5 actions creer_filtre utiles d'après les expéditeurs ci-dessous.
-            Une suppression ne part pas tout de suite : les mails attendent 7 jours, restaurables.
+            Une suppression n'efface rien : les mails vont dans « À supprimer », que seule la personne vide.
             Catégories : $categories.
 
             Nous sommes le $today.

@@ -139,8 +139,8 @@ class CleanupActivity : BaseActivity() {
 
     private fun confirm(verb: String, list: List<MessageListItem>, what: String, action: () -> Unit) {
         val warning = if (verb == "Supprimer") {
-            "\nIls disparaissent tout de suite de la liste, mais tu peux les restaurer pendant " +
-                "${DeferredTrash.KEEP_DAYS} jours (pastille « À supprimer »). Ils ne sont vraiment supprimés qu'après."
+            "\nIls disparaissent de la liste et vont dans « À supprimer ». Rien n'est effacé : tu les restaures " +
+                "quand tu veux, et c'est toi qui vides « À supprimer »."
         } else {
             "\nIls resteront dans tes archives."
         }
@@ -171,7 +171,7 @@ class CleanupActivity : BaseActivity() {
         remove(list)
         Toast.makeText(
             this,
-            "${list.size} mails supprimés dans ${DeferredTrash.KEEP_DAYS} jours, restaurables d'ici là",
+            "${list.size} mails mis dans « À supprimer », restaurables",
             Toast.LENGTH_LONG,
         ).show()
     }

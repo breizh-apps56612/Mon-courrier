@@ -8,17 +8,16 @@ import net.thunderbird.feature.navigation.drawer.api.MailCategoryHub
 import org.json.JSONObject
 
 /**
- * The waiting bin of Mon Courrier. A mail deleted in the app is first only hidden: nothing changes on the server,
- * and it can be restored for [KEEP_DAYS] days. After that, it is really deleted (moved to the trash of the mailbox).
+ * The waiting bin of Mon Courrier. A mail deleted in the app is only hidden: nothing changes on the server, and it
+ * can be restored at any time. Nothing is ever deleted on its own: the person empties the bin by hand.
  */
 object DeferredTrash {
-    const val KEEP_DAYS = 7
     private const val PREFS = "mon_courrier_trash"
     private const val DAY_MS = 86_400_000L
 
     /** A mail waiting in the bin, with what is needed to show it. */
     data class Entry(val reference: String, val deletedAt: Long, val who: String, val subject: String) {
-        val daysLeft: Int get() = (KEEP_DAYS - ((System.currentTimeMillis() - deletedAt) / DAY_MS)).toInt().coerceAtLeast(0)
+        val daysAgo: Int get() = ((System.currentTimeMillis() - deletedAt) / DAY_MS).toInt().coerceAtLeast(0)
     }
 
     private var prefs: SharedPreferences? = null
@@ -75,18 +74,19 @@ object DeferredTrash {
         refresh()
     }
 
-    /** Really deletes the mails that waited [KEEP_DAYS] days. Called when the main screen opens. */
-    fun purge(controller: MessagingController) {
-        val limit = System.currentTimeMillis() - KEEP_DAYS * DAY_MS
-        val old = entries().filter { it.deletedAt <= limit }
-        if (old.isEmpty()) return
-        val references = old.mapNotNull { MessageReference.parse(it.reference) }
+    /**
+     * Really deletes these mails (moved to the trash of the mailbox). Only called after the person asked for it
+     * and confirmed: Alexis wants no deletion without an explicit gesture. Returns false when it failed.
+     */
+    fun deleteForGood(keys: Collection<String>, controller: MessagingController): Boolean {
+        val references = keys.mapNotNull { MessageReference.parse(it) }
         try {
             if (references.isNotEmpty()) controller.deleteMessages(references)
         } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
-            return // Nouvel essai à la prochaine ouverture.
+            return false
         }
-        restore(old.map { it.reference })
+        restore(keys)
+        return true
     }
 
     private fun refresh() {

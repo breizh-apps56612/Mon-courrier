@@ -69,8 +69,8 @@ internal object InstantAnswers {
             text = if (actions.isEmpty()) {
                 "Rien d'évident à supprimer : pas de vieilles promos ni de vieilles notifications déjà lues."
             } else {
-                "Voici ce qu'on peut enlever sans risque (calculé tout de suite, sans l'IA). Les mails supprimés " +
-                    "attendent ${DeferredTrash.KEEP_DAYS} jours, restaurables :"
+                "Voici ce qu'on peut enlever sans risque (calculé tout de suite, sans l'IA). Les mails vont dans " +
+                    "« À supprimer », restaurables, et rien n'est effacé tant que tu ne la vides pas :"
             },
             actions = actions,
         )

@@ -294,11 +294,16 @@ class CategoryBarViewHolder private constructor(
         val entries = DeferredTrash.entries()
         if (entries.isEmpty()) return
         val labels = entries.map { e ->
-            "${e.who.ifBlank { "?" }} : ${e.subject.ifBlank { "(sans objet)" }}\nsupprimé dans ${e.daysLeft} j"
+            val ago = when (e.daysAgo) {
+                0 -> "aujourd'hui"
+                1 -> "hier"
+                else -> "il y a ${e.daysAgo} j"
+            }
+            "${e.who.ifBlank { "?" }} : ${e.subject.ifBlank { "(sans objet)" }}\nmis de côté $ago"
         }.toTypedArray()
         val checked = BooleanArray(entries.size)
         MaterialAlertDialogBuilder(context)
-            .setTitle("À supprimer dans ${DeferredTrash.KEEP_DAYS} jours")
+            .setTitle("À supprimer (${entries.size})")
             .setMultiChoiceItems(labels, checked) { _, which, isChecked -> checked[which] = isChecked }
             .setPositiveButton("Restaurer la sélection") { _, _ ->
                 DeferredTrash.restore(entries.filterIndexed { index, _ -> checked[index] }.map { it.reference })
@@ -306,7 +311,39 @@ class CategoryBarViewHolder private constructor(
             .setNeutralButton("Tout restaurer") { _, _ ->
                 DeferredTrash.restore(entries.map { it.reference })
             }
-            .setNegativeButton("Fermer", null)
+            .setNegativeButton("Supprimer…") { _, _ ->
+                val selected = entries.filterIndexed { index, _ -> checked[index] }
+                confirmDeleteForGood(context, selected.ifEmpty { entries })
+            }
+            .show()
+    }
+
+    /** Nothing is ever deleted on its own: this is the only way out of the bin, and it asks first. */
+    private fun confirmDeleteForGood(context: Context, entries: List<DeferredTrash.Entry>) {
+        val count = entries.size
+        MaterialAlertDialogBuilder(context)
+            .setTitle("Supprimer définitivement $count mail${if (count > 1) "s" else ""} ?")
+            .setMessage(
+                "Ils partent dans la corbeille de ta boîte mail et ne pourront plus être restaurés depuis " +
+                    "Mon Courrier.",
+            )
+            .setPositiveButton("Supprimer") { _, _ ->
+                val controller = app.k9mail.legacy.di.DI.get(com.fsck.k9.controller.MessagingController::class.java)
+                val ok = DeferredTrash.deleteForGood(entries.map { it.reference }, controller)
+                if (ok) {
+                    com.fsck.k9.ui.messagelist.ActionJournal.add(
+                        context,
+                        com.fsck.k9.ui.messagelist.ActionJournal.Kind.INFO,
+                        "$count mails supprimés définitivement (à ta demande)",
+                    )
+                }
+                android.widget.Toast.makeText(
+                    context,
+                    if (ok) "$count mail${if (count > 1) "s" else ""} supprimé${if (count > 1) "s" else ""}." else "La suppression n'a pas marché.",
+                    android.widget.Toast.LENGTH_SHORT,
+                ).show()
+            }
+            .setNegativeButton("Annuler", null)
             .show()
     }
 

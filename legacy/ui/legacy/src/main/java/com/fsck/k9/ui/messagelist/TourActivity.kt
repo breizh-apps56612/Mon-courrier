@@ -127,7 +127,7 @@ private val pages = listOf(
         "🧹",
         "Le ménage, sans risque",
         "« Faire le ménage dans ma boîte » propose quoi archiver ou supprimer. Tout ce qui est supprimé attend " +
-            "7 jours dans « À supprimer » : tu peux le restaurer d'ici là. Le journal de l'assistant permet d'annuler.",
+            "dans « À supprimer » sans être effacé : tu le restaures quand tu veux, et c'est toi qui vides. Le journal de l'assistant permet d'annuler.",
     ),
     TourPage(
         "💾",
