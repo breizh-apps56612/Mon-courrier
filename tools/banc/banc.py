@@ -7,6 +7,7 @@ Repris de tools/emulateur/visite.py (branche emulateur), avec un délai sur chaq
 """
 import os
 import re
+import shlex
 import subprocess
 import time
 import xml.etree.ElementTree as ET
@@ -279,6 +280,11 @@ def champ_saisie():
     return next((n for n in noeuds(ecran()) if n.get("class") == "android.widget.EditText"), None)
 
 
+def taper(texte):
+    """Tape le texte dans le champ actif. Protégé pour le shell du téléphone : sinon une apostrophe annule toute la saisie."""
+    adb("shell", "input", "text", shlex.quote(texte.replace(" ", "%s")))
+
+
 def saisir(texte, vider=False):
     champ = champ_saisie()
     if champ is None:
@@ -289,7 +295,7 @@ def saisir(texte, vider=False):
         adb("shell", "input", "keyevent", "KEYCODE_MOVE_END")
         for _ in range(40):
             adb("shell", "input", "keyevent", "67")
-    adb("shell", "input", "text", texte.replace(" ", "%s"))
+    taper(texte)
     time.sleep(2)
     adb("shell", "input", "keyevent", "111")
     time.sleep(1)
@@ -398,7 +404,7 @@ def remplir(texte, *libelles):
     toucher(n)
     adb("shell", "input", "keycombination", "113", "29")  # Ctrl+A
     adb("shell", "input", "keyevent", "67")
-    adb("shell", "input", "text", texte.replace(" ", "%s"))
+    taper(texte)
     time.sleep(1)
     adb("shell", "input", "keyevent", "111")
     time.sleep(0.8)

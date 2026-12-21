@@ -209,7 +209,7 @@ def autotest():
     if champ_saisie() is None:
         ko("Assistant : 20 questions pièges", "champ de saisie absent")
         return
-    saisir("\\#autotest")
+    saisir("#autotest")
     appuyer("Envoyer")
     fichier = f"{DOSSIER_APPLI}/autotest.txt"
     debut, contenu = time.time(), ""
@@ -307,6 +307,11 @@ def zone_outils():
             saisir(phrase, vider=True)
             time.sleep(2)
             xml = capture("recherche-" + "-".join(phrase.split()[-2:]))
+            # Sans la phrase dans la case, les résultats ne veulent rien dire : c'est le banc qui a raté, pas l'appli.
+            case = next((n for n in noeuds(xml) if n.get("class") == "android.widget.EditText"), None)
+            if case is None or phrase not in (case.get("text") or ""):
+                ko(f"Recherche « {phrase} »", "défaut du banc : la phrase n'a pas été tapée dans la case")
+                continue
             textes_resultats = resultats_recherche(xml)
             trouves = [v for v in voulus if any(v.lower() in t.lower() for t in textes_resultats)]
             intrus = [i for i in interdits if any(i.lower() in t.lower() for t in textes_resultats)]
