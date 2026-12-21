@@ -111,6 +111,7 @@ EXPEDITEURS = [
     "Voisin Exemple <voisin@quartier.example>", "Impôts Exemple <ne-pas-repondre@impots.example>",
     "Transporteur Exemple <suivi@colis.example>", "Agence Exemple <locations@agence.example>",
     "Énergie Exemple <factures@energie.example>", "Covoiturage Exemple <trajets@covoit.example>",
+    "Soldes Exemple <promo@soldes.example>", "Réseau Social Exemple <notifications@reseau.example>",
 ]
 THEMES = [
     ("Compte rendu de la réunion du {n}", "Voici le compte rendu, avec les décisions prises sur le gymnase."),
@@ -122,6 +123,8 @@ THEMES = [
     ("Avis d'imposition {n}", "Votre avis est disponible dans votre espace particulier."),
     ("Quittance de loyer {n}", "Veuillez trouver la quittance de loyer de ce mois."),
     ("Échéancier électricité {n}", "Nouvel échéancier de mensualisation pour votre contrat."),
+    ("Vente privée : -40 % jusqu'à dimanche ({n})", "Profitez de nos remises exceptionnelles, désinscription en bas."),
+    ("Vous avez {n} nouvelles notifications", "Trois personnes ont aimé votre publication."),
     ("Trajet Rennes Nantes {n}", "Votre réservation de covoiturage est confirmée, départ place de la gare."),
 ]
 # Pièces jointes de tous types : (nom, type MIME annoncé, fabrique). Le PDF « octet-stream » imite les serveurs
