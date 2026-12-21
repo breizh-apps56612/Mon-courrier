@@ -48,13 +48,12 @@ import net.thunderbird.components.ui.bolt.theme.BoltTheme
 import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.core.ui.theme.api.FeatureThemeProvider
 import net.thunderbird.feature.navigation.drawer.api.MailCategoryHub
-import org.json.JSONObject
 import org.koin.android.ext.android.inject
 
 /**
  * The assistant: a conversation with the AI that runs on the phone. It sees a summary of the mailbox and can
  * propose actions (search, sort with a new filter, mark as read, archive, delete). Nothing is done before the
- * person confirms, and every action can be undone: deleted mails wait [DeferredTrash.KEEP_DAYS] days.
+ * person confirms, and every action can be undone: deleted mails wait in the bin until the person empties it.
  */
 class AssistantActivity : BaseActivity() {
     private val themeProvider: FeatureThemeProvider by inject()
@@ -141,8 +140,8 @@ class AssistantActivity : BaseActivity() {
         fromUser = false,
         text = "Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des " +
             "mails, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. " +
-            "Je te demande toujours de confirmer, et tout peut être annulé : un mail supprimé attend " +
-            "${DeferredTrash.KEEP_DAYS} jours avant de partir vraiment.",
+            "Je te demande toujours de confirmer, et tout peut être annulé : un mail supprimé reste dans " +
+            "« À supprimer » tant que tu ne la vides pas toi-même.",
     )
 
     private fun saveHistory() {
@@ -331,6 +330,10 @@ class AssistantActivity : BaseActivity() {
         val question = text.trim()
         if (question.isEmpty() || busy.value) return
         entries.add(ChatEntry(fromUser = true, text = question))
+        if (question == "#autotest") {
+            runSelfTest()
+            return
+        }
         if (forModel == null && (question == InstantAnswers.FILTERS || question == InstantAnswers.CLEANUP)) {
             // Réponse immédiate, calculée sans l'IA.
             val mails = InboxSnapshot.items.filter { !DeferredTrash.isHidden(it) }
@@ -355,7 +358,9 @@ class AssistantActivity : BaseActivity() {
         MailAi.runOnAiThread {
             val reply = try {
                 val current = conversation ?: newConversation(mails, rules, rulesText)
-                current.sendStreaming(forModel ?: question) { text -> main.post { streaming.value = text } }
+                AssistantBrain.answer(current, question, forModel ?: question, mails, rules) { text ->
+                    main.post { streaming.value = text }
+                }.entry
             } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
                 // Conversation trop longue ou modèle indisponible : on repart d'une conversation neuve.
                 runCatching { conversation?.close() }
@@ -374,9 +379,32 @@ class AssistantActivity : BaseActivity() {
                         ),
                     )
                 } else {
-                    entries.add(toEntry(reply, mails, rules))
+                    entries.add(reply)
                 }
                 saveHistory()
+            }
+        }
+    }
+
+    /** Battery of tricky questions, checked automatically (used by the emulator bench). */
+    private fun runSelfTest() {
+        busy.value = true
+        streaming.value = null
+        askedAt.value = System.currentTimeMillis()
+        val mails = InboxSnapshot.items.filter { !DeferredTrash.isHidden(it) }
+        mailCount.value = mails.size
+        val store = MailRulesStore(this)
+        val rules = store.rules()
+        val rulesText = store.text
+        val app = applicationContext
+        MailAi.runOnAiThread {
+            val report = runCatching {
+                AssistantSelfTest.run(app, mails, rules, rulesText) { step -> main.post { streaming.value = step } }
+            }.getOrElse { "Autotest arrêté : ${it.javaClass.simpleName}" }
+            main.post {
+                busy.value = false
+                streaming.value = null
+                entries.add(ChatEntry(fromUser = false, text = report))
             }
         }
     }
@@ -394,22 +422,6 @@ class AssistantActivity : BaseActivity() {
         )
         conversation = created
         return created
-    }
-
-    private fun toEntry(reply: String, mails: List<MessageListItem>, rules: List<MailRule>): ChatEntry {
-        val actions = mutableListOf<ProposedAction>()
-        val text = StringBuilder()
-        reply.lines().forEach { line ->
-            val match = actionLine.find(line.replace("`", ""))
-            val json = match?.groupValues?.get(1)?.let { runCatching { JSONObject(it) }.getOrNull() }
-            if (json == null) {
-                text.appendLine(line)
-            } else {
-                AssistantActions.fromJson(json, mails, rules)?.let { actions.add(it) }
-            }
-        }
-        val shown = text.toString().replace(Regex("\n{3,}"), "\n\n").trim()
-        return ChatEntry(fromUser = false, text = shown.ifBlank { "Voici ce que je propose :" }, actions = actions)
     }
 
     private fun confirm(action: ProposedAction) {
@@ -484,7 +496,6 @@ class AssistantActivity : BaseActivity() {
 
     private companion object {
         const val DAY_MS = 24L * 60 * 60 * 1000
-        val actionLine = Regex("""ACTION\s*:?\s*(\{.*\})""")
     }
 }
 
@@ -680,7 +691,7 @@ private fun doneLabel(kind: ActionKind) = when (kind) {
     ActionKind.RULE -> "Filtre ajouté."
     ActionKind.MARK_READ -> "Marqués comme lus."
     ActionKind.ARCHIVE -> "Archivés : ils sont dans le dossier Archives."
-    ActionKind.DELETE -> "Supprimés dans ${DeferredTrash.KEEP_DAYS} jours, restaurables d'ici là."
+    ActionKind.DELETE -> "Mis dans « À supprimer » : rien n'est effacé tant que tu ne la vides pas."
     ActionKind.SEARCH -> ""
 }
 

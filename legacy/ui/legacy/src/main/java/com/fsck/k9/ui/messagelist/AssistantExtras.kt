@@ -152,7 +152,7 @@ internal object Unsubscribe {
             .setMessage(
                 "${candidate.mails.size} mails, ${candidate.unread} jamais ouverts.\n\n" +
                     "« Se désabonner » ouvre le lien de désabonnement de son dernier mail : rien n'est fait sans toi. " +
-                    "Tu peux aussi mettre ses mails à supprimer (restaurables ${DeferredTrash.KEEP_DAYS} jours).",
+                    "Tu peux aussi mettre ses mails dans « À supprimer » (restaurables, rien n'est effacé sans toi).",
             )
             .setPositiveButton("Se désabonner") { _, _ -> openLink(activity, candidate, localStores) }
             .setNeutralButton("Supprimer ses mails") { _, _ ->
@@ -164,7 +164,7 @@ internal object Unsubscribe {
                     "${candidate.name} : ${candidate.mails.size} mails mis à supprimer",
                     refs = keys,
                 )
-                Toast.makeText(activity, "Supprimés dans ${DeferredTrash.KEEP_DAYS} jours.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(activity, "Mis dans « À supprimer ».", Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton("Annuler", null)
             .show()
