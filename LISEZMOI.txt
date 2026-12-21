@@ -1,0 +1,1 @@
+Run 22 - commit 209408d73539c40acd79efc0e399bb9d2f697fbe - zones socle,tri,lecture,ia,assistant,outils,widget,autotest
