@@ -17,8 +17,15 @@ android {
         applicationId = "net.thunderbird.android"
         testApplicationId = "net.thunderbird.android.tests"
 
-        versionCode = 4
+        // Mon Courrier: the GitHub Actions run number (build-N) is the version code, so that Android refuses
+        // to go back to an older build, and the built-in updater can compare its own build with the Releases.
+        val monCourrierBuild = providers.gradleProperty("monCourrierBuild")
+            .map(String::toInt)
+            .orElse(0)
+            .get()
+        versionCode = maxOf(4, monCourrierBuild)
         versionName = "28.0"
+        buildConfigField("int", "MON_COURRIER_BUILD", monCourrierBuild.toString())
 
         buildConfigField("String", "CLIENT_INFO_APP_NAME", "\"Thunderbird for Android\"")
     }
