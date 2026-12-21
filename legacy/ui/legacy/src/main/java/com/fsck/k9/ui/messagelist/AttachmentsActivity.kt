@@ -34,6 +34,7 @@ import com.fsck.k9.mail.FetchProfile
 import com.fsck.k9.mail.Message
 import com.fsck.k9.mail.Multipart
 import com.fsck.k9.mail.Part
+import com.fsck.k9.helper.MimeTypeUtil
 import com.fsck.k9.mail.internet.MimeParameterDecoder
 import com.fsck.k9.mail.internet.MimeUtility
 import com.fsck.k9.mailstore.LocalMessage
@@ -169,11 +170,18 @@ class AttachmentsActivity : BaseActivity() {
     private fun isPdf(file: AttachmentFile) =
         file.name.lowercase().endsWith(".pdf") || file.mime.lowercase().contains("pdf")
 
-    /** Type propre : « application/pdf » pour tout PDF, même annoncé « application/octet-stream » ou « x-pdf ». */
-    private fun mimeOf(file: AttachmentFile): String = when {
-        isPdf(file) -> "application/pdf"
-        file.mime.isBlank() -> "application/octet-stream"
-        else -> file.mime.substringBefore(';').trim().lowercase()
+    /**
+     * Type propre : « application/pdf » pour tout PDF, même annoncé « application/octet-stream » ou « x-pdf ». Un fichier
+     * annoncé sans type précis (octet-stream) prend le type de son extension (.jpg, .png, .docx…) : sinon la galerie
+     * ou l'appli de bureautique ne le reconnaît pas (vu par le banc sur une vraie boîte, 21 déc. 2026).
+     */
+    private fun mimeOf(file: AttachmentFile): String {
+        val declared = file.mime.substringBefore(';').trim().lowercase()
+        return when {
+            isPdf(file) -> "application/pdf"
+            declared.isBlank() || MimeTypeUtil.isDefaultMimeType(declared) -> MimeTypeUtil.getMimeTypeByExtension(file.name)
+            else -> declared
+        }
     }
 
     /** Un fichier non vide ; pour un PDF, il doit commencer par « %PDF » (dans les 1024 premiers octets). */
