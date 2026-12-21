@@ -6,10 +6,12 @@ import com.fsck.k9.helper.MessageHelper
 import com.fsck.k9.mailstore.MessageColumns
 import com.fsck.k9.search.conditionsFor
 import com.fsck.k9.search.getLegacyAccounts
+import com.fsck.k9.ui.messagelist.DeferredTrash
 import com.fsck.k9.ui.messagelist.MailCategory
 import com.fsck.k9.ui.messagelist.MailRule
 import com.fsck.k9.ui.messagelist.MailRulesStore
 import com.fsck.k9.ui.messagelist.MailSorter
+import com.fsck.k9.ui.messagelist.Snooze
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
@@ -38,7 +40,12 @@ internal class MessageListLoader(
     @Suppress("TooGenericExceptionCaught")
     fun getWidgetData(config: MessageListConfig, maxMails: Int): WidgetMailData? {
         return try {
-            val all = getMessageListInfo(config)
+            DeferredTrash.init(context)
+            Snooze.init(context)
+            // Like the app list: mails in the waiting bin or put aside for later are not shown.
+            val all = getMessageListInfo(config).filter {
+                !DeferredTrash.isHidden(it.messageReference) && !Snooze.isHidden(it.messageReference)
+            }
             val rules = MailRulesStore(context).rules()
             val unread = all.filter { !it.isRead }
             val unreadByCategory = unread
@@ -58,7 +65,7 @@ internal class MessageListLoader(
     }
 
     private fun classify(item: MessageListItem, rules: List<MailRule>): MailCategory =
-        MailSorter.classify(item.senderAddress, item.displayName, item.subject, rules)
+        MailSorter.sort(item.senderAddress, item.displayName, item.subject, rules, item.preview).category
 
     private fun getMessageListInfo(config: MessageListConfig): List<MessageListItem> {
         val accounts = config.search.getLegacyAccounts(accountManager)
