@@ -26,6 +26,10 @@ concurrency:
 
 jobs:
   explorer:
+    name: Émulateurs (banc continu)
+    permissions:
+      contents: read
+      statuses: write   # annonce de l'écran en direct (appli Banc)
     if: github.repository == 'breizh-apps56612/mon-courrier'
     runs-on: ubuntu-latest
     timeout-minutes: 75
@@ -35,6 +39,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+
+      - name: Écran en direct (appli Banc)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIRECT_JOB: Émulateurs (banc continu)
+          DIRECT_NOMS: emulator-5554=Téléphone
+        run: nohup bash tools/banc/ecran-direct.sh > "$RUNNER_TEMP/ecran-direct.log" 2>&1 &
 
       - uses: actions/setup-java@v5
         with:
