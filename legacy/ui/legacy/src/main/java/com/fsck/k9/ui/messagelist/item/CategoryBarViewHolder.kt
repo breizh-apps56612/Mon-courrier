@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
+import com.fsck.k9.ui.messagelist.AiLiveActivity
 import com.fsck.k9.ui.messagelist.AssistantActivity
 import com.fsck.k9.ui.messagelist.DeferredTrash
 import com.fsck.k9.ui.messagelist.MailAi
@@ -81,6 +82,11 @@ class CategoryBarViewHolder private constructor(
             row.addView(
                 chip(context, "💬 Assistant", false, checkable = false) {
                     context.startActivity(Intent(context, AssistantActivity::class.java))
+                },
+            )
+            row.addView(
+                chip(context, "👁 IA en direct", false, checkable = false) {
+                    context.startActivity(Intent(context, AiLiveActivity::class.java))
                 },
             )
         }
