@@ -210,12 +210,6 @@ object MailAi {
             field = value
             // L'assistant passe avant : le lot de tri en cours est interrompu tout de suite.
             if (value) runCatching { sortConversation?.cancelProcess() }
-        }
-
-    @Volatile
-    private var sortConversation: com.google.ai.edge.litertlm.Conversation? = null
-        set(value) {
-            field = value
             if (!value) synchronized(pending) {
                 if (pending.isNotEmpty() && !running && isActive) {
                     running = true
@@ -223,6 +217,9 @@ object MailAi {
                 }
             }
         }
+
+    @Volatile
+    private var sortConversation: com.google.ai.edge.litertlm.Conversation? = null
 
     /** Runs [task] on the thread of the AI, where the model may be used. */
     fun runOnAiThread(task: () -> Unit) {
