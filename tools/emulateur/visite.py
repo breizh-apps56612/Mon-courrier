@@ -347,12 +347,24 @@ def ia():
             pastille("À supprimer")
         appuyer("Tout restaurer", nom="corbeille-restauree")
         time.sleep(2)
-    if not chercher(ecran(), "✨ Assistant"):
-        adb("shell", "input", "keyevent", "4")
-        time.sleep(2)
     # Bouton flottant en bas à gauche : il ouvre l'assistant. L'autotest tourne sur la boîte complète (corbeille restaurée).
-    if appuyer("✨ Assistant", nom="bouton-assistant"):
+    ouvert = False
+    for essai in range(4):
+        n = chercher(ecran(), "✨ Assistant", "Ouvrir l'assistant IA")
+        if n is not None:
+            log(f"[appui] bouton flottant (essai {essai + 1})")
+            toucher(n)
+            time.sleep(3)
+            capture("bouton-assistant")
+            ouvert = "AssistantActivity" in activite()
+            if ouvert:
+                break
         time.sleep(3)
+    if not ouvert:
+        log("[bouton] le bouton flottant n'a pas ouvert l'assistant, ouverture directe pour l'autotest")
+        adb("shell", "am", "start", "-n", f"{PKG}/com.fsck.k9.ui.messagelist.AssistantActivity")
+        time.sleep(4)
+    if True:
         appuyer("＋ Nouvelle")
         autotest()
         adb("shell", "input", "keyevent", "4")
