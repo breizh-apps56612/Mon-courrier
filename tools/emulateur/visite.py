@@ -335,6 +335,7 @@ def ia():
         attendre(absent="J'écris ma réponse", delai=600)
         log(f"[resume-jour] {int(time.time() - debut)} s")
         capture("resume-jour")
+    autotest()
     adb("shell", "input", "keyevent", "4")
     time.sleep(3)
     capture("liste-apres-assistant")
@@ -346,6 +347,35 @@ def ia():
             time.sleep(1)
             pastille("À supprimer")
         appuyer("Tout restaurer", nom="corbeille-restauree")
+
+
+def autotest():
+    """20 questions variées, mal écrites ou pièges, vérifiées automatiquement par l'appli."""
+    champ = next((n for n in noeuds(ecran()) if n.get("class") == "android.widget.EditText"), None)
+    if champ is None:
+        log("[autotest] champ de saisie absent")
+        return
+    toucher(champ)
+    adb("shell", "input", "text", "\\#autotest")
+    adb("shell", "input", "keyevent", "111")
+    time.sleep(1)
+    if not appuyer("Envoyer"):
+        return
+    fichier = f"/sdcard/Android/data/{PKG}/files/autotest.txt"
+    debut = time.time()
+    contenu = ""
+    while time.time() - debut < 3000:
+        contenu = adb("shell", "cat", fichier)
+        if "Autotest terminé" in contenu:
+            break
+        time.sleep(30)
+    log(f"[autotest] {int(time.time() - debut)} s")
+    with open(os.path.join(OUT, "autotest.txt"), "w", encoding="utf-8") as f:
+        f.write(contenu)
+    for ligne in contenu.splitlines():
+        if ligne.startswith("[") or ligne.startswith("Résultat"):
+            log("[autotest] " + ligne)
+    capture("autotest")
 
 
 def main():
