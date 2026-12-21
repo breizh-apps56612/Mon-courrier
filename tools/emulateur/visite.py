@@ -223,6 +223,27 @@ def ia():
         capture("ia-telechargement")
         dossier = f"/sdcard/Android/data/{PKG}/files"
         debut = time.time()
+
+        def taille_part():
+            m = re.search(r"\s(\d+)\s+\S+\s+\S+\s+\S*\.part", adb("shell", "ls", "-l", dossier))
+            return int(m.group(1)) if m else 0
+
+        # Coupure en plein téléchargement : l'appli est tuée vers 30 %, puis rouverte. Il doit reprendre, pas repartir de zéro.
+        while time.time() - debut < 900 and taille_part() < 750_000_000:
+            time.sleep(5)
+        capture("ia-telechargement-30")
+        avant = taille_part()
+        adb("shell", "am", "force-stop", PKG)
+        time.sleep(5)
+        apres_arret = taille_part()
+        adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+        time.sleep(20)
+        reprise = taille_part()
+        log(f"[ia] coupure : {avant} octets avant l'arrêt, {apres_arret} après, {reprise} 20 s après la réouverture")
+        log("[ia] " + adb("logcat", "-d", "-s", "MonCourrierIA:*").strip()[-600:])
+        if pastille("✨ IA"):
+            capture("ia-reprise")
+            adb("shell", "input", "keyevent", "4")
         while time.time() - debut < 1500:
             taille = adb("shell", "ls", "-l", dossier)
             if "2481831936" in taille and ".part" not in taille:
