@@ -320,6 +320,9 @@ def ia():
     if appuyer("📜 Journal", nom="assistant-journal"):
         adb("shell", "input", "keyevent", "4")
         time.sleep(1)
+    # Les pastilles du haut défilent : on pousse la rangée vers la gauche pour voir Rappels et Désabonnement.
+    adb("shell", "input", "swipe", "900", "360", "100", "360", "400")
+    time.sleep(1)
     if appuyer("⏰ Rappels", nom="assistant-rappels"):
         adb("shell", "input", "keyevent", "4")
         time.sleep(1)
