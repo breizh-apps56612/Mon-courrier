@@ -5,6 +5,7 @@ notifications, sauvegarde, nettoyage Thunderbird). Réutilise les fonctions de v
 Usage : python3 tools/emulateur/visite_outils.py <apk> <dossier de sortie>
 """
 import os
+import re
 import sys
 import time
 
@@ -87,6 +88,28 @@ def resultats_affiches():
     return vus
 
 
+def densite():
+    m = re.search(r"(\d+)\s*$", adb("shell", "wm", "density").strip())
+    return int(m.group(1)) / 160 if m else 2.625
+
+
+def controle_affichage(nom, attendus=()):
+    """Contrôle visuel, clavier ouvert : un champ de saisie écrasé (moins de 44 dp de haut) ou des textes attendus
+    absents de l'écran = échec. C'est ce que le banc ratait en fermant le clavier avant chaque capture."""
+    xml = ecran()
+    capture(nom)
+    d = densite()
+    soucis = []
+    for n in noeuds(xml):
+        if n.get("class") == "android.widget.EditText":
+            a, b, c, e = map(int, re.findall(r"\d+", n.get("bounds")))
+            if (e - b) < 44 * d:
+                soucis.append(f"champ écrasé ({round((e - b) / d)} dp de haut)")
+    vus = " ".join(textes(xml)).lower()
+    soucis += [f"« {t} » invisible" for t in attendus if t.lower() not in vus]
+    log(f"[ÉCHEC affichage] {nom} : {', '.join(soucis)}" if soucis else f"[OK affichage] {nom}")
+
+
 def recherche():
     log("[test] recherche avec ses mots")
     if not menu_outil("Chercher", "recherche-vide"):
@@ -94,6 +117,11 @@ def recherche():
         return
     time.sleep(3)
     capture("recherche-exemples")
+    champ = next((n for n in noeuds(ecran()) if n.get("class") == "android.widget.EditText"), None)
+    if champ is not None:
+        toucher(champ)  # le clavier s'ouvre, comme sur le téléphone
+        time.sleep(2)
+        controle_affichage("recherche-clavier", attendus=["Par exemple"])
     bilan = []
     for i, (phrase, voulus, intrus) in enumerate(RECHERCHES, 1):
         champ = next((n for n in noeuds(ecran()) if n.get("class") == "android.widget.EditText"), None)
