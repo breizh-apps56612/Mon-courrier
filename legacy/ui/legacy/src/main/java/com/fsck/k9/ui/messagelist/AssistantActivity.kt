@@ -80,6 +80,14 @@ class AssistantActivity : BaseActivity() {
     private var historyId = System.currentTimeMillis()
     private var recap: String = ""
 
+    // Recherche dans les pièces jointes : l'assistant a demandé quoi chercher, la prochaine phrase est la réponse.
+    private var awaitingFileTerms = false
+
+    @Volatile
+    private var stopped = false
+    private val attachments by lazy { AttachmentFiles(this) }
+    private val attachmentSearch by lazy { AttachmentSearch(attachments) }
+
     // Utilisée seulement sur le fil de l'IA.
     private var conversation: Conversation? = null
 
@@ -119,6 +127,8 @@ class AssistantActivity : BaseActivity() {
                     onConfirm = ::confirm,
                     onUndo = ::undo,
                     onCancel = { it.state = ActionState.CANCELLED },
+                    onOpenMail = { openMail(this, it) },
+                    onOpenFile = attachments::open,
                 )
             }
         }
@@ -138,7 +148,7 @@ class AssistantActivity : BaseActivity() {
     private fun greeting() = ChatEntry(
         fromUser = false,
         text = "Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des " +
-            "mails, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. " +
+            "mails, fouiller les pièces jointes, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. " +
             "Je te demande toujours de confirmer, et tout peut être annulé : un mail supprimé reste dans " +
             "« À supprimer » tant que tu ne la vides pas toi-même.",
     )
@@ -167,6 +177,7 @@ class AssistantActivity : BaseActivity() {
         saveHistory()
         historyId = System.currentTimeMillis()
         recap = ""
+        awaitingFileTerms = false
         resetConversation()
         entries.clear()
         entries.add(greeting())
@@ -308,6 +319,7 @@ class AssistantActivity : BaseActivity() {
     }
 
     override fun onDestroy() {
+        stopped = true
         MailAi.runOnAiThread {
             runCatching { conversation?.close() }
             conversation = null
@@ -347,6 +359,14 @@ class AssistantActivity : BaseActivity() {
             saveHistory()
             return
         }
+        if (forModel == null) {
+            val awaited = awaitingFileTerms && !FileTerms.asksOtherWork(question)
+            awaitingFileTerms = false
+            if (awaited || FileTerms.isAboutFiles(question)) {
+                searchFiles(question)
+                return
+            }
+        }
         busy.value = true
         streaming.value = null
         askedAt.value = System.currentTimeMillis()
@@ -354,12 +374,13 @@ class AssistantActivity : BaseActivity() {
         mailCount.value = mails.size
         val rules = MailRulesStore(this).rules()
         val rulesText = MailRulesStore(this).text
+        val earlier = entries.flatMap { entry -> entry.actions.map { it.query } }.filter { it.isNotBlank() }.toSet()
         MailAi.runOnAiThread {
             val reply = try {
                 val current = conversation ?: newConversation(mails, rules, rulesText)
                 AssistantBrain.answer(current, question, forModel ?: question, mails, rules) { text ->
                     main.post { streaming.value = text }
-                }.entry
+                }.entry.let { widen(withoutStaleSearch(it, question, earlier)) }
             } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
                 // Conversation trop longue ou modèle indisponible : on repart d'une conversation neuve.
                 runCatching { conversation?.close() }
@@ -367,6 +388,15 @@ class AssistantActivity : BaseActivity() {
                 null
             }
             main.post {
+                val wide = reply?.actions?.firstOrNull { it.wide }
+                val terms = wide?.let { FileTerms.of(it.query) }
+                if (reply != null && terms != null) {
+                    // Les mails d'abord, puis les pièces jointes, dans un second message.
+                    entries.add(reply)
+                    saveHistory()
+                    searchFiles(terms, silentWhenNothing = wide?.mails?.isNotEmpty() == true)
+                    return@post
+                }
                 busy.value = false
                 streaming.value = null
                 if (reply == null) {
@@ -383,6 +413,130 @@ class AssistantActivity : BaseActivity() {
                 saveHistory()
             }
         }
+    }
+
+    /** A question about the attachments: answered by the app itself, without waiting for the AI. */
+    private fun searchFiles(question: String) {
+        // « comment ça, tu peux pas fouiller en pièce jointe ? » : on reprend ce qui était cherché juste avant.
+        val terms = FileTerms.of(question) ?: lastSearched(question)
+        if (terms != null) {
+            searchFiles(terms, silentWhenNothing = false)
+            return
+        }
+        awaitingFileTerms = true
+        inBackground {
+            val files = attachmentSearch.list({ stopped }, ::showStep)
+            val pdf = files.count { FileText.extension(it.name, it.mime) == "pdf" }
+            val images = files.count { it.mime.startsWith("image/") }
+            ChatEntry(
+                fromUser = false,
+                text = if (files.isEmpty()) {
+                    "Il n'y a aucune pièce jointe dans les mails gardés sur le téléphone."
+                } else {
+                    "Oui, je sais fouiller les pièces jointes : il y en a ${files.size} ($pdf PDF, $images photos). " +
+                        "Que faut-il chercher ? Un mot, un nom ou une date, par exemple « juin 2006 »."
+                },
+            )
+        }
+    }
+
+    private fun searchFiles(terms: FileTerms, silentWhenNothing: Boolean) = inBackground {
+        val report = attachmentSearch.run(terms, { stopped }, ::showStep)
+        if (silentWhenNothing && report.hits.isEmpty()) {
+            null
+        } else {
+            AttachmentSearch.answer(terms, report) { missing -> downloadAndSearch(terms, missing) }
+        }
+    }
+
+    private fun downloadAndSearch(terms: FileTerms, missing: List<AttachmentFile>) {
+        if (busy.value) return
+        inBackground {
+            val done = attachmentSearch.download(missing, { stopped }, ::showStep)
+            val report = attachmentSearch.run(terms, { stopped }, ::showStep)
+            val entry = AttachmentSearch.answer(terms, report) { left -> downloadAndSearch(terms, left) }
+            if (done == missing.size) {
+                entry
+            } else {
+                entry.copy(text = "Téléchargés : $done sur ${missing.size} (connexion ou fichier refusé).\n${entry.text}")
+            }
+        }
+    }
+
+    /** Runs a long work outside the screen, then shows its answer (none when it is null). */
+    private fun inBackground(work: () -> ChatEntry?) {
+        if (!busy.value) askedAt.value = System.currentTimeMillis()
+        busy.value = true
+        streaming.value = "Je fouille les pièces jointes…"
+        Thread {
+            val entry = runCatching(work).getOrElse {
+                ChatEntry(fromUser = false, text = "Je n'ai pas réussi à fouiller les pièces jointes (${it.javaClass.simpleName}).")
+            }
+            main.post {
+                busy.value = false
+                streaming.value = null
+                if (entry != null && !stopped) {
+                    entries.add(entry)
+                    saveHistory()
+                }
+            }
+        }.start()
+    }
+
+    private fun showStep(step: String) {
+        main.post { streaming.value = step }
+    }
+
+    /** What was looked for last in this conversation, by the assistant or in the words of the person. */
+    private fun lastSearched(question: String): FileTerms? = entries.dropLast(1).asReversed().firstNotNullOfOrNull { entry ->
+        if (entry.fromUser) {
+            entry.text.takeIf { it != question && FileTerms.isSearch(it) }?.let { FileTerms.of(it) }
+        } else {
+            entry.actions.firstOrNull { it.kind == ActionKind.SEARCH && it.query.isNotBlank() }?.let { FileTerms.of(it.query) }
+        }
+    }
+
+    /** The model sometimes writes its previous search again although the question has changed: it is left out. */
+    private fun withoutStaleSearch(entry: ChatEntry, question: String, earlier: Set<String>): ChatEntry {
+        val asked = FileTerms.fold(question)
+        if (Regex("cherch|trouv|encore|refai|relance|fouill").containsMatchIn(asked)) return entry
+        val kept = entry.actions.filterNot { action ->
+            action.kind == ActionKind.SEARCH && action.query in earlier &&
+                FileTerms.fold(action.query).split(' ').none { it.length > 2 && it in asked }
+        }
+        if (kept.size == entry.actions.size) return entry
+        val text = if (kept.isEmpty() && entry.text.trim().endsWith(":")) "Dis-moi ce que tu veux chercher ou changer." else entry.text
+        return entry.copy(text = text, actions = kept)
+    }
+
+    /** The model's search only sees the first lines of the mails: this one reads their whole text, and dates. */
+    private fun widen(entry: ChatEntry): ChatEntry {
+        if (entry.actions.none { it.wide }) return entry
+        return entry.copy(
+            actions = entry.actions.map { action ->
+                val terms = if (action.wide) FileTerms.of(action.query) else null
+                if (terms == null) return@map action
+                val mails = runCatching {
+                    val all = LocalMails.load()
+                    val dates = all.associate { it.messageReference.toIdentityString() to it.messageDate }
+                    val keys = LocalMails.scanFullTextWithKey { key, text ->
+                        dates[key]?.let { terms.matchesMail(text, it) } == true
+                    }
+                    val known = action.mails.map { it.messageReference.toIdentityString() }.toSet()
+                    action.mails + all.filter {
+                        val key = it.messageReference.toIdentityString()
+                        key in keys && key !in known
+                    }
+                }.getOrDefault(action.mails)
+                ProposedAction(
+                    ActionKind.SEARCH,
+                    action.title.replace(Regex("^Trouvé : \\d+ mails?"), "Trouvé : ${mails.size} mail${if (mails.size > 1) "s" else ""}"),
+                    mails,
+                    query = action.query,
+                    wide = true,
+                )
+            },
+        )
     }
 
     /** Battery of tricky questions, checked automatically (used by the emulator bench). */
@@ -508,6 +662,15 @@ internal class ProposedAction(
     val title: String,
     val mails: List<MessageListItem> = emptyList(),
     val ruleLine: String? = null,
+    /** Files found in the attachments, for a search. */
+    val files: List<FileHit> = emptyList(),
+    /** The words that were looked for, to use them again in the next question. */
+    val query: String = "",
+    /** The search can be extended to the whole text of the mails and to the attachments. */
+    val wide: Boolean = false,
+    /** Files left on the server, that [onDownload] brings and reads. */
+    val missing: List<AttachmentFile> = emptyList(),
+    val onDownload: (() -> Unit)? = null,
 ) {
     var state by mutableStateOf(if (kind == ActionKind.SEARCH) ActionState.DONE else ActionState.PROPOSED)
     var undo: (() -> Unit)? = null
@@ -538,6 +701,8 @@ private fun AssistantScreen(
     onConfirm: (ProposedAction) -> Unit,
     onUndo: (ProposedAction) -> Unit,
     onCancel: (ProposedAction) -> Unit,
+    onOpenMail: (MessageListItem) -> Unit,
+    onOpenFile: (AttachmentFile) -> Unit,
 ) {
     var input by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
@@ -563,7 +728,7 @@ private fun AssistantScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
             ) {
-                items(entries) { entry -> Bubble(entry, onConfirm, onUndo, onCancel) }
+                items(entries) { entry -> Bubble(entry, onConfirm, onUndo, onCancel, onOpenMail, onOpenFile) }
                 if (busy) {
                     item { LiveReply(streaming, askedAt, mailCount) }
                 }
@@ -577,6 +742,7 @@ private fun AssistantScreen(
                     listOf(
                         InstantAnswers.FILTERS,
                         InstantAnswers.CLEANUP,
+                        "Cherche dans les pièces jointes",
                         "D'autres idées de filtres ?",
                         "Résume mes mails non lus",
                     ).forEach { idea -> Pill(idea, filled = false) { onSend(idea) } }
@@ -611,6 +777,8 @@ private fun Bubble(
     onConfirm: (ProposedAction) -> Unit,
     onUndo: (ProposedAction) -> Unit,
     onCancel: (ProposedAction) -> Unit,
+    onOpenMail: (MessageListItem) -> Unit,
+    onOpenFile: (AttachmentFile) -> Unit,
 ) {
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = if (entry.fromUser) Alignment.CenterEnd else Alignment.CenterStart) {
         Column(
@@ -625,7 +793,7 @@ private fun Bubble(
                 text = entry.text,
                 color = if (entry.fromUser) BoltTheme.colors.onPrimaryContainer else BoltTheme.colors.onSurface,
             )
-            entry.actions.forEach { action -> ActionCard(action, onConfirm, onUndo, onCancel) }
+            entry.actions.forEach { action -> ActionCard(action, onConfirm, onUndo, onCancel, onOpenMail, onOpenFile) }
         }
     }
 }
@@ -636,6 +804,8 @@ private fun ActionCard(
     onConfirm: (ProposedAction) -> Unit,
     onUndo: (ProposedAction) -> Unit,
     onCancel: (ProposedAction) -> Unit,
+    onOpenMail: (MessageListItem) -> Unit,
+    onOpenFile: (AttachmentFile) -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -650,8 +820,14 @@ private fun ActionCard(
             TextBodySmall(
                 text = "• ${mail.displayName} : ${mail.subject.orEmpty().take(60)}",
                 color = BoltTheme.colors.onSurfaceVariant,
+                modifier = if (action.kind == ActionKind.SEARCH) {
+                    Modifier.fillMaxWidth().clickable { onOpenMail(mail) }.padding(vertical = 4.dp)
+                } else {
+                    Modifier
+                },
             )
         }
+        FoundFiles(action, onOpenMail, onOpenFile)
         if (action.mails.size > 5) {
             TextBodySmall(text = "… et ${action.mails.size - 5} autres", color = BoltTheme.colors.onSurfaceVariant)
         }
@@ -677,6 +853,45 @@ private fun ActionCard(
         }
     }
 }
+
+/** The files found by a search: touch one to open it, or « Mail » for the mail that brought it. */
+@Composable
+private fun FoundFiles(
+    action: ProposedAction,
+    onOpenMail: (MessageListItem) -> Unit,
+    onOpenFile: (AttachmentFile) -> Unit,
+) {
+    var all by remember { mutableStateOf(false) }
+    val shown = if (all) action.files else action.files.take(8)
+    shown.forEach { hit ->
+        Row(
+            modifier = Modifier.fillMaxWidth().clickable { onOpenFile(hit.file) }.padding(vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                TextLabelLarge(text = "📎 ${hit.file.name}")
+                TextBodySmall(
+                    text = "${hit.file.mail.displayName} · ${fileDate.format(java.util.Date(hit.file.mail.messageDate))}",
+                    color = BoltTheme.colors.onSurfaceVariant,
+                )
+                TextBodySmall(text = hit.reason, color = BoltTheme.colors.onSurfaceVariant)
+            }
+            Pill("Mail", filled = false) { onOpenMail(hit.file.mail) }
+        }
+    }
+    if (shown.size < action.files.size) {
+        Pill("Voir les ${action.files.size - shown.size} autres", filled = false) { all = true }
+    }
+    if (action.missing.isNotEmpty()) {
+        val size = sizeLabel(action.missing.sumOf { it.size.coerceAtLeast(0) })
+        Pill("⬇ Télécharger et fouiller les ${action.missing.size} restants" + if (size.isBlank()) "" else " ($size)", filled = true) {
+            action.onDownload?.invoke()
+        }
+    }
+}
+
+private val fileDate = java.text.SimpleDateFormat("d MMM yyyy", java.util.Locale.FRENCH)
 
 private fun confirmLabel(kind: ActionKind) = when (kind) {
     ActionKind.RULE -> "Ajouter le filtre"

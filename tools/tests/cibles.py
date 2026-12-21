@@ -229,6 +229,41 @@ def autotest():
              resultat or f"inachevé après {int(time.time() - debut)} s")
 
 
+def zone_pieces_jointes_assistant():
+    """Demande d'Alexis (21 déc. 2026) : l'assistant fouille le CONTENU des pièces jointes. « juin 2006 » n'est écrit
+    que dans deux fichiers (un PDF et un Word), jamais dans leur nom ni dans le mail."""
+    def demander(phrase, nom):
+        if not (saisir(phrase) and appuyer("Envoyer")):
+            ko(f"Assistant : « {phrase} »", "impossible d'écrire à l'assistant")
+            return ""
+        time.sleep(2)
+        attendre(absent="J'écris ma réponse", delai=180)
+        time.sleep(2)
+        return capture(nom)
+
+    xml = demander("Cherche juin 2006 dans les pieces jointes", "assistant-pieces-jointes")
+    absents = [f for f in ("Certificat_scolarite.pdf", "Attestation.docx") if chercher(xml, f, exact=False) is None]
+    verifier(xml and not absents, "Assistant : contenu des pièces jointes", f"manque : {', '.join(absents)}" if absents else "PDF et Word trouvés")
+    verifier(xml and chercher(xml, "Billet_TGV", exact=False) is None, "Assistant : pas de fichier sans rapport")
+    appuyer("＋ Nouvelle")
+    time.sleep(1)
+    demander("Cherche juin 2006 dans les pieces jointes", "assistant-pj-avant-relance")
+    xml = demander("comment ca tu peux pas fouiller en piece jointe", "assistant-pj-relance")
+    verifier(xml and chercher(xml, "Certificat_scolarite.pdf", exact=False) is not None and
+             chercher(xml, "ne peux pas acc", exact=False) is None, "Assistant : reprend la recherche précédente")
+    if appuyer("Certificat_scolarite.pdf", exact=False):
+        adb("logcat", "-c")
+        appuyer("Visionneuse du banc", exact=False)
+        appuyer("Toujours", "Always", "Une seule fois", "Just once", exact=False)
+        time.sleep(6)
+        capture("assistant-pj-ouverte")
+        retour()
+    if chercher(ecran(), "Écris à l'assistant", exact=False) is None:
+        ouvrir_appli()
+        pastille("💬 Assistant")
+    appuyer("＋ Nouvelle")
+
+
 def zone_assistant():
     ouvrir_appli()
     if not pastille("💬 Assistant"):
@@ -237,6 +272,7 @@ def zone_assistant():
     time.sleep(2)
     capture("assistant")
     ok("Assistant : ouverture")
+    zone_pieces_jointes_assistant()
     if appuyer("Propose-moi des filtres", exact=False):
         debut = time.time()
         fini = attendre(absent="J'écris ma réponse", delai=600)

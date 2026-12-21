@@ -109,7 +109,10 @@ internal object LocalMails {
      * Reads the text of every mail kept on the phone (inbox and archives: subject and downloaded body) and gives it,
      * without accents, to [check]. Returns the mails for which [check] said yes, by their reference. Blocking.
      */
-    fun scanFullText(check: (String) -> Boolean): Set<String> {
+    fun scanFullText(check: (String) -> Boolean): Set<String> = scanFullTextWithKey { _, text -> check(text) }
+
+    /** Same as [scanFullText]; [check] also receives the reference of the mail. */
+    fun scanFullTextWithKey(check: (String, String) -> Boolean): Set<String> {
         val found = mutableSetOf<String>()
         val accounts = runCatching { getKoin().get<LegacyAccountManager>().findAll() }.getOrDefault(emptyList())
         val stores = getKoin().get<LocalStoreProvider>()
@@ -127,14 +130,12 @@ internal object LocalMails {
                     ).use { cursor ->
                         while (cursor.moveToNext()) {
                             val text = cursor.getString(2) ?: continue
-                            if (check(MailRulesStore.normalize(text))) {
-                                found += MessageReference(
-                                    account.id,
-                                    LegacyFolderIdFactory.of(account.id.value, cursor.getLong(0)),
-                                    cursor.getString(1),
-                                )
-                                    .toIdentityString()
-                            }
+                            val key = MessageReference(
+                                account.id,
+                                LegacyFolderIdFactory.of(account.id.value, cursor.getLong(0)),
+                                cursor.getString(1),
+                            ).toIdentityString()
+                            if (check(key, MailRulesStore.normalize(text))) found += key
                         }
                     }
                 }

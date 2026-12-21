@@ -54,6 +54,8 @@ internal object AssistantPrompt {
               "de" (expéditeur), "objet", "texte", "categorie", "sous_filtre", "non_lus" (true), "lus" (true),
               "jours" (plus vieux que ce nombre de jours).
               Exemple : ACTION {"action":"supprimer","categorie":"Promos","lus":true,"jours":30}
+              Avec "texte", "chercher" fouille aussi le nom et le contenu des pièces jointes (PDF, Word, Excel).
+              Ne dis donc jamais que tu ne peux pas accéder aux pièces jointes.
             - "creer_filtre" : range automatiquement les mails futurs et passés. Champs : "regle", "categorie",
               "sous_filtre" (facultatif, peut être un nouveau nom).
               Syntaxe de "regle" : mot cherché dans l'expéditeur et l'objet ; de:mot ; objet:mot ; texte:mot ;
@@ -113,7 +115,11 @@ internal object AssistantActions {
             ActionKind.RULE -> ""
         }
         val count = "${selected.size} mail${if (selected.size > 1) "s" else ""}"
-        return ProposedAction(kind, "$verb : $count$what", selected)
+        val query = listOf("texte", "objet", "de").map { json.optString(it) }.filter { it.isNotBlank() }.joinToString(" ")
+        // Texte ou objet seuls : la recherche peut être étendue au texte entier des mails et aux pièces jointes.
+        val narrowed = listOf("categorie", "sous_filtre", "non_lus", "lus", "jours").any { json.has(it) }
+        val wide = !narrowed && (json.optString("texte").isNotBlank() || json.optString("objet").isNotBlank())
+        return ProposedAction(kind, "$verb : $count$what", selected, query = query, wide = wide && kind == ActionKind.SEARCH)
     }
 
     private fun rule(json: JSONObject): ProposedAction? {

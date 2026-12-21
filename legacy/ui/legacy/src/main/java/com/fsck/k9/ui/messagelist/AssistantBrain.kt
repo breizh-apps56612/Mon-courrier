@@ -81,6 +81,11 @@ internal object AssistantBrain {
         "\\btout\\b|\\btous\\b|toute la bo|toute ma bo|everything|\\ball\\b",
         RegexOption.IGNORE_CASE,
     )
+    private val cannotReadFiles = Regex(
+        "[^.!?\\n]*\\b(peux|sais|suis|ai|capable|possible)\\b[^.!?\\n]*\\bpas\\b[^.!?\\n]*" +
+            "(pi[eè]ces? jointes?|fichiers? joints?)[^.!?\\n]*[.!?]?",
+        RegexOption.IGNORE_CASE,
+    )
     private val howMany = Regex("combien|how many|nombre de", RegexOption.IGNORE_CASE)
 
     /**
@@ -142,6 +147,12 @@ internal object AssistantBrain {
                     actions = listOf(deduced) + actions.filter { it.kind != ActionKind.RULE }
                     text = "Je te propose ce filtre :"
                 }
+            }
+        }
+        if (cannotReadFiles.containsMatchIn(text)) {
+            // Le petit modèle le croit parfois, mais c'est faux : l'appli sait fouiller les pièces jointes.
+            text = cannotReadFiles.replace(text, "").trim().ifBlank {
+                "Je sais fouiller les pièces jointes. Écris par exemple : « Cherche juin 2006 dans les pièces jointes »."
             }
         }
         actions = actions.take(MAX_ACTIONS)

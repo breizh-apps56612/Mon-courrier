@@ -31,6 +31,7 @@ RIEN = [
 CARTE = [
     (r"^tools/tests/|^tools/banc/|^\.github/workflows/tests\.yml$", TOUTES),  # le banc lui-même : tout revérifier
     (ML + r"(Assistant[^/]*|ActionJournal|InstantAnswers)\.kt$", ["assistant", "ia", "autotest"]),
+    (ML + r"(AttachmentSearch|AttachmentFiles|FileTerms|FileText)\.kt$", ["assistant", "outils"]),
     (ML + r"(MailAi|AiLive[^/]*|ModelDownloadService|MailSummaryDialog|QuickReplyDialog)\.kt$", ["ia", "lecture"]),
     (ML + r"(SmartSearch|Later|AttachmentsActivity|SettingsBackup|TourActivity|ToolsActivity|SmartNotifications|MonCourrierUi|BancDump)\.kt$",
      ["outils"]),
