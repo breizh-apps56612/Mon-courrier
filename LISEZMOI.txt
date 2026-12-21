@@ -1,0 +1,1 @@
+Run 65 - commit 16fa07054845c9b6702673a764f8401a46176d22 - zones socle,ia,assistant,autotest

@@ -1,0 +1,130 @@
+[banc] zones : socle, ia, assistant, autotest
+[banc] OK   Installation de l'APK
+[adb] délai dépassé : push /home/runner/work/_temp/modele/modele.litertlm /sdcard/Android/data/net.thunderbird.android.debug/files/gemma-4-E2B
+[banc] ECHEC Modèle d'IA copié dans l'appli :  octets en 900 s
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[banc] OK   Lancement de l'appli
+[étape 0] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[capture] 01-installation-0 | textes : Mon Courrier / Une appli libre de courriel pour Android axée sur la protection des données personnelles et sans publicité. / Commencer / Importer les paramètres de K-9 / Basé sur Thunderbird pour Android, logiciel libre sous licence Apache 2.0.
+[appui] Commencer
+[étape 1] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[saisie] demo@example.com
+[étape 2] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[appui] Suivant
+[étape 3] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[capture] 02-installation-3 | textes : Mon Courrier / La configuration a été trouvée / Configurer automatiquement / demo@example.com / Adresse courriel / Mot de passe / Afficher le mot de passe / Précédent / Suivant
+[appui] Suivant
+[étape 4] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[saisie] demo
+[appui] Suivant
+[étape 5] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[saisie] Alexis
+[appui] Suivant
+[étape 6] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[appui] Suivant
+[étape 7] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[appui] Suivant
+[étape 8] activité net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.TourActivity
+[capture] 03-tour | textes : Retour / Découvrir Mon Courrier / 👋 / Bienvenue dans Mon Courrier / Ta boîte mail, triée et rangée pour toi. Ce petit tour te montre tout ce que l'appli sait faire. Tu pourras le revoir quand tu veux depuis « Mes outils », dans le menu à gauche. / Passer / Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[absent] ('Suivant',)
+[appui] Terminer
+[étape 9] activité net.thunderbird.android.debug/com.fsck.k9.activity.MessageHomeActivity
+[banc] OK   Compte démo configuré (demo@example.com)
+[capture] 04-liste | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 24 / Pièces jointes 3 / Colis 3 / Banque et factures 5 / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – Vous avez envoyé un paiement de 25,00 EUR. / Ajouter une 
+[banc] OK   Boîte de réception affiche les mails démo : mail « Repas de Noël » visible
+[banc] OK   Pastilles de tri visibles
+[appui] Ouvrir le menu
+[capture] 05-menu | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 24 / Pièces jointes 3 / Colis 3 / Banque et factures 5 / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – Vous avez envoyé un paiement de 25,00 EUR. / Ajouter une 
+[banc] OK   Menu ouvert
+[zone] ia
+[appui] ✨ IA
+[capture] 06-ia-dialogue | textes : Tri par l'IA / Une IA (Gemma, de Google) range tes mails dans les catégories et les sous-filtres. Elle tourne entièrement sur ton téléphone : rien n'est envoyé sur Internet. Elle lit l'expéditeur, l'objet et le début du texte de chaque mail. Tes règles passent toujours avant elle.
+
+Il faut d'abord t
+[appui] Télécharger
+[banc] OK   IA : téléchargement du modèle depuis l'appli : 135 s
+[banc] OK   IA : tri des mails par Gemma : 20 s
+[capture] 07-liste-apres-tri-ia | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Réseaux sociaux 2 / Promos 3 / Personnes 11 / Règles / ✨ IA activée / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – Vous avez envoyé un paiement de 25,00 EUR. / Ajouter une ét
+[appui] Repas de Noël
+[appui] Plus d'options
+[appui] ✨ Résumer avec l'IA
+[capture] 08-resume-mail | textes : Résumé par l'IA / On se retrouve le 24 à 19h à la maison pour le repas de Noël. Maman te demande d'apporter le dessert.
+
+À faire : Apporter le dessert. Date limite : 24 décembre.
+Dates : 24 décembre.
+Montants : Aucun.
+
+(écrit sur ton téléphone en 19 s) / Fermer
+[banc] OK   IA : résumé d'un mail : 27 s
+[appui] Fermer
+[banc] INFO Durée zone ia : 235 s
+[zone] assistant
+[appui] 💬 Assistant
+[capture] 09-assistant | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, fouiller les pièces jointes, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. Je te demande toujou
+[banc] OK   Assistant : ouverture
+[appui] Envoyer
+[capture] 10-assistant-pieces-jointes | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, fouiller les pièces jointes, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. Je te demande toujou
+[banc] OK   Assistant : contenu des pièces jointes : PDF et Word trouvés
+[banc] OK   Assistant : pas de fichier sans rapport
+[appui] ＋ Nouvelle
+[appui] Envoyer
+[capture] 11-assistant-pj-avant-relance | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, fouiller les pièces jointes, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. Je te demande toujou
+[appui] Envoyer
+[capture] 12-assistant-pj-relance | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / J'ai fouillé les 4 pièces jointes (nom et contenu). Touche un fichier pour l'ouvrir : / Pièces jointes : 2 fichiers (« juin 2006 ») / 📎 Certificat_scolarite.pdf / Mairie de Kerlouan · 20 nov. 2026 / « …inscrite à l'école é
+[banc] OK   Assistant : reprend la recherche précédente
+[appui] 📎 Certificat_scolarite.pdf
+[appui] Visionneuse du banc
+[appui] Always
+[capture] 13-assistant-pj-ouverte | textes : Visionneuse du banc / Visionneuse du banc
+
+OK type=application/pdf taille=1470 octets signature %PDF
+[appui] ＋ Nouvelle
+[appui] Propose-moi des filtres
+[capture] 14-assistant-filtres | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, fouiller les pièces jointes, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. Je te demande toujou
+[banc] OK   Assistant : propose des filtres : 4 s
+[appui] Envoyer
+[capture] 15-assistant-suppression | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, fouiller les pièces jointes, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. Je te demande toujou
+[appui] Supprimer
+[banc] OK   Assistant : demande de suppression : 39 s
+[appui] 🗑 À supprimer 3
+[capture] 16-corbeille-attente | textes : À supprimer (3) / Cdiscount : Bon plan : la friteuse à -40 %
+mis de côté aujourd'hui / Décathlon : Soldes d'hiver : jusqu'à -50 % sur le ski
+mis de côté aujourd'hui / Fnac : Vente flash : 24 h pour en profiter
+mis de côté aujourd'hui / Restaurer la sélection / Supprimer… / Tout restaurer
+[appui] Tout restaurer
+[capture] 17-corbeille-restauree | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Règles / ✨ IA activée / 💬 Assistant / 👁 IA en direct / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – Vous avez envoyé un paiement de 25,00 EUR. / Ajouter une étoile / Ajouter 
+[banc] OK   Corbeille d'attente : tout restaurer
+[appui] 💬 Assistant
+[appui] 📜 Journal
+[capture] 18-assistant-journal | textes : Journal des actions / 3 mails mis à supprimer
+21 déc., 23:25 · touche pour annuler / Fermer
+[banc] OK   Assistant : journal des actions
+[appui] ＋ Nouvelle
+[appui] Envoyer
+[capture] 19-autotest | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Autotest de l'assistant : 20 questions, 21 mails
+
+[OK] D'autres idées de filtres ? · 53 s
+  actions : RULE: Nouveau filtre : « de:Amazon.fr & objet:commande » vers Colis / Commandes
+  texte : Je te propose ces filtres :
+  
+[banc] OK   Assistant : 20 questions pièges : Résultat : 20/20 réussies.
+[banc] INFO Durée zone assistant : 949 s
+[capture] 20-liste-sombre | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 23 / Pièces jointes 3 / Colis 3 / Banque et factures 5 / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – Vous avez envoyé un paiement de 25,00 EUR. / Ajouter une 
+[banc] OK   Thème sombre : liste lisible
+[appui] Photos de la randonnée
+[capture] 21-lecture-sombre | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Photos de la randonnée / Amélie Le Goff / jeu. / à moi / Répondre / Autres options / Salut !
+
+Je t'envoie les photos de dimanche dès que possible. On remet ça en janvier ?
+
+Amélie
+[banc] OK   Aucun plantage
+[banc] INFO Durée totale sur l'émulateur : 2281 s
