@@ -61,8 +61,14 @@ def socle_debut():
     if MODELE and not NUIT and ("ia" in ZONES or "assistant" in ZONES):
         adb("shell", "mkdir", "-p", DOSSIER_APPLI)
         debut = time.time()
-        adb("push", MODELE, f"{DOSSIER_APPLI}/{MODELE_NOM}", timeout=900)
-        taille = adb("shell", "stat", "-c", "%s", f"{DOSSIER_APPLI}/{MODELE_NOM}").strip()
+        # La copie prend 15 à 20 s, mais se bloque parfois en route : on coupe et on recommence au lieu d'attendre 15 min.
+        for essai in range(1, 4):
+            adb("shell", "rm", "-f", f"{DOSSIER_APPLI}/{MODELE_NOM}")
+            adb("push", MODELE, f"{DOSSIER_APPLI}/{MODELE_NOM}", timeout=240)
+            taille = adb("shell", "stat", "-c", "%s", f"{DOSSIER_APPLI}/{MODELE_NOM}").strip()
+            if taille == str(MODELE_TAILLE):
+                break
+            log(f"[modèle] copie incomplète ({taille or 0} octets), essai {essai} sur 3")
         verifier(taille == str(MODELE_TAILLE), "Modèle d'IA copié dans l'appli", f"{taille} octets en {int(time.time() - debut)} s")
     adb("logcat", "-c")
     adb("logcat", "-c", "-b", "crash")
