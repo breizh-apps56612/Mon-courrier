@@ -261,6 +261,9 @@ open class MessageHomeActivity :
     }
 
     private fun initializeFunding() {
+        // Mon Courrier n'affiche pas les appels aux dons de Thunderbird.
+        @Suppress("ConstantConditionIf")
+        if (true) return
         when (fundingManager.getFundingType()) {
             FundingType.GOOGLE_PLAY -> {
                 fundingManager.addFundingReminder {
@@ -661,6 +664,8 @@ open class MessageHomeActivity :
         if (displayMode != DisplayMode.MESSAGE_VIEW) {
             onMessageListDisplayed()
         }
+        // Mon Courrier : le tour de l'appli, une seule fois.
+        com.fsck.k9.ui.messagelist.TourActivity.showOnce(this)
     }
 
     override fun onPostResume() {
@@ -712,6 +717,15 @@ open class MessageHomeActivity :
             startActivity(
                 android.content.Intent(this, com.fsck.k9.ui.messagelist.CleanupActivity::class.java),
             )
+            navigationDrawer?.close()
+        }
+        net.thunderbird.feature.navigation.drawer.api.MailCategoryHub.openTool = { tool ->
+            val target = when (tool) {
+                "search" -> com.fsck.k9.ui.messagelist.SmartSearchActivity::class.java
+                "attachments" -> com.fsck.k9.ui.messagelist.AttachmentsActivity::class.java
+                else -> com.fsck.k9.ui.messagelist.ToolsActivity::class.java
+            }
+            startActivity(android.content.Intent(this, target))
             navigationDrawer?.close()
         }
         navigationDrawer = DropDownDrawer(

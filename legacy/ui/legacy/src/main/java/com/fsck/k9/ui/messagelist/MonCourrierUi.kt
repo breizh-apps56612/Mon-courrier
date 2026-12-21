@@ -1,0 +1,115 @@
+package com.fsck.k9.ui.messagelist
+
+import android.content.Context
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import com.fsck.k9.activity.MessageHomeActivity
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import net.thunderbird.components.ui.bolt.atom.text.TextBodyMedium
+import net.thunderbird.components.ui.bolt.atom.text.TextBodySmall
+import net.thunderbird.components.ui.bolt.atom.text.TextLabelLarge
+import net.thunderbird.components.ui.bolt.theme.BoltTheme
+import net.thunderbird.core.android.account.SortType
+import net.thunderbird.feature.mail.folder.FolderRole
+import net.thunderbird.feature.search.legacy.LocalMessageSearch
+import org.koin.java.KoinJavaComponent.getKoin
+
+/** A round button, as in the rest of Mon Courrier. */
+@Composable
+internal fun ToolPill(text: String, filled: Boolean = false, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(if (filled) BoltTheme.colors.primary else BoltTheme.colors.surfaceContainerHighest)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 9.dp),
+    ) {
+        TextLabelLarge(text = text, color = if (filled) BoltTheme.colors.onPrimary else BoltTheme.colors.onSurface)
+    }
+}
+
+/** A rounded card with a title and a text, that can be touched. */
+@Composable
+internal fun ToolCard(title: String, text: String, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(BoltTheme.colors.surfaceContainerLow)
+            .let { if (onClick != null) it.clickable(onClick = onClick) else it }
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+    ) {
+        TextLabelLarge(text = title, color = BoltTheme.colors.onSurface)
+        if (text.isNotBlank()) TextBodySmall(text = text, color = BoltTheme.colors.onSurfaceVariant)
+    }
+}
+
+private val shortDate = SimpleDateFormat("d MMM yyyy", Locale.FRENCH)
+
+/** One mail in a list of results: sender, date, subject and an extra line. */
+@Composable
+internal fun MailRow(item: MessageListItem, extra: String = "", onClick: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(BoltTheme.colors.surfaceContainerLow)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextLabelLarge(
+                text = (if (item.isRead) "" else "● ") + item.displayName.toString(),
+                color = BoltTheme.colors.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+            TextBodySmall(text = shortDate.format(Date(item.messageDate)), color = BoltTheme.colors.onSurfaceVariant)
+        }
+        TextBodyMedium(text = item.subject.orEmpty().ifBlank { "(sans objet)" }, color = BoltTheme.colors.onSurface)
+        val second = extra.ifBlank { item.previewText.take(90) }
+        if (second.isNotBlank()) TextBodySmall(text = second, color = BoltTheme.colors.onSurfaceVariant)
+    }
+}
+
+/** Opens a mail in the main screen. */
+internal fun openMail(context: Context, item: MessageListItem) {
+    context.startActivity(MessageHomeActivity.actionDisplayMessageIntent(context, item.messageReference))
+}
+
+/** Reads the mails kept on the phone (inbox and archives of every account), newest first. Blocking. */
+internal object LocalMails {
+    fun load(roles: List<FolderRole> = listOf(FolderRole.INBOX, FolderRole.ARCHIVE)): List<MessageListItem> {
+        val loader = getKoin().get<MessageListLoader>()
+        return roles.flatMap { role ->
+            runCatching {
+                loader.getMessageList(
+                    MessageListConfig(
+                        search = LocalMessageSearch.createUnifiedSearch(role),
+                        showingThreadedList = false,
+                        sortType = SortType.SORT_DATE,
+                        sortAscending = false,
+                        sortDateAscending = false,
+                        activeMessage = null,
+                        sortOverrides = emptyMap(),
+                    ),
+                ).messageListItems
+            }.getOrDefault(emptyList())
+        }.distinctBy { it.messageReference.toIdentityString() }
+            .filter { !DeferredTrash.isHidden(it) }
+            .sortedByDescending { it.messageDate }
+            .ifEmpty { InboxSnapshot.items }
+    }
+}

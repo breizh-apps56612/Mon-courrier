@@ -127,7 +127,7 @@ class MessageListAdapter internal constructor(
         }
 
     private fun decorateUnsafe(raw: List<MessageListViewItem>): List<MessageListViewItem> {
-        val allMessages = raw.filterIsInstance<MessageListViewItem.Message>().filter { !DeferredTrash.isHidden(it.item) }
+        val allMessages = raw.filterIsInstance<MessageListViewItem.Message>().filter { !DeferredTrash.isHidden(it.item) && !Snooze.isHidden(it.item) }
         if (allMessages.isEmpty()) return raw.filter { it !is MessageListViewItem.Message }
 
         InboxSnapshot.items = allMessages.map { it.item }

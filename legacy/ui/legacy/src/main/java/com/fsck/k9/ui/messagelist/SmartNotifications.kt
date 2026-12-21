@@ -1,0 +1,237 @@
+package com.fsck.k9.ui.messagelist
+
+import android.app.AlarmManager
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import app.k9mail.legacy.message.controller.MessageReference
+import com.fsck.k9.activity.MessageHomeActivity
+import com.fsck.k9.notification.NotificationResourceProvider
+import com.fsck.k9.notification.SmartNotificationGate
+import java.util.Calendar
+import org.json.JSONArray
+import org.koin.java.KoinJavaComponent.getKoin
+
+/**
+ * Smart notifications: a notification only for the categories the person keeps (by default Personnes, Banque et
+ * factures, Colis). The other mails (promos, social networks) are counted and shown in one summary a day.
+ */
+object SmartNotifications {
+    private const val PREFS = "mon_courrier_notif"
+    private const val KEY_ENABLED = "enabled"
+    private const val KEY_HOUR = "digest_hour"
+    private const val KEY_SAMPLES = "digest_samples"
+    private val defaultQuiet = setOf(MailCategory.PROMO, MailCategory.SOCIAL)
+
+    private fun prefs(context: Context) = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    fun isEnabled(context: Context) = prefs(context).getBoolean(KEY_ENABLED, true)
+
+    fun setEnabled(context: Context, value: Boolean) = prefs(context).edit().putBoolean(KEY_ENABLED, value).apply()
+
+    fun notifies(context: Context, category: MailCategory) =
+        prefs(context).getBoolean("notify_${category.name}", category !in defaultQuiet)
+
+    fun setNotifies(context: Context, category: MailCategory, value: Boolean) =
+        prefs(context).edit().putBoolean("notify_${category.name}", value).apply()
+
+    fun digestHour(context: Context) = prefs(context).getInt(KEY_HOUR, 18)
+
+    fun setDigestHour(context: Context, hour: Int) {
+        prefs(context).edit().putInt(KEY_HOUR, hour).apply()
+        scheduleDigest(context)
+    }
+
+    /** Decides for one new mail. Called by the mail sync, outside the main thread. */
+    fun shouldNotify(context: Context, address: String, name: String, subject: String, preview: String): Boolean {
+        if (!isEnabled(context)) return true
+        val rules = MailRulesStore(context).rules()
+        val category = MailSorter.sort(address, name, subject, rules, preview).category
+        if (notifies(context, category)) return true
+        remember(context, category, name.ifBlank { address }, subject)
+        return false
+    }
+
+    @Synchronized
+    private fun remember(context: Context, category: MailCategory, who: String, subject: String) {
+        val p = prefs(context)
+        val samples = runCatching { JSONArray(p.getString(KEY_SAMPLES, "[]")) }.getOrDefault(JSONArray())
+        val kept = JSONArray().put("${who.take(40)} : ${subject.take(60)}")
+        for (i in 0 until minOf(samples.length(), 5)) kept.put(samples.getString(i))
+        p.edit()
+            .putInt("count_${category.name}", p.getInt("count_${category.name}", 0) + 1)
+            .putString(KEY_SAMPLES, kept.toString())
+            .apply()
+    }
+
+    /** How many mails wait for the summary, by category. */
+    fun pending(context: Context): Map<MailCategory, Int> {
+        val p = prefs(context)
+        return MailCategory.entries.associateWith { p.getInt("count_${it.name}", 0) }.filterValues { it > 0 }
+    }
+
+    /** Shows the summary of the day, then starts counting again. */
+    @Synchronized
+    fun postDigest(context: Context) {
+        val counts = pending(context)
+        if (counts.isEmpty()) return
+        val p = prefs(context)
+        val samples = runCatching { JSONArray(p.getString(KEY_SAMPLES, "[]")) }.getOrDefault(JSONArray())
+        val lines = (0 until samples.length()).map { samples.getString(it) }
+        val title = counts.entries.joinToString(", ") { (category, n) -> "$n ${category.label.lowercase()}" }
+        MonCourrierNotifications.digest(context, "Résumé du jour : $title", lines)
+        val editor = p.edit().remove(KEY_SAMPLES)
+        MailCategory.entries.forEach { editor.remove("count_${it.name}") }
+        editor.apply()
+    }
+
+    fun scheduleDigest(context: Context) {
+        val alarms = context.getSystemService(AlarmManager::class.java) ?: return
+        val next = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, digestHour(context))
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            if (timeInMillis <= System.currentTimeMillis()) add(Calendar.DAY_OF_YEAR, 1)
+        }.timeInMillis
+        alarms.setInexactRepeating(
+            AlarmManager.RTC_WAKEUP,
+            next,
+            AlarmManager.INTERVAL_DAY,
+            LaterAlarms.pending(context, MonCourrierReceiver.ACTION_DIGEST, "jour"),
+        )
+    }
+}
+
+/** The notifications that Mon Courrier adds itself: the summary of the day, the reminders, the sent mails. */
+object MonCourrierNotifications {
+    private const val CHANNEL_DIGEST = "mon_courrier_resume"
+    private const val CHANNEL_REMINDER = "mon_courrier_rappels"
+
+    private fun channels(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        manager.createNotificationChannel(
+            NotificationChannel(CHANNEL_DIGEST, "Résumé du jour", NotificationManager.IMPORTANCE_LOW).apply {
+                description = "Une notification par jour pour les promos et les réseaux sociaux"
+            },
+        )
+        manager.createNotificationChannel(
+            NotificationChannel(CHANNEL_REMINDER, "Rappels et envois programmés", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "Les mails à revoir plus tard et les mails programmés"
+            },
+        )
+    }
+
+    private fun icon(): Int = runCatching { getKoin().get<NotificationResourceProvider>().iconNewMail }
+        .getOrDefault(android.R.drawable.ic_dialog_email)
+
+    private fun open(context: Context, intent: Intent, code: Int) = PendingIntent.getActivity(
+        context,
+        code,
+        intent,
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+
+    private fun post(context: Context, id: Int, builder: NotificationCompat.Builder) {
+        runCatching { NotificationManagerCompat.from(context).notify(id, builder.build()) }
+    }
+
+    fun digest(context: Context, title: String, lines: List<String>) {
+        channels(context)
+        val style = NotificationCompat.InboxStyle().setBigContentTitle(title)
+        lines.forEach { style.addLine(it) }
+        val builder = NotificationCompat.Builder(context, CHANNEL_DIGEST)
+            .setSmallIcon(icon())
+            .setContentTitle(title)
+            .setContentText(lines.firstOrNull() ?: "Touche pour voir tes mails")
+            .setStyle(style)
+            .setAutoCancel(true)
+            .setContentIntent(open(context, Intent(context, MessageHomeActivity::class.java), 7_001))
+        post(context, 7_001, builder)
+    }
+
+    fun reminder(context: Context, reference: MessageReference, who: String, subject: String) {
+        channels(context)
+        val intent = MessageHomeActivity.actionDisplayMessageIntent(context, reference)
+        val code = reference.toIdentityString().hashCode()
+        val builder = NotificationCompat.Builder(context, CHANNEL_REMINDER)
+            .setSmallIcon(icon())
+            .setContentTitle("⏰ À revoir : $who")
+            .setContentText(subject.ifBlank { "(sans objet)" })
+            .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setContentIntent(open(context, intent, code))
+        post(context, code, builder)
+    }
+
+    fun info(context: Context, title: String, text: String) {
+        channels(context)
+        val builder = NotificationCompat.Builder(context, CHANNEL_REMINDER)
+            .setSmallIcon(icon())
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setAutoCancel(true)
+            .setContentIntent(open(context, Intent(context, MessageHomeActivity::class.java), 7_002))
+        post(context, (title + text).hashCode(), builder)
+    }
+}
+
+/** Wakes Mon Courrier for the summary of the day, the reminders and the scheduled mails. */
+class MonCourrierReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val app = context.applicationContext
+        val key = intent.getStringExtra(EXTRA_KEY).orEmpty()
+        when (intent.action) {
+            ACTION_DIGEST -> SmartNotifications.postDigest(app)
+            ACTION_SNOOZE -> Snooze.wake(app, key)
+            ACTION_SEND -> {
+                val pending = goAsync()
+                Thread {
+                    try {
+                        ScheduledSend.sendNow(app, key)
+                        // Laisse le temps à l'envoi, qui se fait en arrière-plan.
+                        Thread.sleep(8_000)
+                    } finally {
+                        pending.finish()
+                    }
+                }.start()
+            }
+            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> MonCourrierApp.init(app)
+        }
+    }
+
+    companion object {
+        const val EXTRA_KEY = "key"
+        const val ACTION_DIGEST = "net.moncourrier.DIGEST"
+        const val ACTION_SNOOZE = "net.moncourrier.SNOOZE"
+        const val ACTION_SEND = "net.moncourrier.SEND"
+    }
+}
+
+/** Starts the parts of Mon Courrier that work without the screen. Called when the app starts. */
+object MonCourrierApp {
+    @Volatile
+    private var started = false
+
+    @JvmStatic
+    fun init(context: Context) {
+        val app = context.applicationContext
+        SmartNotificationGate.decide = { address, name, subject, preview ->
+            SmartNotifications.shouldNotify(app, address, name, subject, preview)
+        }
+        if (started) return
+        started = true
+        Thread {
+            runCatching { SmartNotifications.scheduleDigest(app) }
+            runCatching { Snooze.reschedule(app) }
+            runCatching { ScheduledSend.reschedule(app) }
+        }.start()
+    }
+}

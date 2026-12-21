@@ -92,6 +92,12 @@ class SettingsListFragment : Fragment(), ItemTouchCallback {
 
     private fun populateSettingsList(accounts: List<LegacyAccount>) {
         val listItems = buildSettingsList {
+            addIntent(
+                text = "Mon Courrier : notifications, sauvegarde, outils",
+                icon = Icons.Outlined.Favorite,
+                intent = Intent(requireContext(), com.fsck.k9.ui.messagelist.ToolsActivity::class.java),
+            )
+
             addAction(
                 text = getString(R.string.general_settings_title),
                 navigationAction = R.id.action_settingsListScreen_to_generalSettingsScreen,
@@ -138,7 +144,7 @@ class SettingsListFragment : Fragment(), ItemTouchCallback {
                     icon = Icons.Outlined.Help,
                 )
 
-                addFunding()
+                // Mon Courrier : pas d'appel aux dons de Thunderbird.
             }
         }
 

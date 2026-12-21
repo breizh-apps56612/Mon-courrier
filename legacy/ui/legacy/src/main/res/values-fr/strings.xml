@@ -4,13 +4,13 @@
     <!--This should make it easier for forks to change the branding-->
     <!--Used in AndroidManifest.xml-->
     <!--Used in the about dialog-->
-    <string name="about_app_authors_k9">Les auteurs de Courriel K-9 Mail</string>
+    <string name="about_app_authors_k9">Mon Courrier, basé sur Thunderbird pour Android et K-9 Mail</string>
     <string name="source_code">Code source</string>
     <string name="app_license">Licence Apache, Version 2.0</string>
     <string name="about_project_title">Projet à code source ouvert</string>
-    <string name="about_website_title">Site Web</string>
-    <string name="get_help_title">Obtenir de l’aide</string>
-    <string name="user_forum_title">Forum des utilisateurs</string>
+    <string name="about_website_title">Code source de Mon Courrier</string>
+    <string name="get_help_title">Signaler un problème</string>
+    <string name="user_forum_title">Signaler un problème</string>
     <string name="about_libraries">Bibliothèques</string>
     <string name="license">Licence</string>
     <string name="changelog_title">Journal des changements</string>
@@ -859,7 +859,7 @@
     <string name="push_notification_state_alarm_permission_missing">Il manque une autorisation pour programmer des alarmes</string>
     <string name="push_notification_grant_alarm_permission">Touchez pour accorder l’autorisation.</string>
     <string name="about_title">À propos de <xliff:g id="app_name">%s</xliff:g></string>
-    <string name="about_app_authors_thunderbird">L’équipe Mon Courrier pour appareils mobiles</string>
+    <string name="about_app_authors_thunderbird">Merci à leurs auteurs (licence Apache 2.0)</string>
     <string name="account_delete_dlg_instructions_fmt">Le compte « <xliff:g id="account">%1$s</xliff:g> » sera supprimé de <xliff:g id="app_name">%2$s</xliff:g>.</string>
     <string name="push_info_notification_explanation_text">Si le poussé est utilisé, <xliff:g id="app_name">%1$s</xliff:g> maintient une connexion vers le serveur de courriel. Android exige d’afficher une notification continue quand l’appli est active en arrière-plan. <xliff:g id="optional_extended_explanation">%2$s</xliff:g></string>
     <string name="dialog_openkeychain_info_text">L’appli OpenKeychain est nécessaire pour prendre en charge le chiffrement de bout en bout.</string>

@@ -307,6 +307,8 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     private MessageBuilder currentMessageBuilder;
     private ReplyToPresenter replyToPresenter;
     private boolean finishAfterDraftSaved;
+    // Mon Courrier : heure d'envoi programmé (0 = envoyer tout de suite).
+    private long scheduledSendAt = 0;
     private boolean alreadyNotifiedUserOfEmptySubject = false;
     private boolean changesMadeSinceLastSave = false;
 
@@ -1309,7 +1311,13 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         if (id == android.R.id.home) {
             prepareToFinish(true);
         } else if (id == R.id.send) {
+            scheduledSendAt = 0;
             checkToSendMessage();
+        } else if (id == R.id.send_later) {
+            com.fsck.k9.ui.messagelist.LaterPicker.INSTANCE.pick(this, "Envoyer quand ?", at -> {
+                scheduledSendAt = at;
+                checkToSendMessage();
+            });
         } else if (id == R.id.save) {
             checkToSaveDraftAndSave();
         } else if (id == R.id.discard) {
@@ -1884,6 +1892,15 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
             } else {
                 setProgressBarIndeterminateVisibility(false);
             }
+        } else if (scheduledSendAt > 0) {
+            currentMessageBuilder = null;
+            long at = scheduledSendAt;
+            scheduledSendAt = 0;
+            com.fsck.k9.ui.messagelist.ScheduledSend.schedule(getApplicationContext(), account.getId().toString(),
+                    message, draftMessageId, at, relatedMessageReference, relatedFlag);
+            Toast.makeText(this, "Mail programmé : " + com.fsck.k9.ui.messagelist.LaterPicker.INSTANCE.label(at),
+                    Toast.LENGTH_LONG).show();
+            finish();
         } else {
             currentMessageBuilder = null;
             new SendMessageTask(messagingController, account.getId(), contacts, message,

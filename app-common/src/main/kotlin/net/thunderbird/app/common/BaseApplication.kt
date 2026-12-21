@@ -66,6 +66,8 @@ abstract class BaseApplication : Application(), WorkManagerConfiguration.Provide
         updateNotificationChannelsOnAppLanguageChanges()
         themeManager.init()
         messageListWidgetManager.init()
+        // Mon Courrier : notifications intelligentes, rappels et envois programmés.
+        com.fsck.k9.ui.messagelist.MonCourrierApp.init(this)
 
         messagingListenerProvider.listeners.forEach { listener ->
             messagingController.addListener(listener)
