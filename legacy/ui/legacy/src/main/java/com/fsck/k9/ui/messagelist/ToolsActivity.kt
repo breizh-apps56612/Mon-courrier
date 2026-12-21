@@ -53,8 +53,8 @@ class ToolsActivity : BaseActivity() {
         Thread {
             val message = runCatching {
                 val s = BancDump.export(this, uri)
-                "Copie chiffrée prête : ${s.files} fichiers (${s.bytes / (1024 * 1024)} Mo avant compression). " +
-                    "Envoie ce fichier à Claude : seul ton banc de test privé peut le lire."
+                "Copie chiffrée prête : ${s.files} fichiers (${s.bytes / 1024} Ko avant compression). " +
+                    "Envoie ce fichier à Claude dans la discussion : seul ton banc de test privé peut le lire."
             }.getOrElse { "Échec : ${it.message}" }
             runOnUiThread {
                 MaterialAlertDialogBuilder(this).setTitle("Copie pour le banc").setMessage(message).setPositiveButton("OK", null).show()

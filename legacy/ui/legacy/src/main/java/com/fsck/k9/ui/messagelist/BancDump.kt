@@ -24,6 +24,10 @@ import javax.crypto.spec.SecretKeySpec
  * key; this file cannot be read by anyone else, including on the way. Scheduled mails are left out, so the bench can
  * never send anything.
  *
+ * Light copy: the mail stores of each account (<uuid>.db, its journal and its attachments folder) are left out, as
+ * are big files. The bench gets the accounts (with their passwords) and settings, then downloads the mails again
+ * from the server, so the file stays small enough to send from the phone.
+ *
  * File format: "MCBANC01", length of the RSA-OAEP(SHA-256) encrypted AES key, that key, 12-byte IV, AES-256-GCM(zip).
  */
 object BancDump {
@@ -32,7 +36,8 @@ object BancDump {
 
     private val folders = listOf("databases", "shared_prefs", "files", "no_backup")
     private val skipped = setOf("mon_courrier_programmes")
-    private const val MAX_FILE = 300L * 1024 * 1024
+    private const val MAX_FILE = 20L * 1024 * 1024
+    private val mailStore = Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}.*")
 
     data class Summary(val files: Int, val bytes: Long)
 
@@ -69,8 +74,9 @@ object BancDump {
             ZipOutputStream(CipherOutputStream(it, aes)).use { out ->
                 folders.map { name -> File(base, name) }.filter { dir -> dir.isDirectory }.forEach { folder ->
                     folder.walkTopDown()
-                        .onEnter { dir -> dir.name !in skipped }
+                        .onEnter { dir -> dir.name !in skipped && !mailStore.matches(dir.name) }
                         .filter { file -> file.isFile && file.length() in 1..MAX_FILE }
+                        .filter { file -> !mailStore.matches(file.name) }
                         .forEach { file ->
                             out.putNextEntry(ZipEntry(file.relativeTo(base).path))
                             file.inputStream().use { input -> input.copyTo(out) }
