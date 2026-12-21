@@ -10,13 +10,14 @@ Lecture seule : on restaure la base, on laisse l'appli se synchroniser, puis les
 Usage : python3 tools/tests/ma_boite.py <apk> <apk visionneuse> <base .tar> <dossier de sortie>
 """
 import os
+import re
 import sys
 import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "banc"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import approfondi  # noqa: E402
-from banc import PKG, adb, capture, ecran, ecrire_resume, ko, log, noeuds, ouvrir_appli, preparer, verifier  # noqa: E402
+from banc import PKG, adb, capture, ecran, ecrire_resume, info, ko, log, noeuds, ouvrir_appli, preparer, verifier  # noqa: E402
 
 APK, VISIONNEUSE, BASE, OUT = sys.argv[1:5]
 MAX_FICHIERS = 40
@@ -28,6 +29,28 @@ def attendre_demarrage():
         if adb("shell", "getprop", "sys.boot_completed").strip() == "1":
             return
         time.sleep(2)
+
+
+MEMOIRE = {"max": 0, "vidage": False}
+
+
+def surveiller_memoire():
+    """Mesure le tas Java de l'appli ; au-delà de 120 Mo, garde un vidage mémoire pour trouver ce qui le remplit
+    (l'appli a planté faute de mémoire pendant la synchronisation d'une vraie boîte, le 21 déc.)."""
+    sortie = adb("shell", "dumpsys", "meminfo", PKG, timeout=60)
+    m = re.search(r"Java Heap:\s+(\d+)", sortie)
+    if not m:
+        return
+    tas = int(m.group(1))
+    MEMOIRE["max"] = max(MEMOIRE["max"], tas)
+    log(f"[mémoire] tas Java {tas // 1024} Mo")
+    if tas > 120_000 and not MEMOIRE["vidage"]:
+        MEMOIRE["vidage"] = True
+        adb("shell", "am", "dumpheap", PKG, "/data/local/tmp/appli.hprof", timeout=120)
+        time.sleep(25)
+        adb("pull", "/data/local/tmp/appli.hprof", os.path.join(OUT, "appli.hprof"), timeout=300)
+        adb("shell", "rm", "/data/local/tmp/appli.hprof")
+        log(f"[mémoire] vidage pris à {tas // 1024} Mo")
 
 
 def restaurer():
@@ -66,17 +89,23 @@ def main():
     debut = time.time()
     while time.time() - debut < 420:
         adb("shell", "input", "swipe", "540", "700", "540", "1700", "500")
-        time.sleep(30)
+        for _ in range(3):
+            time.sleep(10)
+            surveiller_memoire()
         xml = ecran()
         if "Not synced" not in xml and "No messages" not in xml and "Aucun message" not in xml \
                 and len([n for n in noeuds(xml) if (n.get("text") or "").strip()]) > 10:
             break
     log(f"[synchro] {int(time.time() - debut)} s")
-    time.sleep(30)
+    for _ in range(6):  # la synchronisation continue en arrière-plan
+        time.sleep(10)
+        surveiller_memoire()
     ouvrir_appli()
     xml = capture("liste")
     verifier(len([n for n in noeuds(xml) if (n.get("text") or "").strip()]) > 10, "Liste des mails affichée")
     approfondi.tout(MAX_FICHIERS)
+    surveiller_memoire()
+    info("Tas Java maximal de l'appli", f"{MEMOIRE['max'] // 1024} Mo (limite de l'émulateur : 192 Mo)")
     echecs = ecrire_resume("Ma vraie boîte sur le banc")
     sys.exit(1 if echecs else 0)
 
