@@ -48,6 +48,7 @@ object SmartSearch {
         val attachments: Boolean = false,
         val category: MailCategory? = null,
         val periodLabel: String? = null,
+        val monthWord: String? = null,
     ) {
         /** What was understood, shown under the search field. */
         fun explain(): String = buildList {
@@ -152,7 +153,12 @@ object SmartSearch {
             val y = year ?: (if (monthIndex > cal.get(Calendar.MONTH)) cal.get(Calendar.YEAR) - 1 else cal.get(Calendar.YEAR))
             val start = Calendar.getInstance().apply { clear(); set(y, monthIndex, 1) }
             val end = (start.clone() as Calendar).apply { add(Calendar.MONTH, 1) }
-            query = query.copy(start = start.timeInMillis, end = end.timeInMillis, periodLabel = "en ${months[monthIndex]} $y")
+            query = query.copy(
+                start = start.timeInMillis,
+                end = end.timeInMillis,
+                periodLabel = "en ${months[monthIndex]} $y",
+                monthWord = months[monthIndex],
+            )
         } else if (year != null) {
             query = query.copy(start = yearStart(year), end = yearStart(year + 1), periodLabel = "en $year")
         }
@@ -178,12 +184,15 @@ object SmartSearch {
         if (query.unread && mail.isRead) return@mapNotNull null
         if (query.starred && !mail.isStarred) return@mapNotNull null
         if (query.attachments && !mail.hasAttachments) return@mapNotNull null
-        if (query.start != null && mail.messageDate < query.start) return@mapNotNull null
-        if (query.end != null && mail.messageDate >= query.end) return@mapNotNull null
         val who = MailRulesStore.normalize("${mail.displayName} ${mail.displayAddress?.address.orEmpty()}")
         if (query.from != null && !who.contains(query.from)) return@mapNotNull null
         val subject = MailRulesStore.normalize(mail.subject.orEmpty())
         val preview = MailRulesStore.normalize(mail.previewText)
+        val inPeriod = (query.start == null || mail.messageDate >= query.start) &&
+            (query.end == null || mail.messageDate < query.end)
+        // « La facture de novembre » arrive souvent début décembre : le nom du mois dans le mail suffit aussi.
+        val monthNamed = query.monthWord != null && (subject.contains(query.monthWord) || preview.contains(query.monthWord))
+        if (!inPeriod && !monthNamed) return@mapNotNull null
         val category = MailSorter.sort(mail, rules).category
         var score = 0
         if (query.category != null && category == query.category) score += 3
