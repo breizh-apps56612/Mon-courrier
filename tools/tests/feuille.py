@@ -120,11 +120,38 @@ def notifications():
     return adb("shell", "dumpsys", "notification", "--noredact", timeout=60)
 
 
-def ouvrir_mail(sujet):
-    """Ouvre un mail de la liste (en faisant défiler, et sinon par la recherche)."""
+def haut_de_liste():
+    """Remonte la liste tout en haut (une étape précédente a pu la laisser défilée : pastilles invisibles)."""
+    for _ in range(4):
+        adb("shell", "input", "swipe", "540", "800", "540", "2000", "150")
+    time.sleep(2)
+
+
+def accueil():
     ouvrir_appli()
+    haut_de_liste()
     pastilles_au_debut()
+
+
+def menu_entree(libelle):
+    """Ouvre le menu de gauche et touche une entrée (texte partiel), en faisant défiler le menu."""
+    ouvrir_appli()
+    appuyer("Ouvrir le menu", exact=False)
+    time.sleep(2)
+    for _ in range(5):
+        if appuyer(libelle, exact=False):
+            return True
+        adb("shell", "input", "swipe", "300", "1800", "300", "700", "400")
+        time.sleep(1)
+    retour()
+    return False
+
+
+def ouvrir_mail(sujet):
+    """Ouvre un mail de la liste en la parcourant depuis le haut."""
+    accueil()
     appuyer("Tout", exact=True)
+    haut_de_liste()
     for _ in range(8):
         n = chercher(ecran(), sujet, exact=False)
         if n is not None and int(re.findall(r"\d+", n.get("bounds"))[1]) > 450:
@@ -154,8 +181,16 @@ def visionneuse(nom_fichier):
     if n is None:
         return None
     adb("logcat", "-c")
+    nom = (n.get("text") or "").strip()
     toucher(n)
     time.sleep(3)
+    xml = ecran()
+    if chercher(xml, "Fichiers joints", "Enregistrer le fichier joint", exact=False) is not None:
+        # Dans un mail, le premier toucher ouvre la feuille des pièces jointes : on touche le fichier dedans.
+        dedans = [x for x in noeuds(xml) if nom and nom[:20] in (x.get("text") or "")]
+        if dedans:
+            toucher(dedans[-1])
+            time.sleep(3)
     appuyer("Visionneuse du banc", exact=False)
     appuyer("Toujours", "Always", "Une seule fois", "Just once", exact=False)
     for _ in range(12):  # gros fichier : téléchargement depuis le serveur avant l'ouverture
@@ -202,28 +237,31 @@ def t11():
 
 
 def t12_fin():
-    """1.2 en dernier : réinstallation propre (efface le compte)."""
+    """1.2 en dernier : réinstallation propre (efface le compte), compte ajouté, puis second lancement.
+    Le tour passe vite pendant l'ajout du compte : on le repère dans le journal du système (démarrage de TourActivity)."""
     log("[test] 1.2")
     try:
         adb("uninstall", PKG, timeout=120)
         adb("install", "-g", APK, timeout=300)
-        adb("shell", "cmd", "locale", "set-app-locales", PKG, "--locales", "fr-FR")
+        adb("logcat", "-c")
         adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
-        time.sleep(8)
-        xml1 = capture("1.2-premier-lancement")
-        tour1 = "Tour" in activite() or chercher(xml1, "Bienvenue", "C'est parti", "Suivant", exact=False) is not None
-        for _ in range(8):
-            if not appuyer("Suivant", "C'est parti", "Commencer", "Terminer", "Passer", exact=False):
-                break
+        time.sleep(6)
+        import subprocess
+        subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "compte_imap.py"),
+                        os.path.join(OUT, "compte-1.2")], timeout=900)
+        time.sleep(10)
+        capture("1.2-apres-compte")
+        premiers = adb("logcat", "-d").count("TourActivity")
+        adb("logcat", "-c")
         adb("shell", "am", "force-stop", PKG)
         adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
         time.sleep(8)
-        xml2 = capture("1.2-second-lancement")
-        tour2 = "Tour" in activite() or chercher(xml2, "Bienvenue dans Mon Courrier", exact=False) is not None
-        if tour1 and not tour2:
-            note("1.2", "OK", "tour affiché au premier lancement, plus au second")
-        elif not tour1:
-            note("1.2", "bizarre", "aucun tour de bienvenue reconnu au premier lancement (voir capture 1.2-premier-lancement)")
+        capture("1.2-second-lancement")
+        seconds = adb("logcat", "-d").count("TourActivity") + ("Tour" in activite())
+        if premiers and not seconds:
+            note("1.2", "OK", "tour affiché au premier lancement (après l'ajout du compte), plus au second")
+        elif not premiers:
+            note("1.2", "bizarre", "aucun tour de bienvenue au premier lancement après l'ajout du compte")
         else:
             note("1.2", "KO", "le tour revient au second lancement")
     except Exception as e:
@@ -381,10 +419,10 @@ ATTENDUS = {  # pastille → (sujets qui doivent y être, sujets qui ne doivent 
 
 @test("3.1")
 def t31():
-    ouvrir_appli()
+    accueil()
     problemes, faites = [], 0
     for puce, (voulus, intrus) in ATTENDUS.items():
-        pastilles_au_debut()
+        accueil()
         if not pastille(puce):
             problemes.append(f"pastille {puce} introuvable")
             continue
@@ -421,8 +459,7 @@ def t32():
     appuyer("OK", "Ranger", "Valider")
     time.sleep(3)
     retour()
-    ouvrir_appli()
-    pastilles_au_debut()
+    accueil()
     pastille("Colis")
     time.sleep(2)
     xml = capture("3.2-colis")
@@ -508,8 +545,7 @@ def t36():
     time.sleep(3)
     appuyer("OK", "Supprimer")
     time.sleep(10)
-    ouvrir_appli()
-    pastilles_au_debut()
+    accueil()
     dans_attente = pastille("À supprimer") and chercher(capture("3.6-corbeille-attente"), "Vente privée", exact=False) is not None
     corbeille_serveur = [d for d in dossiers_serveur() if "trash" in d.lower() or "corbeille" in d.lower()]
     dans_vraie = any(any("Vente privée" in s for s in (boite_serveur("testeur", "banc", d) or [])) for d in corbeille_serveur)
@@ -521,8 +557,7 @@ def t36():
 
 @test("3.7")
 def t37():
-    ouvrir_appli()
-    pastilles_au_debut()
+    accueil()
     if not pastille("À supprimer"):
         note("3.7", "non vérifié", "pastille « À supprimer » introuvable")
         return
@@ -536,8 +571,7 @@ def t37():
         note("3.7", "non vérifié", "bouton Restaurer introuvable")
         return
     time.sleep(3)
-    ouvrir_appli()
-    pastilles_au_debut()
+    accueil()
     appuyer("Tout")
     revenu = False
     for _ in range(6):
@@ -554,7 +588,10 @@ def preparer_38():
     if ouvrir_mail("Vous avez") and appuyer("Supprimer", "Delete"):
         time.sleep(2)
         appuyer("OK", "Supprimer")
-        return True
+        time.sleep(5)
+        accueil()
+        # Le test n'a de sens que si le mail est bien dans la corbeille d'attente avant d'avancer l'horloge.
+        return pastille("À supprimer") and chercher(capture("3.8-avant"), "Vous avez", exact=False) is not None
     return False
 
 
@@ -564,8 +601,7 @@ def t38_apres(prepare):
         note("3.8", "non vérifié", "aucun mail n'a pu être mis dans la corbeille d'attente")
         return
     try:
-        ouvrir_appli()
-        pastilles_au_debut()
+        accueil()
         toujours = pastille("À supprimer") and chercher(capture("3.8-apres-8-jours"), "Vous avez", exact=False) is not None
         note("3.8", "OK" if toujours else "KO", "horloge avancée de 8 jours : le mail est toujours dans la corbeille d'attente"
              if toujours else "horloge avancée de 8 jours : la corbeille d'attente ne contient plus le mail")
@@ -575,7 +611,7 @@ def t38_apres(prepare):
 
 @test("3.9")
 def t39():
-    if not (menu_outil("Faire le ménage", None) or menu_outil("ménage", None)):
+    if not menu_entree("ménage"):
         note("3.9", "non vérifié", "entrée « Faire le ménage » introuvable dans le menu")
         return
     time.sleep(8)
@@ -601,7 +637,7 @@ def t39():
 # ---------------------------------------------------------------- 4. Assistant
 
 def ouvrir_assistant():
-    ouvrir_appli()
+    accueil()
     if pastille("💬 Assistant") or appuyer("✨ Assistant", "Assistant", exact=False):
         time.sleep(3)
         return "Assistant" in activite()
@@ -647,8 +683,7 @@ def t42():
         return
     toucher(carte)
     time.sleep(4)
-    ouvrir_appli()
-    pastilles_au_debut()
+    accueil()
     pastille("Promos")
     time.sleep(2)
     vu = chercher(capture("4.2-promos"), "Trajet Rennes Nantes", exact=False) is not None
@@ -673,8 +708,7 @@ def t43():
         return
     appuyer("Annuler l'action", "Oui", "OK", exact=False)
     time.sleep(3)
-    ouvrir_appli()
-    pastilles_au_debut()
+    accueil()
     pastille("Promos")
     time.sleep(2)
     encore = chercher(capture("4.3-promos-apres"), "Trajet Rennes Nantes", exact=False) is not None
@@ -782,6 +816,9 @@ def t48():
 
 @test("4.9")
 def t49():
+    if not any(RESULTATS.get(t, {}).get("statut") in ("OK", "KO", "bizarre") for t in ("4.1", "4.2", "4.4", "4.7")):
+        note("4.9", "non vérifié", "aucune question n'a pu être posée à l'assistant avant ce test")
+        return
     if not MODELE:
         note("4.9", "non vérifié", "modèle d'IA absent du banc")
         return
@@ -902,7 +939,7 @@ def t55():
 @test("5.6")
 def t56():
     ouvrir_appli()
-    if not appuyer("Écrire", "Compose", "Nouveau message", exact=False):
+    if not appuyer("Rédiger", "Écrire", "Compose", "Nouveau message", exact=False):
         note("5.6", "non vérifié", "bouton pour écrire un mail introuvable")
         return
     time.sleep(3)
@@ -965,6 +1002,9 @@ def t55_56_apres():
 
 @test("5.7")
 def t57():
+    if RESULTATS.get("2.2", {}).get("statut") != "OK":
+        note("5.7", "non vérifié", "les mails de test ne sont pas arrivés tout seuls (test 2.2) : pas de notification possible")
+        return
     n = notifications()
     perso = "Test d'arrivée automatique 2.2" in n
     banque = "Virement reçu" in n
@@ -974,6 +1014,9 @@ def t57():
 
 @test("5.8")
 def t58():
+    if RESULTATS.get("2.2", {}).get("statut") != "OK":
+        note("5.8", "non vérifié", "les mails de test ne sont pas arrivés tout seuls (test 2.2)")
+        return
     n = notifications()
     promo = "Vente flash test 5.8" in n
     social = "nouvelle notification test 5.8" in n
@@ -1001,7 +1044,11 @@ def t59():
     time.sleep(3)
     sauve = capture("5.9-sauve")
     ok_sauve = "DocumentsUI" not in activite()
-    if not appuyer("Restaurer une sauvegarde", exact=False):
+    for _ in range(3):
+        if appuyer("Restaurer une sauvegarde", exact=False):
+            break
+        adb("shell", "input", "swipe", "540", "1700", "540", "800", "400")
+    else:
         note("5.9", "non vérifié", "« Restaurer une sauvegarde » introuvable")
         return
     time.sleep(3)
@@ -1041,17 +1088,28 @@ def poser_widget():
         return False
     toucher(entree)
     time.sleep(2)
-    capture("6.1-choix-widget")
-    apercu = [n for n in noeuds(ecran()) if "widget" in (n.get("resource-id") or "").lower() and n.get("class") != "android.widget.EditText"]
-    cible = apercu[-1] if apercu else entree
-    x, y = map(int, re.findall(r"\d+", cible.get("bounds"))[:2])
-    adb("shell", "input", "draganddrop", str(x + 60), str(y + 60), "540", "900", "1500")
-    time.sleep(4)
-    appuyer("Ajouter", "Add", "OK", exact=False)
+    xml = capture("6.1-choix-widget")
+    # L'aperçu du grand widget (4 × 3, « Your unread count… ») : on essaie le bouton Ajouter, sinon on le glisse.
+    apercu = chercher(xml, "Your unread count", "unread count", "4 × 3", exact=False)
+    if apercu is None:
+        return False
+    toucher(apercu)
+    time.sleep(2)
+    if not appuyer("Add", "Ajouter", "Add to home screen", exact=False):
+        x, y = centre_noeud(apercu)
+        adb("shell", "input", "draganddrop", str(x), str(max(300, y - 150)), "540", "1000", "2500")
+        time.sleep(4)
+    appuyer("Add", "Ajouter", "OK", exact=False)
     time.sleep(3)
     adb("shell", "input", "keyevent", "3")
-    time.sleep(3)
-    return "Mon Courrier" in ecran() or "Aujourd" in ecran()
+    time.sleep(4)
+    xml = capture("6.1-accueil")
+    return chercher(xml, "Chercher", "Fichiers", "Outils", "non lu", exact=False) is not None
+
+
+def centre_noeud(n):
+    a, b, c, d = map(int, re.findall(r"\d+", n.get("bounds")))
+    return (a + c) // 2, (b + d) // 2
 
 
 @test("6.1")

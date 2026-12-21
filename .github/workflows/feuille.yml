@@ -48,7 +48,7 @@ jobs:
 
       - name: Compiler l'appli et la visionneuse du banc
         run: |
-          ./gradlew :app-thunderbird:assembleFossDebug --no-daemon
+          ./gradlew :app-thunderbird:assembleFossDebug -PmonCourrierBuild=$((100000 + ${{ github.run_number }})) --no-daemon
           ./gradlew -p tools/banc/visionneuse assembleDebug --no-daemon
           ls tools/banc/visionneuse/build/outputs/apk/debug/
 
