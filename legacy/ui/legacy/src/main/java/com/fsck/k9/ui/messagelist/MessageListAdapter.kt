@@ -156,6 +156,7 @@ class MessageListAdapter internal constructor(
             unreadCount = allMessages.count { !it.item.isRead },
             counts = sorts.values.groupingBy { it.category }.eachCount(),
             starredCount = allMessages.count { it.item.isStarred },
+            extraState = "${MailAi.isActive}|${MailAi.isModelReady}|${MailAi.downloadProgress()}|${DeferredTrash.count}",
             attachmentCount = allMessages.count { it.item.hasAttachments },
             subCounts = if (selectedCategory == null) {
                 emptyList()
@@ -608,6 +609,8 @@ sealed interface MessageListViewItem {
         val starredCount: Int = 0,
         val attachmentCount: Int = 0,
         val subCounts: List<Pair<String, Int>> = emptyList(),
+        // État de l'IA et de la corbeille d'attente : la rangée de pastilles se redessine quand il change.
+        val extraState: String = "",
     ) : MessageListViewItem {
         override val viewId: Long = CATEGORY_BAR_ID
         override val viewType: Int = TYPE_CATEGORY_BAR
