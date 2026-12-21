@@ -2,6 +2,7 @@ package net.thunderbird.feature.widget.message.list
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -113,8 +114,17 @@ internal class MessageListWidget : GlanceAppWidget(), KoinComponent {
             action = MessageCompose.ACTION_COMPOSE
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
+        fun tool(name: String) = Intent(openApp).apply {
+            putExtra(MessageHomeActivity.EXTRA_WIDGET_TOOL, name)
+            // A different address per shortcut, so Android keeps one tap target for each.
+            data = Uri.parse("moncourrier://widget/$name")
+        }
         return WidgetIntents(
             openApp = openApp,
+            assistant = tool(MessageHomeActivity.WIDGET_TOOL_ASSISTANT),
+            search = tool(MessageHomeActivity.WIDGET_TOOL_SEARCH),
+            attachments = tool(MessageHomeActivity.WIDGET_TOOL_ATTACHMENTS),
+            tools = tool(MessageHomeActivity.WIDGET_TOOL_TOOLS),
             compose = compose,
             openMessage = { item ->
                 MessageHomeActivity.actionDisplayMessageIntent(context, item.messageReference).apply {

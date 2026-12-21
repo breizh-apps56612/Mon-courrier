@@ -29,6 +29,7 @@ import net.thunderbird.core.android.account.SortType
 import net.thunderbird.feature.mail.folder.FolderRole
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import org.koin.java.KoinJavaComponent.getKoin
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 
 /** A round button, as in the rest of Mon Courrier. */
 @Composable
@@ -114,6 +115,7 @@ internal object LocalMails {
         val stores = getKoin().get<LocalStoreProvider>()
         for (account in accounts) {
             val folders = listOfNotNull(account.inboxFolderId, account.archiveFolderId)
+                .map { LegacyFolderIdFactory.toLegacyId(it) }
             if (folders.isEmpty()) continue
             runCatching {
                 stores.getInstance(account.id).database.execute(false) { db ->
@@ -126,7 +128,11 @@ internal object LocalMails {
                         while (cursor.moveToNext()) {
                             val text = cursor.getString(2) ?: continue
                             if (check(MailRulesStore.normalize(text))) {
-                                found += MessageReference(account.id, cursor.getLong(0), cursor.getString(1))
+                                found += MessageReference(
+                                    account.id,
+                                    LegacyFolderIdFactory.of(account.id.value, cursor.getLong(0)),
+                                    cursor.getString(1),
+                                )
                                     .toIdentityString()
                             }
                         }

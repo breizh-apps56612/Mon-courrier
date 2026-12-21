@@ -71,8 +71,11 @@ import net.thunderbird.feature.account.UnifiedAccountId
 import net.thunderbird.feature.account.usecase.GetDefaultAccountId
 import net.thunderbird.feature.funding.api.FundingManager
 import net.thunderbird.feature.funding.api.FundingType
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.FolderRole
 import net.thunderbird.feature.mail.folder.FolderType
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.navigation.drawer.api.NavigationDrawer
 import net.thunderbird.feature.navigation.drawer.dropdown.DropDownDrawer
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
@@ -214,6 +217,42 @@ open class MessageHomeActivity :
             }
         }
         onBackPressedDispatcher.addCallback(this, backPressedCallback)
+
+        if (savedInstanceState == null) openWidgetTool(intent)
+    }
+
+    /**
+     * Mon Courrier : les raccourcis du widget (Assistant, Chercher, Fichiers, Outils) ouvrent d'abord la boîte de
+     * réception, puis l'outil par-dessus. Ainsi le bouton Retour ramène aux mails, et l'Assistant attend que la liste
+     * soit chargée (au plus 3 secondes) pour connaître les mails.
+     */
+    private fun openWidgetTool(intent: Intent?) {
+        val tool = intent?.getStringExtra(EXTRA_WIDGET_TOOL) ?: return
+        intent.removeExtra(EXTRA_WIDGET_TOOL)
+        val target = when (tool) {
+            WIDGET_TOOL_ASSISTANT -> com.fsck.k9.ui.messagelist.AssistantActivity::class.java
+            WIDGET_TOOL_SEARCH -> com.fsck.k9.ui.messagelist.SmartSearchActivity::class.java
+            WIDGET_TOOL_ATTACHMENTS -> com.fsck.k9.ui.messagelist.AttachmentsActivity::class.java
+            else -> com.fsck.k9.ui.messagelist.ToolsActivity::class.java
+        }
+        val handler = android.os.Handler(android.os.Looper.getMainLooper())
+        val startedAt = android.os.SystemClock.uptimeMillis()
+        handler.post(
+            object : Runnable {
+                override fun run() {
+                    if (isFinishing || isDestroyed) return
+                    val waited = android.os.SystemClock.uptimeMillis() - startedAt
+                    val ready = tool != WIDGET_TOOL_ASSISTANT ||
+                        com.fsck.k9.ui.messagelist.InboxSnapshot.items.isNotEmpty() ||
+                        waited > WIDGET_TOOL_MAX_WAIT_MS
+                    if (ready) {
+                        startActivity(Intent(this@MessageHomeActivity, target))
+                    } else {
+                        handler.postDelayed(this, WIDGET_TOOL_POLL_MS)
+                    }
+                }
+            },
+        )
     }
 
     private fun initializeFoldableObserver() {
@@ -333,6 +372,7 @@ open class MessageHomeActivity :
         initializeDisplayMode(null)
         initializeFragments()
         displayViews()
+        openWidgetTool(intent)
     }
 
     private fun findFragments() {
@@ -576,8 +616,9 @@ open class MessageHomeActivity :
                 if (searchAccountIdRaw != null) {
                     search.addAccountId(AccountIdFactory.of(searchAccountIdRaw))
                     // searches started from a folder list activity will provide an account, but no folder
-                    if (appData.containsKey(EXTRA_SEARCH_FOLDER)) {
-                        val folderId = appData.getLong(EXTRA_SEARCH_FOLDER)
+                    val folderId = appData.getString(EXTRA_SEARCH_FOLDER)
+                        ?.let { runCatching { FolderIdFactory.of(it) }.getOrNull() }
+                    if (folderId != null) {
                         search.addAllowedFolder(folderId)
                     }
                 } else if (BuildConfig.DEBUG) {
@@ -757,7 +798,7 @@ open class MessageHomeActivity :
         }
     }
 
-    private fun openFolder(accountId: AccountId, folderId: Long) {
+    private fun openFolder(accountId: AccountId, folderId: FolderId) {
         if (displayMode == DisplayMode.SPLIT_VIEW) {
             removeMessageViewContainerFragment()
             showMessageViewPlaceHolder()
@@ -770,7 +811,7 @@ open class MessageHomeActivity :
         performSearch(search)
     }
 
-    private fun openFolderImmediately(accountId: AccountId, folderId: Long) {
+    private fun openFolderImmediately(accountId: AccountId, folderId: FolderId) {
         openFolder(accountId, folderId)
         commitOpenFolderTransaction()
     }
@@ -1246,13 +1287,13 @@ open class MessageHomeActivity :
         return true
     }
 
-    override fun startSearch(query: String, accountId: AccountId?, folderId: Long?): Boolean {
+    override fun startSearch(query: String, accountId: AccountId?, folderId: FolderId?): Boolean {
         // If this search was started from a MessageList of a single folder, pass along that folder info
         // so that we can enable remote search.
         val appData = if (accountId != null && folderId != null) {
             Bundle().apply {
                 putString(EXTRA_SEARCH_ACCOUNT, accountId.toString())
-                putLong(EXTRA_SEARCH_FOLDER, folderId)
+                putString(EXTRA_SEARCH_FOLDER, folderId.toString())
             }
         } else {
             // TODO Handle the case where we're searching from within a search result.
@@ -1588,6 +1629,15 @@ open class MessageHomeActivity :
         private const val EXTRA_FOLDER_TYPE = "folder_type"
 
         const val EXTRA_ACCOUNT = "account_uuid"
+
+        /** Mon Courrier : outil à ouvrir depuis un raccourci du widget. */
+        const val EXTRA_WIDGET_TOOL = "mon_courrier_widget_tool"
+        const val WIDGET_TOOL_ASSISTANT = "assistant"
+        const val WIDGET_TOOL_SEARCH = "search"
+        const val WIDGET_TOOL_ATTACHMENTS = "attachments"
+        const val WIDGET_TOOL_TOOLS = "tools"
+        private const val WIDGET_TOOL_MAX_WAIT_MS = 3_000L
+        private const val WIDGET_TOOL_POLL_MS = 150L
         private const val EXTRA_MESSAGE_REFERENCE = "message_reference"
         private const val EXTRA_MESSAGE_VIEW_ONLY = "message_view_only"
 

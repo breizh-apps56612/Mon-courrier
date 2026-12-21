@@ -490,7 +490,7 @@ class AssistantActivity : BaseActivity() {
 
     private fun setRead(mails: List<MessageListItem>, read: Boolean) {
         mails.groupBy { it.messageReference.accountId }.forEach { (accountId, list) ->
-            messagingController.setFlag(accountId, list.map { it.databaseId }, Flag.SEEN, read)
+            messagingController.setFlag(accountId, list.map { it.messageId }, Flag.SEEN, read)
         }
     }
 

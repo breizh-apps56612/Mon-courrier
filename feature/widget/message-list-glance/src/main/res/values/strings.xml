@@ -12,4 +12,8 @@
     <string name="message_list_glance_widget_unread_count">%1$d unread</string>
     <string name="message_list_glance_widget_all_read">All caught up</string>
     <string name="message_list_glance_widget_empty">No messages</string>
+    <string name="message_list_glance_widget_assistant">Assistant</string>
+    <string name="message_list_glance_widget_search">Search</string>
+    <string name="message_list_glance_widget_files">Files</string>
+    <string name="message_list_glance_widget_tools">Tools</string>
 </resources>

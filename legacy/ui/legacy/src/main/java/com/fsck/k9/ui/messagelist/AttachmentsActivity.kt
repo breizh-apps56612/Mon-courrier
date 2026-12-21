@@ -166,6 +166,24 @@ class AttachmentsActivity : BaseActivity() {
         return File(File(cacheDir, "temp"), digest.joinToString("") { "%02x".format(it) })
     }
 
+    private fun isPdf(file: AttachmentFile) =
+        file.name.lowercase().endsWith(".pdf") || file.mime.lowercase().contains("pdf")
+
+    /** Type propre : « application/pdf » pour tout PDF, même annoncé « application/octet-stream » ou « x-pdf ». */
+    private fun mimeOf(file: AttachmentFile): String = when {
+        isPdf(file) -> "application/pdf"
+        file.mime.isBlank() -> "application/octet-stream"
+        else -> file.mime.substringBefore(';').trim().lowercase()
+    }
+
+    /** Un fichier non vide ; pour un PDF, il doit commencer par « %PDF » (dans les 1024 premiers octets). */
+    private fun looksValid(file: AttachmentFile, copy: File): Boolean {
+        if (copy.length() == 0L) return false
+        if (!isPdf(file)) return true
+        val head = copy.inputStream().use { input -> ByteArray(1024).let { buffer -> buffer.copyOf(input.read(buffer).coerceAtLeast(0)) } }
+        return String(head, Charsets.ISO_8859_1).contains("%PDF")
+    }
+
     private fun open(file: AttachmentFile) {
         if (opening) return
         opening = true
@@ -178,14 +196,22 @@ class AttachmentsActivity : BaseActivity() {
                     runOnUiThread { Toast.makeText(this, "Téléchargement depuis ta boîte mail…", Toast.LENGTH_LONG).show() }
                     if (!download(file, found.first, found.second)) error("le téléchargement a échoué (connexion ?)")
                 }
-                // Une ancienne copie vide (pièce jointe pas encore téléchargée) ne doit jamais resservir.
+                // Une ancienne copie (vide ou abîmée) ne doit jamais resservir.
                 tempFileFor(internal).delete()
-                val uri = AttachmentTempFileProvider.createTempUriForContentUri(this, internal, file.name)
-                if (tempFileFor(internal).length() == 0L) {
+                var uri = AttachmentTempFileProvider.createTempUriForContentUri(this, internal, file.name)
+                if (!looksValid(file, tempFileFor(internal))) {
+                    // Copie locale vide ou abîmée : on la reprend depuis le serveur, une fois.
                     tempFileFor(internal).delete()
-                    error("le fichier est vide")
+                    runOnUiThread { Toast.makeText(this, "Téléchargement depuis ta boîte mail…", Toast.LENGTH_LONG).show() }
+                    if (!download(file, found.first, found.second)) error("le téléchargement a échoué (connexion ?)")
+                    uri = AttachmentTempFileProvider.createTempUriForContentUri(this, internal, file.name)
+                    if (!looksValid(file, tempFileFor(internal))) {
+                        tempFileFor(internal).delete()
+                        error("le fichier reçu est vide ou abîmé")
+                    }
                 }
-                uri
+                // Le type doit voyager avec l'adresse : sans lui, Drive dit « Impossible d'afficher le PDF ».
+                AttachmentTempFileProvider.getMimeTypeUri(uri, mimeOf(file))
             }
             runOnUiThread {
                 opening = false
@@ -199,11 +225,10 @@ class AttachmentsActivity : BaseActivity() {
                     openMail(this, file.mail)
                     return@runOnUiThread
                 }
-                val mime = file.mime.takeUnless { it.isBlank() || it == "application/octet-stream" }
-                    ?: if (file.name.lowercase().endsWith(".pdf")) "application/pdf" else "application/octet-stream"
                 val intent = Intent(Intent.ACTION_VIEW)
-                    .setDataAndType(uri, mime)
+                    .setDataAndType(uri, mimeOf(file))
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NEW_DOCUMENT)
                 try {
                     startActivity(intent)
                 } catch (e: ActivityNotFoundException) {

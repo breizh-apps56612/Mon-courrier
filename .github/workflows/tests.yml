@@ -1,0 +1,248 @@
+name: Tests sur emulateur
+
+# Un seul banc de test, à côté de la livraison (il ne retarde jamais l'APK) :
+#  - à chaque envoi : tests ciblés (le socle + seulement ce que la modification touche, carte tools/tests/zones.py),
+#    comparés au dernier envoi vert de la branche, pour qu'un rouge ne soit jamais masqué par l'envoi suivant ;
+#  - chaque nuit (3 h 17, heure de Paris en hiver) si dev a changé : tout, avec le vrai téléchargement du modèle
+#    d'IA depuis l'appli et les 20 questions pièges de l'assistant.
+# Rouge sur dev : ticket « Tests rouges sur dev » (étiquette rouge-dev) ; rouge la nuit : ticket « Veille de nuit »
+# (étiquette veille). Tickets fermés tout seuls au retour du vert. Captures sur la branche captures/<branche>.
+on:
+  push:
+    branches: [dev, "claude/**"]
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+    inputs:
+      zones:
+        description: "Zones à tester (vide = tout), ex. socle,tri"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}-${{ github.event_name == 'schedule' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/dev' }}
+
+jobs:
+  zones:
+    if: github.repository == 'breizh-apps56612/mon-courrier'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      zones: ${{ steps.carte.outputs.zones }}
+      nuit: ${{ steps.carte.outputs.nuit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Choisir les zones à tester
+        id: carte
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCHE: ${{ github.ref_name }}
+          AVANT: ${{ github.event.before }}
+          EVENEMENT: ${{ github.event_name }}
+          ZONES_DEMANDEES: ${{ github.event.inputs.zones }}
+        run: |
+          TOUT="socle,tri,lecture,ia,assistant,outils,widget"
+          derniere_verte() {  # dernier commit de la branche où ce workflow était vert (de type $1)
+            gh api "repos/$REPO/actions/workflows/tests.yml/runs?branch=$BRANCHE&status=success&event=$1&per_page=30" \
+              --jq '.workflow_runs[].head_sha' 2>/dev/null | while read -r sha; do
+                if git merge-base --is-ancestor "$sha" HEAD 2>/dev/null; then echo "$sha"; break; fi
+              done
+          }
+          if [ "$EVENEMENT" = schedule ]; then
+            VERT=$(derniere_verte schedule)
+            if [ -n "$VERT" ] && [ "$VERT" = "$(git rev-parse HEAD)" ]; then
+              echo "zones=" >> "$GITHUB_OUTPUT"; echo "raison=dev n'a pas changé depuis la dernière nuit verte" | tee -a "$GITHUB_STEP_SUMMARY"
+            else
+              echo "zones=$TOUT,autotest" >> "$GITHUB_OUTPUT"; echo "nuit=true" >> "$GITHUB_OUTPUT"
+              echo "Veille de nuit : tout est testé" >> "$GITHUB_STEP_SUMMARY"
+            fi
+            exit 0
+          fi
+          if [ "$EVENEMENT" = workflow_dispatch ]; then
+            echo "zones=${ZONES_DEMANDEES:-$TOUT}" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          BASE=$(derniere_verte push)
+          if [ -z "$BASE" ] && [ -n "$AVANT" ] && ! [[ "$AVANT" =~ ^0+$ ]] && git cat-file -e "$AVANT^{commit}" 2>/dev/null; then BASE=$AVANT; fi
+          if [ -z "$BASE" ] && [ "$BRANCHE" != dev ]; then BASE=$(git merge-base origin/dev HEAD 2>/dev/null || true); fi
+          if [ -z "$BASE" ]; then
+            echo "zones=$TOUT" >> "$GITHUB_OUTPUT"; echo "Aucun envoi vert de référence : tout est testé" >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          git diff --name-only "$BASE" HEAD > fichiers.txt
+          python3 tools/tests/zones.py < fichiers.txt | tee resultat.txt
+          grep '^zones=' resultat.txt >> "$GITHUB_OUTPUT"
+          {
+            echo "### Zones testées"
+            echo "Comparé à ${BASE:0:7} (dernier envoi vert ou précédent), $(wc -l < fichiers.txt) fichier(s) modifié(s)."
+            echo
+            sed -n 's/^zones=/**Zones :** /p; s/^raison=/**Pourquoi :** /p' resultat.txt
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  tests:
+    name: Émulateurs (tests ciblés)
+    needs: zones
+    if: needs.zones.outputs.zones != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ needs.zones.outputs.nuit == 'true' && 180 || 60 }}
+    permissions:
+      contents: read
+      statuses: write   # annonce de l'écran en direct (appli Banc)
+    env:
+      ZONES: ${{ needs.zones.outputs.zones }}
+      NUIT: ${{ needs.zones.outputs.nuit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Écran en direct (appli Banc)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIRECT_JOB: Émulateurs (tests ciblés)
+          DIRECT_NOMS: emulator-5554=Téléphone
+        run: nohup bash tools/banc/ecran-direct.sh > "$RUNNER_TEMP/ecran-direct.log" 2>&1 &
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/dev' }}
+
+      - name: Compiler l'APK de debug et la visionneuse du banc
+        run: |
+          ./gradlew :app-thunderbird:assembleFossDebug --no-daemon
+          ./gradlew -p tools/banc/visionneuse assembleDebug --no-daemon
+
+      - name: Faire de la place sur le disque
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost || true
+          df -h /
+
+      - name: Activer KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Télécharger le modèle d'IA (zones ia / assistant, hors nuit)
+        if: (contains(env.ZONES, 'ia') || contains(env.ZONES, 'assistant')) && env.NUIT != 'true'
+        run: |
+          URL=$(grep -oE 'https://huggingface.co/[^"]+' legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MailAi.kt | head -1)
+          FICHIER=$(grep -oE 'MODEL_FILE = "[^"]+"' legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MailAi.kt | cut -d'"' -f2)
+          URL=${URL/\$MODEL_FILE/$FICHIER}
+          mkdir -p "$RUNNER_TEMP/modele"
+          time curl -fsSL --retry 3 -o "$RUNNER_TEMP/modele/modele.litertlm" "$URL"
+          ls -l "$RUNNER_TEMP/modele"
+          echo "OPTION_MODELE=--modele $RUNNER_TEMP/modele/modele.litertlm" >> "$GITHUB_ENV"
+
+      - name: Émulateur figé en cache
+        id: avd
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-api34-pixel6-6g-v1
+
+      - name: Préparer l'émulateur figé (premier passage seulement)
+        if: steps.avd.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disk-size: 8G
+          ram-size: 6144M
+          force-avd-creation: false
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -memory 6144
+          script: echo "Émulateur figé prêt"
+
+      - name: Tests (${{ env.ZONES }})
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disk-size: 8G
+          ram-size: 6144M
+          force-avd-creation: false
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -memory 6144
+          script: python3 tools/tests/cibles.py app-thunderbird/build/outputs/apk/foss/debug/app-thunderbird-foss-debug.apk "$RUNNER_TEMP/captures" "$ZONES" $OPTION_MODELE ${{ env.NUIT == 'true' && '--nuit' || '' }}
+
+      - name: Résumé
+        if: always()
+        run: |
+          cat "$RUNNER_TEMP/captures/resume.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "Pas de résumé (le banc n'a pas démarré)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Run ${{ github.run_number }} - commit ${{ github.sha }} - zones $ZONES" > "$RUNNER_TEMP/captures/LISEZMOI.txt" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tests-cibles
+          path: ${{ runner.temp }}/captures
+          retention-days: 7
+
+  captures:
+    needs: [zones, tests]
+    if: always() && needs.zones.outputs.zones != '' && needs.tests.result != 'skipped'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: tests-cibles
+          path: captures
+        continue-on-error: true
+
+      - name: Publier les captures (branche captures/<branche>)
+        run: |
+          cd captures 2>/dev/null || exit 0
+          CIBLE="captures/${{ github.ref_name }}${{ github.event_name == 'schedule' && '-nuit' || '' }}"
+          git init -q -b "$CIBLE"
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A && git commit -qm "Captures run ${{ github.run_number }} (${{ github.sha }})"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$CIBLE"
+
+  alerte:
+    needs: [zones, tests]
+    if: always() && github.ref == 'refs/heads/dev' && needs.tests.result != 'skipped' && needs.tests.result != 'cancelled'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Ouvrir ou fermer le ticket
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULTAT: ${{ needs.tests.result }}
+          NUIT: ${{ needs.zones.outputs.nuit }}
+          LIEN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$NUIT" = true ]; then ETIQ=veille; TITRE="Veille de nuit"; else ETIQ=rouge-dev; TITRE="Tests rouges sur dev"; fi
+          gh label create "$ETIQ" --color B60205 2>/dev/null || true
+          NUM=$(gh issue list --label "$ETIQ" --state open --json number --jq '.[0].number')
+          if [ "$RESULTAT" = success ]; then
+            [ -n "$NUM" ] && gh issue close "$NUM" --comment "Redevenu vert : $LIEN"
+          elif [ -n "$NUM" ]; then
+            gh issue comment "$NUM" --body "Toujours rouge (commit ${GITHUB_SHA:0:7}) : $LIEN"
+          else
+            gh issue create --label "$ETIQ" --title "$TITRE" --body "Rouge au commit ${GITHUB_SHA:0:7} : $LIEN — captures sur la branche captures/dev$([ "$NUIT" = true ] && echo -nuit)."
+          fi

@@ -7,12 +7,14 @@ import app.k9mail.legacy.mailstore.MessageMapper
 import app.k9mail.legacy.message.controller.MessageReference
 import com.fsck.k9.helper.MessageHelper
 import com.fsck.k9.ui.helper.DisplayAddressHelper
+import com.fsck.k9.ui.helper.toItemIdentifier
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.preference.display.visualSettings.message.list.MessageListPreferencesManager
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
+import net.thunderbird.feature.mail.message.MessageId
 
 internal class MessageListItemMapper(
     private val context: Context,
@@ -31,7 +33,8 @@ internal class MessageListItemMapper(
         val previewResult = message.preview
         val previewText = if (previewResult.isPreviewTextAvailable) previewResult.previewText else ""
         val uniqueId = createUniqueId(account, message.id)
-        val showRecipients = DisplayAddressHelper.shouldShowRecipients(outboxFolderManager, account, message.folderId)
+        val folderId = message.folderId
+        val showRecipients = DisplayAddressHelper.shouldShowRecipients(outboxFolderManager, account, folderId)
         val displayAddress = if (showRecipients) toAddresses.firstOrNull() else fromAddresses.firstOrNull()
         val displayName = if (showRecipients) {
             val settings = messageListPreferencesManager.getConfig()
@@ -54,14 +57,18 @@ internal class MessageListItemMapper(
             hasAttachments = message.hasAttachments,
             threadCount = message.threadCount,
             accountColor = account.profile.color,
-            messageReference = MessageReference(account.id, message.folderId, message.messageServerId),
+            messageReference = MessageReference(
+                account.id,
+                folderId,
+                message.messageServerId,
+            ),
             uniqueId = uniqueId,
             senderAddress = fromAddresses.firstOrNull()?.address.orEmpty(),
             sortSubject = message.subject,
             sortMessageDate = message.messageDate,
             sortInternalDate = message.internalDate,
             sortIsStarred = message.isStarred,
-            sortDatabaseId = message.id,
+            sortMessageId = message.id,
         )
     }
 
@@ -96,12 +103,11 @@ internal class MessageListItemMapper(
         set(Calendar.MILLISECOND, 0)
     }
 
-    private fun createUniqueId(account: LegacyAccount, messageId: Long): Long {
-        return ((account.accountNumber + 1).toLong() shl ACCOUNT_NUMBER_BIT_SHIFT) + messageId
+    private fun createUniqueId(account: LegacyAccount, messageId: MessageId): Long {
+        return messageId.toItemIdentifier(account.accountNumber)
     }
 
     private companion object {
-        const val ACCOUNT_NUMBER_BIT_SHIFT = 52
         const val WEEK_DAYS = 7
         const val DAY_MS = 24L * 60 * 60 * 1000
     }
