@@ -65,6 +65,17 @@ class NotificationController internal constructor(
     }
 
     fun addNewMailNotification(accountId: AccountId, message: LocalMessage, silent: Boolean) {
+        // Mon Courrier : les mails peu importants (promos, réseaux sociaux) vont dans le résumé du jour.
+        val sender = message.from?.firstOrNull()
+        if (!SmartNotificationGate.shouldNotify(
+                sender?.address.orEmpty(),
+                sender?.personal.orEmpty(),
+                message.subject.orEmpty(),
+                runCatching { message.preview }.getOrNull().orEmpty(),
+            )
+        ) {
+            return
+        }
         logger.verbose(TAG) {
             "Creating notification for message ${message.accountId}:${message.folder.databaseId}:${message.uid}"
         }

@@ -58,6 +58,12 @@
         />
 
     <item
+        android:id="@+id/snooze"
+        android:title="@string/snooze_action"
+        app:showAsAction="never"
+        />
+
+    <item
         android:id="@+id/sort_sender"
         android:title="@string/sort_sender_action"
         app:showAsAction="never"
