@@ -59,6 +59,15 @@ import org.koin.android.ext.android.inject
 class AssistantActivity : BaseActivity() {
     private val themeProvider: FeatureThemeProvider by inject()
     private val messagingController: MessagingController by inject()
+    private val localStores: com.fsck.k9.mailstore.LocalStoreProvider by inject()
+
+    // Commande vocale : la reconnaissance de la parole du téléphone (hors ligne si possible) écrit la question.
+    private val voice = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        val spoken = result.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+        if (!spoken.isNullOrBlank()) send(spoken)
+    }
     private val main = Handler(Looper.getMainLooper())
 
     private val entries = mutableStateListOf<ChatEntry>()
@@ -99,6 +108,15 @@ class AssistantActivity : BaseActivity() {
                     onHistory = ::showHistory,
                     onNew = ::newChat,
                     onLive = { startActivity(android.content.Intent(this, AiLiveActivity::class.java)) },
+                    onJournal = ::showJournal,
+                    onReminders = {
+                        Reminders.show(this, InboxSnapshot.items.filter { !DeferredTrash.isHidden(it) })
+                    },
+                    onUnsubscribe = {
+                        Unsubscribe.show(this, InboxSnapshot.items.filter { !DeferredTrash.isHidden(it) }, localStores)
+                    },
+                    onVoice = ::listen,
+                    onDaySummary = ::daySummary,
                     onConfirm = ::confirm,
                     onUndo = ::undo,
                     onCancel = { it.state = ActionState.CANCELLED },
@@ -188,6 +206,88 @@ class AssistantActivity : BaseActivity() {
         saved.lines.forEach { entries.add(ChatEntry(fromUser = it.fromUser, text = it.text)) }
     }
 
+    /** The summary of the day: the mails of the last 24 hours are given to the model with the question. */
+    private fun daySummary() {
+        val now = System.currentTimeMillis()
+        val rules = MailRulesStore(this).rules()
+        val recent = InboxSnapshot.items.filter { !DeferredTrash.isHidden(it) && now - it.messageDate < DAY_MS }
+            .sortedByDescending { it.messageDate }
+        val list = recent.take(30).joinToString("\n") { mail ->
+            val sort = MailSorter.sort(mail, rules)
+            val flag = if (mail.isRead) "" else "[non lu] "
+            "- $flag${mail.displayName} : ${mail.subject.orEmpty().take(80)} (${sort.category.label}/${sort.sub}) — " +
+                mail.previewText.replace(Regex("\\s+"), " ").take(80)
+        }
+        val question = if (recent.isEmpty()) {
+            "Fais-moi le résumé du jour. Aucun mail n'est arrivé depuis 24 heures : dis-le simplement."
+        } else {
+            "Fais-moi le résumé du jour, en 5 lignes au plus : combien de mails depuis 24 heures et par catégorie, " +
+                "les importants (vraies personnes, banque, factures à payer, colis) et ce que je dois faire " +
+                "aujourd'hui. Pas d'action à proposer.\nMails des dernières 24 heures (${recent.size}) :\n$list"
+        }
+        send("☀️ Résumé du jour", question)
+    }
+
+    private fun listen() {
+        if (busy.value) return
+        val intent = android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(
+                android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM,
+            )
+            .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "fr-FR")
+            .putExtra(android.speech.RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+            .putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "Parle à l'assistant")
+        try {
+            voice.launch(intent)
+        } catch (e: android.content.ActivityNotFoundException) {
+            android.widget.Toast.makeText(this, "Pas de reconnaissance vocale sur ce téléphone.", android.widget.Toast.LENGTH_LONG)
+                .show()
+        }
+    }
+
+    private fun showJournal() {
+        val journal = ActionJournal.all(this)
+        if (journal.isEmpty()) {
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle("Journal des actions")
+                .setMessage("Aucune action pour l'instant. Tout ce que l'IA ou le ménage font sera noté ici.")
+                .setPositiveButton("OK", null)
+                .show()
+            return
+        }
+        val format = java.text.SimpleDateFormat("d MMM, HH:mm", java.util.Locale.FRANCE)
+        val labels = journal.map { e ->
+            val state = when {
+                e.undone -> "annulé"
+                e.canUndo -> "touche pour annuler"
+                else -> "sans annulation"
+            }
+            "${e.title}\n${format.format(java.util.Date(e.at))} · $state"
+        }.toTypedArray()
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle("Journal des actions")
+            .setItems(labels) { _, which ->
+                val entry = journal[which]
+                if (!entry.canUndo) return@setItems
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                    .setMessage("Annuler « ${entry.title} » ?")
+                    .setPositiveButton("Annuler l'action") { _, _ ->
+                        ActionJournal.undo(this, entry, messagingController) { ok ->
+                            android.widget.Toast.makeText(
+                                this,
+                                if (ok) "Action annulée." else "Impossible d'annuler cette action.",
+                                android.widget.Toast.LENGTH_SHORT,
+                            ).show()
+                        }
+                    }
+                    .setNegativeButton("Garder", null)
+                    .show()
+            }
+            .setPositiveButton("Fermer", null)
+            .show()
+    }
+
     override fun onPause() {
         saveHistory()
         super.onPause()
@@ -208,7 +308,10 @@ class AssistantActivity : BaseActivity() {
         return true
     }
 
-    private fun send(text: String) {
+    private fun send(text: String) = send(text, null)
+
+    /** [forModel] replaces the question for the model while the person sees only [text]. */
+    private fun send(text: String, forModel: String?) {
         val question = text.trim()
         if (question.isEmpty() || busy.value) return
         entries.add(ChatEntry(fromUser = true, text = question))
@@ -222,7 +325,7 @@ class AssistantActivity : BaseActivity() {
         MailAi.runOnAiThread {
             val reply = try {
                 val current = conversation ?: newConversation(mails, rules, rulesText)
-                current.sendStreaming(question) { text -> main.post { streaming.value = text } }
+                current.sendStreaming(forModel ?: question) { text -> main.post { streaming.value = text } }
             } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
                 // Conversation trop longue ou modèle indisponible : on repart d'une conversation neuve.
                 runCatching { conversation?.close() }
@@ -289,31 +392,42 @@ class AssistantActivity : BaseActivity() {
                     val line = action.ruleLine ?: return
                     store.text = (listOf(line) + store.text.lines().filter { it.isNotBlank() }).joinToString("\n")
                     MailCategoryHub.notifyRulesChanged()
+                    val id = ActionJournal.add(this, ActionJournal.Kind.RULE, "Filtre : $line", rule = line)
                     action.undo = {
-                        val s = MailRulesStore(this)
-                        var removed = false
-                        s.text = s.text.lines().filter { l ->
-                            if (!removed && l.trim() == line.trim()) {
-                                removed = true
-                                false
-                            } else {
-                                true
-                            }
-                        }.joinToString("\n")
-                        MailCategoryHub.notifyRulesChanged()
+                        ActionJournal.removeRule(this, line)
+                        ActionJournal.markUndone(this, id)
                     }
                 }
                 ActionKind.MARK_READ -> {
                     setRead(action.mails, true)
-                    action.undo = { setRead(action.mails, false) }
+                    val id = ActionJournal.add(
+                        this,
+                        ActionJournal.Kind.MARK_READ,
+                        "${action.mails.size} mails marqués comme lus",
+                        refs = action.mails.map { it.messageReference.toIdentityString() },
+                    )
+                    action.undo = {
+                        setRead(action.mails, false)
+                        ActionJournal.markUndone(this, id)
+                    }
                 }
                 ActionKind.ARCHIVE -> {
                     messagingController.archiveMessages(action.mails.map { it.messageReference })
+                    ActionJournal.add(this, ActionJournal.Kind.ARCHIVE, "${action.mails.size} mails archivés")
                     action.undo = null
                 }
                 ActionKind.DELETE -> {
                     val keys = DeferredTrash.add(action.mails)
-                    action.undo = { DeferredTrash.restore(keys) }
+                    val id = ActionJournal.add(
+                        this,
+                        ActionJournal.Kind.DELETE,
+                        "${action.mails.size} mails mis à supprimer",
+                        refs = keys,
+                    )
+                    action.undo = {
+                        DeferredTrash.restore(keys)
+                        ActionJournal.markUndone(this, id)
+                    }
                 }
             }
             action.state = ActionState.DONE
@@ -339,6 +453,7 @@ class AssistantActivity : BaseActivity() {
     }
 
     private companion object {
+        const val DAY_MS = 24L * 60 * 60 * 1000
         val actionLine = Regex("""ACTION\s*:?\s*(\{.*\})""")
     }
 }
@@ -375,6 +490,11 @@ private fun AssistantScreen(
     onHistory: () -> Unit,
     onNew: () -> Unit,
     onLive: () -> Unit,
+    onJournal: () -> Unit,
+    onReminders: () -> Unit,
+    onUnsubscribe: () -> Unit,
+    onVoice: () -> Unit,
+    onDaySummary: () -> Unit,
     onConfirm: (ProposedAction) -> Unit,
     onUndo: (ProposedAction) -> Unit,
     onCancel: (ProposedAction) -> Unit,
@@ -393,6 +513,9 @@ private fun AssistantScreen(
                 Pill("🕘 Historique", filled = false, onClick = onHistory)
                 Pill("＋ Nouvelle", filled = false, onClick = onNew)
                 Pill("👁 IA en direct", filled = false, onClick = onLive)
+                Pill("📜 Journal", filled = false, onClick = onJournal)
+                Pill("⏰ Rappels", filled = false, onClick = onReminders)
+                Pill("📭 Désabonnement", filled = false, onClick = onUnsubscribe)
             }
             LazyColumn(
                 state = listState,
@@ -405,11 +528,12 @@ private fun AssistantScreen(
                     item { LiveReply(streaming, askedAt, mailCount) }
                 }
             }
-            if (entries.size <= 1 && !busy) {
+            if (!busy) {
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
+                    Pill("☀️ Résumé du jour", filled = false, onClick = onDaySummary)
                     listOf(
                         "Propose-moi des filtres",
                         "Quels mails puis-je supprimer ?",
@@ -428,6 +552,7 @@ private fun AssistantScreen(
                     modifier = Modifier.weight(1f),
                     label = "Écris à l'assistant",
                 )
+                Pill("🎤", filled = false, onClick = onVoice)
                 Pill("Envoyer", filled = !busy && input.isNotBlank()) {
                     if (!busy && input.isNotBlank()) {
                         onSend(input)

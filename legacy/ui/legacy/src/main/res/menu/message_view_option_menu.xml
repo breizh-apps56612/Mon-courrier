@@ -46,6 +46,18 @@
         />
 
     <item
+        android:id="@+id/ai_summary"
+        android:title="@string/ai_summary_action"
+        app:showAsAction="never"
+        />
+
+    <item
+        android:id="@+id/ai_reply"
+        android:title="@string/ai_reply_action"
+        app:showAsAction="never"
+        />
+
+    <item
         android:id="@+id/sort_sender"
         android:title="@string/sort_sender_action"
         app:showAsAction="never"
