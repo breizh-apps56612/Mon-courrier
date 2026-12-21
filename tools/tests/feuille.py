@@ -362,13 +362,33 @@ def t25():
         return
     time.sleep(5)
     xml = ecran()
+    attribue = ""
     if chercher(xml, "Attribuer un dossier Envoyé", "Assign Sent Folder", exact=False) is not None:
+        # Le serveur de test ne marque pas ses dossiers (pas de SPECIAL-USE) : on fait comme un humain,
+        # on choisit « Sent » une fois, puis on renvoie.
         capture("2.5-pas-de-dossier-envoyes")
-        appuyer("Annuler", "Cancel", "OK")
-        note("2.5", "KO", "l'appli demande d'attribuer un dossier Envoyé : le serveur n'a pas de dossier reconnu")
-        retour(3)
-        ouvrir_appli()
-        return
+        appuyer("Attribuer un dossier Envoyé", "Assign Sent Folder", exact=False)
+        time.sleep(3)
+        capture("2.5-choix-dossier")
+        if appuyer("Sent", exact=True):
+            attribue = " (dossier Envoyé choisi une fois à la main : le serveur de test ne le signale pas)"
+            time.sleep(3)
+            for _ in range(2):
+                if chercher(ecran(), "Envoyer", "Send", exact=True) is not None:
+                    break
+                retour()
+                time.sleep(2)
+            if chercher(ecran(), "Envoyer", "Send", exact=True) is None:
+                note("2.5", "non vérifié", "dossier Envoyé choisi, mais l'écran de réponse n'est pas revenu")
+                ouvrir_appli()
+                return
+            appuyer("Envoyer", "Send")
+            time.sleep(5)
+        else:
+            note("2.5", "non vérifié", "l'appli demande un dossier Envoyé et « Sent » n'est pas proposé")
+            retour(2)
+            ouvrir_appli()
+            return
     time.sleep(25)
     destinataire = boite_serveur("maman.lebreton@laposte.net", "maman.lebreton@laposte.net") or []
     tous = []
@@ -382,7 +402,7 @@ def t25():
         recu = None
     note("2.5", "OK" if envoyes and recu is not False else "KO",
          f"réponse dans un dossier Envoyés du serveur : {'oui' if envoyes else 'non'} ; reçue par le destinataire : "
-         f"{'oui' if recu else ('non vérifiable' if recu is None else 'non')}")
+         f"{'oui' if recu else ('non vérifiable' if recu is None else 'non')}{attribue}")
     ouvrir_appli()
 
 

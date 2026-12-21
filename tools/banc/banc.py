@@ -192,13 +192,20 @@ def ouvrir_appli():
     """Ramène l'appli au premier plan, sur son écran d'accueil (une étape ratée peut laisser un mail ouvert)."""
     adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
     time.sleep(4)
-    for _ in range(4):
+    for _ in range(6):
         xml = ecran()
         if not ACCUEIL or chercher(xml, *ACCUEIL) is not None:
             return
         if PKG not in xml:
             adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
             time.sleep(3)
+            continue
+        # Un brouillon resté ouvert demande « Abandonner ? » au retour : on abandonne, comme un humain pressé.
+        abandon = chercher(xml, "Abandonner", "Discard", "Supprimer le brouillon", exact=True)
+        if abandon is not None:
+            log("[accueil] brouillon abandonné")
+            toucher(abandon)
+            time.sleep(2)
             continue
         log("[accueil] pas sur l'écran d'accueil : retour")
         retour()
