@@ -165,8 +165,6 @@
             />
 
         <activity
-<<<<<<< HEAD
-=======
             android:name="com.fsck.k9.ui.messagelist.ToolsActivity"
             android:label="Mes outils"
             />
@@ -198,7 +196,6 @@
         </receiver>
 
         <activity
->>>>>>> claude/project-thread-n1hyok
             android:name="com.fsck.k9.ui.messagelist.AssistantActivity"
             android:label="Assistant"
             android:windowSoftInputMode="adjustResize"

@@ -651,10 +651,6 @@ open class MessageHomeActivity :
         super.onResume()
         // Mon Courrier : la corbeille d'attente n'est jamais vidée toute seule, seulement à la main.
         com.fsck.k9.ui.messagelist.DeferredTrash.init(this)
-<<<<<<< HEAD
-        com.fsck.k9.ui.messagelist.DeferredTrash.purge(messagingController)
-=======
->>>>>>> claude/project-thread-n1hyok
         com.fsck.k9.ui.messagelist.MailAi.init(this)
         com.fsck.k9.ui.messagelist.MailAi.resumeDownloadIfWanted()
 

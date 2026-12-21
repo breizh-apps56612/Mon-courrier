@@ -141,13 +141,8 @@ class AssistantActivity : BaseActivity() {
         fromUser = false,
         text = "Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des " +
             "mails, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. " +
-<<<<<<< HEAD
-            "Je te demande toujours de confirmer, et tout peut être annulé : un mail supprimé attend " +
-            "${DeferredTrash.KEEP_DAYS} jours avant de partir vraiment.",
-=======
             "Je te demande toujours de confirmer, et tout peut être annulé : un mail supprimé reste dans " +
             "« À supprimer » tant que tu ne la vides pas toi-même.",
->>>>>>> claude/project-thread-n1hyok
     )
 
     private fun saveHistory() {
