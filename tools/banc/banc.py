@@ -253,7 +253,13 @@ def menu_outil(libelle, nom=None):
     ouvrir_appli()
     appuyer("Ouvrir le menu", "Revenir en haut de la page", exact=False)
     time.sleep(1.5)
-    return appuyer(libelle, nom=nom)
+    # Avec une vraie boîte, la longue liste de dossiers pousse les outils plus bas dans le menu : on fait défiler.
+    for _ in range(5):
+        if appuyer(libelle, nom=nom):
+            return True
+        adb("shell", "input", "swipe", "300", "1800", "300", "700", "400")
+        time.sleep(1)
+    return False
 
 
 def champ_saisie():
