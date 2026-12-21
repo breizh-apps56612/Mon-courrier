@@ -210,8 +210,11 @@ class AssistantActivity : BaseActivity() {
     private fun daySummary() {
         val now = System.currentTimeMillis()
         val rules = MailRulesStore(this).rules()
-        val recent = InboxSnapshot.items.filter { !DeferredTrash.isHidden(it) && now - it.messageDate < DAY_MS }
-            .sortedByDescending { it.messageDate }
+        val visible = InboxSnapshot.items.filter { !DeferredTrash.isHidden(it) }
+        // Rien depuis 24 heures : on résume la semaine plutôt que de ne rien dire.
+        val days = if (visible.any { now - it.messageDate < DAY_MS }) 1 else 7
+        val period = if (days == 1) "24 heures" else "7 jours"
+        val recent = visible.filter { now - it.messageDate < days * DAY_MS }.sortedByDescending { it.messageDate }
         val list = recent.take(30).joinToString("\n") { mail ->
             val sort = MailSorter.sort(mail, rules)
             val flag = if (mail.isRead) "" else "[non lu] "
@@ -219,11 +222,11 @@ class AssistantActivity : BaseActivity() {
                 mail.previewText.replace(Regex("\\s+"), " ").take(80)
         }
         val question = if (recent.isEmpty()) {
-            "Fais-moi le résumé du jour. Aucun mail n'est arrivé depuis 24 heures : dis-le simplement."
+            "Fais-moi le résumé du jour. Aucun mail n'est arrivé depuis 7 jours : dis-le simplement."
         } else {
-            "Fais-moi le résumé du jour, en 5 lignes au plus : combien de mails depuis 24 heures et par catégorie, " +
+            "Fais-moi le résumé du jour, en 5 lignes au plus : combien de mails depuis $period et par catégorie, " +
                 "les importants (vraies personnes, banque, factures à payer, colis) et ce que je dois faire " +
-                "aujourd'hui. Pas d'action à proposer.\nMails des dernières 24 heures (${recent.size}) :\n$list"
+                "aujourd'hui. Pas d'action à proposer.\nMails des derniers $period (${recent.size}) :\n$list"
         }
         send("☀️ Résumé du jour", question)
     }
