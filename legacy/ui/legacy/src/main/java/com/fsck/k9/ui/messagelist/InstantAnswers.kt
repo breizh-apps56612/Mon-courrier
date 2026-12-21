@@ -17,10 +17,10 @@ internal object InstantAnswers {
     )
 
     /** Filters for the senders who write often and are not covered by a rule yet. */
-    fun filters(mails: List<MessageListItem>, rules: List<MailRule>): ChatEntry {
+    fun filters(mails: List<MessageListItem>, rules: List<MailRule>, minMails: Int = 3): ChatEntry {
         val bySender = mails.groupBy { senderKey(it) }.filterKeys { it.isNotBlank() }
         val actions = bySender.entries
-            .filter { (_, list) -> list.size >= 3 && list.none { MailSorter.sort(it, rules).source == MailSort.Source.RULE } }
+            .filter { (_, list) -> list.size >= minMails && list.none { MailSorter.sort(it, rules).source == MailSort.Source.RULE } }
             .sortedByDescending { it.value.size }
             .take(5)
             .mapNotNull { (key, list) ->
@@ -69,8 +69,8 @@ internal object InstantAnswers {
             text = if (actions.isEmpty()) {
                 "Rien d'évident à supprimer : pas de vieilles promos ni de vieilles notifications déjà lues."
             } else {
-                "Voici ce qu'on peut enlever sans risque (calculé tout de suite, sans l'IA). Les mails supprimés " +
-                    "attendent ${DeferredTrash.KEEP_DAYS} jours, restaurables :"
+                "Voici ce qu'on peut enlever sans risque (calculé tout de suite, sans l'IA). Les mails vont dans " +
+                    "« À supprimer », restaurables, et rien n'est effacé tant que tu ne la vides pas :"
             },
             actions = actions,
         )

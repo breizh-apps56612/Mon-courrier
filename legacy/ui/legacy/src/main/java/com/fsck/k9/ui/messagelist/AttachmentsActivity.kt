@@ -2,6 +2,7 @@ package com.fsck.k9.ui.messagelist
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -27,20 +28,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.dp
+import app.k9mail.legacy.message.controller.SimpleMessagingListener
+import com.fsck.k9.controller.MessagingController
 import com.fsck.k9.mail.FetchProfile
+import com.fsck.k9.mail.Message
 import com.fsck.k9.mail.Multipart
 import com.fsck.k9.mail.Part
 import com.fsck.k9.mail.internet.MimeParameterDecoder
 import com.fsck.k9.mail.internet.MimeUtility
+import com.fsck.k9.mailstore.LocalMessage
 import com.fsck.k9.mailstore.LocalPart
 import com.fsck.k9.mailstore.LocalStoreProvider
 import com.fsck.k9.provider.AttachmentProvider
 import com.fsck.k9.provider.AttachmentTempFileProvider
 import com.fsck.k9.ui.R
 import com.fsck.k9.ui.base.BaseActivity
+import java.io.File
+import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import net.thunderbird.feature.account.AccountId
 import net.thunderbird.components.ui.bolt.atom.Surface
 import net.thunderbird.components.ui.bolt.atom.text.TextBodyMedium
 import net.thunderbird.components.ui.bolt.atom.text.TextBodySmall
@@ -53,8 +63,10 @@ import org.koin.android.ext.android.inject
 class AttachmentsActivity : BaseActivity() {
     private val themeProvider: FeatureThemeProvider by inject()
     private val localStores: LocalStoreProvider by inject()
+    private val controller: MessagingController by inject()
     private val files = mutableStateOf<List<AttachmentFile>?>(null)
     private val progress = mutableStateOf("Lecture des mails…")
+    private var opening = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -113,20 +125,84 @@ class AttachmentsActivity : BaseActivity() {
         return MimeUtility.unfoldAndDecode(raw).ifBlank { null }
     }
 
+    /** Finds the message and the part of this attachment in the phone's storage. Blocking. */
+    private fun locate(file: AttachmentFile): Pair<LocalMessage, Part>? = runCatching {
+        val reference = file.mail.messageReference
+        val folder = localStores.getInstance(reference.accountId).getFolder(reference.folderId)
+        folder.open()
+        val message = folder.getMessage(reference.uid) ?: return@runCatching null
+        folder.fetch(listOf(message), FetchProfile().apply { add(FetchProfile.Item.BODY) }, null)
+        val parts = mutableListOf<Part>()
+        collect(message, parts)
+        val part = parts.firstOrNull { (it as? LocalPart)?.partId == file.partId } ?: return@runCatching null
+        message to part
+    }.getOrNull()
+
+    /** Downloads an attachment that only exists on the server (big files are not downloaded with the mail). */
+    private fun download(file: AttachmentFile, message: LocalMessage, part: Part): Boolean {
+        val done = CountDownLatch(1)
+        var ok = false
+        controller.loadAttachment(
+            file.mail.messageReference.accountId,
+            message,
+            part,
+            object : SimpleMessagingListener() {
+                override fun loadAttachmentFinished(accountId: AccountId, message: Message, part: Part) {
+                    ok = true
+                    done.countDown()
+                }
+
+                override fun loadAttachmentFailed(accountId: AccountId, message: Message, part: Part, reason: String?) {
+                    done.countDown()
+                }
+            },
+        )
+        done.await(3, TimeUnit.MINUTES)
+        return ok
+    }
+
+    private fun tempFileFor(uri: Uri): File {
+        val digest = MessageDigest.getInstance("SHA-1").digest(uri.toString().toByteArray())
+        return File(File(cacheDir, "temp"), digest.joinToString("") { "%02x".format(it) })
+    }
+
     private fun open(file: AttachmentFile) {
+        if (opening) return
+        opening = true
         val internal = AttachmentProvider.getAttachmentUri(file.mail.messageReference.accountId, file.partId)
+        Toast.makeText(this, "Ouverture de ${file.name}…", Toast.LENGTH_SHORT).show()
         Thread {
-            // Comme l'écran de lecture : le fichier est d'abord copié (décodé) dans un fichier temporaire partagé.
-            val uri = runCatching { AttachmentTempFileProvider.createTempUriForContentUri(this, internal, file.name) }
-                .getOrNull()
+            val outcome = runCatching {
+                val found = locate(file) ?: error("pièce jointe introuvable sur le téléphone")
+                if (found.second.body == null) {
+                    runOnUiThread { Toast.makeText(this, "Téléchargement depuis ta boîte mail…", Toast.LENGTH_LONG).show() }
+                    if (!download(file, found.first, found.second)) error("le téléchargement a échoué (connexion ?)")
+                }
+                // Une ancienne copie vide (pièce jointe pas encore téléchargée) ne doit jamais resservir.
+                tempFileFor(internal).delete()
+                val uri = AttachmentTempFileProvider.createTempUriForContentUri(this, internal, file.name)
+                if (tempFileFor(internal).length() == 0L) {
+                    tempFileFor(internal).delete()
+                    error("le fichier est vide")
+                }
+                uri
+            }
             runOnUiThread {
+                opening = false
+                val uri = outcome.getOrNull()
                 if (uri == null) {
-                    Toast.makeText(this, "Ce fichier n'est pas encore sur le téléphone : j'ouvre le mail.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        this,
+                        "Impossible d'ouvrir ce fichier : ${outcome.exceptionOrNull()?.message}. J'ouvre le mail.",
+                        Toast.LENGTH_LONG,
+                    ).show()
                     openMail(this, file.mail)
                     return@runOnUiThread
                 }
+                val mime = file.mime.takeUnless { it.isBlank() || it == "application/octet-stream" }
+                    ?: if (file.name.lowercase().endsWith(".pdf")) "application/pdf" else "application/octet-stream"
                 val intent = Intent(Intent.ACTION_VIEW)
-                    .setDataAndType(uri, file.mime.ifBlank { "application/octet-stream" })
+                    .setDataAndType(uri, mime)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 try {
                     startActivity(intent)

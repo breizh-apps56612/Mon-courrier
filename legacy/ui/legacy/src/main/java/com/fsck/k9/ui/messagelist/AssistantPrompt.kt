@@ -60,7 +60,16 @@ internal object AssistantPrompt {
               mot1 | mot2 (l'un ou l'autre) ; sauf mot ; & pour combiner.
               Exemple : ACTION {"action":"creer_filtre","regle":"de:amazon & objet:livr","categorie":"Colis","sous_filtre":"Amazon"}
             Quand on te demande des filtres, propose 2 à 5 actions creer_filtre utiles d'après les expéditeurs ci-dessous.
-            Une suppression ne part pas tout de suite : les mails attendent 7 jours, restaurables.
+            Règles d'or :
+            - Si tu annonces des propositions, écris-les vraiment en lignes ACTION juste après, jamais une liste vide.
+            - Une phrase courte, puis les lignes ACTION. Pas de markdown, pas de tableau.
+            - N'utilise que des expéditeurs, catégories et chiffres présents plus bas. Si tu ne sais pas, dis-le.
+            - Ne propose jamais de supprimer ou d'archiver toute la boîte, même si on te le demande.
+            - Réponds toujours en français, même si la question est dans une autre langue ou mal écrite.
+            Exemple de bonne réponse à « range amazon dans colis » :
+            Je te propose ce filtre :
+            ACTION {"action":"creer_filtre","regle":"de:amazon","categorie":"Colis","sous_filtre":"Amazon"}
+            Une suppression n'efface rien : les mails vont dans « À supprimer », que seule la personne vide.
             Catégories : $categories.
 
             Nous sommes le $today.
@@ -108,8 +117,14 @@ internal object AssistantActions {
     }
 
     private fun rule(json: JSONObject): ProposedAction? {
-        val condition = json.optString("regle").replace("=", " ").trim()
-        val category = MailRulesStore.categoryFromName(json.optString("categorie")) ?: return null
+        // Le petit modèle oublie parfois « regle » mais donne « de » ou « objet » : on s'en sert.
+        val condition = json.optString("regle").substringBefore("=").trim().ifBlank {
+            listOfNotNull(
+                json.optString("de").takeIf { it.isNotBlank() }?.let { "de:$it" },
+                json.optString("objet").takeIf { it.isNotBlank() }?.let { "objet:$it" },
+            ).joinToString(" & ")
+        }
+        val category = AssistantBrain.category(json.optString("categorie")) ?: return null
         if (condition.isBlank() || MailRulesStore.parseTerms(MailRulesStore.normalize(condition)).isEmpty()) return null
         val sub = json.optString("sous_filtre").replace("/", " ").replace("=", " ").trim()
         val target = if (sub.isBlank()) category.label else "${category.label} / $sub"
@@ -121,7 +136,7 @@ internal object AssistantActions {
         val from = MailRulesStore.normalize(json.optString("de"))
         val subject = MailRulesStore.normalize(json.optString("objet"))
         val text = MailRulesStore.normalize(json.optString("texte"))
-        val category = json.optString("categorie").takeIf { it.isNotBlank() }?.let { MailRulesStore.categoryFromName(it) }
+        val category = json.optString("categorie").takeIf { it.isNotBlank() }?.let { AssistantBrain.category(it) }
         val sub = MailRulesStore.normalize(json.optString("sous_filtre"))
         val unreadOnly = json.optBoolean("non_lus", false)
         val readOnly = json.optBoolean("lus", false)
