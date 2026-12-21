@@ -29,7 +29,7 @@ def menu_outil(libelle, nom):
     ouvrir_appli()
     appuyer("Ouvrir le menu", "Revenir en haut de la page", exact=False)
     time.sleep(1.5)
-    return appuyer(libelle, exact=False, nom=nom)
+    return appuyer(libelle, nom=nom)
 
 
 def saisir(texte):
@@ -172,10 +172,11 @@ def outils():
 
 def reglages():
     log("[test] réglages et à propos")
-    ouvrir_appli()
-    appuyer("Ouvrir le menu", "Revenir en haut de la page", exact=False)
+    if not menu_outil("Outils", None):
+        return
+    adb("shell", "input", "swipe", "540", "1700", "540", "500", "400")
     time.sleep(1)
-    adb("shell", "am", "start", "-n", f"{PKG}/com.fsck.k9.ui.settings.SettingsActivity")
+    appuyer("Comptes et mots de passe", exact=False)
     time.sleep(3)
     capture("reglages")
     if appuyer("À propos", exact=False, nom="a-propos"):
