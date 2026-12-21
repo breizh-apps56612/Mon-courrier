@@ -219,11 +219,9 @@ internal class AttachmentFiles(private val activity: Activity) {
         if (kept.exists()) return kept.readText()
         val copy = File.createTempFile("lecture", ".tmp", activity.cacheDir)
         return try {
-            copy.outputStream().use { out ->
-                localStores.getInstance(file.mail.messageReference.accountId)
-                    .getAttachmentDataSource(file.partId.toString())
-                    .writeTo(out)
-            }
+            val source = localStores.getInstance(file.mail.messageReference.accountId)
+                .getAttachmentDataSource(file.partId.toString()) ?: return null
+            copy.outputStream().use { out -> source.writeTo(out) }
             // Rien reçu : le fichier n'est pas vraiment là, on ne retient pas « sans texte ».
             if (copy.length() == 0L) return null
             val text = if (FileText.extension(file.name, file.mime) == "pdf") pdfText(copy) else FileText.read(copy, file.name, file.mime)
