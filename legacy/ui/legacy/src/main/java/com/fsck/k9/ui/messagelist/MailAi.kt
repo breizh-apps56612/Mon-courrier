@@ -171,6 +171,11 @@ object MailAi {
 
     val sortedCount: Int get() = synchronized(results) { results.size }
 
+    /** How many mails the AI put in each category and sub-filter, for the "AI live" screen. */
+    fun sortedBySub(): Map<MailCategory, Map<String, Int>> = synchronized(results) {
+        results.values.groupBy { it.category }.mapValues { (_, sorts) -> sorts.groupingBy { it.sub }.eachCount() }
+    }
+
     val waitingCount: Int get() = synchronized(pending) { pending.size }
 
     /** Forgets every answer of the AI: the mails will be sent again. */
@@ -239,13 +244,16 @@ object MailAi {
                 val batch = synchronized(pending) {
                     if (pending.isEmpty() || !isActive || assistantActive) {
                         running = false
+                        AiLive.idle(paused = assistantActive && pending.isNotEmpty())
                         if (!assistantActive) scheduleClose()
                         return
                     }
                     pending.entries.take(BATCH).map { it.key to it.value }
                 }
                 val started = System.currentTimeMillis()
+                AiLive.batchStarted(batch.map { it.second })
                 val answers = ask(batch.map { it.second })
+                answers?.let { AiLive.batchDone(it) }
                 // Journal sans données personnelles : seulement des nombres.
                 android.util.Log.i(
                     "MonCourrierIA",
@@ -263,6 +271,7 @@ object MailAi {
                         pending.clear()
                         running = false
                     }
+                    AiLive.idle(paused = false)
                     return
                 }
                 val editor = prefs?.edit()
@@ -278,6 +287,7 @@ object MailAi {
             }
         } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
             setError("L'IA s'est arrêtée : ${e.message}")
+            AiLive.idle(paused = false)
             closeEngine()
             synchronized(pending) {
                 pending.clear()
@@ -323,6 +333,8 @@ object MailAi {
     private fun loadEngine(): Engine? {
         engine?.let { return it }
         val file = modelFile()?.takeIf { isModelReady } ?: return null
+        val loadStarted = System.currentTimeMillis()
+        AiLive.loading()
         val created = Engine(
             EngineConfig(
                 modelPath = file.path,
@@ -332,6 +344,7 @@ object MailAi {
             ),
         )
         created.initialize()
+        AiLive.loaded(System.currentTimeMillis() - loadStarted)
         engine = created
         return created
     }
@@ -380,13 +393,15 @@ object MailAi {
                 systemInstruction = Contents.of(prompt()),
                 samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0),
             ),
-        ).use { conversation -> conversation.sendMessage(list).toString() }
+        ).use { conversation ->
+            conversation.sendStreaming(list) { text -> AiLive.streamed(text, ::parse) }
+        }
         return parse(reply, mails.size)
     }
 
     private val answerLine = Regex("""^\s*(\d+)\s*[|.:)-]\s*([A-Za-z]+)\s*\|\s*(.*)$""")
 
-    private fun parse(reply: String, count: Int): List<MailSort?> {
+    internal fun parse(reply: String, count: Int): List<MailSort?> {
         val answers = arrayOfNulls<MailSort>(count)
         reply.lines().forEach { line ->
             val match = answerLine.find(line.replace("*", "").trim()) ?: return@forEach

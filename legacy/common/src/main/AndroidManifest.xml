@@ -160,6 +160,11 @@
             />
 
         <activity
+            android:name="com.fsck.k9.ui.messagelist.AiLiveActivity"
+            android:label="IA en direct"
+            />
+
+        <activity
             android:name="com.fsck.k9.ui.messagelist.AssistantActivity"
             android:label="Assistant"
             android:windowSoftInputMode="adjustResize"
