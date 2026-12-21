@@ -210,6 +210,10 @@ public class DatabaseUpgradeService extends Service {
     }
 
     private void sendProgressBroadcast(AccountId accountId, int progress, int progressEnd) {
+        // Mon Courrier : le service peut être relancé avant d'avoir commencé le premier compte.
+        if (accountId == null) {
+            return;
+        }
         Intent intent = new Intent();
         intent.setAction(ACTION_UPGRADE_PROGRESS);
         intent.putExtra(EXTRA_ACCOUNT_UUID, accountId.toString());
