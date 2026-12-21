@@ -649,6 +649,8 @@ open class MessageHomeActivity :
         // Mon Courrier : les mails de la corbeille d'attente sont vraiment supprimés après 7 jours.
         com.fsck.k9.ui.messagelist.DeferredTrash.init(this)
         com.fsck.k9.ui.messagelist.DeferredTrash.purge(messagingController)
+        com.fsck.k9.ui.messagelist.MailAi.init(this)
+        com.fsck.k9.ui.messagelist.MailAi.resumeDownloadIfWanted()
 
         if (messageListActivityConfig == null) {
             messageListActivityConfig = MessageListActivityConfig.create(generalSettingsManager)

@@ -224,6 +224,17 @@
             />
 
         <service
+            android:name="com.fsck.k9.ui.messagelist.ModelDownloadService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse"
+            >
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Downloads the on-device AI model (about 2.5 GB) chosen by the user, with resume, so that it is not stopped when the app goes to the background."
+                />
+        </service>
+
+        <service
             android:name="com.fsck.k9.controller.push.PushService"
             android:exported="false"
             android:foregroundServiceType="dataSync|specialUse"

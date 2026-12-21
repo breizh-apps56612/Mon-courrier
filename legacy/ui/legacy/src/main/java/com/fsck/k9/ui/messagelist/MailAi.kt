@@ -3,9 +3,9 @@ package com.fsck.k9.ui.messagelist
 import android.app.DownloadManager
 import android.content.Context
 import android.content.SharedPreferences
-import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.Contents
 import com.google.ai.edge.litertlm.ConversationConfig
@@ -34,9 +34,11 @@ object MailAi {
     private const val MAX_TOKENS = 8192
     private const val PREVIEW_CHARS = 300
 
-    private const val MODEL_FILE = "gemma-4-E2B-it.litertlm"
-    private const val MODEL_SIZE = 2_481_831_936L
-    private const val MODEL_URL =
+    private const val KEY_WANT_DOWNLOAD = "want_download"
+
+    internal const val MODEL_FILE = "gemma-4-E2B-it.litertlm"
+    internal const val MODEL_SIZE = 2_481_831_936L
+    internal const val MODEL_URL =
         "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/$MODEL_FILE"
 
     private var appContext: Context? = null
@@ -81,68 +83,78 @@ object MailAi {
 
     /** True when the model is fully downloaded on the phone. The answer is kept: the file is checked once. */
     val isModelReady: Boolean
-        get() = modelReady ?: (
-            downloadProgress() == null && modelFile()?.let { it.exists() && it.length() == MODEL_SIZE } == true
-            ).also {
-            if (it) {
-                modelReady = true
-                bump() // La liste se remet à jour : pastille Assistant, et le tri par l'IA démarre.
-            }
-        }
+        get() = modelReady ?: (modelFile()?.let { it.exists() && it.length() == MODEL_SIZE } == true)
+            .also { if (it) modelReady = true }
 
-    /** Progress of the download from 0 to 100, or null when no download is running. */
-    fun downloadProgress(): Int? {
-        val context = appContext ?: return null
-        val id = prefs?.getLong(KEY_DOWNLOAD_ID, -1L) ?: -1L
-        if (id < 0) return null
-        val manager = context.getSystemService(DownloadManager::class.java) ?: return null
-        manager.query(DownloadManager.Query().setFilterById(id))?.use { cursor ->
-            if (!cursor.moveToFirst()) return null
-            val status = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
-            if (status == DownloadManager.STATUS_SUCCESSFUL || status == DownloadManager.STATUS_FAILED) {
-                prefs?.edit()?.remove(KEY_DOWNLOAD_ID)?.apply()
-                if (status == DownloadManager.STATUS_FAILED) setError("Le téléchargement du modèle a échoué.")
-                if (status == DownloadManager.STATUS_SUCCESSFUL) {
-                    val part = partFile()
-                    val target = modelFile()
-                    if (part != null && target != null && part.length() == MODEL_SIZE && part.renameTo(target)) {
-                        if (!isModelReady) setError("Le modèle téléchargé est incomplet.")
-                    } else {
-                        part?.delete()
-                        setError("Le modèle téléchargé est incomplet : relance le téléchargement.")
-                    }
-                }
-                return null
-            }
-            val done = cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
-            return ((done * 100) / MODEL_SIZE).toInt().coerceIn(0, 99)
-        }
-        return null
+    /** Progress of the download from 0 to 99, or null when no download is running. */
+    fun downloadProgress(): Int? = if (ModelDownload.running) ModelDownload.percent() else null
+
+    /** True while the download waits for a Wi-Fi network. */
+    val isWaitingWifi: Boolean get() = ModelDownload.running && ModelDownload.waitingWifi
+
+    /** Part of the model already on the phone when the download is paused, from 0 to 99, or null. */
+    fun pausedProgress(): Int? {
+        if (ModelDownload.running || isModelReady) return null
+        if (prefs?.getBoolean(KEY_WANT_DOWNLOAD, false) != true) return null
+        ModelDownload.refreshBytes(partFile())
+        return ModelDownload.percent()
     }
 
-    /** Starts the download of the model, on Wi-Fi only, with the progress shown in the notifications. */
+    /** Starts or resumes the download of the model, on Wi-Fi only, with the progress shown in the notifications. */
     fun startDownload() {
         val context = appContext ?: return
-        if (isModelReady || downloadProgress() != null) return
-        modelFile()?.delete()
-        partFile()?.delete()
-        val request = DownloadManager.Request(Uri.parse(MODEL_URL))
-            .setTitle("Mon Courrier : IA de tri")
-            .setDescription("Modèle Gemma, environ 2,5 Go")
-            .setAllowedOverMetered(false)
-            .setAllowedOverRoaming(false)
-            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-            .setDestinationInExternalFilesDir(context, null, "$MODEL_FILE.part")
-        val manager = context.getSystemService(DownloadManager::class.java) ?: return
-        val id = manager.enqueue(request)
-        prefs?.edit()?.putLong(KEY_DOWNLOAD_ID, id)?.putString(KEY_LAST_ERROR, "")?.apply()
+        if (isModelReady || ModelDownload.running) return
+        ModelDownload.refreshBytes(partFile())
+        prefs?.edit()?.putBoolean(KEY_WANT_DOWNLOAD, true)?.putString(KEY_LAST_ERROR, "")?.apply()
+        ModelDownloadService.start(context)
+        bump()
+    }
+
+    /** Called when the app opens: a download that was cut (app closed, phone restarted) goes on where it stopped. */
+    fun resumeDownloadIfWanted() {
+        if (prefs?.getBoolean(KEY_WANT_DOWNLOAD, false) == true && !isModelReady && !ModelDownload.running) {
+            startDownload()
+        }
+    }
+
+    internal fun downloadDone() {
+        prefs?.edit()?.putBoolean(KEY_WANT_DOWNLOAD, false)?.putString(KEY_LAST_ERROR, "")?.apply()
+        modelReady = true
+        Log.i("MonCourrierIA", "modèle téléchargé")
+        bump() // La liste se remet à jour : pastille Assistant, et le tri par l'IA démarre.
+    }
+
+    /** The download stopped but will go on where it stopped at the next opening of the app. */
+    internal fun downloadPaused(message: String) {
+        setError(message)
+        bump()
+    }
+
+    internal fun downloadFailed(message: String) {
+        setError(message)
+        bump()
+    }
+
+    /**
+     * The versions before build-27 used the download manager of Android, which writes the whole size in advance:
+     * its file cannot be resumed byte by byte, so it is stopped and removed.
+     */
+    internal fun forgetSystemDownload(context: Context, part: File) {
+        val id = prefs?.getLong(KEY_DOWNLOAD_ID, -1L) ?: -1L
+        if (id < 0) return
+        runCatching { context.getSystemService(DownloadManager::class.java)?.remove(id) }
+        part.delete()
+        prefs?.edit()?.remove(KEY_DOWNLOAD_ID)?.apply()
     }
 
     /** Removes the model from the phone to free 2.5 GB. */
     fun deleteModel() {
         enabled = false
+        ModelDownload.stopRequested = true
+        prefs?.edit()?.putBoolean(KEY_WANT_DOWNLOAD, false)?.apply()
         executor.execute { closeEngine() }
         modelFile()?.delete()
+        partFile()?.delete()
         modelReady = false
     }
 
