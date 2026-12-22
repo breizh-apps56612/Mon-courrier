@@ -518,6 +518,7 @@ def zone_themes():
             time.sleep(1)
         retour()
         verifier(present("Déjà rangé", "attend"), "Un par un : retour à l'accueil")
+    verifier_ecriture("Un par un", "un-par-un")
     if not verifier_theme("Casiers", "casiers"):
         return
     for casier in ("Personnes", "Banque et factures", "Colis", "Réseaux sociaux", "Promos"):
@@ -536,7 +537,25 @@ def zone_themes():
             verifier(present("Conversations", "Nouveaux messages", "Personnes"), "Casiers : retour au casier après la lecture")
         retour()
         verifier(present("Dernier courrier", "non lus"), "Casiers : retour à l'accueil")
+    verifier_ecriture("Casiers", "casiers")
     choisir_theme("Classique")
+
+
+def verifier_ecriture(nom, court):
+    if not appuyer("Écrire"):
+        ko(f"{nom} : écrire un mail", "bouton Écrire introuvable")
+        return
+    time.sleep(3)
+    capture(f"{court}-ecriture")
+    verifier(present("Envoyer"), f"{nom}, écriture : bouton Envoyer en bas")
+    verifier(present("Plus tard", "Envoyer plus tard"), f"{nom}, écriture : bouton Plus tard en bas")
+    retour()
+    time.sleep(1)
+    if not present("Envoyer"):
+        return
+    # Le premier retour n'a fermé que le clavier.
+    retour()
+    time.sleep(1)
 
 
 def verifier_theme(nom, court):

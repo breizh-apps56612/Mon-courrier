@@ -341,6 +341,8 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
 
     private boolean sendMessageHasBeenTriggered = false;
     private boolean ignoreSentFolderNotAssigned = false;
+    @Nullable
+    private com.fsck.k9.ui.messagelist.LookWrite lookWrite;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -636,6 +638,15 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         updateMessageFormat();
 
         setTitle();
+
+        // Mon Courrier : thèmes Casiers et Un par un, même écran, habillé, avec Envoyer et Plus tard en bas.
+        lookWrite = com.fsck.k9.ui.messagelist.LookWrite.attach(
+            this,
+            relatedMessageReference,
+            themeManager.getMessageComposeTheme() == net.thunderbird.core.ui.theme.api.Theme.DARK,
+            this::sendNow,
+            this::sendLater
+        );
 
         currentMessageBuilder = (MessageBuilder) getLastCustomNonConfigurationInstance();
         if (currentMessageBuilder != null) {
@@ -1340,13 +1351,9 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         if (id == android.R.id.home) {
             prepareToFinish(true);
         } else if (id == R.id.send) {
-            scheduledSendAt = 0;
-            checkToSendMessage();
+            sendNow();
         } else if (id == R.id.send_later) {
-            com.fsck.k9.ui.messagelist.LaterPicker.INSTANCE.pick(this, "Envoyer quand ?", at -> {
-                scheduledSendAt = at;
-                checkToSendMessage();
-            });
+            sendLater();
         } else if (id == R.id.save) {
             checkToSaveDraftAndSave();
         } else if (id == R.id.discard) {
@@ -1380,6 +1387,18 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         return true;
     }
 
+    private void sendNow() {
+        scheduledSendAt = 0;
+        checkToSendMessage();
+    }
+
+    private void sendLater() {
+        com.fsck.k9.ui.messagelist.LaterPicker.INSTANCE.pick(this, "Envoyer quand ?", at -> {
+            scheduledSendAt = at;
+            checkToSendMessage();
+        });
+    }
+
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         super.onCreateOptionsMenu(menu);
@@ -1403,6 +1422,9 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         super.onPrepareOptionsMenu(menu);
 
         recipientPresenter.onPrepareOptionsMenu(menu);
+        if (lookWrite != null) {
+            lookWrite.onMenu(menu);
+        }
 
         return true;
     }
