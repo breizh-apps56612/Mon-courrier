@@ -33,6 +33,7 @@ CARTE = [
     (ML + r"(Assistant[^/]*|ActionJournal|InstantAnswers)\.kt$", ["assistant", "ia", "autotest"]),
     (ML + r"(AttachmentSearch|AttachmentFiles|FileTerms|FileText)\.kt$", ["assistant", "outils"]),
     (ML + r"(MailAi|AiIntroActivity|AiLive[^/]*|ModelDownloadService|MailSummaryDialog|QuickReplyDialog)\.kt$", ["ia", "lecture"]),
+    (ML + r"Scam[^/]*\.kt$", ["lecture", "tri"]),
     (ML + r"(SmartSearch|Later|AttachmentsActivity|SettingsBackup|TourActivity|FirstRun|ToolsActivity|SmartNotifications|MonCourrierUi|BancDump)\.kt$",
      ["outils"]),
     (ML + r"(MailSorting|SenderSortDialog|DeferredTrash|CleanupActivity|MessageList[^/]*|item/[^/]*)\.(kt|java)$", ["tri"]),

@@ -1,0 +1,14 @@
+MIME-Version: 1.0
+From: Chronopost <info@suivi-express.example>
+Date: Sat, 19 Dec 2026 07:20:00 +0100
+Message-ID: <fr-arnaque-colis@mon-courrier.demo>
+Subject: =?utf-8?q?Dernier_avis_:_paquet_bloqu=C3=A9_en_douane?=
+To: Alexis <demo@example.com>
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Votre colis est en attente. Merci de régler les frais de douane de 1,99 EUR sous 24h.
+
+http://192.0.2.10/paiement

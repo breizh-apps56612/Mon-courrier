@@ -199,6 +199,19 @@ def zone_lecture():
     if appuyer("More options", "Plus d'options", nom="lecture-menu"):
         verifier(present("Me le rappeler plus tard", "Résumer", "Transférer", "Forward"), "Menu d'un mail")
         retour()
+    verifier(present("Repas de Noël") and not present("Méfiance avec ce mail", "ressemble beaucoup à une arnaque"),
+             "Mail normal : pas d'alerte arnaque")
+    retour()
+    liste_en_haut()
+    # Faux colis : l'alerte, ses raisons, puis la liste de confiance qui la retire.
+    if not ouvrir_mail("paquet bloqué", nom="arnaque-mail"):
+        ko("Alerte arnaque", "mail « Dernier avis : paquet bloqué en douane » introuvable")
+        return
+    verifier(present("ressemble beaucoup à une arnaque"), "Alerte arnaque affichée dans le mail")
+    if appuyer("Touche pour savoir pourquoi", exact=False, nom="arnaque-raisons"):
+        verifier(present("Il se présente comme Chronopost"), "Alerte arnaque : la raison est expliquée")
+        if appuyer("C'est normal, lui faire confiance", exact=False, nom="arnaque-confiance"):
+            verifier(not present("ressemble beaucoup à une arnaque"), "Liste de confiance : l'alerte disparaît")
     retour()
     liste_en_haut()
 

@@ -105,7 +105,7 @@ internal object ScamView {
 
     private fun dialog(context: Context, alert: TextView?, mail: ScamMail, verdict: ScamVerdict) {
         val padding = (PADDING_DP * context.resources.displayMetrics.density).toInt()
-        val text = TextView(context).apply {
+        val body = TextView(context).apply {
             textSize = 16f
             setTextIsSelectable(true)
             text = explanation(mail, verdict)
@@ -113,7 +113,7 @@ internal object ScamView {
         val column = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(padding, padding / 2, padding, 0)
-            addView(text)
+            addView(body)
         }
         var dialog: AlertDialog? = null
         fun button(label: String, action: (MaterialButton) -> Unit) = column.addView(
@@ -136,7 +136,7 @@ internal object ScamView {
                 AiIntroActivity.openInstall(context)
             } else {
                 button.isEnabled = false
-                askAi(mail, verdict) { answer -> text.text = "${explanation(mail, verdict)}\n\nAvis de l'IA :\n$answer" }
+                askAi(mail, verdict) { answer -> body.text = "${explanation(mail, verdict)}\n\nAvis de l'IA :\n$answer" }
             }
         }
         if (mail.address.isNotBlank()) {
