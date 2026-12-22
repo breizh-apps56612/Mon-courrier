@@ -263,6 +263,35 @@ def zone_ia():
             ko("IA : résumé d'un mail", "entrée « Résumer avec l'IA » absente")
             retour()
         retour()
+    brouillon_dans_mon_style()
+
+
+def brouillon_dans_mon_style():
+    """Les mails envoyés de la démo à Maman disent « Hello » et « Bizz », elle écrit « Coucou » et « Bisous »."""
+    nom = "IA : brouillon dans le style des mails envoyés"
+    ouvrir_appli()
+    if not ouvrir_mail("Repas de Noël") or not appuyer("Répondre avec l'IA", exact=False):
+        ko(nom, "bouton « Répondre avec l'IA » introuvable")
+        return
+    time.sleep(2)
+    if not appuyer("Dire oui, accepter"):
+        ko(nom, "liste des idées absente")
+        return
+    debut = time.time()
+    texte = ""
+    while time.time() - debut < 600:
+        textes = [n.get("text") or "" for n in noeuds(ecran())]
+        texte = next((t for t in textes if t.startswith("✍️") or "pas réussi" in t), "")
+        if "pas réussi" in texte or (texte and "▌" not in texte):
+            break
+        time.sleep(5)
+    capture("brouillon-mon-style")
+    duree = f"{int(time.time() - debut)} s : {texte[:400]!r}"
+    verifier("dont 2 à Maman" in texte, nom + " : mails envoyés lus", duree)
+    verifier("hello" in texte.lower() and "bizz" in texte.lower(), nom + " : ses mots repris", duree)
+    verifier("tiroir" not in texte and "pain" not in texte, nom + " : aucun fait repris des anciens mails", duree)
+    appuyer("Fermer")
+    retour()
 
 
 def tri_repris_en_direct():

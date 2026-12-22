@@ -192,6 +192,13 @@ class ToolsActivity : BaseActivity() {
                     startActivity(Intent(this@ToolsActivity, LookActivity::class.java))
                 }
 
+                ToolHeading("✍️ Mes réponses")
+                val imitates = WritingStyle.isEnabled(this@ToolsActivity)
+                ToolCard(
+                    "Mon style d'écriture : " + if (imitates) "imité" else "non imité",
+                    "Les brouillons de l'IA ressemblent à tes mails envoyés. Touche pour voir ce qu'elle a compris",
+                ) { WritingStyle.showSettings(this@ToolsActivity) { refresh() } }
+
                 ToolHeading("⏰ Plus tard")
                 if (snoozed.isEmpty() && scheduled.isEmpty()) {
                     TextBodySmall(

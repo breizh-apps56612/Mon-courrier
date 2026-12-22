@@ -38,7 +38,12 @@
     "sent": {
         "name": "Sent",
         "type": "SENT",
-        "messageServerIds": []
+        "messageServerIds": [
+            "fr-envoye-01",
+            "fr-envoye-02",
+            "fr-envoye-03",
+            "fr-envoye-04"
+        ]
     },
     "spam": {
         "name": "Spam",

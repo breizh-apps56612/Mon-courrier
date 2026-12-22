@@ -1054,6 +1054,7 @@ class MessageViewFragment :
             context = requireContext(),
             reference = current.makeMessageReference(),
             sender = sender?.personal ?: sender?.address.orEmpty(),
+            senderAddress = sender?.address.orEmpty(),
             subject = current.subject.orEmpty(),
             body = body,
         )
