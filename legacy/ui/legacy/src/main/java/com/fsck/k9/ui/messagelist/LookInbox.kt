@@ -37,20 +37,13 @@ internal class LookInbox(sorted: SortedMails, gone: Set<String>) {
 
     fun unreadOf(category: MailCategory): Int = of(category).count { it.isUnread }
 
-    /** The sub-filters of a category that hold mails, in the same order as the chips of the classic list. */
+    /** The sub-filters of a category that hold mails, in alphabetical order like the chips of the classic list. */
     fun subs(category: MailCategory): List<String> {
-        val order = MailSorter.builtInSubs(category)
-        val counts = of(category).groupingBy { it.sort.sub }.eachCount()
-        return counts.toList()
-            .sortedWith(compareBy<Pair<String, Int>> { order.indexOf(it.first) }.thenByDescending { it.second })
-            .map { it.first }
+        return MailSorter.alphabetical(of(category).map { it.sort.sub })
     }
 
     fun details(category: MailCategory, sub: String): List<String> =
-        of(category).filter { it.sort.sub == sub && it.sort.detail.isNotBlank() }
-            .groupingBy { it.sort.detail }.eachCount().toList()
-            .sortedWith(compareBy<Pair<String, Int>> { it.first == MailSorter.OTHERS }.thenByDescending { it.second })
-            .map { it.first }
+        MailSorter.alphabetical(of(category).filter { it.sort.sub == sub && it.sort.detail.isNotBlank() }.map { it.sort.detail })
 
     fun filtered(category: MailCategory?, sub: String?, detail: String?): List<LookMail> {
         val base = if (category == null) mails else of(category)
