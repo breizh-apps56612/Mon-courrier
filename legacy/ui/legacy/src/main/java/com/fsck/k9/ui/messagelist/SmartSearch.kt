@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -368,6 +369,9 @@ private fun SearchScreen(
         }
         searching = false
     }
+    val listState = rememberLazyListState()
+    // Sans ça, la liste reste calée sur le premier mail de la recherche précédente et cache les meilleurs résultats.
+    LaunchedEffect(result) { listState.scrollToItem(0) }
     val hits = result.hits.take(200)
     Surface(modifier = Modifier.fillMaxSize(), color = BoltTheme.colors.surface) {
         Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -403,7 +407,7 @@ private fun SearchScreen(
             if (mails != null && text.isNotBlank() && !searching && (hits.isEmpty() || result.partial)) {
                 ToolPill("🔎 Chercher « ${text.trim()} » dans tous les dossiers") { onEverywhere(text) }
             }
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyColumn(state = listState, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(hits, key = { it.item.messageReference.toIdentityString() }) { hit ->
                     MailRow(hit.item) { onOpen(hit.item) }
                 }
