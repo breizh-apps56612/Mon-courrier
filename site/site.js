@@ -45,7 +45,7 @@
     if (look && look.dataset.setLook !== state.look) {
       // Le changement modifie la hauteur des sections : rester sur celle qu'on regarde.
       const at = all('.hero > *, main > section:not(.hero)').filter((x) => x.getBoundingClientRect().bottom > 160).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0], y = at.getBoundingClientRect().top;
-      change(() => { state.look = look.dataset.setLook; paint(); Demo.setLook(state.look); scrollBy({ top: at.getBoundingClientRect().top - y, behavior: 'instant' }); }, look);
+      change(() => { state.look = look.dataset.setLook; paint(); Demo.setLook(state.look); if (look.closest('.top')) scrollBy({ top: at.getBoundingClientRect().top - y, behavior: 'instant' }); }, look);
     }
     if (hue) { state.hue[state.look] = hue.dataset.hue; paint(); $(`[data-hue="${hue.dataset.hue}"]`).focus(); }
     if (e.target.closest('#mode')) change(() => { state.dark = !state.dark; paint(); }, $('#mode'));
