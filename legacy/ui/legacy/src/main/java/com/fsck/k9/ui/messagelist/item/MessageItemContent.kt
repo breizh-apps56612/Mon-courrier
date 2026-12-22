@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import com.fsck.k9.ui.messagelist.MessageListAppearance
 import com.fsck.k9.ui.messagelist.MessageListItem
+import com.fsck.k9.ui.messagelist.ScamStore
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toPersistentList
 import net.thunderbird.core.android.common.contact.ContactRepository
@@ -107,8 +108,13 @@ private fun rememberMessageItemUi(
     isActive: Boolean,
     monogram: String,
     url: String?,
-): MessageItemUi = remember(item, showContactPicture, isSelected, isActive, monogram, url) {
-    item.toMessageItemUi(showContactPicture, isSelected, isActive, monogram, url)
+): MessageItemUi {
+    val isSuspicious = ScamStore.isSuspicious(item)
+    return remember(item, showContactPicture, isSelected, isActive, monogram, url, isSuspicious) {
+        item.toMessageItemUi(showContactPicture, isSelected, isActive, monogram, url).let {
+            if (isSuspicious) it.copy(subject = "${ScamStore.LABEL} · ${it.subject}") else it
+        }
+    }
 }
 
 internal fun MessageListItem.toMessageItemUi(

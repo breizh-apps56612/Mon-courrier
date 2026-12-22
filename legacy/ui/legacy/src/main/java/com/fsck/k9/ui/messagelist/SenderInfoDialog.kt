@@ -27,7 +27,7 @@ object SenderInfoDialog {
     private val network = Executors.newSingleThreadExecutor()
 
     // Adresses de particuliers : on ne cherche pas une personne sur le web.
-    private val personalProviders = setOf(
+    internal val personalProviders = setOf(
         "gmail.com", "googlemail.com", "outlook.com", "outlook.fr", "hotmail.com", "hotmail.fr", "live.com", "live.fr",
         "msn.com", "yahoo.com", "yahoo.fr", "icloud.com", "me.com", "mac.com", "laposte.net", "orange.fr",
         "wanadoo.fr", "free.fr", "sfr.fr", "neuf.fr", "bbox.fr", "numericable.fr", "gmx.fr", "gmx.com", "gmx.de",

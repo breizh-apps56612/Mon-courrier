@@ -76,6 +76,7 @@ class MailRulesStore(context: Context) {
     init {
         MailAi.init(context)
         DeferredTrash.init(context)
+        ScamStore.init(context)
         Snooze.init(context)
     }
 
@@ -348,6 +349,7 @@ object MailSorter {
     fun warmUp(items: List<MessageListItem>, rules: List<MailRule>) {
         val aiVersion = MailAi.version
         items.forEach { sort(it, rules) }
+        ScamStore.warmUp(items)
         warmRules = rules
         warmAiVersion = aiVersion
     }

@@ -192,6 +192,16 @@ class ToolsActivity : BaseActivity() {
                     startActivity(Intent(this@ToolsActivity, LookActivity::class.java))
                 }
 
+                ToolHeading("⚠️ Alerte arnaque")
+                val trusted = ScamStore.entries(ScamStore.Listed.TRUSTED)
+                val blocked = ScamStore.entries(ScamStore.Listed.BLOCKED)
+                ToolCard("Ma liste de confiance (${trusted.size})", "Ces expéditeurs ne déclenchent plus d'alerte") {
+                    ScamView.showList(this@ToolsActivity, ScamStore.Listed.TRUSTED, ::refresh)
+                }
+                ToolCard("Ma liste noire (${blocked.size})", "Une alerte à chaque mail. Rien n'est bloqué ni supprimé") {
+                    ScamView.showList(this@ToolsActivity, ScamStore.Listed.BLOCKED, ::refresh)
+                }
+
                 ToolHeading("⏰ Plus tard")
                 if (snoozed.isEmpty() && scheduled.isEmpty()) {
                     TextBodySmall(

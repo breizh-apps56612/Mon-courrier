@@ -13,7 +13,7 @@ import org.json.JSONObject
  */
 object SettingsBackup {
     private const val VERSION = 1
-    private val prefFiles = listOf("mon_courrier", "mon_courrier_notif", "mon_courrier_ai")
+    private val prefFiles = listOf("mon_courrier", "mon_courrier_notif", "mon_courrier_ai", ScamStore.PREFS)
 
     // État du téléchargement propre à ce téléphone : jamais copié.
     private val skippedKeys = setOf("last_error", "download_id", "want_download")
