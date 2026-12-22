@@ -74,6 +74,10 @@ def configurer():
             continue
         if ("MessageList" in act or "MessageHome" in act) and chercher(xml, "Get started", "Commencer") is None:
             return True
+        # Premier démarrage lent : attendre la préparation de la base, un retour fermerait l'appli.
+        if "UpgradeDatabaseActivity" in act:
+            time.sleep(4)
+            continue
         if "LookFirstActivity" in act or chercher(xml, "Prendre Un par un") is not None:
             if not appuyer("Prendre Un par un"):
                 adb("shell", "input", "keyevent", "4")

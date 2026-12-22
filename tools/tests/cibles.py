@@ -346,8 +346,13 @@ def zone_lecture():
     verifier(present("ressemble beaucoup à une arnaque"), "Alerte arnaque affichée dans le mail")
     if appuyer("Touche pour savoir pourquoi", exact=False, nom="arnaque-raisons"):
         verifier(present("Il se présente comme Chronopost"), "Alerte arnaque : la raison est expliquée")
+        defiler()  # Les boutons des listes sont sous les explications.
         if appuyer("C'est normal, lui faire confiance", exact=False, nom="arnaque-confiance"):
-            verifier(not present("ressemble beaucoup à une arnaque"), "Liste de confiance : l'alerte disparaît")
+            verifier(present("paquet bloqué") and not present("ressemble beaucoup à une arnaque"),
+                     "Liste de confiance : l'alerte disparaît")
+        else:
+            ko("Liste de confiance : l'alerte disparaît", "bouton introuvable dans la fenêtre")
+            retour()
     retour()
     liste_en_haut()
     listes_arnaques()
@@ -355,6 +360,10 @@ def zone_lecture():
 
 def ia_activee():
     """Active l'IA depuis la pastille ✨ IA (modèle copié : « Activer » ; sinon téléchargement réel)."""
+    # La zone d'avant peut laisser la liste défilée : les pastilles sont tout en haut.
+    ouvrir_appli()
+    liste_en_haut()
+    pastilles_au_debut()
     if not pastille("✨ IA"):
         ko("IA : pastille ✨ IA", "introuvable")
         return False
@@ -399,6 +408,7 @@ def zone_ia():
     verifier("réponses" in journal, "IA : tri des mails par Gemma", f"{int(time.time() - debut)} s")
     capture("liste-apres-tri-ia")
     tri_repris_en_direct()
+    tri_de_nuit()
     ouvrir_appli()
     if appuyer("Repas de Noël", exact=False):
         appuyer("More options", "Plus d'options")
@@ -414,7 +424,6 @@ def zone_ia():
             retour()
         retour()
     brouillon_dans_mon_style()
-    tri_de_nuit()
 
 
 def brouillon_dans_mon_style():
