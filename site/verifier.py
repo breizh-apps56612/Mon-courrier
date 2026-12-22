@@ -20,7 +20,7 @@ MENU = "feature/navigation/drawer/"
 LOOK = MENU + "api/src/main/kotlin/net/thunderbird/feature/navigation/drawer/api/look/"
 PALETTES = LOOK + "LookPalettes.kt"
 SOURCES = [
-    *(LISTE + f"{nom}.kt" for nom in ("LookCasiers", "LookUnParUn", "LookRead", "LookInbox", "LookHome", "AiMailActions")),
+    *(LISTE + f"{nom}.kt" for nom in ("LookCasiers", "LookUnParUn", "LookRead", "LookInbox", "LookHome", "AiMailActions", "AiIntroActivity")),
     MENU + "dropdown/src/main/kotlin/net/thunderbird/feature/navigation/drawer/dropdown/ui/LookMenu.kt",
     PALETTES, LOOK + "LookIcons.kt", LOOK + "LookIconSet.kt",
 ]

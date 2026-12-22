@@ -100,26 +100,44 @@ h2{font-size:clamp(32px,4vw,54px);letter-spacing:-.015em}
 .list [aria-pressed=true]{background:var(--night);color:var(--onNight)}
 
 /* IA */
-.ia{display:grid;grid-template-columns:1.100fr 1fr 1fr}
-.ia-head p{font-size:19px;margin-top:20px;max-width:32em}
+.ia{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.ia>*{grid-column:span 3}.ia .why{grid-column:span 2}.ia .ia-head,.ia .ask,.ia .limits{grid-column:1/-1}
+.ia-head{display:grid;grid-template-columns:1fr 1fr;gap:20px 48px;align-items:end}.ia-head p{font-size:19px;max-width:34em}
 .ia h3{font-size:24px;line-height:1.15}
+.ask{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px}.ask .btn{min-width:210px}
+.road{display:flex;align-items:center;margin:22px 0 18px}
+.road .i{width:44px;height:44px;stroke-width:1.6}
+.dev{border:2px solid;border-radius:var(--r);padding:12px 18px 18px;flex:none}.dev small{display:block;font-weight:600;font-size:15px;margin-bottom:12px}.dev>div{display:flex;align-items:center;justify-content:center}
+.here .dev{flex:1}
+.wire{position:relative;flex:1;min-width:48px;height:44px;margin-inline:8px}.wire::before{content:"";position:absolute;inset:21px 0 auto;border-top:3px dotted}
+.wire small{position:absolute;inset:-12px 0 auto;text-align:center;font-weight:600;font-size:15px}
+.wire i{position:absolute;top:13px;left:0;width:26px;height:18px;margin-left:-13px;background:currentColor;border-radius:calc(var(--r)*.25);opacity:0}
+.cut .away .wire::before{inset-inline-end:55%}.cut .away .dev:last-child{opacity:.45}.cut .away .wire small{text-decoration:line-through}
+.play .wire i{animation:trip 1.8s ease-in-out}.play.cut .away .wire i{animation:stuck 1.8s ease-out}
+.out{font-size:18px;min-height:3em}.play .out{animation:arrive 1.9s}
+@keyframes trip{0%{left:0;opacity:1}45%,55%{left:100%;opacity:1}99%{left:0;opacity:1}}
+@keyframes stuck{0%{left:0;opacity:1}40%,90%{left:42%;opacity:1}100%{left:42%;opacity:0}}
+@keyframes arrive{0%,80%{opacity:0}}
+.why p{margin-top:10px}
 .stay li{padding:12px 0;border-top:1px solid;font-weight:600;font-size:18px}.stay h3{margin-bottom:18px}
 .domain{font-weight:700;font-size:clamp(18px,1.700vw,23px);padding:16px;margin:18px 0;overflow-wrap:anywhere}
-.fine{grid-column:1/-1}
+.limits ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 32px;margin-top:16px}
 [data-look=casiers] .ia{gap:var(--line);background:var(--rule);border-bottom:var(--line) solid var(--rule)}
-[data-look=casiers] .ia>*{background:var(--bg);padding:clamp(32px,4vw,60px) clamp(20px,2.500vw,40px)}
-[data-look=casiers] .ia-head,[data-look=casiers] .ia .fine{padding-inline-start:var(--gut)}
-[data-look=casiers] .ia .stay{background:var(--PARCELS);color:var(--PARCELSt)}
-[data-look=casiers] .ia .leave{background:var(--PROMO);color:var(--PROMOt)}
-[data-look=casiers] .ia .fine{background:var(--fill);padding-block:22px}
+[data-look=casiers] .ia>*{background:var(--bg);padding:clamp(28px,3.200vw,48px) var(--gut)}
+[data-look=casiers] .ia .ia-head{padding-block:clamp(40px,6vw,84px)}
+[data-look=casiers] .ia .ask,[data-look=casiers] .ia .limits{background:var(--fill)}[data-look=casiers] .ia .ask{padding-block:20px}
+[data-look=casiers] .ia .here,[data-look=casiers] .ia .stay{background:var(--PARCELS);color:var(--PARCELSt)}
+[data-look=casiers] .ia .away,[data-look=casiers] .ia .leave{background:var(--PROMO);color:var(--PROMOt)}
+[data-look=casiers] .ia .i{stroke-linecap:square;stroke-linejoin:miter}
 [data-look=casiers] .domain{background:var(--PROMOt);color:var(--PROMO)}
 [data-look=unparun] .ia{background:var(--night);color:var(--onNight);gap:24px;padding:clamp(48px,6vw,88px) max(var(--gut),calc((100vw - 1440px)/2 + var(--gut)))}
-[data-look=unparun] .ia-head{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px 48px;align-items:end;margin-bottom:12px}
-[data-look=unparun] .stay,[data-look=unparun] .leave{border-radius:28px;padding:28px}
-[data-look=unparun] .ia{grid-template-columns:1fr 1fr}
-[data-look=unparun] .stay{background:var(--accent);color:var(--onAccent)}
-[data-look=unparun] .leave{box-shadow:inset 0 0 0 2px var(--nightLine)}
+[data-look=unparun] .ask{margin-top:20px}[data-look=unparun] .ask .btn{background:var(--onNight);color:var(--night)}
+[data-look=unparun] .lane,[data-look=unparun] .stay,[data-look=unparun] .leave{border-radius:28px;padding:28px}
+[data-look=unparun] .why{padding:12px 0 24px}
+[data-look=unparun] .here,[data-look=unparun] .stay{background:var(--accent);color:var(--onAccent)}
+[data-look=unparun] .away,[data-look=unparun] .leave{box-shadow:inset 0 0 0 2px var(--nightLine)}
 [data-look=unparun] .domain{background:var(--onNight);color:var(--night);border-radius:14px}
+[data-look=unparun] .limits{border-top:1px solid var(--nightLine);padding-top:28px}
 
 /* Installer */
 .get{display:grid;grid-template-columns:1fr 1fr}
@@ -216,7 +234,7 @@ footer p{max-width:62em}.links{display:flex;flex-wrap:wrap;gap:4px 24px;margin-t
   .phone{height:760px}
   .rack{grid-template-columns:1fr 1fr}.rack article{min-height:270px}
   .pile,.get{grid-template-columns:minmax(0,1fr)}
-  .ia{grid-template-columns:1fr 1fr}.ia-head{grid-column:1/-1}
+  .limits ul{grid-template-columns:1fr 1fr}
 }
 @media(max-width:620px){
   .pick{flex-direction:column;align-items:flex-start;gap:12px}
@@ -224,8 +242,10 @@ footer p{max-width:62em}.links{display:flex;flex-wrap:wrap;gap:4px 24px;margin-t
   .phone{height:720px;border-radius:40px;padding:7px}.screen{border-radius:33px}
   [data-look=casiers] .stage{padding-inline:12px}
   .rack{grid-template-columns:minmax(0,1fr)}.rack .wide{grid-column:auto}.rack article{min-height:0}
-  [data-look] .ia,[data-look=unparun] .ia-head{grid-template-columns:minmax(0,1fr)}
+  .ia,.ia-head,.limits ul{grid-template-columns:minmax(0,1fr)}.ia>*,.ia .why{grid-column:1/-1}.ask .btn{width:100%}
+  .dev{padding:10px 10px 14px}.road .i{width:36px;height:36px}.dev small,.wire small{font-size:14px}
+  [data-look=unparun] .why{padding:0 0 8px}[data-look=unparun] .lane,[data-look=unparun] .stay,[data-look=unparun] .leave{padding:24px 20px}
   .switch button{padding:0 11px;font-size:15px}.brand{font-size:0;gap:0}.top{gap:12px}.top:not(.far) .brand{font-size:19px;gap:10px}
   .allm{font-size:16px}.pad h3{font-size:29px}.card{min-height:480px}.get .btn{width:100%}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){.play .wire i,.play.cut .away .wire i,.play .out{animation:none}html{scroll-behavior:auto}}

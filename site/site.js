@@ -66,6 +66,21 @@
   $('#list').innerHTML = FEATURES.map((f, i) => `<li><button type="button" data-card="${i}">${icon(f.i, 24)}${f.t}</button></li>`).join('');
   showCard(0);
 
+  // Le même mail, résumé sur place ou par une IA en ligne, avec et sans Internet.
+  function compare(cut) {
+    const ia = $('#ia');
+    ia.classList.toggle('cut', cut);
+    $('#net').textContent = cut ? 'Rétablir Internet' : 'Couper Internet';
+    $('#out-here').textContent = cut ? 'Résumé prêt. La coupure ne change rien.' : 'Résumé prêt. Le mail n’a pas quitté l’appareil.';
+    $('#out-away').textContent = cut ? 'Pas de résumé : le mail ne peut pas partir.' : 'Résumé prêt. Le texte du mail est passé par les serveurs d’une entreprise.';
+    ia.classList.remove('play');
+    void ia.offsetWidth; // relance l'animation
+    ia.classList.add('play');
+  }
+  compare(false);
+  $('#net').addEventListener('click', () => compare(!$('#ia').classList.contains('cut')));
+  new IntersectionObserver(([x], me) => { if (x.isIntersecting) { me.disconnect(); compare($('#ia').classList.contains('cut')); } }, { threshold: 0.6 }).observe($('.lane'));
+
   // La dernière version publiée dont le commit a réussi le banc (tests.yml sur dev). Demandé à GitHub en arrivant sur la section.
   const API = 'https://api.github.com/repos/breizh-apps56612/Mon-courrier', THEMES = 101; // 101 : première version avec les deux thèmes
   const get = async (path) => { const r = await fetch(API + path, { signal: AbortSignal.timeout(10000) }); if (!r.ok) throw new Error(r.status); return r.json(); };
