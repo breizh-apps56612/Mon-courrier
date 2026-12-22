@@ -1,0 +1,11 @@
+--------- beginning of main
+12-22 10:38:28.343  1482  4936 E native  : E0000 00:00:1797935908.343776    4936 document-store.cc:1358] Failed to update per-doc-data with usage report
+12-22 10:38:41.549  5556  5647 W native  : W0000 00:00:1797935921.549246    5647 words-map.cc:36] INVALID_ARGUMENT: Empty URI
+12-22 10:38:41.549  5556  5647 W native  : W0000 00:00:1797935921.549303    5647 words-map.cc:40] WordsMap was not properly initialized
+12-22 10:38:51.322  1573  2120 E native  : E0000 00:00:1797935931.322184    2120 scoped-file.cc:106] open() failed for /data/user/0/com.google.android.inputmethod.latin/files/personal/adapt_state.en.dat: No such file or directory [2]
+12-22 10:38:51.323  1573  2120 E native  : E0000 00:00:1797935931.323495    2120 scoped-file.cc:106] open() failed for /data/user/0/com.google.android.inputmethod.latin/files/personal/blacklist.en_us.list: No such file or directory [2]
+12-22 10:38:51.323  1573  2120 E native  : E0000 00:00:1797935931.323533    2120 android-decoder-jni.cc:476] Failed to load dynamic LM from /data/user/0/com.google.android.inputmethod.latin/files/personal/blacklist.en_us.list
+12-22 10:38:51.324  1573  2120 W native  : W0000 00:00:1797935931.324697    2120 dynamic-lm.cc:768] Cannot load dynamic lm from /data/user/0/com.google.android.inputmethod.latin/files/personal/userhistory/UserHistory.en_US.dict, openBuffer failed.
+12-22 10:39:00.002  1573  1573 E native  : E0000 00:00:1797935940.002701    1573 key-correction-manager.cc:322] User feature cache is not ready for key correction!
+12-22 10:39:33.264  1573  2120 E native  : E0000 00:00:1797935973.263993    2120 scoped-file.cc:106] open() failed for /data/user/0/com.google.android.inputmethod.latin/files/personal/adapt_state.en.dat: No such file or directory [2]
+12-22 10:39:38.571  1573  1573 E native  : E0000 00:00:1797935978.571373    1573 key-correction-manager.cc:322] User feature cache is not ready for key correction!
