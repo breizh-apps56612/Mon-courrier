@@ -175,6 +175,11 @@
             />
 
         <activity
+            android:name="com.fsck.k9.ui.messagelist.AutoDeleteActivity"
+            android:label="Suppression automatique"
+            />
+
+        <activity
             android:name="com.fsck.k9.ui.messagelist.LookActivity"
             android:label="Apparence"
             />

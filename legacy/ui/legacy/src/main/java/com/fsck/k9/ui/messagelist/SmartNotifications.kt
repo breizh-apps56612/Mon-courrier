@@ -114,6 +114,7 @@ object SmartNotifications {
 object MonCourrierNotifications {
     private const val CHANNEL_DIGEST = "mon_courrier_resume"
     private const val CHANNEL_REMINDER = "mon_courrier_rappels"
+    private const val AUTO_DELETE_ID = 7_004
 
     private fun channels(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -171,6 +172,29 @@ object MonCourrierNotifications {
         post(context, 7_003, builder)
     }
 
+    /** What the automatic deletion just did, with a button to undo it. */
+    fun autoDeleted(context: Context, title: String, text: String, journalId: Long) {
+        val undo = LaterAlarms.pending(context, MonCourrierReceiver.ACTION_UNDO_AUTO, journalId.toString())
+        post(context, AUTO_DELETE_ID, autoDelete(context, title, text).addAction(0, "Tout remettre", undo))
+    }
+
+    /** Too many mails for one pass: nothing was moved, the person decides. */
+    fun autoDeleteAsks(context: Context, title: String, text: String) =
+        post(context, AUTO_DELETE_ID, autoDelete(context, title, text))
+
+    fun cancelAutoDelete(context: Context) = NotificationManagerCompat.from(context).cancel(AUTO_DELETE_ID)
+
+    private fun autoDelete(context: Context, title: String, text: String): NotificationCompat.Builder {
+        channels(context)
+        return NotificationCompat.Builder(context, CHANNEL_DIGEST)
+            .setSmallIcon(icon())
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setAutoCancel(true)
+            .setContentIntent(open(context, Intent(context, AutoDeleteActivity::class.java), AUTO_DELETE_ID))
+    }
+
     fun reminder(
         context: Context,
         reference: MessageReference,
@@ -222,6 +246,7 @@ class MonCourrierReceiver : BroadcastReceiver() {
                 }.start()
             }
             ACTION_SNOOZE -> Snooze.wake(app, key)
+            ACTION_UNDO_AUTO -> AutoDelete.undo(app, key.toLongOrNull() ?: return) {}
             ACTION_TODO -> MailTodo.ring(app, key)
             ACTION_SEND -> {
                 val pending = goAsync()
@@ -244,6 +269,7 @@ class MonCourrierReceiver : BroadcastReceiver() {
         const val ACTION_DIGEST = "net.moncourrier.DIGEST"
         const val ACTION_SNOOZE = "net.moncourrier.SNOOZE"
         const val ACTION_TODO = "net.moncourrier.TODO"
+        const val ACTION_UNDO_AUTO = "net.moncourrier.UNDO_AUTO"
         const val ACTION_SEND = "net.moncourrier.SEND"
     }
 }
@@ -272,6 +298,7 @@ object MonCourrierApp {
             runCatching { InboxPush.apply(app) }
             runCatching { NightSort.schedule(app) }
             runCatching { ScamBase.schedule(app) }
+            runCatching { AutoDelete.schedule(app) }
         }.start()
     }
 

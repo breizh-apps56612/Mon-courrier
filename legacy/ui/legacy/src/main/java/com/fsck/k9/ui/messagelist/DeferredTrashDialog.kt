@@ -36,7 +36,7 @@ internal object DeferredTrashDialog {
             .show()
     }
 
-    /** Nothing is ever deleted on its own: this is the only way out of the bin, and it asks first. */
+    /** Nothing is ever deleted for good on its own: this is the only way out of the bin, and it asks first. */
     private fun confirmDeleteForGood(context: Context, entries: List<DeferredTrash.Entry>) {
         val count = entries.size
         MaterialAlertDialogBuilder(context)
