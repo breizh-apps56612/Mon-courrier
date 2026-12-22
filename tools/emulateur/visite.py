@@ -472,6 +472,22 @@ def main():
     capture("liste-defilee")
     adb("shell", "input", "swipe", "540", "700", "540", "1900", "400")
     time.sleep(1)
+    # « Qui est-ce ? » : une entreprise (recherche web du seul nom de domaine), puis une personne (aucune recherche).
+    for sujet, nom in [("Reçu de votre paiement", "qui-paypal"), ("Repas de Noël", "qui-maman")]:
+        if appuyer(sujet, exact=False):
+            time.sleep(2)
+            appuyer("More options", "Plus d'options")
+            if appuyer("🔎 Qui est-ce ?", exact=False):
+                debut = time.time()
+                time.sleep(3)
+                capture(f"{nom}-debut")
+                attendre("Sources", "rien trouvé", "adresse personnelle", "Trouvé sur le web", delai=400)
+                log(f"[qui] {nom} : {int(time.time() - debut)} s | " + " ".join(textes(ecran()))[:600])
+                capture(nom)
+                appuyer("Fermer")
+                time.sleep(1)
+            adb("shell", "input", "keyevent", "4")
+            time.sleep(2)
     if appuyer("Repas de Noël", exact=False, nom="lecture-mail"):
         appuyer("More options", "Plus d'options", nom="lecture-menu")
         if appuyer("✨ Résumer avec l'IA", exact=False):
