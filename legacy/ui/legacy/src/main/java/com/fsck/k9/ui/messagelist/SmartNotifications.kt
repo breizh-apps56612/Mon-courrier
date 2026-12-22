@@ -232,6 +232,14 @@ object MonCourrierApp {
             runCatching { SmartNotifications.scheduleDigest(app) }
             runCatching { Snooze.reschedule(app) }
             runCatching { ScheduledSend.reschedule(app) }
+            runCatching { InboxPush.apply(app) }
         }.start()
+    }
+
+    /** Push de la boîte de réception pour un compte ajouté depuis le démarrage (voir [InboxPush]). */
+    @JvmStatic
+    fun onListShown(context: Context) {
+        val app = context.applicationContext
+        Thread { runCatching { InboxPush.apply(app) } }.start()
     }
 }

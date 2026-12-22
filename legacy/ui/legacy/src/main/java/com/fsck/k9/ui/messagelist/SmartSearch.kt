@@ -7,10 +7,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -57,7 +57,7 @@ object SmartSearch {
         /** What was understood, shown under the search field. */
         fun explain(): String = buildList {
             category?.let { add("catégorie ${it.label}") }
-            from?.let { add("de « $it »") }
+            from?.let { add("de « $it » en priorité") }
             periodLabel?.let { add(it) }
             if (unread) add("non lus")
             if (starred) add("suivis")
@@ -171,8 +171,8 @@ object SmartSearch {
         Regex(" (?:de|d|from|par|expediteur) ([a-z0-9@.\\-]{2,}) ").find(t)?.let { m ->
             val who = m.groupValues[1]
             if (who !in stopWords && categoryWords.values.none { who in it }) {
+                // Indice seulement : « cadeaux de noël » n'est pas un expéditeur. Le mot reste cherché partout.
                 query = query.copy(from = who)
-                t = t.replaceFirst(m.value, " ")
             }
         }
 
@@ -234,7 +234,6 @@ object SmartSearch {
             if (query.attachments && !mail.hasAttachments) continue
             val whoText = "${mail.displayName} ${mail.displayAddress?.address.orEmpty()}"
             val who = MailRulesStore.normalize(whoText)
-            if (query.from != null && !who.contains(query.from)) continue
             val subjectTokens = tokens(mail.subject.orEmpty())
             val previewTokens = tokens(mail.previewText)
             val whoTokens = tokens(whoText)
@@ -273,6 +272,7 @@ object SmartSearch {
                 }
             }
             if (query.category != null && category == query.category) score += 3
+            if (query.from != null && who.contains(query.from)) score += 6
             val hasAll = found == words.size || key in bodies.allWords
             when {
                 hasAll -> full += Hit(mail, score, exact)
@@ -304,7 +304,7 @@ class SmartSearchActivity : BaseActivity() {
         val start = intent.getStringExtra(EXTRA_QUERY).orEmpty()
         findViewById<ComposeView>(R.id.cleanup_compose).setContent {
             themeProvider.WithTheme {
-                SearchScreen(mails.value, rules, start) { openMail(this, it) }
+                SearchScreen(mails.value, rules, start, onEverywhere = ::searchEverywhere) { openMail(this, it) }
             }
         }
     }
@@ -312,6 +312,16 @@ class SmartSearchActivity : BaseActivity() {
     override fun onSupportNavigateUp(): Boolean {
         finish()
         return true
+    }
+
+    /** Recherche classique dans tous les dossiers de tous les comptes (expéditeur, destinataire, objet, texte). */
+    private fun searchEverywhere(text: String) {
+        startActivity(
+            android.content.Intent(this, com.fsck.k9.activity.MessageSearchActivity::class.java).apply {
+                action = android.content.Intent.ACTION_SEARCH
+                putExtra(android.app.SearchManager.QUERY, text.trim())
+            },
+        )
     }
 
     companion object {
@@ -332,6 +342,7 @@ private fun SearchScreen(
     mails: List<MessageListItem>?,
     rules: List<MailRule>,
     start: String,
+    onEverywhere: (String) -> Unit,
     onOpen: (MessageListItem) -> Unit,
 ) {
     var text by remember { mutableStateOf(start) }
@@ -343,11 +354,26 @@ private fun SearchScreen(
         delay(350) // attend que la personne ait fini d'écrire
         bodies = withContext(Dispatchers.IO) { runCatching { SmartSearch.searchBodies(text, query) }.getOrDefault(SmartSearch.BodyHits()) }
     }
-    val result = remember(query, mails, bodies) {
-        if (mails == null || text.isBlank()) SmartSearch.Result(emptyList(), false) else SmartSearch.run(query, mails, rules, bodies)
+    var result by remember { mutableStateOf(SmartSearch.Result(emptyList(), false)) }
+    var searching by remember { mutableStateOf(false) }
+    LaunchedEffect(query, mails, bodies) {
+        if (mails == null || text.isBlank()) {
+            result = SmartSearch.Result(emptyList(), false)
+            searching = false
+            return@LaunchedEffect
+        }
+        searching = true
+        delay(150) // le calcul part quand la personne fait une pause, hors de l'écran
+        result = withContext(Dispatchers.Default) {
+            runCatching { SmartSearch.run(query, mails, rules, bodies) }.getOrDefault(SmartSearch.Result(emptyList(), false))
+        }
+        searching = false
     }
+    val listState = rememberLazyListState()
+    // Sans ça, la liste reste calée sur le premier mail de la recherche précédente et cache les meilleurs résultats.
+    LaunchedEffect(result) { listState.scrollToItem(0) }
     val hits = result.hits.take(200)
-    Surface(modifier = Modifier.fillMaxSize().imePadding(), color = BoltTheme.colors.surface) {
+    Surface(modifier = Modifier.fillMaxSize(), color = BoltTheme.colors.surface) {
         Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             TextFieldOutlined(
                 value = text,
@@ -367,6 +393,7 @@ private fun SearchScreen(
                         examples.forEach { example -> ToolPill(example) { text = example } }
                     }
                 }
+                searching && hits.isEmpty() -> TextBodySmall(text = "Je cherche…", color = BoltTheme.colors.onSurfaceVariant)
                 else -> TextBodySmall(
                     text = "J'ai compris : ${query.explain().ifBlank { "rien de précis" }}\n" + when {
                         result.partial && hits.isNotEmpty() ->
@@ -377,7 +404,10 @@ private fun SearchScreen(
                     color = BoltTheme.colors.onSurfaceVariant,
                 )
             }
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (mails != null && text.isNotBlank() && !searching && (hits.isEmpty() || result.partial)) {
+                ToolPill("🔎 Chercher « ${text.trim()} » dans tous les dossiers") { onEverywhere(text) }
+            }
+            LazyColumn(state = listState, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(hits, key = { it.item.messageReference.toIdentityString() }) { hit ->
                     MailRow(hit.item) { onOpen(hit.item) }
                 }

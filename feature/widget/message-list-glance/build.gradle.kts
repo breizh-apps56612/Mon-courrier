@@ -26,6 +26,7 @@ androidComponents {
 dependencies {
     implementation(projects.legacy.core)
     implementation(projects.legacy.ui.legacy)
+    implementation(projects.feature.navigation.drawer.api)
 
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.glance.material3)

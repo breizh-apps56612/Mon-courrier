@@ -8,8 +8,16 @@ class MessageListLiveDataFactory(
     private val messageListLoader: MessageListLoader,
     private val accountManager: LegacyAccountManager,
     private val messageListRepository: MessageListRepository,
+    private val prepare: (List<MessageListItem>) -> Unit = {},
 ) {
     fun create(coroutineScope: CoroutineScope, config: MessageListConfig): MessageListLiveData {
-        return MessageListLiveData(messageListLoader, accountManager, messageListRepository, coroutineScope, config)
+        return MessageListLiveData(
+            messageListLoader,
+            accountManager,
+            messageListRepository,
+            coroutineScope,
+            config,
+            prepare,
+        )
     }
 }

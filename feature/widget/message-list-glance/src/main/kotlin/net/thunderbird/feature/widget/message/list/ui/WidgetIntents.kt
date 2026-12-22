@@ -8,4 +8,8 @@ internal class WidgetIntents(
     val openApp: Intent,
     val compose: Intent,
     val openMessage: (MessageListItem) -> Intent,
+    val assistant: Intent,
+    val search: Intent,
+    val attachments: Intent,
+    val tools: Intent,
 )

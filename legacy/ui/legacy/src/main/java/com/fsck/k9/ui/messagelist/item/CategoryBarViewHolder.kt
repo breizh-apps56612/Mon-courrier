@@ -26,35 +26,38 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 /**
  * The chips at the top of the list. First row: all, unread, starred, attachments, one chip for each category, and
  * the rules. Second row, when a category is picked: its sub-filters (for example Impôts, Factures, Paiements).
+ * Third row, when a sub-filter is picked: what is inside it (for example PayPal, Lydia).
  */
 class CategoryBarViewHolder private constructor(
     root: LinearLayout,
     private val row: LinearLayout,
     private val subScroll: HorizontalScrollView,
     private val subRow: LinearLayout,
+    private val detailScroll: HorizontalScrollView,
+    private val detailRow: LinearLayout,
     private val onFilterSelected: (MailFilter) -> Unit,
     private val onRulesChanged: () -> Unit,
 ) : MessageListViewHolder(root) {
 
     fun bind(bar: MessageListViewItem.CategoryBar) {
-        row.removeAllViews()
+        val chips = mutableListOf<ChipSpec>()
         val context = row.context
-        row.addView(chip(context, "Tout", bar.selected.isAll) { onFilterSelected(MailFilter()) })
-        row.addView(
-            chip(context, "Non lus ${bar.unreadCount}", bar.selected.unreadOnly) {
+        chips.add(ChipSpec("Tout", bar.selected.isAll) { onFilterSelected(MailFilter()) })
+        chips.add(
+            ChipSpec("Non lus ${bar.unreadCount}", bar.selected.unreadOnly) {
                 onFilterSelected(bar.selected.copy(unreadOnly = !bar.selected.unreadOnly))
             },
         )
         if (bar.starredCount > 0 || bar.selected.starredOnly) {
-            row.addView(
-                chip(context, "★ Suivis ${bar.starredCount}", bar.selected.starredOnly) {
+            chips.add(
+                ChipSpec("★ Suivis ${bar.starredCount}", bar.selected.starredOnly) {
                     onFilterSelected(bar.selected.copy(starredOnly = !bar.selected.starredOnly))
                 },
             )
         }
         if (bar.attachmentCount > 0 || bar.selected.attachmentsOnly) {
-            row.addView(
-                chip(context, "Pièces jointes ${bar.attachmentCount}", bar.selected.attachmentsOnly) {
+            chips.add(
+                ChipSpec("Pièces jointes ${bar.attachmentCount}", bar.selected.attachmentsOnly) {
                     onFilterSelected(bar.selected.copy(attachmentsOnly = !bar.selected.attachmentsOnly))
                 },
             )
@@ -63,42 +66,42 @@ class CategoryBarViewHolder private constructor(
             val count = bar.counts[category] ?: 0
             val selected = bar.selected.category == category
             if (count > 0 || selected) {
-                row.addView(
-                    chip(context, "${category.label} $count", selected) {
-                        onFilterSelected(bar.selected.copy(category = if (selected) null else category, sub = null))
+                chips.add(
+                    ChipSpec("${category.label} $count", selected) {
+                        onFilterSelected(bar.selected.copy(category = if (selected) null else category, sub = null, detail = null))
                     },
                 )
             }
         }
-        row.addView(chip(context, "Règles", false, checkable = false) { showRules(context) })
+        chips.add(ChipSpec("Règles", false, checkable = false) { showRules(context) })
         val aiLabel = when {
             MailAi.isActive -> "✨ IA activée"
             MailAi.downloadProgress() != null -> "✨ IA ${MailAi.downloadProgress()} %"
             MailAi.pausedProgress() != null -> "✨ IA en pause"
             else -> "✨ IA"
         }
-        row.addView(chip(context, aiLabel, MailAi.isActive, checkable = false) { showAi(context) })
+        chips.add(ChipSpec(aiLabel, MailAi.isActive, checkable = false) { showAi(context) })
         if (MailAi.isModelReady) {
-            row.addView(
-                chip(context, "💬 Assistant", false, checkable = false) {
+            chips.add(
+                ChipSpec("💬 Assistant", false, checkable = false) {
                     context.startActivity(Intent(context, AssistantActivity::class.java))
                 },
             )
-            row.addView(
-                chip(context, "👁 IA en direct", false, checkable = false) {
+            chips.add(
+                ChipSpec("👁 IA en direct", false, checkable = false) {
                     context.startActivity(Intent(context, AiLiveActivity::class.java))
                 },
             )
         }
         val waiting = DeferredTrash.count
         if (waiting > 0) {
-            row.addView(chip(context, "🗑 À supprimer $waiting", false, checkable = false) { showTrash(context) })
+            chips.add(ChipSpec("🗑 À supprimer $waiting", false, checkable = false) { showTrash(context) })
         }
+        render(row, chips)
         bindSubs(bar)
     }
 
     private fun bindSubs(bar: MessageListViewItem.CategoryBar) {
-        subRow.removeAllViews()
         val category = bar.selected.category
         val subs = bar.subCounts.toMutableList()
         val current = bar.selected.sub
@@ -106,24 +109,78 @@ class CategoryBarViewHolder private constructor(
         // Un seul sous-filtre n'apporte rien : la deuxième ligne n'apparaît qu'à partir de deux.
         if (category == null || subs.size < 2) {
             subScroll.visibility = View.GONE
+            detailScroll.visibility = View.GONE
             return
         }
         subScroll.visibility = View.VISIBLE
-        val context = subRow.context
+        val chips = mutableListOf<ChipSpec>()
         val total = subs.sumOf { it.second }
-        subRow.addView(
-            chip(context, "Tout « ${category.label} » $total", current == null) {
-                onFilterSelected(bar.selected.copy(sub = null))
+        chips.add(
+            ChipSpec("Tout « ${category.label} » $total", current == null) {
+                onFilterSelected(bar.selected.copy(sub = null, detail = null))
             },
         )
         subs.forEach { (sub, count) ->
             val selected = current == sub
-            subRow.addView(
-                chip(context, "$sub $count", selected) {
-                    onFilterSelected(bar.selected.copy(sub = if (selected) null else sub))
+            chips.add(
+                ChipSpec("$sub $count", selected) {
+                    onFilterSelected(bar.selected.copy(sub = if (selected) null else sub, detail = null))
                 },
             )
         }
+        render(subRow, chips)
+        bindDetails(bar)
+    }
+
+    /** Third row, when a sub-filter is picked: what is inside it (the senders, or the kind of notification). */
+    private fun bindDetails(bar: MessageListViewItem.CategoryBar) {
+        val sub = bar.selected.sub
+        val details = bar.detailCounts.toMutableList()
+        val current = bar.selected.detail
+        if (current != null && details.none { it.first == current }) details.add(current to 0)
+        if (sub == null || details.size < 2) {
+            detailScroll.visibility = View.GONE
+            return
+        }
+        detailScroll.visibility = View.VISIBLE
+        val chips = mutableListOf<ChipSpec>()
+        chips.add(
+            ChipSpec("Tout « $sub » ${details.sumOf { it.second }}", current == null) {
+                onFilterSelected(bar.selected.copy(detail = null))
+            },
+        )
+        details.forEach { (detail, count) ->
+            val selected = current == detail
+            chips.add(
+                ChipSpec("$detail $count", selected) {
+                    onFilterSelected(bar.selected.copy(detail = if (selected) null else detail))
+                },
+            )
+        }
+        render(detailRow, chips)
+    }
+
+    /** What a chip shows. */
+    private class ChipSpec(
+        val text: String,
+        val selected: Boolean,
+        val checkable: Boolean = true,
+        val onClick: () -> Unit,
+    )
+
+    /** Shows [specs] in [target], keeping the chips already there: making them all again caused a visible stutter. */
+    private fun render(target: LinearLayout, specs: List<ChipSpec>) {
+        specs.forEachIndexed { index, spec ->
+            val chip = target.getChildAt(index) as? Chip ?: newChip(target.context).also { target.addView(it) }
+            if (chip.text.toString() != spec.text) chip.text = spec.text
+            if (chip.isCheckable != spec.checkable) {
+                chip.isChecked = false
+                chip.isCheckable = spec.checkable
+            }
+            if (chip.isChecked != spec.selected) chip.isChecked = spec.selected
+            chip.setOnClickListener { spec.onClick() }
+        }
+        if (target.childCount > specs.size) target.removeViews(specs.size, target.childCount - specs.size)
     }
 
     private fun showRules(context: Context) {
@@ -133,15 +190,16 @@ class CategoryBarViewHolder private constructor(
             hint = "banque postale = Banque et factures\n" +
                 "de:edf & objet:echeance = Banque et factures / Électricité\n" +
                 "colissimo | chronopost = Colis\n" +
-                "de:amazon & sauf objet:livre = Promos / Amazon"
-            minLines = 6
+                "de:amazon & sauf objet:livre = Promos / Amazon\n" +
+                "de:paypal & objet:leboncoin = Banque et factures / Paiements / Leboncoin"
+            minLines = 7
             setPadding(48, 24, 48, 24)
         }
         MaterialAlertDialogBuilder(context)
             .setTitle("Mes règles de tri")
             .setMessage(
-                "Une règle par ligne : condition = catégorie, ou condition = catégorie / sous-filtre " +
-                    "(le sous-filtre est créé s'il n'existe pas).\n" +
+                "Une règle par ligne : condition = catégorie, condition = catégorie / sous-filtre, ou " +
+                    "condition = catégorie / sous-filtre / sous-sous-filtre (créés s'ils n'existent pas).\n" +
                     "• mot : cherché dans l'expéditeur et l'objet\n" +
                     "• de:mot, objet:mot, texte:mot : cherché seulement là\n" +
                     "• mot1 | mot2 : l'un ou l'autre\n" +
@@ -347,13 +405,7 @@ class CategoryBarViewHolder private constructor(
             .show()
     }
 
-    private fun chip(
-        context: Context,
-        text: String,
-        selected: Boolean,
-        checkable: Boolean = true,
-        onClick: () -> Unit,
-    ): Chip = Chip(context).apply {
+    private fun newChip(context: Context): Chip = Chip(context).apply {
         setChipDrawable(
             ChipDrawable.createFromAttributes(
                 context,
@@ -362,10 +414,6 @@ class CategoryBarViewHolder private constructor(
                 com.google.android.material.R.style.Widget_Material3_Chip_Filter,
             ),
         )
-        this.text = text
-        isCheckable = checkable
-        isChecked = selected
-        setOnClickListener { onClick() }
         layoutParams = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT,
             ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -396,6 +444,8 @@ class CategoryBarViewHolder private constructor(
             val (scroll, row) = scrollingRow(12, 12)
             val (subScroll, subRow) = scrollingRow(0, 12)
             subScroll.visibility = View.GONE
+            val (detailScroll, detailRow) = scrollingRow(0, 12)
+            detailScroll.visibility = View.GONE
             val root = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 layoutParams = ViewGroup.LayoutParams(
@@ -404,8 +454,11 @@ class CategoryBarViewHolder private constructor(
                 )
                 addView(scroll)
                 addView(subScroll)
+                addView(detailScroll)
             }
-            return CategoryBarViewHolder(root, row, subScroll, subRow, onFilterSelected, onRulesChanged)
+            return CategoryBarViewHolder(
+                root, row, subScroll, subRow, detailScroll, detailRow, onFilterSelected, onRulesChanged,
+            )
         }
     }
 }

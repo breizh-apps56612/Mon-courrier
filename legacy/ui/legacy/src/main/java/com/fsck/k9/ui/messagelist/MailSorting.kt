@@ -12,8 +12,17 @@ enum class MailCategory(val label: String) {
     PEOPLE("Personnes"),
 }
 
-/** Where a mail is sorted: a category and, inside it, a sub-filter (for example Banque et factures / Impôts). */
-data class MailSort(val category: MailCategory, val sub: String, val source: Source = Source.KEYWORDS) {
+/**
+ * Where a mail is sorted: a category, inside it a sub-filter (for example Banque et factures / Paiements), and inside
+ * that a third level, [detail] (for example PayPal). The detail is the sender, or for social networks the kind of
+ * notification (Messages, Invitations…), unless a rule names it.
+ */
+data class MailSort(
+    val category: MailCategory,
+    val sub: String,
+    val source: Source = Source.KEYWORDS,
+    val detail: String = "",
+) {
     /** Who decided: a rule of the person, the AI, or the built-in keywords. */
     enum class Source { RULE, AI, KEYWORDS }
 }
@@ -24,6 +33,8 @@ data class MailFilter(
     val category: MailCategory? = null,
     val sub: String? = null,
     val starredOnly: Boolean = false,
+    /** Third level, inside [sub]. */
+    val detail: String? = null,
     val attachmentsOnly: Boolean = false,
 ) {
     val isAll: Boolean get() = !unreadOnly && category == null && !starredOnly && !attachmentsOnly
@@ -44,6 +55,8 @@ data class MailRule(
     val category: MailCategory,
     val sub: String? = null,
     val terms: List<RuleTerm> = MailRulesStore.parseTerms(pattern),
+    /** Third level, inside [sub]: `motif = Catégorie / Sous-filtre / Détail`. */
+    val detail: String? = null,
 ) {
     fun matches(who: String, subject: String, text: String): Boolean = terms.isNotEmpty() && terms.all { term ->
         val target = when (term.field) {
@@ -101,7 +114,8 @@ class MailRulesStore(context: Context) {
         )
 
         /**
-         * One rule per line: `conditions = Catégorie` or `conditions = Catégorie / Sous-filtre`.
+         * One rule per line: `conditions = Catégorie`, `conditions = Catégorie / Sous-filtre` or
+         * `conditions = Catégorie / Sous-filtre / Détail`.
          * Conditions: `mot`, `de:mot`, `objet:mot`, `texte:mot`, `mot1 | mot2` (one of them),
          * `!mot` or `sauf mot` (not this word), joined by `&` (all of them). A line starting with `#` is a note.
          */
@@ -111,12 +125,17 @@ class MailRulesStore(context: Context) {
             if (index <= 0) return@mapNotNull null
             val pattern = normalize(line.substring(0, index))
             val target = line.substring(index + 1)
-            val slash = target.indexOf('/')
-            val categoryName = if (slash >= 0) target.substring(0, slash) else target
-            val sub = if (slash >= 0) target.substring(slash + 1).trim().ifBlank { null } else null
-            val category = categoryFromName(categoryName) ?: return@mapNotNull null
+            val parts = target.split('/', limit = 3).map { it.trim() }
+            val sub = parts.getOrNull(1)?.ifBlank { null }
+            val detail = parts.getOrNull(2)?.ifBlank { null }?.takeIf { sub != null }
+            val category = categoryFromName(parts[0]) ?: return@mapNotNull null
             if (pattern.isBlank()) return@mapNotNull null
-            MailRule(pattern, category, sub?.replaceFirstChar { it.uppercase() }).takeIf { it.terms.isNotEmpty() }
+            MailRule(
+                pattern,
+                category,
+                sub?.replaceFirstChar { it.uppercase() },
+                detail = detail?.replaceFirstChar { it.uppercase() },
+            ).takeIf { it.terms.isNotEmpty() }
         }
 
         fun parseTerms(pattern: String): List<RuleTerm> = pattern.split('&').mapNotNull { raw ->
@@ -222,6 +241,17 @@ object MailSorter {
         "Newsletters" to keywords("newsletter", "lettre d'information", "hebdo*", "actualite*", "decouvrez"),
         "Notifications" to keywords("noreply", "no-reply", "donotreply", "notification", "alerte"),
     )
+    // Troisième niveau des réseaux sociaux : le genre de notification, cherché dans l'objet.
+    private val socialKinds = listOf(
+        "Messages" to keywords("message*", "vous a ecrit", "a envoye", "inbox", "discussion*"),
+        "Invitations" to keywords(
+            "invitation*", "veut rejoindre", "veulent rejoindre", "demande d'ami", "demandes d'ami", "connexion*",
+            "abonne*", "follow*", "suivre",
+        ),
+        "Réactions" to keywords("comment*", "aime", "reaction*", "mention*", "identifie*", "like*", "partage*"),
+        "Emplois" to keywords("emploi*", "job*", "candidature*", "recrut*", "poste"),
+        "Événements" to keywords("evenement*", "event*", "anniversaire*", "live", "en direct"),
+    )
     private val replyPrefix = Regex("^(re|fwd?|tr|aw)\\s*:")
 
     /** Labels of the built-in sub-filters, in the order the chips show them. */
@@ -239,28 +269,66 @@ object MailSorter {
 
     private fun List<Regex>.foundIn(text: String): Boolean = any { it.containsMatchIn(text) }
 
-    private val cache = HashMap<String, MailSort>()
+    /** [base] comes from the rules and keywords (slow to compute), [result] adds the answer of the AI (quick). */
+    private class Cached(val base: MailSort, val result: MailSort, val aiVersion: Int)
+
+    private const val CACHE_SIZE = 20_000
+    private val cache = HashMap<String, Cached>()
     private var cacheRules: List<MailRule>? = null
-    private var cacheAiVersion = -1
+    private var cacheUsesPreview = false
+
+    @Volatile
+    private var warmRules: List<MailRule>? = null
+
+    @Volatile
+    private var warmAiVersion = -1
+
+    /** False when the rules or the answers of the AI changed since the last [warmUp]: sorting would be slow. */
+    fun isWarm(rules: List<MailRule>): Boolean = warmAiVersion == MailAi.version && warmRules == rules
+
+    /**
+     * Sorts these mails ahead of time, away from the main thread, so that showing the list only reads the answers.
+     * Sorting a whole mailbox on the main thread froze the scrolling at each new mail and each batch of the AI.
+     */
+    fun warmUp(items: List<MessageListItem>, rules: List<MailRule>) {
+        val aiVersion = MailAi.version
+        items.forEach { sort(it, rules) }
+        warmRules = rules
+        warmAiVersion = aiVersion
+    }
 
     fun classify(sender: String, name: String, subject: String, rules: List<MailRule>): MailCategory =
         sort(sender, name, subject, rules).category
 
     fun sort(sender: String, name: String, subject: String, rules: List<MailRule>, preview: String = ""): MailSort {
-        val key = "$sender\u0000$name\u0000$subject\u0000$preview"
-        synchronized(cache) {
-            val aiVersion = MailAi.version
-            if ((cacheRules !== rules && cacheRules != rules) || cacheAiVersion != aiVersion) {
+        val aiVersion = MailAi.version
+        val usesPreview = synchronized(cache) {
+            if (cacheRules !== rules && cacheRules != rules) {
                 cache.clear()
                 cacheRules = rules
-                cacheAiVersion = aiVersion
+                cacheUsesPreview = rules.any { r -> r.terms.any { it.field == RuleField.TEXT } }
             }
-            cache[key]?.let { return it }
+            cacheUsesPreview
         }
-        val result = compute(sender, name, subject, preview, rules)
+        // The text of the mail only matters when a rule looks into it.
+        val key = "$sender\u0000$name\u0000$subject" + if (usesPreview) "\u0000$preview" else ""
+        val known = synchronized(cache) { cache[key] }
+        if (known != null && known.aiVersion == aiVersion) return known.result
+        val base = known?.base ?: compute(sender, name, subject, preview, rules)
+        val result = if (base.source == MailSort.Source.RULE) {
+            base
+        } else {
+            MailAi.lookup(sender, name, subject)?.let { ai ->
+                val detail = if (ai.category == base.category) base.detail else detailFor(ai.category, sender, name, subject)
+                ai.copy(detail = detail)
+            } ?: base
+        }
         synchronized(cache) {
-            if (cache.size > 6000) cache.clear()
-            cache[key] = result
+            // Another thread may have changed the rules in the meantime: this answer is then not kept.
+            if (cacheRules === rules || cacheRules == rules) {
+                if (cache.size > CACHE_SIZE) cache.clear()
+                cache[key] = Cached(base, result, aiVersion)
+            }
         }
         return result
     }
@@ -275,9 +343,13 @@ object MailSorter {
             ""
         }
         rules.firstOrNull { it.matches(who, title, body) }?.let { rule ->
-            return MailSort(rule.category, rule.sub ?: builtInSub(rule.category, who, title, text), MailSort.Source.RULE)
+            return MailSort(
+                rule.category,
+                rule.sub ?: builtInSub(rule.category, who, title, text),
+                MailSort.Source.RULE,
+                rule.detail ?: detailFor(rule.category, sender, name, subject),
+            )
         }
-        MailAi.lookup(sender, name, subject)?.let { return it }
         val category = when {
             parcels.foundIn(text) -> MailCategory.PARCELS
             bank.foundIn(text) -> MailCategory.BANK
@@ -285,8 +357,29 @@ object MailSorter {
             promo.foundIn(text) || automaticSenders.foundIn(who) -> MailCategory.PROMO
             else -> MailCategory.PEOPLE
         }
-        return MailSort(category, builtInSub(category, who, title, text))
+        return MailSort(category, builtInSub(category, who, title, text), detail = detailFor(category, sender, name, subject))
     }
+
+    /** Third level: the kind of notification for social networks, the sender for everything else. */
+    private fun detailFor(category: MailCategory, sender: String, name: String, subject: String): String {
+        if (category == MailCategory.SOCIAL) {
+            val title = MailRulesStore.normalize(subject)
+            return socialKinds.firstOrNull { it.second.foundIn(title) }?.first ?: OTHERS
+        }
+        return senderLabel(sender, name)
+    }
+
+    /** « Amazon.fr », « Maman », or the domain of the address when the mail has no name. */
+    fun senderLabel(sender: String, name: String): String {
+        val clean = name.trim().trim('"', '\'', ' ').substringBefore(" <").trim()
+        if (clean.isNotBlank() && !clean.contains('@')) return clean.take(MAX_DETAIL)
+        val address = sender.ifBlank { clean }
+        val domain = address.substringAfter('@', "").substringBeforeLast('.').substringAfterLast('.')
+        return domain.replaceFirstChar { it.uppercase() }.ifBlank { address.substringBefore('@') }.ifBlank { OTHERS }
+            .take(MAX_DETAIL)
+    }
+
+    private const val MAX_DETAIL = 28
 
     private fun builtInSub(category: MailCategory, who: String, title: String, text: String): String = when (category) {
         MailCategory.PARCELS -> parcelSubs.firstOrNull { it.second.foundIn(text) }?.first ?: OTHERS
@@ -311,5 +404,6 @@ object MailSorter {
             (!filter.starredOnly || item.isStarred) &&
             (!filter.attachmentsOnly || item.hasAttachments) &&
             (filter.category == null || filter.category == sort.category) &&
-            (filter.sub == null || filter.sub == sort.sub)
+            (filter.sub == null || filter.sub == sort.sub) &&
+            (filter.detail == null || filter.detail == sort.detail)
 }

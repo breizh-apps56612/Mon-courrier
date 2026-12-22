@@ -12,6 +12,7 @@
     <color name="widget_text_secondary">#FF95A5A0</color>
     <color name="widget_accent">#FF5EEAD4</color>
     <color name="widget_dot">#FFFBBF24</color>
+    <color name="widget_chip">#FF1C2724</color>
     <color name="widget_avatar_people">#FF0D9488</color>
     <color name="widget_avatar_parcels">#FFD97706</color>
     <color name="widget_avatar_bank">#FF3B82F6</color>

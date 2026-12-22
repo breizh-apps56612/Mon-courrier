@@ -1,11 +1,18 @@
 package com.fsck.k9.ui.messagelist
 
+import android.app.ActivityManager
 import android.app.DownloadManager
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
+import android.os.SystemClock
 import android.util.Log
+import androidx.core.content.ContextCompat
 import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.Contents
 import com.google.ai.edge.litertlm.ConversationConfig
@@ -71,6 +78,89 @@ object MailAi {
                 if (key.startsWith(RESULT_PREFIX) && value is String) decode(value)?.let { results[key] = it }
             }
             prefs = p
+            watchScreen(context.applicationContext)
+        }
+    }
+
+    private const val QUIET_MS = 5_000L
+    private const val RETRY_MS = 5_000L
+    private const val WAKE_LOCK_MS = 180_000L
+
+    @Volatile
+    private var lastTouch = 0L
+
+    /** True while the "AI live" screen is open: the person wants to see the AI work. */
+    @Volatile
+    var watched: Boolean = false
+
+    // The batch being sorted was stopped to leave the phone to the person: its mails stay to be sorted.
+    @Volatile
+    private var yielded = false
+
+    /**
+     * The model takes the graphics chip, the one that draws the screen: sorting while the person scrolls the list or
+     * the home screen makes everything stutter. So the AI sorts when the screen is off, when the "AI live" screen is
+     * open, or when the app is shown and nobody has touched it for a few seconds.
+     */
+    private fun maySort(): Boolean {
+        val context = appContext ?: return true
+        if (watched) return true
+        if (context.getSystemService(PowerManager::class.java)?.isInteractive == false) return true
+        val process = ActivityManager.RunningAppProcessInfo()
+        ActivityManager.getMyMemoryState(process)
+        val shown = process.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+        return shown && SystemClock.elapsedRealtime() - lastTouch >= QUIET_MS
+    }
+
+    /** Called at each touch in the mail screens, and when they open. */
+    fun onUserActive() {
+        lastTouch = SystemClock.elapsedRealtime()
+        yieldIfNeeded()
+    }
+
+    /** Stops the batch being sorted when the person needs the phone. It is sorted again later. */
+    fun yieldIfNeeded() {
+        if (sortConversation == null || yielded || maySort()) return
+        yielded = true
+        runCatching { sortConversation?.cancelProcess() }
+    }
+
+    private val retry = Runnable { startSorting() }
+
+    private fun startSorting() {
+        synchronized(pending) {
+            if (pending.isEmpty() || running || !isActive || assistantActive) return
+            running = true
+        }
+        executor.execute { work() }
+    }
+
+    private fun retryLater() {
+        main.removeCallbacks(retry)
+        main.postDelayed(retry, RETRY_MS)
+    }
+
+    private fun watchScreen(context: Context) {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                if (intent.action == Intent.ACTION_SCREEN_OFF) startSorting() else yieldIfNeeded()
+            }
+        }
+        val filter = IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_SCREEN_ON) }
+        runCatching {
+            ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        }
+    }
+
+    /** Keeps the processor awake for one batch, so that sorting goes on when the screen is off. */
+    private fun <T> keepingAwake(task: () -> T): T {
+        val lock = appContext?.getSystemService(PowerManager::class.java)
+            ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "moncourrier:tri")
+        runCatching { lock?.acquire(WAKE_LOCK_MS) }
+        try {
+            return task()
+        } finally {
+            runCatching { if (lock?.isHeld == true) lock.release() }
         }
     }
 
@@ -255,17 +345,32 @@ object MailAi {
                         if (!assistantActive) scheduleClose()
                         return
                     }
+                    if (!maySort()) {
+                        running = false
+                        AiLive.idle(paused = true)
+                        scheduleClose()
+                        retryLater()
+                        return
+                    }
+                    yielded = false
                     pending.entries.take(BATCH).map { it.key to it.value }
                 }
                 val started = System.currentTimeMillis()
                 AiLive.batchStarted(batch.map { it.second })
                 val answers = try {
-                    ask(batch.map { it.second })
+                    keepingAwake { ask(batch.map { it.second }) }.also {
+                        // Stopped without an error: the answer is cut short, so it is not kept.
+                        if (yielded) error("tri interrompu")
+                    }
                 } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
-                    if (!assistantActive) throw e
+                    if (!assistantActive && !yielded) throw e
                     // Interrompu pour l'assistant : ces mails restent à trier, on reprendra plus tard.
                     synchronized(pending) { running = false }
                     AiLive.idle(paused = true)
+                    if (!assistantActive) {
+                        scheduleClose()
+                        retryLater()
+                    }
                     return
                 }
                 answers?.let { AiLive.batchDone(it) }
@@ -446,6 +551,11 @@ object MailAi {
             sortConversation = conversation
             try {
                 if (assistantActive) error("assistant ouvert")
+                if (!maySort()) {
+                    // The person came back while the model was loading.
+                    yielded = true
+                    error("tri interrompu")
+                }
                 conversation.sendStreaming(list) { text -> AiLive.streamed(text, ::parse) }
             } finally {
                 sortConversation = null

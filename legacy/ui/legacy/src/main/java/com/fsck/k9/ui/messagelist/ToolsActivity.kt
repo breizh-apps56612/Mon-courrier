@@ -44,6 +44,23 @@ class ToolsActivity : BaseActivity() {
     private val importLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) confirmRestore(uri)
     }
+    private val bancLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        if (uri != null) bancDump(uri)
+    }
+
+    private fun bancDump(uri: Uri) {
+        Toast.makeText(this, "Copie en cours…", Toast.LENGTH_SHORT).show()
+        Thread {
+            val message = runCatching {
+                val s = BancDump.export(this, uri)
+                "Copie chiffrée prête : ${s.files} fichiers (${s.bytes / 1024} Ko avant compression). " +
+                    "Envoie ce fichier à Claude dans la discussion : seul ton banc de test privé peut le lire."
+            }.getOrElse { "Échec : ${it.message}" }
+            runOnUiThread {
+                MaterialAlertDialogBuilder(this).setTitle("Copie pour le banc").setMessage(message).setPositiveButton("OK", null).show()
+            }
+        }.start()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -242,6 +259,15 @@ class ToolsActivity : BaseActivity() {
                     "Comptes et mots de passe",
                     "Ils se sauvegardent à part : Réglages > Exporter les paramètres",
                 ) { SettingsActivity.launch(this@ToolsActivity) }
+
+                TextTitleMedium(text = "🧪 Banc de test", color = BoltTheme.colors.onSurface)
+                ToolCard(
+                    "Copier ma base pour le banc",
+                    "Copie chiffrée de tes comptes et mails, lisible seulement par ton banc de test privé",
+                ) {
+                    val day = SimpleDateFormat("yyyy-MM-dd", Locale.FRENCH).format(Date())
+                    bancLauncher.launch("mon-courrier-banc-$day.bin")
+                }
 
                 TextTitleMedium(text = "🧭 Découvrir", color = BoltTheme.colors.onSurface)
                 ToolCard("Revoir le tour de l'appli", "Toutes les fonctions de Mon Courrier en 9 pages") {

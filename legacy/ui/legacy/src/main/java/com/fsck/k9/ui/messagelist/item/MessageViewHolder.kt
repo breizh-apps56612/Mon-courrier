@@ -28,6 +28,7 @@ import com.fsck.k9.mail.Address
 import com.fsck.k9.ui.R
 import com.fsck.k9.ui.messagelist.MessageListAppearance
 import com.fsck.k9.ui.messagelist.MessageListItem
+import com.fsck.k9.ui.messagelist.MessageListItemKey
 import com.google.android.material.textview.MaterialTextView
 import java.util.Locale
 import kotlin.math.max
@@ -44,7 +45,7 @@ class MessageViewHolder(
     private val colors: MessageViewHolderColors,
 ) : MessageListViewHolder(view) {
 
-    var uniqueId: Long = -1L
+    var itemKey: MessageListItemKey? = null
 
     val selectedView: View = view.findViewById(R.id.selected)
     val contactPictureView: ImageView = view.findViewById(R.id.contact_picture)
@@ -78,7 +79,7 @@ class MessageViewHolder(
             }
         }
 
-        uniqueId = messageListItem.uniqueId
+        itemKey = messageListItem.key
 
         with(messageListItem) {
             val foregroundColor = selectForegroundColor(isSelected, isRead, isActive)
@@ -113,7 +114,7 @@ class MessageViewHolder(
             if (appearance.showContactPicture && contactPictureView.isVisible) {
                 setContactPicture(contactPictureView, displayAddress)
             }
-            itemView.background = cardBackground(selectBackgroundColor(isSelected, isRead, isActive))
+            showCard(selectBackgroundColor(isSelected, isRead, isActive))
             updateWithThreadCount(displayThreadCount)
             val beforePreviewText = if (appearance.senderAboveSubject) subject else displayName
             val messageStringBuilder = SpannableStringBuilder(beforePreviewText)
@@ -244,13 +245,27 @@ class MessageViewHolder(
         }
     }
 
-    private fun cardBackground(color: Int): Drawable {
+    private var card: GradientDrawable? = null
+    private var cardColor = 0
+
+    /** The rounded card behind the mail: made once per row, then only its color changes while scrolling. */
+    private fun showCard(color: Int) {
+        val current = card
+        if (current != null) {
+            if (cardColor != color) current.setColor(color)
+            cardColor = color
+            return
+        }
         val density = itemView.resources.displayMetrics.density
-        val card = GradientDrawable().apply {
+        val created = GradientDrawable().apply {
             setColor(color)
             cornerRadius = 16 * density
         }
-        return InsetDrawable(card, (10 * density).toInt(), (3 * density).toInt(), (10 * density).toInt(), (3 * density).toInt())
+        val side = (10 * density).toInt()
+        val top = (3 * density).toInt()
+        itemView.background = InsetDrawable(created, side, top, side, top)
+        card = created
+        cardColor = color
     }
 
     private fun selectBackgroundColor(selected: Boolean, read: Boolean, active: Boolean): Int {

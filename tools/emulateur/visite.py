@@ -195,15 +195,33 @@ def pastille(libelle):
 
 
 def sous_filtres():
-    log("[test] sous-filtres")
-    if pastille("Banque et factures"):
+    log("[test] sous-filtres et sous-sous-filtres")
+    for categorie, sous in [("Personnes", ["Nouveaux messages", "Conversations"]),
+                            ("Banque et factures", ["Paiements", "Factures", "Impôts"])]:
+        if not pastille(categorie):
+            continue
         time.sleep(1.5)
-        capture("sous-filtres-banque")
-        n = chercher(ecran(), "Impôts", "Factures", "Paiements", exact=False)
+        capture(f"sous-filtres-{categorie.split()[0].lower()}")
+        n = chercher(ecran(), *sous, exact=False)
         if n is not None and "Tout" not in (n.get("text") or ""):
             toucher(n)
-            capture("sous-filtre-choisi")
-        pastille("Banque et factures")  # désélectionne
+            time.sleep(1.5)
+            capture(f"sous-filtre-{categorie.split()[0].lower()}")
+            # Troisième rangée : ce qu'il y a dans le sous-filtre (expéditeurs).
+            xml = ecran()
+            lignes = sorted({int(re.search(r"\[\d+,(\d+)\]", x.get("bounds", "[0,0]")).group(1))
+                             for x in noeuds(xml) if (x.get("text") or "").startswith("Tout «")})
+            log(f"[sous-sous] rangées « Tout » : {len(lignes)} ; textes : " +
+                ", ".join(t for t in textes(xml) if t and t[-1:].isdigit())[:400])
+            detail = next((x for x in noeuds(xml)
+                           if (x.get("text") or "")[-1:].isdigit() and len(lignes) >= 2
+                           and int(re.search(r"\[\d+,(\d+)\]", x.get("bounds")).group(1)) == lignes[-1]
+                           and not (x.get("text") or "").startswith("Tout")), None)
+            if detail is not None:
+                toucher(detail)
+                time.sleep(1.5)
+                capture(f"sous-sous-filtre-{categorie.split()[0].lower()}")
+        pastille(categorie)  # désélectionne
     for libelle in ["Suivis", "Pièces jointes"]:
         if pastille(libelle):
             capture(f"puce-{libelle.split()[0].lower()}")

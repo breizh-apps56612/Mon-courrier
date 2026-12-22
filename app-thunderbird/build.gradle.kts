@@ -190,7 +190,10 @@ android {
 
             isMinifyEnabled = false
             isShrinkResources = false
-            isDebuggable = true
+            // Mon Courrier: Android runs debuggable apps without its optimizing compiler, which makes scrolling
+            // stutter. The delivered APKs (built with a build number) are not debuggable. Same key and same
+            // package: they still install over the previous ones. Bench and local builds stay debuggable.
+            isDebuggable = !providers.gradleProperty("monCourrierBuild").isPresent
 
             buildConfigField("String", "GLEAN_RELEASE_CHANNEL", "null")
         }
@@ -208,6 +211,11 @@ android {
             dimension = "app"
             buildConfigField("String", "PRODUCT_FLAVOR_APP", "\"full\"")
         }
+    }
+
+    lint {
+        // The delivered debug APK is not debuggable, so Gradle would run the release lint checks on it.
+        if (providers.gradleProperty("monCourrierBuild").isPresent) checkReleaseBuilds = false
     }
 
     bundle {

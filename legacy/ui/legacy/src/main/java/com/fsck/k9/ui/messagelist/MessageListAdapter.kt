@@ -21,6 +21,12 @@ import com.fsck.k9.ui.messagelist.item.FooterViewHolder
 import com.fsck.k9.ui.messagelist.item.MessageListViewHolder
 import com.fsck.k9.ui.messagelist.item.MessageViewHolder
 import com.fsck.k9.ui.messagelist.item.MessageViewHolderColors
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import net.thunderbird.core.android.common.contact.ContactRepository
 import net.thunderbird.core.featureflag.FeatureFlagProvider
 import net.thunderbird.core.featureflag.FeatureFlagResult
@@ -70,11 +76,12 @@ class MessageListAdapter internal constructor(
             field = decorated
             val messages = decorated.filterMessageListItem()
             accountUuids = messages.map { it.account.id.toString() }.toSet()
-            messagesMap = messages.associateBy { it.uniqueId }
+            messagesMap = messages.associateBy { it.key }
+            positions = null
 
             if (selected.isNotEmpty()) {
-                val uniqueIds = messagesMap.keys
-                selected = selected.intersect(uniqueIds)
+                val keys = messagesMap.keys
+                selected = selected.intersect(keys)
             }
 
             val diffResult = DiffUtil.calculateDiff(
@@ -95,7 +102,7 @@ class MessageListAdapter internal constructor(
 
     private val menuListener: (String?) -> Unit = { key ->
         val category = key?.let { name -> MailCategory.entries.firstOrNull { it.name == name } }
-        if (filter.category != category) filter = filter.copy(category = category, sub = null)
+        if (filter.category != category) filter = filter.copy(category = category, sub = null, detail = null)
         viewItems = rawItems
     }
 
@@ -110,11 +117,25 @@ class MessageListAdapter internal constructor(
     override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
         MailCategoryHub.removeListener(menuListener)
         MailCategoryHub.removeRulesListener(rulesListener)
+        sortJob?.cancel()
         super.onDetachedFromRecyclerView(recyclerView)
     }
 
+    private val background = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private var sortJob: Job? = null
+
+    /** Sorts again after a change of the rules, the AI or the waiting bin; the slow part runs in the background. */
     private fun reapplyRules() {
-        viewItems = rawItems
+        sortJob?.cancel()
+        if (MailSorter.isWarm(rulesStore.rules())) {
+            viewItems = rawItems
+            return
+        }
+        val items = rawItems.filterMessageListItem()
+        sortJob = background.launch {
+            MailSorter.warmUp(items, rulesStore.rules())
+            withContext(Dispatchers.Main) { viewItems = rawItems }
+        }
     }
 
     /** Adds the chips and the day titles around the mails, and hides the mails that the chips filter out. */
@@ -135,22 +156,26 @@ class MessageListAdapter internal constructor(
         val sorts = allMessages.associate { it.item.uniqueId to MailSorter.sort(it.item, rules) }
         if (MailAi.isActive) {
             // Les mails pas encore vus par l'IA partent en arrière-plan, les plus récents d'abord.
-            MailAi.enqueue(
-                allMessages.filter { sorts[it.item.uniqueId]?.source == MailSort.Source.KEYWORDS }.map {
-                    MailAi.MailForAi(
-                        sender = it.item.displayAddress?.address.orEmpty(),
-                        name = it.item.displayName.toString(),
-                        subject = it.item.subject.orEmpty(),
-                        preview = it.item.previewText,
-                    )
-                },
-            )
+            val unsorted = allMessages.filter { sorts[it.item.uniqueId]?.source == MailSort.Source.KEYWORDS }
+            background.launch {
+                MailAi.enqueue(
+                    unsorted.map {
+                        MailAi.MailForAi(
+                            sender = it.item.displayAddress?.address.orEmpty(),
+                            name = it.item.displayName.toString(),
+                            subject = it.item.subject.orEmpty(),
+                            preview = it.item.previewText,
+                        )
+                    },
+                )
+            }
         }
         MailCategoryHub.publish(
             counts = sorts.values.groupingBy { it.category.name }.eachCount(),
             unread = allMessages.count { !it.item.isRead },
         )
         val selectedCategory = filter.category
+        val selectedSub = filter.sub
         val bar = MessageListViewItem.CategoryBar(
             selected = filter,
             unreadCount = allMessages.count { !it.item.isRead },
@@ -170,6 +195,15 @@ class MessageListAdapter internal constructor(
                         if (index < 0) -1 else index
                     }.thenByDescending { it.second },
                 )
+            },
+            detailCounts = if (selectedCategory == null || selectedSub == null) {
+                emptyList()
+            } else {
+                sorts.values.filter { it.category == selectedCategory && it.sub == selectedSub }
+                    .groupingBy { it.detail }.eachCount()
+                    .toList()
+                    // Les plus fréquents d'abord, « Autres » en dernier.
+                    .sortedWith(compareBy<Pair<String, Int>> { it.first == MailSorter.OTHERS }.thenByDescending { it.second })
             },
         )
 
@@ -221,8 +255,11 @@ class MessageListAdapter internal constructor(
     private val timeFormat = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT)
 
     private val messages get() = viewItems.filterMessageListItem()
-    private var messagesMap = emptyMap<Long, MessageListItem>()
+    private var messagesMap = emptyMap<MessageListItemKey, MessageListItem>()
     private var accountUuids = emptySet<String>()
+
+    // Built on first use. Searching the whole list for each mail made « select all » very slow on a big mailbox.
+    private var positions: Map<MessageListItemKey, Int>? = null
 
     var activeMessage: MessageReference? = null
         set(value) {
@@ -237,14 +274,14 @@ class MessageListAdapter internal constructor(
             newPosition?.let { position -> notifyItemChanged(position) }
         }
 
-    var selected: Set<Long> = emptySet()
+    var selected: Set<MessageListItemKey> = emptySet()
         private set(value) {
             if (value == field) return
 
             // Selection removed
             field.asSequence()
-                .filter { uniqueId -> uniqueId !in value }
-                .mapNotNull { uniqueId -> messagesMap[uniqueId] }
+                .filter { key -> key !in value }
+                .mapNotNull { key -> messagesMap[key] }
                 .mapNotNull { messageListItem -> getPosition(messageListItem) }
                 .forEach { position ->
                     notifyItemChanged(position)
@@ -252,8 +289,8 @@ class MessageListAdapter internal constructor(
 
             // Selection added
             value.asSequence()
-                .filter { uniqueId -> uniqueId !in field }
-                .mapNotNull { uniqueId -> messagesMap[uniqueId] }
+                .filter { key -> key !in field }
+                .mapNotNull { key -> messagesMap[key] }
                 .mapNotNull { messageListItem -> getPosition(messageListItem) }
                 .forEach { position ->
                     notifyItemChanged(position)
@@ -324,8 +361,8 @@ class MessageListAdapter internal constructor(
 
     private fun getItem(position: Int): MessageListItem = (viewItems[position] as MessageListViewItem.Message).item
 
-    fun getItemById(uniqueId: Long): MessageListItem? {
-        return messagesMap[uniqueId]
+    fun getItemByKey(key: MessageListItemKey): MessageListItem? {
+        return messagesMap[key]
     }
 
     fun getItem(messageReference: MessageReference): MessageListItem? {
@@ -339,9 +376,12 @@ class MessageListAdapter internal constructor(
     }
 
     fun getPosition(messageListItem: MessageListItem): Int? {
-        return viewItems
-            .map { (it as? MessageListViewItem.Message)?.item }
-            .indexOf(messageListItem).takeIf { it != -1 }
+        val known = positions ?: buildMap {
+            viewItems.forEachIndexed { index, item ->
+                if (item is MessageListViewItem.Message) put(item.item.key, index)
+            }
+        }.also { positions = it }
+        return known[messageListItem.key]
     }
 
     private fun getPosition(messageReference: MessageReference?): Int? {
@@ -476,16 +516,16 @@ class MessageListAdapter internal constructor(
     }
 
     fun isSelected(item: MessageListItem): Boolean {
-        return item.uniqueId in selected
+        return item.key in selected
     }
 
     fun toggleSelection(item: MessageListItem) {
-        if (messagesMap[item.uniqueId] == null) {
+        if (messagesMap[item.key] == null) {
             // MessageListItem is no longer in the list
             return
         }
 
-        if (item.uniqueId in selected) {
+        if (item.key in selected) {
             deselectMessage(item)
         } else {
             selectMessage(item)
@@ -493,28 +533,28 @@ class MessageListAdapter internal constructor(
     }
 
     fun selectMessage(item: MessageListItem) {
-        selected = selected + item.uniqueId
+        selected = selected + item.key
     }
 
     fun deselectMessage(item: MessageListItem) {
-        selected = selected - item.uniqueId
+        selected = selected - item.key
     }
 
     fun selectAll() {
-        val uniqueIds = messagesMap.keys.toSet()
-        selected = uniqueIds
+        val keys = messagesMap.keys.toSet()
+        selected = keys
     }
 
     fun clearSelected() {
         selected = emptySet()
     }
 
-    fun restoreSelected(selectedIds: Set<Long>) {
-        if (selectedIds.isEmpty()) {
+    fun restoreSelected(selectedKeys: Set<MessageListItemKey>) {
+        if (selectedKeys.isEmpty()) {
             clearSelected()
         } else {
-            val uniqueIds = messagesMap.keys
-            selected = selectedIds.intersect(uniqueIds)
+            val keys = messagesMap.keys
+            selected = selectedKeys.intersect(keys)
         }
     }
 
@@ -527,7 +567,7 @@ class MessageListAdapter internal constructor(
                     .asSequence()
                     .filterIsInstance<MessageListViewItem.Message>()
                     .map { it.item }
-                    .filter { it.uniqueId in selected }
+                    .filter { it.key in selected }
                     .sumOf { it.threadCount.coerceAtLeast(1) }
         }
     }
@@ -535,10 +575,10 @@ class MessageListAdapter internal constructor(
     private fun getItemFromView(view: View): MessageListItem? {
         if (featureFlagProvider.provide(GeneratedFeatureFlagKey.USE_COMPOSE_FOR_MESSAGE_LIST_ITEMS).isEnabled()) {
             val messageViewHolder = view.tag as ComposableMessageViewHolder
-            return getItemById(messageViewHolder.uniqueId)
+            return messageViewHolder.itemKey?.let { getItemByKey(it) }
         } else {
             val messageViewHolder = view.tag as MessageViewHolder
-            return getItemById(messageViewHolder.uniqueId)
+            return messageViewHolder.itemKey?.let { getItemByKey(it) }
         }
     }
 
@@ -563,7 +603,7 @@ private class MessageListDiffCallback(
                 if newItem is MessageListViewItem.InAppNotificationBannerList -> true
 
             is MessageListViewItem.Message
-                if newItem is MessageListViewItem.Message -> oldItem.item.uniqueId == newItem.item.uniqueId
+                if newItem is MessageListViewItem.Message -> oldItem.item.key == newItem.item.key
 
             is MessageListViewItem.Footer if newItem is MessageListViewItem.Footer -> true
             is MessageListViewItem.CategoryBar if newItem is MessageListViewItem.CategoryBar -> true
@@ -609,6 +649,7 @@ sealed interface MessageListViewItem {
         val starredCount: Int = 0,
         val attachmentCount: Int = 0,
         val subCounts: List<Pair<String, Int>> = emptyList(),
+        val detailCounts: List<Pair<String, Int>> = emptyList(),
         // État de l'IA et de la corbeille d'attente : la rangée de pastilles se redessine quand il change.
         val extraState: String = "",
     ) : MessageListViewItem {

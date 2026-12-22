@@ -24,6 +24,7 @@ import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.feature.account.AccountIdFactory
 import org.json.JSONObject
 import org.koin.java.KoinJavaComponent.getKoin
+import net.thunderbird.feature.mail.message.MessageId
 
 /** Called with the time the person picked, in milliseconds. */
 fun interface OnTimePicked {
@@ -138,6 +139,10 @@ object Snooze {
 
     fun isHidden(item: MessageListItem): Boolean =
         hidden.isNotEmpty() && item.messageReference.toIdentityString() in hidden
+
+    /** Same check from a mail reference (used by the home screen widget). */
+    fun isHidden(reference: MessageReference): Boolean =
+        hidden.isNotEmpty() && reference.toIdentityString() in hidden
 
     val count: Int get() = hidden.size
 
@@ -258,7 +263,7 @@ object ScheduledSend {
         context: Context,
         accountId: String,
         message: Message,
-        draftId: Long?,
+        draftId: MessageId?,
         at: Long,
         related: MessageReference?,
         relatedFlag: Flag?,

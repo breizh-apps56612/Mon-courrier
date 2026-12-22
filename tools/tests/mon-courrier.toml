@@ -1,0 +1,36 @@
+# Réglages de l'explorateur du banc (tools/banc/explorateur.py) pour Mon Courrier.
+# Pour une autre appli : copier ce fichier et changer le paquet, les boutons interdits et les textes tolérés.
+
+paquet = "net.thunderbird.android.debug"
+duree_minutes = 25
+pause_secondes = 1.5
+captures_max = 60
+
+# Boutons qu'un testeur ne touche pas : ils détruiraient la boîte de test ou couperaient l'exploration.
+boutons_interdits = [
+  "supprimer le compte", "remove account", "delete account", "vider", "empty trash", "tout supprimer",
+  "supprimer le modèle", "désinstaller", "se déconnecter", "sign out", "log out", "effacer les données",
+  "réinitialiser", "reset", "importer des réglages", "import settings", "exporter", "export",
+  "télécharger", "download",  # modèle d'IA de 2,5 Go : testé à part
+]
+
+# Ce qu'un humain lirait comme une erreur.
+motifs_erreur = [
+  "impossible d", "\\berreur\\b", "\\berror\\b", "\\béchec\\b", "\\bfailed\\b", "n'a pas pu", "a cessé",
+  "ne répond pas", "isn't responding", "keeps stopping", "unable to", "introuvable", "exception",
+  "something went wrong", "une erreur",
+]
+
+# Textes normaux qui contiennent ces mots (réglages, aide…).
+textes_toleres = [
+  "rapport d'erreur", "error report", "journal de débogage", "debug log", "signaler", "pas réussi à résumer",
+  # Question normale de l'appli au premier envoi : le serveur de test n'annonce pas de dossier Envoyé (voir feuille.py, test 2.5).
+  "le dossier envoyé est introuvable", "sent folder not found",
+]
+
+# Ce que l'explorateur tape dans les champs.
+saisies = ["facture", "colis de noël", "maman", "pdf", "rendez-vous demain", "a", "123", "test@exemple.fr"]
+
+# Applis dans lesquelles l'explorateur a le droit de rester (en plus de l'appli et de la visionneuse).
+paquets_amis = ["com.android.documentsui", "com.google.android.documentsui", "com.android.permissioncontroller",
+                "com.google.android.permissioncontroller"]
