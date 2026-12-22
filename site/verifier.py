@@ -22,7 +22,7 @@ PALETTES = LOOK + "LookPalettes.kt"
 SOURCES = [
     *(LISTE + f"{nom}.kt" for nom in ("LookCasiers", "LookUnParUn", "LookRead", "LookInbox", "LookHome", "AiMailActions", "AiIntroActivity")),
     MENU + "dropdown/src/main/kotlin/net/thunderbird/feature/navigation/drawer/dropdown/ui/LookMenu.kt",
-    PALETTES, LOOK + "LookIcons.kt", LOOK + "LookIconSet.kt",
+    PALETTES, LOOK + "LookIcons.kt", LOOK + "LookIconSet.kt", LOOK + "LookIconPaths.kt",
 ]
 RUNS = "repos/breizh-apps56612/mon-courrier/actions/workflows/tests.yml/runs?branch=dev&status=success&per_page=30"
 
