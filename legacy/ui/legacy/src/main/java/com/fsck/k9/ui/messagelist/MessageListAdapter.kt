@@ -206,23 +206,15 @@ class MessageListAdapter internal constructor(
                 emptyList()
             } else {
                 val inCategory = sorts.values.filter { it.category == selectedCategory }.groupingBy { it.sub }.eachCount()
-                val order = MailSorter.builtInSubs(selectedCategory)
-                inCategory.toList().sortedWith(
-                    compareBy<Pair<String, Int>> { (sub, _) ->
-                        // Les sous-filtres de l'utilisateur d'abord, puis ceux de l'appli, « Autres » en dernier.
-                        val index = order.indexOf(sub)
-                        if (index < 0) -1 else index
-                    }.thenByDescending { it.second },
-                )
+                // Ordre alphabétique, « Autres » en dernier.
+                MailSorter.alphabetical(inCategory.keys).map { it to (inCategory[it] ?: 0) }
             },
             detailCounts = if (selectedCategory == null || selectedSub == null) {
                 emptyList()
             } else {
-                sorts.values.filter { it.category == selectedCategory && it.sub == selectedSub }
+                val inSub = sorts.values.filter { it.category == selectedCategory && it.sub == selectedSub }
                     .groupingBy { it.detail }.eachCount()
-                    .toList()
-                    // Les plus fréquents d'abord, « Autres » en dernier.
-                    .sortedWith(compareBy<Pair<String, Int>> { it.first == MailSorter.OTHERS }.thenByDescending { it.second })
+                MailSorter.alphabetical(inSub.keys).map { it to (inSub[it] ?: 0) }
             },
         )
 
