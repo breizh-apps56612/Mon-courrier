@@ -451,8 +451,8 @@ private fun BottomNav(page: LookPage, colors: LookColors, actions: LookActions) 
                 LookIcon(LookIcons.Pen, colors.onAccent, 24.dp, "Écrire")
             }
         }
-        NavItem("Assistant", LookIcons.Spark, false, colors, Modifier.weight(1f), actions::assistant)
-        NavItem("Menu", LookIcons.Menu, false, colors, Modifier.weight(1f), actions::menu, "Ouvrir le menu")
+        NavItem("Assistant", LookIcons.Spark, false, colors, Modifier.weight(1f), onClick = actions::assistant)
+        NavItem("Menu", LookIcons.Menu, false, colors, Modifier.weight(1f), "Ouvrir le menu", actions::menu)
     }
 }
 
@@ -464,8 +464,8 @@ private fun NavItem(
     selected: Boolean,
     colors: LookColors,
     modifier: Modifier,
-    onClick: () -> Unit,
     description: String? = null,
+    onClick: () -> Unit,
 ) {
     val color = if (selected) colors.accent else colors.onNight
     Column(
