@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.SharedPreferences
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
@@ -54,6 +55,9 @@ object MailAi {
     private var engine: Engine? = null
     private var prefs: SharedPreferences? = null
     private val results = HashMap<String, MailSort>()
+
+    // Pour chaque réponse, le numéro de la dernière correction que l'IA connaissait (0 : aucune). Avec [results].
+    private val readAt = HashMap<String, Int>()
     private val pending = LinkedHashMap<String, MailForAi>()
 
     // Mails déjà proposés à l'IA pendant cette session, même sans réponse : on ne les redemande pas en boucle.
@@ -75,7 +79,10 @@ object MailAi {
             appContext = context.applicationContext
             val p = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             p.all.forEach { (key, value) ->
-                if (key.startsWith(RESULT_PREFIX) && value is String) decode(value)?.let { results[key] = it }
+                if (key.startsWith(RESULT_PREFIX) && value is String) {
+                    decode(value)?.let { results[key] = it }
+                    value.split('|').getOrNull(3)?.toIntOrNull()?.let { readAt[key] = it }
+                }
             }
             prefs = p
             watchScreen(context.applicationContext)
@@ -113,6 +120,9 @@ object MailAi {
     // What the model wrote so far for the batch being sorted: its finished lines are kept when the batch is stopped.
     @Volatile
     private var written = ""
+
+    // Number of the latest correction when the batch started. Used only on the thread of the AI.
+    private var batchLessons = 0
 
     // Answers of a stopped batch the list does not show yet: showing them at once would slow the scrolling down.
     // Used only on the thread of the AI.
@@ -293,7 +303,10 @@ object MailAi {
 
     /** Forgets every answer of the AI: the mails will be sent again. */
     fun clear() {
-        synchronized(results) { results.clear() }
+        synchronized(results) {
+            results.clear()
+            readAt.clear()
+        }
         synchronized(pending) { tried.clear() }
         prefs?.edit()?.apply {
             prefs?.all?.keys?.filter { it.startsWith(RESULT_PREFIX) }?.forEach { remove(it) }
@@ -360,6 +373,74 @@ object MailAi {
         executor.execute { work() }
     }
 
+    /** What [sortWhileCharging] did: the mails it read, the ones left, and whether the AI had to stop on an error. */
+    data class Pass(val read: Int, val left: Int, val failed: Boolean)
+
+    // Grows each time the AI stops on an error.
+    @Volatile
+    private var failures = 0
+
+    // Mails déjà relus par le tri de nuit pour une correction, même sans réponse : ils ne reviennent pas en boucle.
+    private val reread = HashSet<String>()
+
+    /** True when nobody uses the phone (see [maySort]) and it is not getting hot. */
+    fun mayKeepSorting(): Boolean {
+        if (!maySort()) return false
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return true
+        val status = appContext?.getSystemService(PowerManager::class.java)?.currentThermalStatus ?: return true
+        return status < PowerManager.THERMAL_STATUS_MODERATE
+    }
+
+    /**
+     * Sorts the mails without an answer, then reads again the ones a later correction may change. Stops at [until],
+     * when [stopped] says so, or when the person takes the phone. Blocking: never on the thread of the screen or of
+     * the AI.
+     */
+    fun sortWhileCharging(mails: List<MailForAi>, until: Long, stopped: () -> Boolean): Pass {
+        if (!isActive) return Pass(0, 0, failed = false)
+        val lessonsVersion = MailLessons.version
+        val book = MailLessons.book
+        val byKey = LinkedHashMap<String, MailForAi>()
+        mails.forEach { byKey.putIfAbsent(key(it.sender, it.name, it.subject), it) }
+        val alreadyTried = synchronized(pending) { tried.toSet() }
+        val (new, old) = synchronized(results) {
+            byKey.keys.filter { it !in results && it !in alreadyTried } to byKey.keys.filter { k ->
+                val sort = results[k]
+                sort != null && "$k@$lessonsVersion" !in reread && book.outdated(sort.category, readAt[k] ?: 0)
+            }
+        }
+        val queue = ArrayDeque(new + old)
+        val total = queue.size
+        val mine = HashSet<String>()
+        val failuresBefore = failures
+        while (failures == failuresBefore && !stopped() && System.currentTimeMillis() < until && isActive && mayKeepSorting()) {
+            val waiting = synchronized(pending) {
+                while (pending.size < NIGHT_SLICE && queue.isNotEmpty()) {
+                    val k = queue.removeFirst()
+                    pending[k] = byKey.getValue(k)
+                    mine.add(k)
+                }
+                pending.isNotEmpty()
+            }
+            if (!waiting) break
+            startSorting()
+            Thread.sleep(NIGHT_CHECK_MS)
+        }
+        // Ce qui reste attend la prochaine nuit, sans occuper le téléphone dans la journée.
+        val notRead = synchronized(pending) {
+            mine.filter { it in pending }.onEach { pending.remove(it) }.toSet()
+        }
+        old.filter { it in mine && it !in notRead }.forEach { reread.add("$it@$lessonsVersion") }
+        val left = queue.size + notRead.size
+        return Pass(total - left, left, failed = failures != failuresBefore)
+    }
+
+    private const val NIGHT_SLICE = 40
+    private const val NIGHT_CHECK_MS = 500L
+
+    /** The corrections of the person changed: every mail is sorted again with them, without asking the AI. */
+    internal fun lessonsChanged() = bump()
+
     private fun work() {
         try {
             while (true) {
@@ -385,6 +466,7 @@ object MailAi {
                     bump()
                 }
                 written = ""
+                batchLessons = MailLessons.version
                 val started = System.currentTimeMillis()
                 AiLive.batchStarted(batch.map { it.second })
                 val answers = try {
@@ -419,6 +501,7 @@ object MailAi {
                     }
                 }
                 if (answers == null) {
+                    failures++
                     synchronized(pending) {
                         pending.clear()
                         running = false
@@ -430,6 +513,7 @@ object MailAi {
                 bump()
             }
         } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
+            failures++
             setError("L'IA s'est arrêtée : ${e.message}")
             AiLive.idle(paused = false)
             closeEngine()
@@ -446,7 +530,8 @@ object MailAi {
             batch.forEachIndexed { index, (k, _) ->
                 val sort = answers.getOrNull(index) ?: return@forEachIndexed
                 results[k] = sort
-                editor?.putString(k, encode(sort))
+                readAt[k] = batchLessons
+                editor?.putString(k, "${encode(sort)}|$batchLessons")
             }
         }
         editor?.putString(KEY_LAST_ERROR, "")?.apply()
@@ -635,10 +720,12 @@ object MailAi {
             "${index + 1}. De : ${mail.name.take(60)} <${mail.sender.take(80)}> | Objet : ${mail.subject.take(150)}" +
                 " | Texte : $text"
         }.joinToString("\n")
+        val instructions = listOf(prompt(), MailLessons.forPrompt(mails.map { it.sender })).filter { it.isNotBlank() }
+            .joinToString("\n")
         // Une conversation neuve par lot : le modèle ne garde rien d'un lot à l'autre.
         val reply = model.createConversation(
             ConversationConfig(
-                systemInstruction = Contents.of(prompt()),
+                systemInstruction = Contents.of(instructions),
                 samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0),
             ),
         ).use { conversation ->

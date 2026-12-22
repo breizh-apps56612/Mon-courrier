@@ -237,6 +237,7 @@ object MonCourrierApp {
             runCatching { Snooze.reschedule(app) }
             runCatching { ScheduledSend.reschedule(app) }
             runCatching { InboxPush.apply(app) }
+            runCatching { NightSort.schedule(app) }
         }.start()
     }
 
@@ -262,6 +263,9 @@ object MonCourrierApp {
     @JvmStatic
     fun onListShown(context: Context) {
         val app = context.applicationContext
-        Thread { runCatching { InboxPush.apply(app) } }.start()
+        Thread {
+            runCatching { InboxPush.apply(app) }
+            runCatching { WritingStyle.refreshSent(app) }
+        }.start()
     }
 }

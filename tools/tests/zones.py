@@ -32,9 +32,10 @@ CARTE = [
     (r"^tools/tests/|^tools/banc/|^\.github/workflows/tests\.yml$", TOUTES),  # le banc lui-même : tout revérifier
     (ML + r"(Assistant[^/]*|ActionJournal|InstantAnswers)\.kt$", ["assistant", "ia", "autotest"]),
     (ML + r"(AttachmentSearch|AttachmentFiles|FileTerms|FileText)\.kt$", ["assistant", "outils"]),
-    (ML + r"(MailAi|AiIntroActivity|AiLive[^/]*|ModelDownloadService|MailSummaryDialog|QuickReplyDialog)\.kt$", ["ia", "lecture"]),
+    (ML + r"(MailAi|AiIntroActivity|AiLive[^/]*|ModelDownloadService|MailSummaryDialog|QuickReplyDialog|WritingStyle|StyleProfile)\.kt$", ["ia", "lecture"]),
+    (ML + r"(MailLessons|NightSort)\.kt$", ["tri", "ia"]),
     (ML + r"Scam[^/]*\.kt$", ["lecture", "tri"]),
-    (ML + r"(SmartSearch|Later|AttachmentsActivity|SettingsBackup|TourActivity|FirstRun|ToolsActivity|SmartNotifications|MonCourrierUi|BancDump)\.kt$",
+    (ML + r"(SmartSearch|Later|AttachmentsActivity|SettingsBackup|TourActivity|FirstRun|ToolsActivity|SmartNotifications|MonCourrierUi|BancDump|LearningSection)\.kt$",
      ["outils"]),
     (ML + r"(MailSorting|SenderSortDialog|DeferredTrash|CleanupActivity|MessageList[^/]*|item/[^/]*)\.(kt|java)$", ["tri"]),
     (r"legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messageview/|res/menu/message_view", ["lecture"]),
