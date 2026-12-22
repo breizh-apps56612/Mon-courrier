@@ -37,7 +37,7 @@ object AiMailActions {
         val context = row.context
         val density = context.resources.displayMetrics.density
         val primary = TypedValue().let { value ->
-            if (context.theme.resolveAttribute(com.google.android.material.R.attr.colorPrimary, value, true)) value.data else null
+            if (context.theme.resolveAttribute(androidx.appcompat.R.attr.colorPrimary, value, true)) value.data else null
         }
         row.removeAllViews()
         buttons.forEach { (spec, emoji) ->
