@@ -94,12 +94,16 @@ private fun Pile(inbox: LookInbox?, colors: LookColors, actions: LookActions) {
                 first == null -> {
                     Title("Tout est traité.", colors)
                     LookText("Le reste est rangé ci-dessous, sans urgence.", colors.soft, size = 18)
+                    Spacer(Modifier.height(16.dp))
+                    AllMails(inbox, colors)
                 }
                 else -> {
                     Title(
                         if (todo.size == 1) "1 mail t'attend" else "${todo.size} mails t'attendent",
                         colors,
                     )
+                    Spacer(Modifier.height(8.dp))
+                    AllMails(inbox, colors)
                     Spacer(Modifier.height(14.dp))
                     Stack(first, todo.size, colors, actions)
                 }
@@ -115,6 +119,28 @@ private fun Pile(inbox: LookInbox?, colors: LookColors, actions: LookActions) {
                 LookInbox.categories.forEach { CategoryRow(it, inbox, colors) }
             }
         }
+    }
+}
+
+/** The way to the whole list, so that nobody fears to miss a mail. */
+@Composable
+private fun AllMails(inbox: LookInbox, colors: LookColors) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(buttonRadius))
+            .background(colors.night)
+            .clickable { LookNav.page = LookPage.Mails() }
+            .heightIn(min = 60.dp)
+            .padding(horizontal = 20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LookIcon(LookIcons.Rows, colors.onNight, 24.dp)
+        Spacer(Modifier.width(14.dp))
+        LookText("Voir tous mes mails", colors.onNight, Modifier.weight(1f), 18, FontWeight.Bold, maxLines = 1)
+        LookText("${inbox.mails.size}", colors.onNight, size = 18, weight = FontWeight.Bold)
+        Spacer(Modifier.width(8.dp))
+        LookIcon(LookIcons.Next, colors.onNight, 22.dp)
     }
 }
 

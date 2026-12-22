@@ -486,6 +486,7 @@ def zone_themes():
     """Accueil, boîte, lecture, retour et menu des thèmes « Un par un » et « Casiers », en clair puis en sombre."""
     if not verifier_theme("Un par un", "un-par-un"):
         return
+    verifier(present("Voir tous mes mails"), "Un par un : accès à la liste complète")
     # La pile : la carte jetée disparaît et revient avec Annuler.
     premiere = next((n for n in noeuds(ecran()) if (n.get("text") or "").strip() == "Jeter"), None)
     if premiere is not None:
@@ -521,7 +522,7 @@ def zone_themes():
     verifier_ecriture("Un par un", "un-par-un")
     if not verifier_theme("Casiers", "casiers"):
         return
-    for casier in ("Personnes", "Banque et factures", "Colis", "Réseaux sociaux", "Promos"):
+    for casier in ("Derniers reçus", "Personnes", "Banque et factures", "Colis", "Réseaux sociaux", "Promos"):
         verifier(present(casier), f"Casiers : casier « {casier} »")
     if appuyer("Personnes"):
         time.sleep(1)

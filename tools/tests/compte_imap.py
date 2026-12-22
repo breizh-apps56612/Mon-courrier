@@ -69,6 +69,10 @@ def configurer():
         log(f"[compte imap {etape}] {act}")
         if ("MessageList" in act or "MessageHome" in act) and chercher(xml, "Get started", "Commencer") is None:
             return True
+        if "LookFirstActivity" in act:
+            if not appuyer("Prendre Un par un"):
+                adb("shell", "input", "keyevent", "4")
+            continue
         if "TourActivity" in act:
             for _ in range(10):
                 if not appuyer("Next", "Suivant"):

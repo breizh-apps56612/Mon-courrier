@@ -707,6 +707,8 @@ open class MessageHomeActivity :
         }
         // Mon Courrier : le tour de l'appli, une seule fois.
         com.fsck.k9.ui.messagelist.TourActivity.showOnce(this)
+        // Puis le choix du thème, par-dessus le tour : une seule fois aussi.
+        com.fsck.k9.ui.messagelist.LookFirstActivity.showOnce(this)
     }
 
     override fun onUserInteraction() {

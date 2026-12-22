@@ -341,6 +341,12 @@ def configurer_compte():
         act = activite()
         xml = ecran()
         log(f"[étape {etape}] activité {act}")
+        if "LookFirstActivity" in act:
+            capture("choix-theme")
+            if not appuyer("Prendre Un par un"):
+                retour()
+            time.sleep(2)
+            continue
         if "TourActivity" in act:
             capture("tour")
             for _ in range(10):

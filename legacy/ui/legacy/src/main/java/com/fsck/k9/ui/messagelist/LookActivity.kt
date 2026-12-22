@@ -1,5 +1,6 @@
 package com.fsck.k9.ui.messagelist
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -85,6 +86,9 @@ class LookActivity : BaseActivity() {
                         MailCategoryHub.notifyRulesChanged()
                         recreateCompat()
                     }
+                }
+                ChoiceRow("Voir les deux thèmes côte à côte", selected = false) {
+                    startActivity(Intent(this@LookActivity, LookFirstActivity::class.java))
                 }
                 val palettes = LookStore.palettes(LookStore.look)
                 if (palettes.isNotEmpty()) {

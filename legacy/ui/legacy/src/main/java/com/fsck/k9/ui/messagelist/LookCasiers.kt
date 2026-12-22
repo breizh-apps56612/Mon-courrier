@@ -157,6 +157,7 @@ private fun Casiers(inbox: LookInbox?, colors: LookColors) {
         modifier = Modifier.fillMaxWidth().background(colors.rule).padding(vertical = rule),
         verticalArrangement = Arrangement.spacedBy(rule),
     ) {
+        LatestCasier(inbox, colors)
         BigCasier(MailCategory.PEOPLE, inbox, colors)
         LookInbox.categories.drop(1).chunked(2).forEach { pair ->
             Row(
@@ -171,6 +172,31 @@ private fun Casiers(inbox: LookInbox?, colors: LookColors) {
 
 private fun openCasier(category: MailCategory) {
     LookNav.page = LookPage.Mails(category.name)
+}
+
+/** « Derniers reçus »: all the mails of the inbox, whatever their category, the newest first. */
+@Composable
+private fun LatestCasier(inbox: LookInbox?, colors: LookColors) {
+    val latest = inbox?.mails?.firstOrNull()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(colors.night)
+            .clickable { LookNav.page = LookPage.Mails() }
+            .padding(horizontal = 20.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            LookText("Derniers reçus", colors.onNight, size = 22, weight = FontWeight.Bold)
+            LookText(
+                text = latest?.let { "${it.who}, ${it.subject}" } ?: "Aucun mail",
+                color = colors.onNight,
+                maxLines = 1,
+            )
+        }
+        Spacer(Modifier.width(16.dp))
+        LookIcon(LookIcons.Next, colors.onNight, 28.dp)
+    }
 }
 
 @Composable
