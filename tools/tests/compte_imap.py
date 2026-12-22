@@ -69,6 +69,15 @@ def configurer():
         log(f"[compte imap {etape}] {act}")
         if ("MessageList" in act or "MessageHome" in act) and chercher(xml, "Get started", "Commencer") is None:
             return True
+        # Premier démarrage lent : attendre la préparation de la base, un retour fermerait l'appli.
+        if "UpgradeDatabaseActivity" in act:
+            time.sleep(4)
+            continue
+        if banc.PKG not in act:
+            log("[compte imap] appli fermée : je la rouvre")
+            banc.ouvrir_appli()
+            time.sleep(4)
+            continue
         if "LookFirstActivity" in act:
             if not appuyer("Prendre Un par un"):
                 adb("shell", "input", "keyevent", "4")
