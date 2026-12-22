@@ -1,0 +1,61 @@
+[banc] zones : desabonnement
+[capture] 01-accueil-imap | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Tout / Non lus 100 / Pièces jointes 62 / Colis 10 / Aujourd'hui / Sélectionner / Plans du gymnase en haute définition / 19:14 / Club de Hand Exemple – Le plan complet est joint (gros fichier). / Ajouter une étoile / Ajouter une étoi
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] 🎨 Apparence
+[appui] Classique
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[banc] OK   Thème Classique choisi pour les tests de la liste
+[capture] 02-liste-imap | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Tout / Non lus 100 / Pièces jointes 62 / Colis 10 / Aujourd'hui / Sélectionner / Plans du gymnase en haute définition / 19:14 / Club de Hand Exemple – Le plan complet est joint (gros fichier). / Ajouter une étoile / Ajouter une étoi
+[banc] OK   Vrai compte IMAP : mails reçus : mail « Repas de Noël » visible
+[zone] desabonnement
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] 🎨 Apparence
+[appui] Un par un
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[capture] 03-desabonnement-carte-un-par-un | textes : 28 mails t'attendent / Voir tous mes mails / 100 / Quelqu'un t'écrit / Pièce jointe / Club de Hand Exemple, 19:14 / Plans du gymnase en haute définition / Le plan complet est joint (gros fichier). / Répondre / Archiver / Plus tard / Jeter / C'est vu, au suivant / 1 liste que tu ne lis jamais / Infol
+[banc] OK   Désabonnements : carte sur l'accueil Un par un
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] Apparence
+[appui] Casiers
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[capture] 04-desabonnement-carte-casiers | textes : Mardi 22 décembre / 100 non lus / Chercher / Ouvrir le menu / Derniers reçus / Club de Hand Exemple, Plans du gymnase en haute définition / Personnes / Club de Hand Exemple / Plans du gymnase en haute définition / 48 / Banque et factures / Opérateur Exemple / 36 / Colis / Chronopost / 10 / Réseaux s
+[banc] OK   Désabonnements : carte sur l'accueil Casiers
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] Apparence
+[appui] Classique
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] 📭 Désabonnements
+[capture] 05-desabonnements | textes : Retour / Désabonnements / 1 liste que tu ne lis jamais / Je propose les expéditeurs dont tu laisses au moins 8 mails sur 10 fermés et qui ont un désabonnement officiel. Jamais ta banque, tes factures ni tes colis. Rien ne part sans ton accord. / Infolettre Exemple / infos@lettre.example / 4 mails, 4
+[banc] OK   Désabonnements : la liste jamais lue est proposée
+[banc] OK   Désabonnements : ni la banque ni les proches
+[appui] Se désabonner
+[capture] 06-desabonnement-accord | textes : Se désabonner de Infolettre Exemple ? / Un mail de désabonnement part tout de suite de ton adresse à desabonnement@banc.test.
+
+Si tu ne connais pas du tout cet expéditeur, ne te désabonne pas : répondre à un inconnu lui confirme que ton adresse existe. Mets plutôt ses mails à supprimer. / Annuler / 
+[banc] OK   Désabonnements : l'accord dit à qui part la demande
+[désabonnement] boîte de la liste : error(b'LOGIN failed. Invalid login/password for user id desabonnement@banc.test')
+[banc] OK   Désabonnements : rien n'est parti avant l'accord
+[appui] Se désabonner
+[capture] 07-desabonnement-fait | textes : C'est demandé / Demande envoyée : Infolettre Exemple. Les mails peuvent encore arriver quelques jours.
+
+Veux-tu aussi mettre les 4 mails déjà reçus dans « À supprimer » ? / Non, les garder / Mettre à supprimer
+[banc] OK   Désabonnements : la demande arrive à la liste, une seule fois : 1 reçue(s)
+[appui] Non, les garder
+[capture] 08-desabonnement-decide | textes : Retour / Désabonnements / Aucune liste à quitter / Je propose les expéditeurs dont tu laisses au moins 8 mails sur 10 fermés et qui ont un désabonnement officiel. Jamais ta banque, tes factures ni tes colis. Rien ne part sans ton accord. / Déjà décidé / Infolettre Exemple / Désabonnement demandé le 
+[banc] OK   Désabonnements : décision gardée
+[banc] INFO Durée zone desabonnement : 233 s
+[capture] 09-liste-sombre | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Tout / Non lus 100 / Pièces jointes 62 / Colis 10 / Aujourd'hui / Sélectionner / Plans du gymnase en haute définition / 19:14 / Club de Hand Exemple – Le plan complet est joint (gros fichier). / Ajouter une étoile / Ajouter une étoi
+[banc] OK   Thème sombre : liste lisible
+[capture] 10-lecture-sombre | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Photos de la randonnée / Résumer / Qui est-ce ? / Répondre avec l'IA / Amélie Le Goff / jeu. / à me / Répondre / Autres options
+[banc] OK   Aucun plantage
+[banc] INFO Durée totale sur l'émulateur : 366 s
