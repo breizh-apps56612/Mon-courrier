@@ -65,7 +65,7 @@ private val emojiIcons = mapOf(
     "🎫" to "ticket", "📄" to "description", "🖼" to "image", "📦" to "box", "👀" to "eye", "👁" to "eye",
     "✍️" to "edit", "⏸" to "pause", "⏳" to "hourglass", "✅" to "check_circle", "✓" to "check", "👋" to "mail",
     "🏷" to "tag", "✨" to "spark", "🧹" to "broom", "📜" to "log", "📭" to "unsubscribe", "☀️" to "sun",
-    "🎤" to "mic", "⬇" to "download", "＋" to "add", "🧰" to "settings",
+    "🎤" to "mic", "⬇" to "download", "＋" to "add", "🧰" to "tools",
 )
 
 /** The line icon for the emoji at the start of [text], and the rest of the text. */
