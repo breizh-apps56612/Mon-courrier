@@ -158,6 +158,19 @@ object MonCourrierNotifications {
         post(context, 7_001, builder)
     }
 
+    fun unsubscribe(context: Context, title: String, names: String) {
+        channels(context)
+        val text = "$names. Touche pour t'en désabonner."
+        val builder = NotificationCompat.Builder(context, CHANNEL_DIGEST)
+            .setSmallIcon(icon())
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setAutoCancel(true)
+            .setContentIntent(open(context, Intent(context, UnsubscribeActivity::class.java), 7_003))
+        post(context, 7_003, builder)
+    }
+
     fun reminder(context: Context, reference: MessageReference, who: String, subject: String) {
         channels(context)
         val intent = MessageHomeActivity.actionDisplayMessageIntent(context, reference)
@@ -191,7 +204,17 @@ class MonCourrierReceiver : BroadcastReceiver() {
         val app = context.applicationContext
         val key = intent.getStringExtra(EXTRA_KEY).orEmpty()
         when (intent.action) {
-            ACTION_DIGEST -> SmartNotifications.postDigest(app)
+            ACTION_DIGEST -> {
+                SmartNotifications.postDigest(app)
+                val pending = goAsync()
+                Thread {
+                    try {
+                        runCatching { UnsubscribeProposals.notifyNew(app) }
+                    } finally {
+                        pending.finish()
+                    }
+                }.start()
+            }
             ACTION_SNOOZE -> Snooze.wake(app, key)
             ACTION_SEND -> {
                 val pending = goAsync()

@@ -192,6 +192,10 @@ class ToolsActivity : BaseActivity() {
                     startActivity(Intent(this@ToolsActivity, LookActivity::class.java))
                 }
 
+                ToolCard("📭 Désabonnements", "Les listes que tu ne lis jamais, à quitter en un geste") {
+                    UnsubscribeActivity.open(this@ToolsActivity)
+                }
+
                 ToolHeading("⏰ Plus tard")
                 if (snoozed.isEmpty() && scheduled.isEmpty()) {
                     TextBodySmall(

@@ -111,6 +111,10 @@ internal class LookActions(
 
     fun assistant() = activity.startActivity(Intent(activity, AssistantActivity::class.java))
 
+    fun unsubscribe() = UnsubscribeActivity.open(activity)
+
+    fun hideUnsubscribe() = UnsubscribeProposals.hideFromHome(activity)
+
     fun menu() {
         LookNav.openMenu?.invoke()
     }

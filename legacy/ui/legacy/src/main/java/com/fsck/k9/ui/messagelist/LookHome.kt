@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -202,6 +203,7 @@ internal object LookHome {
         val bars = if (LookStore.look == Look.CASIERS) casiersBars(page, colors) else LookBars(colors.bg, colors.night)
         LaunchedEffect(bars, isListVisible) { onBars(bars) }
         LaunchedEffect(sorted) { LookNav.binCount = DeferredTrash.count }
+        RefreshUnsubscribeProposals(LocalContext.current, sorted?.items?.size ?: 0)
 
         Box(Modifier.fillMaxSize().background(colors.bg)) {
             if (LookStore.look == Look.CASIERS) {

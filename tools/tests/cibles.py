@@ -7,6 +7,7 @@ Usage : python3 tools/tests/cibles.py <apk> <dossier de sortie> <zones séparée
 
 Chaque vérification donne une ligne OK / ECHEC / INFO (journal + resume.md). Code de sortie 1 s'il y a un échec.
 """
+import imaplib
 import os
 import re
 import sys
@@ -513,7 +514,84 @@ def zone_outils():
         retour()
     else:
         ko("Mes outils", "bouton « Outils » introuvable")
+    desabonnements()
     ouvrir_appli()
+
+
+def desabonnement_recu():
+    """Relève la boîte de la liste sur le serveur de test : objets des demandes reçues (créée au premier mail)."""
+    try:
+        with imaplib.IMAP4("127.0.0.1", 3143, timeout=20) as imap:
+            imap.login("desabonnement@banc.test", "desabonnement@banc.test")
+            imap.select("INBOX")
+            numeros = imap.search(None, "ALL")[1][0].split()
+            return [str(imap.fetch(n, "(BODY[HEADER])")[1][0][1], "utf-8", "replace") for n in numeros]
+    except (OSError, imaplib.IMAP4.error) as e:
+        log(f"[désabonnement] boîte de la liste : {e!r}")
+        return []
+
+
+def desabonnements():
+    """La liste jamais lue est proposée, rien ne part avant l'accord, puis la demande arrive vraiment."""
+    if not menu_outil("Outils", None):
+        ko("Désabonnements", "bouton « Outils » introuvable")
+        return
+    time.sleep(2)
+    if not appuyer("Désabonnements", exact=False):
+        ko("Désabonnements", "carte introuvable dans Mes outils")
+        return
+    attendre("que tu ne lis jamais", "Aucune liste à quitter", delai=60)
+    xml = capture("desabonnements")
+    if not COMPTE_EXISTANT:  # la boîte démo n'a aucune liste avec désabonnement officiel
+        verifier(chercher(xml, "Aucune liste à quitter") is not None, "Désabonnements : rien de proposé sans raison")
+        retour(2)
+        return
+    vus = textes(xml)
+    verifier("Infolettre Exemple" in vus, "Désabonnements : la liste jamais lue est proposée")
+    verifier(not any("Banque Exemple" in t or "Camille" in t for t in vus), "Désabonnements : ni la banque ni les proches")
+    if not appuyer("Se désabonner"):
+        ko("Désabonnements : bouton", "« Se désabonner » introuvable")
+        return
+    time.sleep(1)
+    capture("desabonnement-accord")
+    verifier(present("desabonnement@banc.test"), "Désabonnements : l'accord dit à qui part la demande")
+    verifier(not desabonnement_recu(), "Désabonnements : rien n'est parti avant l'accord")
+    # Le bouton du message est au-dessus de celui de la carte dans l'arbre de l'écran : seul le message est lisible.
+    appuyer("Se désabonner")
+    attendre("C'est demandé", "Désabonnement impossible", delai=60)
+    capture("desabonnement-fait")
+    recus = []
+    for _ in range(12):
+        recus = desabonnement_recu()
+        if recus:
+            break
+        time.sleep(5)
+    verifier(len(recus) == 1 and "stop-jardin" in recus[0] and "testeur@banc.test" in recus[0],
+             "Désabonnements : la demande arrive à la liste, une seule fois", f"{len(recus)} reçue(s)")
+    appuyer("Non, les garder")
+    time.sleep(1)
+    xml = capture("desabonnement-decide")
+    verifier(chercher(xml, "Désabonnement demandé le", exact=False) is not None, "Désabonnements : décision gardée")
+    retour(2)
+
+
+def zone_desabonnement():
+    """Avec le vrai compte IMAP seulement : la carte de l'accueil dans les deux thèmes, puis le parcours complet."""
+    for theme, court in (("Un par un", "un-par-un"), ("Casiers", "casiers")):
+        if not choisir_theme(theme):
+            ko(f"Désabonnements : thème {theme}", "introuvable")
+            continue
+        time.sleep(8)
+        vue = False
+        for _ in range(5):
+            if present("Me désabonner"):
+                vue = True
+                break
+            defiler(True)
+        capture(f"desabonnement-carte-{court}")
+        verifier(vue, f"Désabonnements : carte sur l'accueil {theme}")
+    choisir_theme("Classique")
+    desabonnements()
 
 
 def zone_themes():
@@ -684,7 +762,8 @@ def zone_widget():
 
 
 ZONES_TESTS = {"tri": zone_tri, "lecture": zone_lecture, "ia": zone_ia, "assistant": zone_assistant,
-               "outils": zone_outils, "themes": zone_themes, "widget": zone_widget}
+               "outils": zone_outils, "themes": zone_themes, "widget": zone_widget,
+               "desabonnement": zone_desabonnement}
 
 
 def main():
