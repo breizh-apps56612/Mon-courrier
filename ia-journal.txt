@@ -1,0 +1,34 @@
+--------- beginning of main
+12-22 18:59:15.434  5773  5828 W native  : W0000 00:00:1797965955.434339    5828 words-map.cc:36] INVALID_ARGUMENT: Empty URI
+12-22 18:59:15.434  5773  5828 W native  : W0000 00:00:1797965955.434367    5828 words-map.cc:40] WordsMap was not properly initialized
+12-22 18:59:24.430  1646  1660 E native  : E0000 00:00:1797965964.430371    1660 mmap.cc:233] Error during Unmap / munmap: Invalid argument
+12-22 18:59:46.924  1541  2011 E native  : E0000 00:00:1797965986.924507    2011 scoped-file.cc:106] open() failed for /data/user/0/com.google.android.inputmethod.latin/files/personal/adapt_state.en.dat: No such file or directory [2]
+12-22 18:59:46.925  1541  2011 E native  : E0000 00:00:1797965986.925684    2011 scoped-file.cc:106] open() failed for /data/user/0/com.google.android.inputmethod.latin/files/personal/blacklist.en_us.list: No such file or directory [2]
+12-22 18:59:46.925  1541  2011 E native  : E0000 00:00:1797965986.925705    2011 android-decoder-jni.cc:476] Failed to load dynamic LM from /data/user/0/com.google.android.inputmethod.latin/files/personal/blacklist.en_us.list
+12-22 18:59:46.926  1541  2011 W native  : W0000 00:00:1797965986.926542    2011 dynamic-lm.cc:768] Cannot load dynamic lm from /data/user/0/com.google.android.inputmethod.latin/files/personal/userhistory/UserHistory.en_US.dict, openBuffer failed.
+12-22 18:59:53.329  1541  1541 E native  : E0000 00:00:1797965993.329208    1541 key-correction-manager.cc:322] User feature cache is not ready for key correction!
+12-22 19:00:20.279  1541  2011 E native  : E0000 00:00:1797966020.279235    2011 scoped-file.cc:106] open() failed for /data/user/0/com.google.android.inputmethod.latin/files/personal/adapt_state.en.dat: No such file or directory [2]
+12-22 19:00:25.805  1541  1541 E native  : E0000 00:00:1797966025.805306    1541 key-correction-manager.cc:322] User feature cache is not ready for key correction!
+12-22 19:00:51.190  5034  5101 I MonCourrierIA: tri de nuit reporté : IA active false, téléphone libre true
+12-22 19:09:16.863 10703 10737 W native  : W0000 00:00:1797966556.863138   10737 model-utils.cc:16] No CRC32, most likely an old model; skip CRC32 check
+12-22 19:09:16.863 10703 10737 W native  : W0000 00:00:1797966556.863784   10737 words-map.cc:36] INVALID_ARGUMENT: Empty URI
+12-22 19:09:16.863 10703 10737 W native  : W0000 00:00:1797966556.863794   10737 words-map.cc:40] WordsMap was not properly initialized
+12-22 19:12:10.424  5034 11956 W native  : W0000 00:00:1797966730.424779   11956 litert_lm_loader.cc:438] Section not found: SP_Tokenizer (tf_lite_prefill_decode)
+12-22 19:12:10.615  5034 11955 W native  : W0000 00:00:1797966730.615203   11955 litert_lm_loader.cc:438] Section not found: ExecutorMetadataProto
+12-22 19:12:10.698  5034 11955 E native  : E0000 00:00:1797966730.698665   11955 delegate_opengl.cc:440] Failed to get or create delegate OpenGL environment: INTERNAL: [GL_INVALID_ENUM]: An unacceptable value is specified for an enumerated argument.
+12-22 19:12:10.698  5034 11955 E native  : === Source Location Trace: === 
+12-22 19:12:10.698  5034 11955 E native  : third_party/ml_drift/pelong/gl_errors.cc:71
+12-22 19:12:10.698  5034 11955 E native  : third_party/ml_drift/pelong/request_gpu_info.cc:173
+12-22 19:12:10.698  5034 11955 E native  : third_party/ml_drift/pelong/egl_environment.cc:105
+12-22 19:12:10.698  5034 11955 E native  : third_party/ml_drift/pelong/egl_environment.cc:63
+12-22 19:12:10.698  5034 11955 E native  : third_party/odml/litert/ml_drift/delegate/delegate_opengl.cc:169
+12-22 19:12:10.709  5034 11955 E litert  : [litert_compiled_model.cc:82] Failed to create compiled model: ERROR: [third_party/odml/litert/litert/runtime/compiled_model.cc:1553]
+12-22 19:12:10.750  5034 11955 I MonCourrierIA: puce graphique indisponible : LiteRtLmJniException
+12-22 19:12:10.751  5034 11957 W native  : W0000 00:00:1797966730.751401   11957 litert_lm_loader.cc:438] Section not found: SP_Tokenizer (tf_lite_prefill_decode)
+12-22 19:12:10.781  5034 11955 W native  : W0000 00:00:1797966730.781311   11955 litert_lm_loader.cc:438] Section not found: ExecutorMetadataProto
+12-22 19:12:14.575  5034 11955 W native  : W0000 00:00:1797966734.575152   11955 litert_lm_loader.cc:438] Section not found: ExecutorMetadataProto
+12-22 19:12:14.686  5034 11955 W litert  : [npu_registry.cc:34] NPU accelerator could not be loaded and registered: kLiteRtStatusErrorNotFound.
+12-22 19:12:14.688  5034 11955 I MonCourrierIA: modèle chargé sur le processeur
+12-22 19:12:14.703  5034 11955 W native  : W0000 00:00:1797966734.703098   11955 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
+12-22 19:12:57.061  5034 11955 I MonCourrierIA: lot de 10 mails : 10 réponses en 46 s
+12-22 19:12:57.089  5034 11955 W native  : W0000 00:00:1797966777.089652   11955 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
