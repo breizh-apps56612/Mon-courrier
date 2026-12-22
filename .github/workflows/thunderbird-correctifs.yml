@@ -1,8 +1,12 @@
 name: Correctifs Thunderbird (chaque semaine)
 
-# Each Monday, brings the changes of the official Thunderbird for Android repository into Mon Courrier.
+# Each Monday, brings the latest STABLE version of the official Thunderbird for Android into Mon Courrier.
 #
-# 1. Three-way merge of the official "main" branch into dev, using the last integrated official commit
+# Only published stable versions are followed (tags THUNDERBIRD_28_0, THUNDERBIRD_28_1...), never "main" or betas.
+# Mon Courrier already holds official code newer than the stable version of December 2026 (26.1): as long as the
+# latest stable version does not contain that code, the run waits and changes nothing (going back is not possible).
+#
+# 1. Three-way merge of that stable version into dev, using the last integrated official commit
 #    (.github/thunderbird-base.txt) as the common base. Mon Courrier's own workflows (.github) are always kept.
 # 2. If there is no conflict, the result is compiled.
 # 3. If it compiles, it is pushed to dev as one commit, and the usual "Build APK" run is started: a new Release
@@ -45,8 +49,17 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           dev="$(git rev-parse HEAD)"
           base="$(tr -d '[:space:]' < .github/thunderbird-base.txt)"
+          tag="$(git ls-remote --tags --refs "$UPSTREAM" 'THUNDERBIRD_*' | sed 's#.*refs/tags/##' \
+            | grep -E '^THUNDERBIRD_[0-9]+_[0-9]+(_[0-9]+)?$' | sort -V | tail -1)"
           git fetch --quiet "$UPSTREAM" main
-          up="$(git rev-parse FETCH_HEAD)"
+          git fetch --quiet "$UPSTREAM" "refs/tags/$tag"
+          up="$(git rev-parse 'FETCH_HEAD^{commit}')"
+          echo "Dernière version stable : $tag (${up:0:9})"
+          if [ "$up" != "$base" ] && ! git merge-base --is-ancestor "$base" "$up"; then
+            echo "::notice::$tag est plus ancienne que le code officiel déjà intégré : on attend la prochaine version stable."
+            echo "state=waiting" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           count="$(git rev-list --count "$base..$up")"
           {
             echo "dev=$dev"
@@ -78,7 +91,7 @@ jobs:
           tree="$(git write-tree)"
           git merge --abort 2>/dev/null || true
           commit="$(git commit-tree "$tree" -p "$dev" \
-            -m "chore: correctifs officiels de Thunderbird jusqu'à ${up:0:9} ($count commits)")"
+            -m "chore: Thunderbird officiel $tag (${up:0:9}, $count commits)")"
           git checkout --quiet --force --detach "$commit"
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
           echo "state=merged" >> "$GITHUB_OUTPUT"
@@ -121,7 +134,7 @@ jobs:
           fi
 
       - name: Mettre à jour l'alerte
-        if: always() && steps.merge.outputs.state != 'uptodate'
+        if: always() && steps.merge.outputs.state != 'uptodate' && steps.merge.outputs.state != 'waiting'
         uses: actions/github-script@v7
         env:
           BASE: ${{ steps.merge.outputs.base }}
