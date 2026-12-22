@@ -61,8 +61,14 @@ def socle_debut():
     if MODELE and not NUIT and ("ia" in ZONES or "assistant" in ZONES):
         adb("shell", "mkdir", "-p", DOSSIER_APPLI)
         debut = time.time()
-        adb("push", MODELE, f"{DOSSIER_APPLI}/{MODELE_NOM}", timeout=900)
-        taille = adb("shell", "stat", "-c", "%s", f"{DOSSIER_APPLI}/{MODELE_NOM}").strip()
+        # La copie prend 15 à 20 s, mais se bloque parfois en route : on coupe et on recommence au lieu d'attendre 15 min.
+        for essai in range(1, 4):
+            adb("shell", "rm", "-f", f"{DOSSIER_APPLI}/{MODELE_NOM}")
+            adb("push", MODELE, f"{DOSSIER_APPLI}/{MODELE_NOM}", timeout=240)
+            taille = adb("shell", "stat", "-c", "%s", f"{DOSSIER_APPLI}/{MODELE_NOM}").strip()
+            if taille == str(MODELE_TAILLE):
+                break
+            log(f"[modèle] copie incomplète ({taille or 0} octets), essai {essai} sur 3")
         verifier(taille == str(MODELE_TAILLE), "Modèle d'IA copié dans l'appli", f"{taille} octets en {int(time.time() - debut)} s")
     adb("logcat", "-c")
     adb("logcat", "-c", "-b", "crash")
@@ -209,7 +215,7 @@ def autotest():
     if champ_saisie() is None:
         ko("Assistant : 20 questions pièges", "champ de saisie absent")
         return
-    saisir("\\#autotest")
+    saisir("#autotest")
     appuyer("Envoyer")
     fichier = f"{DOSSIER_APPLI}/autotest.txt"
     debut, contenu = time.time(), ""
@@ -343,6 +349,11 @@ def zone_outils():
             saisir(phrase, vider=True)
             time.sleep(2)
             xml = capture("recherche-" + "-".join(phrase.split()[-2:]))
+            # Sans la phrase dans la case, les résultats ne veulent rien dire : c'est le banc qui a raté, pas l'appli.
+            case = next((n for n in noeuds(xml) if n.get("class") == "android.widget.EditText"), None)
+            if case is None or phrase not in (case.get("text") or ""):
+                ko(f"Recherche « {phrase} »", "défaut du banc : la phrase n'a pas été tapée dans la case")
+                continue
             textes_resultats = resultats_recherche(xml)
             trouves = [v for v in voulus if any(v.lower() in t.lower() for t in textes_resultats)]
             intrus = [i for i in interdits if any(i.lower() in t.lower() for t in textes_resultats)]
