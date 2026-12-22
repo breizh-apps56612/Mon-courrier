@@ -260,6 +260,7 @@ object MonCourrierApp {
             runCatching { Snooze.reschedule(app) }
             runCatching { ScheduledSend.reschedule(app) }
             runCatching { InboxPush.apply(app) }
+            runCatching { NightSort.schedule(app) }
         }.start()
     }
 
@@ -271,6 +272,10 @@ object MonCourrierApp {
         subject: String,
         preview: String,
     ): SmartNotificationGate.Style? {
+        MailRulesStore(context) // Prépare les listes.
+        if (ScamStore.isSuspicious(address, name, subject, preview)) {
+            return SmartNotificationGate.Style(ScamView.AMBER, ScamStore.LABEL)
+        }
         val palette = LookStore.palette ?: return null
         val category = MailSorter.sort(address, name, subject, MailRulesStore(context).rules(), preview).category
         val color = palette.light.category(category.name).background
@@ -281,6 +286,9 @@ object MonCourrierApp {
     @JvmStatic
     fun onListShown(context: Context) {
         val app = context.applicationContext
-        Thread { runCatching { InboxPush.apply(app) } }.start()
+        Thread {
+            runCatching { InboxPush.apply(app) }
+            runCatching { WritingStyle.refreshSent(app) }
+        }.start()
     }
 }

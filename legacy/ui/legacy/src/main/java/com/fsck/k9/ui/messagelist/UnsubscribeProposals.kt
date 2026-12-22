@@ -175,9 +175,12 @@ internal object UnsubscribeProposals {
     /** The lists never read among the mails kept on the phone. Blocking. */
     fun find(context: Context): List<NeverReadList> {
         val rules = MailRulesStore(context).rules()
+        ScamStore.init(context)
         val decisions = decisions(context).associateBy { it.address }
         return neverRead(LocalMails.load(), decisions, System.currentTimeMillis()) { MailSorter.sort(it, rules).category }
             .mapNotNull { (address, mails) ->
+                // Se désabonner d'une arnaque confirmerait que l'adresse existe.
+                if (mails.any { ScamStore.isSuspicious(it) }) return@mapNotNull null
                 val way = mails.take(HEADERS_READ).firstNotNullOfOrNull { wayOf(it) } ?: return@mapNotNull null
                 NeverReadList(
                     address = address,

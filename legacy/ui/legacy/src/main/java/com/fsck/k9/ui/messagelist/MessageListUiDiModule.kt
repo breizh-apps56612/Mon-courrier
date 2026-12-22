@@ -1,5 +1,6 @@
 package com.fsck.k9.ui.messagelist
 
+import androidx.work.WorkerParameters
 import com.fsck.k9.ui.messagelist.debug.AuthDebugActions
 import net.thunderbird.feature.navigation.drawer.dropdown.featureNavigationDrawerDropdownDiModule
 import org.koin.android.ext.koin.androidContext
@@ -45,4 +46,5 @@ internal val messageListUiDiModule = module {
         )
     }
     single { SortTypeToastProvider() }
+    factory { (parameters: WorkerParameters) -> NightSortWorker(androidContext(), parameters) }
 }

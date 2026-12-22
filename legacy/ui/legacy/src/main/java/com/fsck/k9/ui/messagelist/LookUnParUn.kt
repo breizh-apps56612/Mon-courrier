@@ -449,7 +449,7 @@ private fun BoxRow(mail: LookMail, colors: LookColors, actions: LookActions) {
             Spacer(Modifier.width(8.dp))
             LookText(remember(mail) { lookTime(mail.item.messageDate) }, colors.soft, size = 14)
         }
-        LookText(mail.subject, colors.ink, Modifier.padding(bottom = 14.dp), 18, weight, 1.3f, 2)
+        LookText(mail.shownSubject, colors.ink, Modifier.padding(bottom = 14.dp), 18, weight, 1.3f, 2)
         Box(Modifier.fillMaxWidth().height(1.dp).background(colors.hair))
     }
 }

@@ -68,6 +68,21 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
+    <!-- Alerte arnaque, remplie par ScamView. -->
+    <TextView
+        android:id="@+id/scam_alert"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="20dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:padding="16dp"
+        android:textSize="16sp"
+        android:visibility="gone"
+        />
+
     <!-- Actions IA du mail (Résumer, Qui est-ce ?, Répondre), remplies par AiMailActions. -->
     <HorizontalScrollView
         android:id="@+id/ai_mail_actions_scroll"

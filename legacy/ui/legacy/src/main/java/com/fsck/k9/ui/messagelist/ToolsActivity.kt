@@ -196,6 +196,23 @@ class ToolsActivity : BaseActivity() {
                     UnsubscribeActivity.open(this@ToolsActivity)
                 }
 
+                ToolHeading("⚠️ Alerte arnaque")
+                val trusted = ScamStore.entries(ScamStore.Listed.TRUSTED)
+                val blocked = ScamStore.entries(ScamStore.Listed.BLOCKED)
+                ToolCard("Ma liste de confiance (${trusted.size})", "Ces expéditeurs ne déclenchent plus d'alerte") {
+                    ScamView.showList(this@ToolsActivity, ScamStore.Listed.TRUSTED, ::refresh)
+                }
+                ToolCard("Ma liste noire (${blocked.size})", "Une alerte à chaque mail. Rien n'est bloqué ni supprimé") {
+                    ScamView.showList(this@ToolsActivity, ScamStore.Listed.BLOCKED, ::refresh)
+                }
+
+                ToolHeading("✍️ Mes réponses")
+                val imitates = WritingStyle.isEnabled(this@ToolsActivity)
+                ToolCard(
+                    "Mon style d'écriture : " + if (imitates) "imité" else "non imité",
+                    "Les brouillons de l'IA ressemblent à tes mails envoyés. Touche pour voir ce qu'elle a compris",
+                ) { WritingStyle.showSettings(this@ToolsActivity) { refresh() } }
+
                 ToolHeading("⏰ Plus tard")
                 if (snoozed.isEmpty() && scheduled.isEmpty()) {
                     TextBodySmall(
@@ -253,6 +270,8 @@ class ToolsActivity : BaseActivity() {
                         }
                     }
                 }
+
+                LearningSection(onChange = ::refresh)
 
                 ToolHeading("💾 Sauvegarde")
                 ToolCard("Sauvegarder mes réglages", "Règles, notifications, IA et historique de l'assistant, dans un fichier") {

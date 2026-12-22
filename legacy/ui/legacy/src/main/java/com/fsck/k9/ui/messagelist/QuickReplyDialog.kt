@@ -32,7 +32,14 @@ object QuickReplyDialog {
         "Autre idée…",
     )
 
-    fun show(context: Context, reference: MessageReference, sender: String, subject: String, body: String) {
+    fun show(
+        context: Context,
+        reference: MessageReference,
+        sender: String,
+        senderAddress: String,
+        subject: String,
+        body: String,
+    ) {
         MailRulesStore(context) // Prépare l'IA.
         if (!MailAi.isModelReady) {
             AiIntroActivity.openInstall(context)
@@ -42,9 +49,9 @@ object QuickReplyDialog {
             .setTitle("Que veux-tu répondre ?")
             .setItems(ideas.toTypedArray()) { _, which ->
                 if (which == ideas.lastIndex) {
-                    askIdea(context) { idea -> write(context, reference, sender, subject, body, idea) }
+                    askIdea(context) { idea -> write(context, reference, sender, senderAddress, subject, body, idea) }
                 } else {
-                    write(context, reference, sender, subject, body, ideas[which])
+                    write(context, reference, sender, senderAddress, subject, body, ideas[which])
                 }
             }
             .setNegativeButton("Annuler", null)
@@ -73,6 +80,7 @@ object QuickReplyDialog {
         context: Context,
         reference: MessageReference,
         sender: String,
+        senderAddress: String,
         subject: String,
         body: String,
         idea: String,
@@ -103,20 +111,28 @@ object QuickReplyDialog {
             )
             dialog.dismiss()
         }
+        var note = ""
         val asker = Any()
         MailAi.takeOver(asker) // Le tri attend : le brouillon passe avant.
         MailAi.runOnAiThread {
+            // Relu à chaque brouillon : le style suit les derniers mails envoyés.
+            val style = if (WritingStyle.isEnabled(context)) {
+                runCatching { WritingStyle.load(reference.accountId) }.getOrNull()
+            } else {
+                null
+            }
+            note = styleNote(style, senderAddress, sender)
             val reply = runCatching {
                 val engine = MailAi.engineForAssistant() ?: error("modèle absent")
                 engine.createConversation(
                     ConversationConfig(
-                        systemInstruction = Contents.of(PROMPT),
+                        systemInstruction = Contents.of(instructions(style, senderAddress, text)),
                         samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0),
                     ),
                 ).use { conversation ->
                     conversation.sendStreaming(
                         "Ce que je veux répondre : $idea\n\nLe mail reçu :\nDe : $sender\nObjet : $subject\n\n$text",
-                    ) { partial -> main.post { if (open) view.text = partial.trim() + " ▌" } }
+                    ) { partial -> main.post { if (open) view.text = note + partial.trim() + " ▌" } }
                 }
             }
             MailAi.giveBack(asker)
@@ -125,17 +141,37 @@ object QuickReplyDialog {
                 if (!open) return@post
                 reply.onSuccess {
                     draft = it.trim()
-                    view.text = draft
+                    val unknown = StyleProfile.unknownNumbers(it, "$subject\n$text\n$idea")
+                    val warning = if (unknown.isEmpty()) {
+                        ""
+                    } else {
+                        "\n\n⚠ À vérifier, absent du mail reçu : ${unknown.joinToString(", ")}"
+                    }
+                    view.text = note + draft + warning
                     openButton.isEnabled = true
                 }.onFailure { view.text = "Je n'ai pas réussi à écrire le brouillon." }
             }
         }
     }
 
+    /** Says above the draft where the style comes from. */
+    private fun styleNote(style: StyleProfile?, address: String, sender: String): String {
+        if (style == null) return ""
+        if (style.isEmpty) return "✍️ Style neutre : aucun mail écrit par toi sur ce téléphone pour l'instant.\n\n"
+        val same = style.sentTo(address).size
+        val toSender = if (same > 0) ", dont $same à $sender" else ""
+        return "✍️ Dans ton style, d'après ${style.mails.size} mail(s) envoyé(s)$toSender.\n\n"
+    }
+
+    private fun instructions(style: StyleProfile?, address: String, received: String): String =
+        if (style == null || style.isEmpty) "$PROMPT\n$NEUTRAL" else "$PROMPT\n${style.prompt(address, received)}"
+
     private val PROMPT = """
         Tu écris en français le brouillon d'une réponse à un mail, pour la personne qui l'a reçu.
-        Suis son idée. Garde le ton du mail reçu (tutoiement ou vouvoiement), sois bref et naturel.
-        Écris seulement le texte de la réponse, avec la formule de politesse, sans objet ni signature,
-        sans markdown. N'invente aucun fait, aucune date, aucun chiffre qui ne soit ni dans le mail ni dans l'idée.
+        Suis son idée. Garde le tutoiement ou le vouvoiement du mail reçu, sois bref et naturel.
+        Écris seulement le texte de la réponse, sans objet ni markdown.
+        N'invente aucun fait, aucune date, aucun chiffre qui ne soit ni dans le mail ni dans l'idée.
     """.trimIndent()
+
+    private const val NEUTRAL = "Garde le ton du mail reçu. Mets la formule de politesse, sans signature."
 }
