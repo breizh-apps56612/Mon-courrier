@@ -1,0 +1,115 @@
+[banc] zones : socle, tri
+[banc] OK   Installation de l'APK
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[banc] OK   Lancement de l'appli
+[étape 0] activité net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.LookFirstActivity
+[capture] 01-choix-theme | textes : Bienvenue ! Choisis ton thème / Touche celui que tu préfères. Tu pourras en changer quand tu veux dans Menu > Apparence. / Une carte à la fois : tu réponds, tu ranges, et la suivante arrive. / Prendre Un par un / Un casier de couleur par catégorie, avec le nombre de mails non lus. / Prendre Casiers
+[appui] Prendre Un par un
+[étape 1] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[capture] 02-installation-1 | textes : Mon Courrier / Un mail à la fois, et c'est réglé. / Ton courrier, rangé pour toi / Ajoute ton adresse mail : tes messages se rangent tout seuls par catégorie. / Commencer / J'ai une sauvegarde à importer
+[appui] Commencer
+[étape 2] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[saisie] demo@example.com
+[étape 3] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[capture] 03-installation-3 | textes : Mon Courrier / demo@example.com / Adresse courriel / Précédent / Suivant
+[appui] Suivant
+[étape 4] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[saisie] demo
+[appui] Suivant
+[étape 5] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[saisie] Alexis
+[appui] Suivant
+[étape 6] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[appui] Suivant
+[étape 7] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[appui] Suivant
+[étape 8] activité net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.AiIntroActivity
+[capture] 04-presentation-ia | textes : Retour / L'IA de Mon Courrier / Une IA range ton courrier / Mon Courrier a sa propre IA, Gemma. Elle est gratuite et vit dans ton téléphone. / Elle trie / Chaque mail va dans la bonne catégorie, avec un sous-filtre et le nom de l'expéditeur. / Elle résume / Dans un mail, touche « Résumer » : l'essen
+[appui] Suivant
+[appui] Suivant
+[capture] 05-installation-ia | textes : Retour / L'IA de Mon Courrier / Installer l'IA / Il faut la télécharger une fois. Ensuite, elle fonctionne sans Internet. / Environ 2,5 Go / C'est la place qu'il faut sur ton téléphone. Tu peux la libérer plus tard. / En Wi-Fi seulement / Ton forfait mobile n'est pas utilisé. Si le Wi-Fi coupe, ça r
+[appui] Plus tard
+[étape 9] activité net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.TourActivity
+[capture] 06-tour | textes : Retour / Découvrir Mon Courrier / Bienvenue dans Mon Courrier / Ta boîte mail, triée et rangée pour toi. Ce petit tour te montre tout ce que l'appli sait faire. Tu pourras le revoir quand tu veux depuis « Mes outils », dans le menu à gauche. / Passer / Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[absent] ('Suivant',)
+[appui] Terminer
+[étape 10] activité net.thunderbird.android.debug/com.fsck.k9.activity.MessageHomeActivity
+[banc] OK   Compte démo configuré (demo@example.com)
+[banc] OK   Premier lancement : le choix du thème est le tout premier écran : 01-choix-theme.png
+[banc] OK   Premier lancement : choix du thème affiché
+[banc] OK   Premier lancement : présentation de l'IA affiché
+[banc] OK   Premier lancement : installation de l'IA affiché
+[banc] OK   Premier lancement : tour de l'appli affiché
+[capture] 07-accueil-un-par-un | textes : 11 mails t'attendent / Voir tous mes mails / 24 / Paiements / PayPal, 19 déc. / Reçu de votre paiement à Leboncoin / Vous avez envoyé un paiement de 25,00 EUR. / Répondre / Archiver / Plus tard / Jeter / C'est vu, au suivant / Déjà rangé / Personnes / Maman, Amélie Le Goff, Club de foot de Vannes / 
+[banc] OK   Premier lancement : accueil « Un par un »
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] Apparence
+[appui] Classique
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[banc] OK   Thème Classique choisi pour les tests de la liste
+[capture] 08-liste | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 24 / Pièces jointes 3 / Colis 3 / Banque et factures 5 / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – Vous avez envoyé un paiement de 25,00 EUR. / Ajouter une 
+[banc] OK   Boîte de réception affiche les mails démo : mail « Repas de Noël » visible
+[banc] OK   Pastilles de tri visibles
+[appui] Ouvrir le menu
+[capture] 09-menu | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 24 / Pièces jointes 3 / Colis 3 / Banque et factures 5 / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – Vous avez envoyé un paiement de 25,00 EUR. / Ajouter une 
+[banc] OK   Menu ouvert
+[zone] tri
+[appui] Colis 3
+[capture] 10-puce-colis | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 24 / Pièces jointes 3 / Colis 3 / Banque et factures 5 / Tout « Colis » 3 / En route 1 / Livré ou à retirer 1 / Autres 1 / Jeudi 17 décembre / Sélectionner / Votre colis 6A123456789 arrive demain / 07:12 
+[banc] OK   Pastille « Colis »
+[appui] Colis 3
+[appui] Banque et factures 5
+[capture] 11-puce-banque | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 24 / Pièces jointes 3 / Colis 3 / Banque et factures 5 / Tout « Banque et factures » 5 / Comptes et virements 1 / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – 
+[banc] OK   Pastille « Banque et factures »
+[appui] Banque et factures 5
+[appui] Réseaux sociaux 2
+[capture] 12-puce-réseaux | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Colis 3 / Banque et factures 5 / Réseaux sociaux 2 / Promos 3 / Tout « Réseaux sociaux » 2 / Facebook 1 / LinkedIn 1 / Jeudi 17 décembre / Sélectionner / Vous avez 3 nouvelles invitations / 11:30 / LinkedIn – Bonjour Al
+[banc] OK   Pastille « Réseaux sociaux »
+[appui] Réseaux sociaux 2
+[appui] Promos 3
+[capture] 13-puce-promos | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Colis 3 / Banque et factures 5 / Réseaux sociaux 2 / Promos 3 / Vendredi 18 décembre / Sélectionner / Soldes d'hiver : jusqu'à -50 % sur le ski / 05:00 / Décathlon – Découvrez nos offres de Noël. Se désinscrire : decath
+[banc] OK   Pastille « Promos »
+[appui] Promos 3
+[appui] Personnes 11
+[capture] 14-puce-personnes | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Réseaux sociaux 2 / Promos 3 / Personnes 11 / Règles / ✨ IA / Tout « Personnes » 11 / Conversations 1 / Nouveaux messages 10 / Vendredi 18 décembre / Sélectionner / Repas de Noël / 18:45 / Maman – Coucou, On se retrouve
+[banc] OK   Pastille « Personnes »
+[appui] Personnes 11
+[appui] Banque et factures 5
+[capture] 15-sous-filtres-banque | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 24 / Pièces jointes 3 / Colis 3 / Banque et factures 5 / Tout « Banque et factures » 5 / Comptes et virements 1 / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – 
+[banc] OK   Sous-filtres de Banque
+[appui] Banque et factures 5
+[appui] Tout
+[appui] Règles
+[capture] 16-regles | textes : Mes règles de tri / Une règle par ligne : condition = catégorie, condition = catégorie / sous-filtre, ou condition = catégorie / sous-filtre / sous-sous-filtre (créés s'ils n'existent pas).
+• mot : cherché dans l'expéditeur et l'objet
+• de:mot, objet:mot, texte:mot : cherché seulement là
+• mot1 | mo
+[banc] OK   Écran des règles
+[appui] Ouvrir le menu
+[absent] ('ménage',)
+[absent] ('ménage',)
+[absent] ('ménage',)
+[absent] ('ménage',)
+[absent] ('ménage',)
+[capture] 17-menu-sans-mnage | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Réseaux sociaux 2 / Promos 3 / Personnes 11 / Règles / ✨ IA / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – Vous avez envoyé un paiement de 25,00 EUR. / Ajouter une étoile / A
+[appui] Faire le ménage dans ma boîte
+[capture] 18-menage | textes : Retour / Ménage de ma boîte / Mails / 24 / Non lus / 24 / + de 3 mois / 8 / Tu peux ranger tout de suite / 8 mails (33 % de ta boîte) / Tout archiver / Colis 3 · 12 % / Banque et factures 5 · 20 % / Réseaux sociaux 2 · 8 % / Propositions / Jamais ouverts depuis 6 mois : 8 / Non lus, tous types confo
+[banc] OK   Écran de ménage
+[banc] INFO Durée zone tri : 145 s
+[capture] 19-liste-sombre | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 24 / Pièces jointes 3 / Colis 3 / Banque et factures 5 / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – Vous avez envoyé un paiement de 25,00 EUR. / Ajouter une 
+[banc] OK   Thème sombre : liste lisible
+[capture] 20-lecture-sombre | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Photos de la randonnée / Résumer / Qui est-ce ? / Répondre avec l'IA / Amélie Le Goff / jeu. / à moi / Répondre / Autres options
+[banc] OK   Aucun plantage
+[banc] INFO Durée totale sur l'émulateur : 431 s
