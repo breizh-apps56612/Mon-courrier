@@ -239,28 +239,59 @@ object MailSorter {
 
     private fun List<Regex>.foundIn(text: String): Boolean = any { it.containsMatchIn(text) }
 
-    private val cache = HashMap<String, MailSort>()
+    /** [base] comes from the rules and keywords (slow to compute), [result] adds the answer of the AI (quick). */
+    private class Cached(val base: MailSort, val result: MailSort, val aiVersion: Int)
+
+    private const val CACHE_SIZE = 20_000
+    private val cache = HashMap<String, Cached>()
     private var cacheRules: List<MailRule>? = null
-    private var cacheAiVersion = -1
+    private var cacheUsesPreview = false
+
+    @Volatile
+    private var warmRules: List<MailRule>? = null
+
+    @Volatile
+    private var warmAiVersion = -1
+
+    /** False when the rules or the answers of the AI changed since the last [warmUp]: sorting would be slow. */
+    fun isWarm(rules: List<MailRule>): Boolean = warmAiVersion == MailAi.version && warmRules == rules
+
+    /**
+     * Sorts these mails ahead of time, away from the main thread, so that showing the list only reads the answers.
+     * Sorting a whole mailbox on the main thread froze the scrolling at each new mail and each batch of the AI.
+     */
+    fun warmUp(items: List<MessageListItem>, rules: List<MailRule>) {
+        val aiVersion = MailAi.version
+        items.forEach { sort(it, rules) }
+        warmRules = rules
+        warmAiVersion = aiVersion
+    }
 
     fun classify(sender: String, name: String, subject: String, rules: List<MailRule>): MailCategory =
         sort(sender, name, subject, rules).category
 
     fun sort(sender: String, name: String, subject: String, rules: List<MailRule>, preview: String = ""): MailSort {
-        val key = "$sender\u0000$name\u0000$subject\u0000$preview"
-        synchronized(cache) {
-            val aiVersion = MailAi.version
-            if ((cacheRules !== rules && cacheRules != rules) || cacheAiVersion != aiVersion) {
+        val aiVersion = MailAi.version
+        val usesPreview = synchronized(cache) {
+            if (cacheRules !== rules && cacheRules != rules) {
                 cache.clear()
                 cacheRules = rules
-                cacheAiVersion = aiVersion
+                cacheUsesPreview = rules.any { r -> r.terms.any { it.field == RuleField.TEXT } }
             }
-            cache[key]?.let { return it }
+            cacheUsesPreview
         }
-        val result = compute(sender, name, subject, preview, rules)
+        // The text of the mail only matters when a rule looks into it.
+        val key = "$sender\u0000$name\u0000$subject" + if (usesPreview) "\u0000$preview" else ""
+        val known = synchronized(cache) { cache[key] }
+        if (known != null && known.aiVersion == aiVersion) return known.result
+        val base = known?.base ?: compute(sender, name, subject, preview, rules)
+        val result = if (base.source == MailSort.Source.RULE) base else MailAi.lookup(sender, name, subject) ?: base
         synchronized(cache) {
-            if (cache.size > 6000) cache.clear()
-            cache[key] = result
+            // Another thread may have changed the rules in the meantime: this answer is then not kept.
+            if (cacheRules === rules || cacheRules == rules) {
+                if (cache.size > CACHE_SIZE) cache.clear()
+                cache[key] = Cached(base, result, aiVersion)
+            }
         }
         return result
     }
@@ -277,7 +308,6 @@ object MailSorter {
         rules.firstOrNull { it.matches(who, title, body) }?.let { rule ->
             return MailSort(rule.category, rule.sub ?: builtInSub(rule.category, who, title, text), MailSort.Source.RULE)
         }
-        MailAi.lookup(sender, name, subject)?.let { return it }
         val category = when {
             parcels.foundIn(text) -> MailCategory.PARCELS
             bank.foundIn(text) -> MailCategory.BANK

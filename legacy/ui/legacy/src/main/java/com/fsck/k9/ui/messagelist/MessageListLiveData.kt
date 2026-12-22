@@ -18,6 +18,7 @@ class MessageListLiveData(
     private val messageListRepository: MessageListRepository,
     private val coroutineScope: CoroutineScope,
     val config: MessageListConfig,
+    private val prepare: (List<MessageListItem>) -> Unit = {},
 ) : LiveData<MessageListInfo>() {
 
     private val messageListChangedListener = MessageListChangedListener {
@@ -41,7 +42,7 @@ class MessageListLiveData(
                 do {
                     changedWhileLoading = false
                     val messageList = withContext(Dispatchers.IO) {
-                        messageListLoader.getMessageList(config)
+                        messageListLoader.getMessageList(config).also { prepare(it.messageListItems) }
                     }
                     value = messageList
                     if (changedWhileLoading) delay(RELOAD_PAUSE_MS)

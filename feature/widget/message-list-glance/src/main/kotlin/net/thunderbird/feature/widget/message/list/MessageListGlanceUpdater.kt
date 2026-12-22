@@ -1,9 +1,11 @@
 package net.thunderbird.feature.widget.message.list
 
 import android.content.Context
+import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.updateAll
 import app.k9mail.legacy.mailstore.MessageListChangedListener
 import app.k9mail.legacy.mailstore.MessageListRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -45,8 +47,12 @@ class MessageListGlanceUpdater(
             delay(DEBOUNCE_MS)
             @Suppress("TooGenericExceptionCaught")
             try {
-                MessageListWidget.refreshTick.value = System.nanoTime()
-                MessageListWidget().updateAll(context)
+                val widget = MessageListWidget()
+                // No widget on the home screen: nothing to read.
+                val placed = GlanceAppWidgetManager(context).getGlanceIds(MessageListWidget::class.java)
+                if (placed.isNotEmpty() && widget.reload()) widget.updateAll(context)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 // A failed refresh only means the widget keeps showing its last content.
             }

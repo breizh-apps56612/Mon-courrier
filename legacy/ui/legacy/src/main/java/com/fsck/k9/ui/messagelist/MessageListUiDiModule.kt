@@ -2,6 +2,7 @@ package com.fsck.k9.ui.messagelist
 
 import com.fsck.k9.ui.messagelist.debug.AuthDebugActions
 import net.thunderbird.feature.navigation.drawer.dropdown.featureNavigationDrawerDropdownDiModule
+import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
@@ -29,10 +30,12 @@ internal val messageListUiDiModule = module {
         )
     }
     factory {
+        val context = androidContext()
         MessageListLiveDataFactory(
             messageListLoader = get(),
             accountManager = get(),
             messageListRepository = get(),
+            prepare = { items -> MailSorter.warmUp(items, MailRulesStore(context).rules()) },
         )
     }
     factory {

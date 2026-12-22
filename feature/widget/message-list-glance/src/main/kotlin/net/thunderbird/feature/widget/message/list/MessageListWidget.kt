@@ -3,12 +3,9 @@ package net.thunderbird.feature.widget.message.list
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.runtime.LaunchedEffect
+import android.os.SystemClock
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.glance.GlanceId
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
@@ -46,30 +43,26 @@ internal class MessageListWidget : GlanceAppWidget(), KoinComponent {
     override val sizeMode: SizeMode = SizeMode.Exact
 
     companion object {
-        @Volatile
-        private var lastData = WidgetMailData.EMPTY
+        // What the widget shows. A widget on screen follows it on its own.
+        private val shown = MutableStateFlow(WidgetMailData.EMPTY)
 
         @Volatile
         private var hasLoaded = false
 
-        internal val refreshTick = MutableStateFlow(0L)
+        @Volatile
+        private var loadedAt = 0L
+
+        private const val FRESH_MS = 5_000L
         private const val MESSAGE_COUNT = 25
     }
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val startTick = refreshTick.value
-        val initial = load() ?: lastData
+        // Just read by the updater: no need to read the whole inbox a second time.
+        if (!hasLoaded || SystemClock.elapsedRealtime() - loadedAt > FRESH_MS) reload()
         val intents = createIntents(context)
 
         provideContent {
-            var data by remember { mutableStateOf(initial) }
-            val tick by refreshTick.collectAsState()
-
-            LaunchedEffect(tick) {
-                if (tick != startTick) {
-                    load()?.let { data = it }
-                }
-            }
+            val data by shown.collectAsState()
 
             MessageListWidgetContent(
                 data = data,
@@ -77,6 +70,20 @@ internal class MessageListWidget : GlanceAppWidget(), KoinComponent {
                 intents = intents,
             )
         }
+    }
+
+    /**
+     * Reads the mails again. Returns false when the widget would show exactly the same thing: sending it again to the
+     * home screen makes Android build all its rows again, which stutters.
+     */
+    internal suspend fun reload(): Boolean {
+        val first = !hasLoaded
+        val data = load() ?: return false
+        hasLoaded = true
+        loadedAt = SystemClock.elapsedRealtime()
+        if (!first && data == shown.value) return false
+        shown.value = data
+        return true
     }
 
     private suspend fun load(): WidgetMailData? = withContext(Dispatchers.IO) {
@@ -92,10 +99,7 @@ internal class MessageListWidget : GlanceAppWidget(), KoinComponent {
             sortAscending = false,
             sortDateAscending = false,
         )
-        messageListLoader.getWidgetData(messageListConfig, MESSAGE_COUNT)?.also {
-            lastData = it
-            hasLoaded = true
-        }
+        messageListLoader.getWidgetData(messageListConfig, MESSAGE_COUNT)
     }
 
     private fun createIntents(context: Context): WidgetIntents {

@@ -21,6 +21,12 @@ import com.fsck.k9.ui.messagelist.item.FooterViewHolder
 import com.fsck.k9.ui.messagelist.item.MessageListViewHolder
 import com.fsck.k9.ui.messagelist.item.MessageViewHolder
 import com.fsck.k9.ui.messagelist.item.MessageViewHolderColors
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import net.thunderbird.core.android.common.contact.ContactRepository
 import net.thunderbird.core.featureflag.FeatureFlagProvider
 import net.thunderbird.core.featureflag.FeatureFlagResult
@@ -71,6 +77,7 @@ class MessageListAdapter internal constructor(
             val messages = decorated.filterMessageListItem()
             accountUuids = messages.map { it.account.id.toString() }.toSet()
             messagesMap = messages.associateBy { it.key }
+            positions = null
 
             if (selected.isNotEmpty()) {
                 val keys = messagesMap.keys
@@ -110,11 +117,25 @@ class MessageListAdapter internal constructor(
     override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
         MailCategoryHub.removeListener(menuListener)
         MailCategoryHub.removeRulesListener(rulesListener)
+        sortJob?.cancel()
         super.onDetachedFromRecyclerView(recyclerView)
     }
 
+    private val background = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private var sortJob: Job? = null
+
+    /** Sorts again after a change of the rules, the AI or the waiting bin; the slow part runs in the background. */
     private fun reapplyRules() {
-        viewItems = rawItems
+        sortJob?.cancel()
+        if (MailSorter.isWarm(rulesStore.rules())) {
+            viewItems = rawItems
+            return
+        }
+        val items = rawItems.filterMessageListItem()
+        sortJob = background.launch {
+            MailSorter.warmUp(items, rulesStore.rules())
+            withContext(Dispatchers.Main) { viewItems = rawItems }
+        }
     }
 
     /** Adds the chips and the day titles around the mails, and hides the mails that the chips filter out. */
@@ -135,16 +156,19 @@ class MessageListAdapter internal constructor(
         val sorts = allMessages.associate { it.item.uniqueId to MailSorter.sort(it.item, rules) }
         if (MailAi.isActive) {
             // Les mails pas encore vus par l'IA partent en arrière-plan, les plus récents d'abord.
-            MailAi.enqueue(
-                allMessages.filter { sorts[it.item.uniqueId]?.source == MailSort.Source.KEYWORDS }.map {
-                    MailAi.MailForAi(
-                        sender = it.item.displayAddress?.address.orEmpty(),
-                        name = it.item.displayName.toString(),
-                        subject = it.item.subject.orEmpty(),
-                        preview = it.item.previewText,
-                    )
-                },
-            )
+            val unsorted = allMessages.filter { sorts[it.item.uniqueId]?.source == MailSort.Source.KEYWORDS }
+            background.launch {
+                MailAi.enqueue(
+                    unsorted.map {
+                        MailAi.MailForAi(
+                            sender = it.item.displayAddress?.address.orEmpty(),
+                            name = it.item.displayName.toString(),
+                            subject = it.item.subject.orEmpty(),
+                            preview = it.item.previewText,
+                        )
+                    },
+                )
+            }
         }
         MailCategoryHub.publish(
             counts = sorts.values.groupingBy { it.category.name }.eachCount(),
@@ -223,6 +247,9 @@ class MessageListAdapter internal constructor(
     private val messages get() = viewItems.filterMessageListItem()
     private var messagesMap = emptyMap<MessageListItemKey, MessageListItem>()
     private var accountUuids = emptySet<String>()
+
+    // Built on first use. Searching the whole list for each mail made « select all » very slow on a big mailbox.
+    private var positions: Map<MessageListItemKey, Int>? = null
 
     var activeMessage: MessageReference? = null
         set(value) {
@@ -339,9 +366,12 @@ class MessageListAdapter internal constructor(
     }
 
     fun getPosition(messageListItem: MessageListItem): Int? {
-        return viewItems
-            .map { (it as? MessageListViewItem.Message)?.item }
-            .indexOf(messageListItem).takeIf { it != -1 }
+        val known = positions ?: buildMap {
+            viewItems.forEachIndexed { index, item ->
+                if (item is MessageListViewItem.Message) put(item.item.key, index)
+            }
+        }.also { positions = it }
+        return known[messageListItem.key]
     }
 
     private fun getPosition(messageReference: MessageReference?): Int? {

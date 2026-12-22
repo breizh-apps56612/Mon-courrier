@@ -72,6 +72,17 @@ class AiLiveActivity : BaseActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        MailAi.watched = true
+    }
+
+    override fun onStop() {
+        MailAi.watched = false
+        MailAi.onUserActive()
+        super.onStop()
+    }
+
     override fun onSupportNavigateUp(): Boolean {
         finish()
         return true
@@ -145,7 +156,7 @@ private fun PhaseCard(state: AiLive.State, now: Long, waiting: Int) {
             val speed = state.stream.length * 1000 / writingMs
             Triple("✍️", "L'IA écrit ses réponses", "$speed caractères par seconde · $seconds s pour ce lot")
         }
-        AiLive.Phase.PAUSED -> Triple("⏸", "En pause", "L'assistant est ouvert : le tri attend qu'il ait fini.")
+        AiLive.Phase.PAUSED -> Triple("⏸", "En pause", "Le tri laisse la place à ce que tu fais. Il reprend tout seul.")
         AiLive.Phase.IDLE -> if (!MailAi.isActive) {
             Triple("💤", "IA désactivée", "Active-la depuis la pastille « ✨ IA ».")
         } else if (waiting > 0) {

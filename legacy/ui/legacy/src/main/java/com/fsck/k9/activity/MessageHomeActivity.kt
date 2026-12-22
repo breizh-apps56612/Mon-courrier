@@ -693,6 +693,7 @@ open class MessageHomeActivity :
         // Mon Courrier : la corbeille d'attente n'est jamais vidée toute seule, seulement à la main.
         com.fsck.k9.ui.messagelist.DeferredTrash.init(this)
         com.fsck.k9.ui.messagelist.MailAi.init(this)
+        com.fsck.k9.ui.messagelist.MailAi.onUserActive()
         com.fsck.k9.ui.messagelist.MailAi.resumeDownloadIfWanted()
 
         if (messageListActivityConfig == null) {
@@ -706,6 +707,18 @@ open class MessageHomeActivity :
         }
         // Mon Courrier : le tour de l'appli, une seule fois.
         com.fsck.k9.ui.messagelist.TourActivity.showOnce(this)
+    }
+
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        // Mon Courrier : l'IA s'arrête de trier dès qu'on touche l'écran, pour que le défilement reste fluide.
+        com.fsck.k9.ui.messagelist.MailAi.onUserActive()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Retour à l'écran d'accueil : le tri par l'IA ne doit pas le ralentir.
+        com.fsck.k9.ui.messagelist.MailAi.onUserActive()
     }
 
     override fun onPostResume() {

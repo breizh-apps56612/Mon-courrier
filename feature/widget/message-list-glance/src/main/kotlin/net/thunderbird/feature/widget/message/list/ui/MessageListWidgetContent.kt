@@ -242,8 +242,8 @@ private fun MailRow(item: MessageListItem, intents: WidgetIntents) {
         Box(
             GlanceModifier
                 .size(36.dp)
-                .background(ImageProvider(item.category.avatarBackground()))
-                .cornerRadius(18.dp),
+                // Already a round picture: clipping it again (cornerRadius) would slow the scrolling down.
+                .background(ImageProvider(item.category.avatarBackground())),
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -302,9 +302,7 @@ private fun MailRow(item: MessageListItem, intents: WidgetIntents) {
                 }
                 if (unread) {
                     Spacer(GlanceModifier.width(6.dp))
-                    Box(
-                        GlanceModifier.size(8.dp).background(ImageProvider(R.drawable.widget_dot)).cornerRadius(4.dp),
-                    ) {}
+                    Image(ImageProvider(R.drawable.widget_dot), null, GlanceModifier.size(8.dp))
                 }
             }
         }

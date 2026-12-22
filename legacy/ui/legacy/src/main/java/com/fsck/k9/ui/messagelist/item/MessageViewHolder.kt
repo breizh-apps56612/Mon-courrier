@@ -114,7 +114,7 @@ class MessageViewHolder(
             if (appearance.showContactPicture && contactPictureView.isVisible) {
                 setContactPicture(contactPictureView, displayAddress)
             }
-            itemView.background = cardBackground(selectBackgroundColor(isSelected, isRead, isActive))
+            showCard(selectBackgroundColor(isSelected, isRead, isActive))
             updateWithThreadCount(displayThreadCount)
             val beforePreviewText = if (appearance.senderAboveSubject) subject else displayName
             val messageStringBuilder = SpannableStringBuilder(beforePreviewText)
@@ -245,13 +245,27 @@ class MessageViewHolder(
         }
     }
 
-    private fun cardBackground(color: Int): Drawable {
+    private var card: GradientDrawable? = null
+    private var cardColor = 0
+
+    /** The rounded card behind the mail: made once per row, then only its color changes while scrolling. */
+    private fun showCard(color: Int) {
+        val current = card
+        if (current != null) {
+            if (cardColor != color) current.setColor(color)
+            cardColor = color
+            return
+        }
         val density = itemView.resources.displayMetrics.density
-        val card = GradientDrawable().apply {
+        val created = GradientDrawable().apply {
             setColor(color)
             cornerRadius = 16 * density
         }
-        return InsetDrawable(card, (10 * density).toInt(), (3 * density).toInt(), (10 * density).toInt(), (3 * density).toInt())
+        val side = (10 * density).toInt()
+        val top = (3 * density).toInt()
+        itemView.background = InsetDrawable(created, side, top, side, top)
+        card = created
+        cardColor = color
     }
 
     private fun selectBackgroundColor(selected: Boolean, read: Boolean, active: Boolean): Int {
