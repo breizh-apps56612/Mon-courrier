@@ -34,7 +34,7 @@ CARTE = [
     (ML + r"(AttachmentSearch|AttachmentFiles|FileTerms|FileText)\.kt$", ["assistant", "outils"]),
     (ML + r"(MailAi|AiIntroActivity|AiLive[^/]*|ModelDownloadService|MailSummaryDialog|QuickReplyDialog|WritingStyle|StyleProfile)\.kt$", ["ia", "lecture"]),
     (ML + r"(MailLessons|NightSort)\.kt$", ["tri", "ia"]),
-    (ML + r"Scam[^/]*\.kt$", ["lecture", "tri", "outils"]),
+    (ML + r"Scam[^/]*\.kt$", ["lecture", "tri"]),
     (ML + r"(SmartSearch|Later|AttachmentsActivity|SettingsBackup|Unsubscribe[^/]*|TourActivity|FirstRun|ToolsActivity|SmartNotifications|MonCourrierUi|BancDump|LearningSection|MailTodo|TodoRules|TodoActivity)\.kt$",
      ["outils"]),
     (ML + r"(MailSorting|SenderSortDialog|DeferredTrash|CleanupActivity|MessageList[^/]*|item/[^/]*)\.(kt|java)$", ["tri"]),

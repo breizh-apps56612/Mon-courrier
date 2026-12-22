@@ -296,6 +296,32 @@ def tri_de_nuit():
     ouvrir_appli()
 
 
+def listes_arnaques():
+    """Vrai téléchargement des listes publiques : les deux doivent afficher un nombre de domaines."""
+    nom = "Listes publiques d'arnaques téléchargées"
+    ouvrir_appli()
+    if not menu_outil("Outils", "outils-arnaques"):
+        ko(nom, "bouton « Outils » introuvable")
+        return
+    carte = outil_visible("Listes publiques d'arnaques")
+    if carte is None:
+        ko(nom, "carte introuvable dans Mes outils")
+        retour()
+        return
+    toucher(carte)
+    if appuyer("Mettre à jour maintenant", exact=False):
+        fin, vu = time.time() + 120, ""
+        while time.time() < fin and vu.count(" domaines, ") < 2:
+            time.sleep(4)
+            vu = " ".join(textes(ecran()))
+        capture("arnaques-listes")
+        verifier(vu.count(" domaines, ") >= 2, nom)
+    else:
+        ko(nom, "bouton « Mettre à jour maintenant » introuvable")
+    retour()
+    ouvrir_appli()
+
+
 def zone_lecture():
     ouvrir_appli()
     if not ouvrir_mail("Repas de Noël", nom="lecture-mail"):
@@ -324,6 +350,7 @@ def zone_lecture():
             verifier(not present("ressemble beaucoup à une arnaque"), "Liste de confiance : l'alerte disparaît")
     retour()
     liste_en_haut()
+    listes_arnaques()
 
 
 def ia_activee():
@@ -694,24 +721,6 @@ def zone_outils():
             retour(2)
     if menu_outil("Outils", "outils"):
         ok("Mes outils")
-        # Listes publiques d'arnaques : vrai téléchargement, les deux doivent afficher un nombre de domaines.
-        for _ in range(4):
-            if present("Listes publiques d'arnaques"):
-                break
-            defiler()
-        if appuyer("Listes publiques d'arnaques") and appuyer("Mettre à jour maintenant", exact=False):
-            attendu, vu = time.time() + 120, ""
-            while time.time() < attendu:
-                vu = " ".join(textes(ecran()))
-                if vu.count(" domaines, ") >= 2:
-                    break
-                time.sleep(5)
-            capture("arnaques-listes")
-            verifier(vu.count(" domaines, ") >= 2, "Listes publiques d'arnaques téléchargées")
-        else:
-            ko("Listes publiques d'arnaques téléchargées", "carte ou bouton introuvable dans Mes outils")
-        for _ in range(4):
-            defiler(False)
         adb("shell", "input", "swipe", "540", "500", "540", "1900", "400")
         if appuyer("Repas de Noël", exact=False):
             verifier(appuyer("Le remettre maintenant"), "Mail reporté remis tout de suite")
