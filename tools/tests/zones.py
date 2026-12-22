@@ -12,7 +12,7 @@ dans tools/tests/cibles.py, dans la fonction de sa zone.
 import re
 import sys
 
-TOUTES = ["socle", "tri", "lecture", "ia", "assistant", "outils", "themes", "widget"]
+TOUTES = ["socle", "suppression", "tri", "lecture", "ia", "assistant", "outils", "themes", "widget"]
 # « autotest » (20 questions pièges, ~30 min) : seulement quand l'assistant lui-même change, et chaque nuit.
 ORDRE = TOUTES + ["autotest"]
 
@@ -33,9 +33,11 @@ CARTE = [
     (ML + r"(Assistant[^/]*|ActionJournal|InstantAnswers)\.kt$", ["assistant", "ia", "autotest"]),
     (ML + r"(AttachmentSearch|AttachmentFiles|FileTerms|FileText)\.kt$", ["assistant", "outils"]),
     (ML + r"(MailAi|AiIntroActivity|AiLive[^/]*|ModelDownloadService|MailSummaryDialog|QuickReplyDialog|WritingStyle|StyleProfile)\.kt$", ["ia", "lecture"]),
+    (ML + r"AutoDelete[^/]*\.kt$", ["suppression"]),
+    (ML + r"DeferredTrash\.kt$", ["suppression", "tri"]),
     (ML + r"(MailLessons|NightSort)\.kt$", ["tri", "ia"]),
     (ML + r"Scam[^/]*\.kt$", ["lecture", "tri"]),
-    (ML + r"(SmartSearch|Later|AttachmentsActivity|SettingsBackup|Unsubscribe[^/]*|AutoDelete[^/]*|TourActivity|FirstRun|ToolsActivity|SmartNotifications|MonCourrierUi|BancDump|LearningSection|MailTodo|TodoRules|TodoActivity)\.kt$",
+    (ML + r"(SmartSearch|Later|AttachmentsActivity|SettingsBackup|Unsubscribe[^/]*|TourActivity|FirstRun|ToolsActivity|SmartNotifications|MonCourrierUi|BancDump|LearningSection|MailTodo|TodoRules|TodoActivity)\.kt$",
      ["outils"]),
     (ML + r"(MailSorting|SenderSortDialog|DeferredTrash|CleanupActivity|MessageList[^/]*|item/[^/]*)\.(kt|java)$", ["tri"]),
     (r"legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messageview/|res/menu/message_view", ["lecture"]),

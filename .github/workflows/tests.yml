@@ -51,7 +51,7 @@ jobs:
           EVENEMENT: ${{ github.event_name }}
           ZONES_DEMANDEES: ${{ github.event.inputs.zones }}
         run: |
-          TOUT="socle,tri,lecture,ia,assistant,outils,themes,widget"
+          TOUT="socle,suppression,tri,lecture,ia,assistant,outils,themes,widget"
           derniere_verte() {  # dernier commit de la branche où ce workflow était vert (de type $1)
             gh api "repos/$REPO/actions/workflows/tests.yml/runs?branch=$BRANCHE&status=success&event=$1&per_page=30" \
               --jq '.workflow_runs[].head_sha' 2>/dev/null | while read -r sha; do

@@ -722,18 +722,22 @@ def zone_outils():
     if menu_outil("Outils", "outils"):
         ok("Mes outils")
         adb("shell", "input", "swipe", "540", "500", "540", "1900", "400")
-        if appuyer("Repas de Noël", exact=False):
-            verifier(appuyer("Le remettre maintenant"), "Mail reporté remis tout de suite")
+        # La carte du mail reporté est plus bas dans la page : on fait défiler comme un humain.
+        for _ in range(5):
+            if present("Repas de Noël"):
+                break
+            defiler(True)
+        verifier(appuyer("Repas de Noël", exact=False) and appuyer("Le remettre maintenant"), "Mail reporté remis tout de suite")
         retour()
     else:
         ko("Mes outils", "bouton « Outils » introuvable")
     desabonnements()
-    suppression_auto()
     ouvrir_appli()
 
 
 def suppression_auto():
-    """Désactivée au départ, aperçu sans rien bouger, accord explicite, puis tout remettre et retirer l'accord."""
+    """Désactivée au départ, aperçu sans rien bouger, accord explicite, puis tout remettre et retirer l'accord.
+    À lancer avant la zone assistant, qui met la vieille promo à supprimer et la restaure : elle est alors gardée pour toujours."""
     def ouvrir():
         if not menu_outil("Outils", None):
             return False
@@ -1038,7 +1042,7 @@ def zone_widget():
     info("Widget", "compilé ; l'ajout sur l'écran d'accueil n'est pas automatisable ici, à vérifier sur le téléphone")
 
 
-ZONES_TESTS = {"tri": zone_tri, "lecture": zone_lecture, "ia": zone_ia, "assistant": zone_assistant,
+ZONES_TESTS = {"suppression": suppression_auto, "tri": zone_tri, "lecture": zone_lecture, "ia": zone_ia, "assistant": zone_assistant,
                "outils": zone_outils, "themes": zone_themes, "widget": zone_widget,
                "desabonnement": zone_desabonnement}
 
