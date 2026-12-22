@@ -92,8 +92,9 @@ internal class LookWrite private constructor(
         val density = activity.resources.displayMetrics.density
         // Sous les coins arrondis, le fond de l'écran doit se voir.
         sheet.setBackgroundColor(colors.bg.toArgb())
+        val paper = (if (isCasiers) colors.bg else colors.card).toArgb()
         column.background = GradientDrawable().apply {
-            setColor((if (isCasiers) colors.bg else colors.card).toArgb())
+            setColor(paper)
             if (!isCasiers) {
                 val radius = SHEET_RADIUS_DP * density
                 cornerRadii = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)

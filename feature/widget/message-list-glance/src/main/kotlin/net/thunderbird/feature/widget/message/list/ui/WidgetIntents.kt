@@ -7,6 +7,7 @@ import net.thunderbird.feature.widget.message.list.MessageListItem
 internal class WidgetIntents(
     val openApp: Intent,
     val compose: Intent,
+    val reply: (MessageListItem) -> Intent,
     val openMessage: (MessageListItem) -> Intent,
     val assistant: Intent,
     val search: Intent,

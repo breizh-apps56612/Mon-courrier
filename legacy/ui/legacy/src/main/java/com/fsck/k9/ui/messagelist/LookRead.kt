@@ -186,9 +186,10 @@ internal class LookRead private constructor(
         }
 
         root.findViewById<View>(R.id.ai_mail_actions)?.updatePadding(left = context.px(20), right = context.px(20))
+        val attachmentPaper = (if (isCasiers) colors.fill else colors.bg).toArgb()
         root.findViewById<View>(R.id.attachment_summary_container).apply {
             background = GradientDrawable().apply {
-                setColor((if (isCasiers) colors.fill else colors.bg).toArgb())
+                setColor(attachmentPaper)
                 if (!isCasiers) cornerRadius = context.px(20).toFloat()
             }
             updatePadding(top = context.px(14), bottom = context.px(14))

@@ -36,6 +36,7 @@ import net.thunderbird.core.preference.AppTheme
 import net.thunderbird.core.preference.GeneralSettingsManager
 import net.thunderbird.core.preference.update
 import net.thunderbird.core.ui.theme.api.FeatureThemeProvider
+import net.thunderbird.feature.navigation.drawer.api.MailCategoryHub
 import net.thunderbird.feature.navigation.drawer.api.look.Look
 import net.thunderbird.feature.navigation.drawer.api.look.LookColors
 import net.thunderbird.feature.navigation.drawer.api.look.LookIcon
@@ -81,6 +82,7 @@ class LookActivity : BaseActivity() {
                 Look.entries.forEach { look ->
                     LookChoice(look, look == LookStore.look) {
                         LookStore.choose(look)
+                        MailCategoryHub.notifyRulesChanged()
                         recreateCompat()
                     }
                 }
@@ -98,6 +100,7 @@ class LookActivity : BaseActivity() {
                             pair.forEach { palette ->
                                 PaletteChoice(palette, palette == LookStore.palette, Modifier.weight(1f)) {
                                     LookStore.choose(palette)
+                                    MailCategoryHub.notifyRulesChanged()
                                     recreateCompat()
                                 }
                             }
