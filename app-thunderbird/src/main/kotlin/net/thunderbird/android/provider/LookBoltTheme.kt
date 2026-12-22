@@ -7,6 +7,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import net.thunderbird.android.R
 import net.thunderbird.components.ui.bolt.atom.icon.LocalIconSwap
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
@@ -117,21 +118,21 @@ private val roundShapes = ThemeShapes(
 private fun ThemeTypography.with(look: Look): ThemeTypography {
     val font = look.fontFamily
     return copy(
-        displayLarge = displayLarge.copy(fontFamily = font),
-        displayMedium = displayMedium.copy(fontFamily = font),
-        displaySmall = displaySmall.copy(fontFamily = font),
-        headlineLarge = headlineLarge.copy(fontFamily = font, fontWeight = FontWeight.Bold),
-        headlineMedium = headlineMedium.copy(fontFamily = font, fontWeight = FontWeight.Bold),
-        headlineSmall = headlineSmall.copy(fontFamily = font, fontWeight = FontWeight.Bold),
-        titleLarge = titleLarge.copy(fontFamily = font, fontWeight = FontWeight.Bold),
-        titleMedium = titleMedium.copy(fontFamily = font, fontWeight = FontWeight.Bold),
-        titleSmall = titleSmall.copy(fontFamily = font, fontWeight = FontWeight.Bold),
-        bodyLarge = bodyLarge.copy(fontFamily = font),
-        bodyMedium = bodyMedium.copy(fontFamily = font),
-        bodySmall = bodySmall.copy(fontFamily = font),
-        labelLarge = labelLarge.copy(fontFamily = font, fontWeight = FontWeight.SemiBold),
-        labelMedium = labelMedium.copy(fontFamily = font, fontWeight = FontWeight.SemiBold),
-        labelSmall = labelSmall.copy(fontFamily = font, fontWeight = FontWeight.SemiBold),
+        displayLarge = displayLarge.copy(letterSpacing = 0.sp, fontFamily = font),
+        displayMedium = displayMedium.copy(letterSpacing = 0.sp, fontFamily = font),
+        displaySmall = displaySmall.copy(letterSpacing = 0.sp, fontFamily = font),
+        headlineLarge = headlineLarge.copy(letterSpacing = 0.sp, fontFamily = font, fontWeight = FontWeight.Bold),
+        headlineMedium = headlineMedium.copy(letterSpacing = 0.sp, fontFamily = font, fontWeight = FontWeight.Bold),
+        headlineSmall = headlineSmall.copy(letterSpacing = 0.sp, fontFamily = font, fontWeight = FontWeight.Bold),
+        titleLarge = titleLarge.copy(letterSpacing = 0.sp, fontFamily = font, fontWeight = FontWeight.Bold),
+        titleMedium = titleMedium.copy(letterSpacing = 0.sp, fontFamily = font, fontWeight = FontWeight.Bold),
+        titleSmall = titleSmall.copy(letterSpacing = 0.sp, fontFamily = font, fontWeight = FontWeight.Bold),
+        bodyLarge = bodyLarge.copy(letterSpacing = 0.sp, fontFamily = font),
+        bodyMedium = bodyMedium.copy(letterSpacing = 0.sp, fontFamily = font),
+        bodySmall = bodySmall.copy(letterSpacing = 0.sp, fontFamily = font),
+        labelLarge = labelLarge.copy(letterSpacing = 0.sp, fontFamily = font, fontWeight = FontWeight.SemiBold),
+        labelMedium = labelMedium.copy(letterSpacing = 0.sp, fontFamily = font, fontWeight = FontWeight.SemiBold),
+        labelSmall = labelSmall.copy(letterSpacing = 0.sp, fontFamily = font, fontWeight = FontWeight.SemiBold),
     )
 }
 

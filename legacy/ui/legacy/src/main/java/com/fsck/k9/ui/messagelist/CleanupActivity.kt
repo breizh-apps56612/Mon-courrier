@@ -48,6 +48,8 @@ import net.thunderbird.components.ui.bolt.atom.text.TextBodySmall
 import net.thunderbird.components.ui.bolt.atom.text.TextLabelLarge
 import net.thunderbird.components.ui.bolt.atom.text.TextTitleMedium
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
+import net.thunderbird.feature.navigation.drawer.api.look.Look
+import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 import net.thunderbird.core.ui.theme.api.FeatureThemeProvider
 import org.koin.android.ext.android.inject
 
@@ -347,6 +349,7 @@ private fun CategoryBar(senders: List<Sender>, selected: MailCategory?, onPick: 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth().height(28.dp).clip(lookShape(10.dp)),
+            horizontalArrangement = Arrangement.spacedBy(if (LookStore.look == Look.CLASSIC) 0.dp else 2.dp),
         ) {
             MailCategory.entries.filter { (perCategory[it] ?: 0) > 0 }.forEach { c ->
                 Box(
@@ -473,6 +476,7 @@ private fun ActionButton(text: String, filled: Boolean, onClick: () -> Unit) {
         modifier = Modifier
             .clip(lookShape(999.dp))
             .background(if (filled) BoltTheme.colors.primary else BoltTheme.colors.surfaceContainerHighest)
+            .lookPillBorder(filled)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 9.dp),
     ) {

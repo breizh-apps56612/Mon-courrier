@@ -597,6 +597,9 @@ def visiter_ecrans(nom, court):
         time.sleep(1)
     ouvrir_appli()
     # Le menu ⋮ et une fenêtre, depuis un mail.
+    if court == "casiers":
+        appuyer("Derniers reçus")
+        time.sleep(1)
     if voir_mail("Repas de Noël") is not None and appuyer("Repas de Noël", exact=False):
         time.sleep(3)
         if appuyer("More options", "Plus d'options"):

@@ -38,6 +38,7 @@ internal fun ToolPill(text: String, filled: Boolean = false, onClick: () -> Unit
         modifier = Modifier
             .clip(lookShape(999.dp))
             .background(if (filled) BoltTheme.colors.primary else BoltTheme.colors.surfaceContainerHighest)
+            .lookPillBorder(filled)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 9.dp),
     ) {

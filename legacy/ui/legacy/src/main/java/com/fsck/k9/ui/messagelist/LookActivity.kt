@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -140,12 +139,12 @@ class LookActivity : BaseActivity() {
 @Composable
 private fun Modifier.choice(selected: Boolean, onClick: () -> Unit): Modifier = this
     .fillMaxWidth()
-    .clip(RoundedCornerShape(radius))
+    .clip(lookShape(radius))
     .background(BoltTheme.colors.surfaceContainerLow)
     .border(
         width = if (selected) 3.dp else 1.dp,
         color = if (selected) BoltTheme.colors.primary else BoltTheme.colors.outlineVariant,
-        shape = RoundedCornerShape(radius),
+        shape = lookShape(radius),
     )
     .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
 
@@ -166,7 +165,7 @@ private fun LookChoice(look: Look, selected: Boolean, onClick: () -> Unit) {
         modifier = Modifier.choice(selected, onClick).height(IntrinsicSize.Min).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(64.dp).heightIn(min = 84.dp).clip(RoundedCornerShape(8.dp))) { Preview(look) }
+        Box(Modifier.width(64.dp).heightIn(min = 84.dp).clip(lookShape(8.dp))) { Preview(look) }
         Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
             LookText(
                 look.label,
@@ -223,12 +222,12 @@ private fun Rack(colors: LookColors, modifier: Modifier = Modifier) {
 private fun Pile(colors: LookColors, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth().background(colors.bg)) {
         Column(
-            modifier = Modifier.weight(1f).fillMaxWidth().padding(8.dp).clip(RoundedCornerShape(8.dp))
+            modifier = Modifier.weight(1f).fillMaxWidth().padding(8.dp).clip(lookShape(8.dp))
                 .background(colors.card).padding(6.dp),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            Box(Modifier.width(22.dp).height(7.dp).clip(RoundedCornerShape(4.dp)).background(colors.accent))
-            Box(Modifier.fillMaxWidth().height(12.dp).clip(RoundedCornerShape(4.dp)).background(colors.primary))
+            Box(Modifier.width(22.dp).height(7.dp).clip(lookShape(4.dp)).background(colors.accent))
+            Box(Modifier.fillMaxWidth().height(12.dp).clip(lookShape(4.dp)).background(colors.primary))
         }
         Box(Modifier.fillMaxWidth().height(14.dp).background(colors.night))
     }
@@ -238,7 +237,7 @@ private fun Pile(colors: LookColors, modifier: Modifier = Modifier) {
 private fun PaletteChoice(palette: LookPalette, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     Column(modifier) {
         Column(Modifier.choice(selected, onClick).padding(10.dp)) {
-            Box(Modifier.clip(RoundedCornerShape(8.dp))) {
+            Box(Modifier.clip(lookShape(8.dp))) {
                 if (palette.look == Look.CASIERS) {
                     Rack(palette.light, Modifier.height(72.dp))
                 } else {

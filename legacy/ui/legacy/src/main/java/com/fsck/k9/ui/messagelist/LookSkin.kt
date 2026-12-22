@@ -167,6 +167,14 @@ internal fun LookToolCard(
     }
 }
 
+/** The outline of a button that is not filled: with Casiers its background is the same as the one of a card. */
+@Composable
+internal fun Modifier.lookPillBorder(filled: Boolean): Modifier {
+    val colors = currentLookColors()
+    if (filled || colors == null || LookStore.look != Look.CASIERS) return this
+    return border(1.dp, colors.hair)
+}
+
 /** The light and the strong colour of a category; [classic] with the classic look. */
 @Composable
 internal fun lookTint(category: MailCategory, classic: Pair<Color, Color>): Pair<Color, Color> {
