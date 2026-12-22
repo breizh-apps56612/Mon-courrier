@@ -89,13 +89,34 @@ object MailAi {
     @Volatile
     private var lastTouch = 0L
 
+    // Les écrans « IA en direct » ouverts. Un ensemble : un écran qui se ferme n'efface pas celui qui vient de s'ouvrir.
+    private val watchers = HashSet<Any>()
+
     /** True while the "AI live" screen is open: the person wants to see the AI work. */
-    @Volatile
-    var watched: Boolean = false
+    private val watched: Boolean get() = synchronized(watchers) { watchers.isNotEmpty() }
+
+    /** The "AI live" screen opens: the sorting starts again at once. */
+    fun watch(screen: Any) {
+        synchronized(watchers) { watchers.add(screen) }
+        startSorting()
+    }
+
+    fun unwatch(screen: Any) {
+        synchronized(watchers) { watchers.remove(screen) }
+        onUserActive()
+    }
 
     // The batch being sorted was stopped to leave the phone to the person: its mails stay to be sorted.
     @Volatile
     private var yielded = false
+
+    // What the model wrote so far for the batch being sorted: its finished lines are kept when the batch is stopped.
+    @Volatile
+    private var written = ""
+
+    // Answers of a stopped batch the list does not show yet: showing them at once would slow the scrolling down.
+    // Used only on the thread of the AI.
+    private var unshown = false
 
     /**
      * The model takes the graphics chip, the one that draws the screen: sorting while the person scrolls the list or
@@ -293,20 +314,23 @@ object MailAi {
     /** What the AI reads of a mail: the sender, the subject and the start of the text. */
     data class MailForAi(val sender: String, val name: String, val subject: String, val preview: String)
 
-    /** True while the assistant screen is open: the sorting waits so the assistant answers quickly. */
-    @Volatile
-    var assistantActive: Boolean = false
-        set(value) {
-            field = value
-            // L'assistant passe avant : le lot de tri en cours est interrompu tout de suite.
-            if (value) runCatching { sortConversation?.cancelProcess() }
-            if (!value) synchronized(pending) {
-                if (pending.isNotEmpty() && !running && isActive) {
-                    running = true
-                    executor.execute { work() }
-                }
-            }
-        }
+    // Ceux qui ont besoin de l'IA tout de suite : l'assistant à l'écran, un résumé, une réponse en cours d'écriture.
+    private val askers = HashSet<Any>()
+
+    /** True while someone waits for an answer of the AI: the sorting waits so the answer comes quickly. */
+    val assistantActive: Boolean get() = synchronized(askers) { askers.isNotEmpty() }
+
+    /** [asker] needs the AI now: the batch being sorted is stopped at once. Always followed by [giveBack]. */
+    fun takeOver(asker: Any) {
+        synchronized(askers) { askers.add(asker) }
+        runCatching { sortConversation?.cancelProcess() }
+    }
+
+    /** [asker] no longer needs the AI: the sorting goes on when nobody else does. */
+    fun giveBack(asker: Any) {
+        synchronized(askers) { askers.remove(asker) }
+        startSorting()
+    }
 
     @Volatile
     private var sortConversation: com.google.ai.edge.litertlm.Conversation? = null
@@ -356,6 +380,11 @@ object MailAi {
                     yielded = false
                     pending.entries.take(BATCH).map { it.key to it.value }
                 }
+                if (unshown) {
+                    unshown = false
+                    bump()
+                }
+                written = ""
                 val started = System.currentTimeMillis()
                 AiLive.batchStarted(batch.map { it.second })
                 val answers = try {
@@ -365,7 +394,9 @@ object MailAi {
                     }
                 } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
                     if (!assistantActive && !yielded) throw e
-                    // Interrompu pour l'assistant : ces mails restent à trier, on reprendra plus tard.
+                    // Interrompu : les réponses déjà écrites sont gardées, les autres mails restent à trier. Sans
+                    // cela, un lot coupé à chaque toucher recommencerait toujours du début.
+                    keepWritten(batch)
                     synchronized(pending) { running = false }
                     AiLive.idle(paused = true)
                     if (!assistantActive) {
@@ -395,15 +426,7 @@ object MailAi {
                     AiLive.idle(paused = false)
                     return
                 }
-                val editor = prefs?.edit()
-                synchronized(results) {
-                    batch.forEachIndexed { index, (k, _) ->
-                        val sort = answers.getOrNull(index) ?: return@forEachIndexed
-                        results[k] = sort
-                        editor?.putString(k, encode(sort))
-                    }
-                }
-                editor?.putString(KEY_LAST_ERROR, "")?.apply()
+                save(batch, answers)
                 bump()
             }
         } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
@@ -415,6 +438,38 @@ object MailAi {
                 running = false
             }
         }
+    }
+
+    private fun save(batch: List<Pair<String, MailForAi>>, answers: List<MailSort?>) {
+        val editor = prefs?.edit()
+        synchronized(results) {
+            batch.forEachIndexed { index, (k, _) ->
+                val sort = answers.getOrNull(index) ?: return@forEachIndexed
+                results[k] = sort
+                editor?.putString(k, encode(sort))
+            }
+        }
+        editor?.putString(KEY_LAST_ERROR, "")?.apply()
+    }
+
+    /** Keeps the finished lines of a batch that was stopped. The last line may be cut short: it is left out. */
+    private fun keepWritten(batch: List<Pair<String, MailForAi>>) {
+        val answers = parse(written.substringBeforeLast('\n', ""), batch.size)
+        val count = answers.count { it != null }
+        if (count == 0) return
+        AiLive.batchDone(answers)
+        save(batch, answers)
+        val nothingLeft = synchronized(pending) {
+            batch.forEachIndexed { index, (k, _) ->
+                if (answers[index] != null) {
+                    pending.remove(k)
+                    tried.add(k)
+                }
+            }
+            pending.isEmpty()
+        }
+        Log.i("MonCourrierIA", "lot interrompu : $count réponses gardées sur ${batch.size}")
+        if (nothingLeft) bump() else unshown = true
     }
 
     private fun bump() {
@@ -595,7 +650,10 @@ object MailAi {
                     yielded = true
                     error("tri interrompu")
                 }
-                conversation.sendStreaming(list) { text -> AiLive.streamed(text, ::parse) }
+                conversation.sendStreaming(list) { text ->
+                    written = text
+                    AiLive.streamed(text, ::parse)
+                }
             } finally {
                 sortConversation = null
             }

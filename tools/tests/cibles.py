@@ -248,6 +248,7 @@ def zone_ia():
         f.write(journal)
     verifier("réponses" in journal, "IA : tri des mails par Gemma", f"{int(time.time() - debut)} s")
     capture("liste-apres-tri-ia")
+    tri_repris_en_direct()
     ouvrir_appli()
     if appuyer("Repas de Noël", exact=False):
         appuyer("More options", "Plus d'options")
@@ -262,6 +263,33 @@ def zone_ia():
             ko("IA : résumé d'un mail", "entrée « Résumer avec l'IA » absente")
             retour()
         retour()
+
+
+def tri_repris_en_direct():
+    """« IA en direct » ouvert depuis l'assistant : le tri doit reprendre (il restait « En pause » sans fin)."""
+    nom = "IA : le tri reprend dans « IA en direct » ouvert depuis l'assistant"
+    ouvrir_appli()
+    if not pastille("💬 Assistant") or not appuyer("👁 IA en direct"):
+        ko(nom, "écran introuvable")
+        return
+    # Relevé dès l'ouverture : sans mail en attente, l'essai ne prouve rien et le dit.
+    debut, xml, attente = time.time(), ecran(), False
+    while time.time() - debut < 240:
+        attente = attente or chercher(xml, "En pause") is not None or chercher(xml, "Lecture de", exact=False) is not None \
+            or chercher(xml, "Chargement du modèle", exact=False) is not None \
+            or chercher(xml, "L'IA écrit ses réponses") is not None
+        if chercher(xml, "Rien à trier", exact=False) is not None:
+            break
+        time.sleep(3)
+        xml = ecran()
+    capture("ia-en-direct-depuis-assistant")
+    fini = chercher(xml, "Rien à trier", exact=False) is not None
+    if fini and not attente:
+        info(nom, "plus aucun mail en attente à l'ouverture : reprise non prouvée")
+    else:
+        verifier(fini, nom, f"{int(time.time() - debut)} s")
+    retour()
+    retour()
 
 
 def autotest():

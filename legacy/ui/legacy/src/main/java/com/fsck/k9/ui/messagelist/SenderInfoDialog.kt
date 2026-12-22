@@ -76,7 +76,8 @@ object SenderInfoDialog {
                 return@execute
             }
             say("● L'IA lit ce qui a été trouvé…\n\n$sent")
-            MailAi.assistantActive = true
+            val asker = Any()
+            MailAi.takeOver(asker)
             MailAi.runOnAiThread {
                 val reply = runCatching {
                     val engine = MailAi.engineForAssistant() ?: error("modèle absent")
@@ -91,7 +92,7 @@ object SenderInfoDialog {
                         ) { partial -> say(partial.trim() + " ▌") }
                     }
                 }
-                MailAi.assistantActive = false
+                MailAi.giveBack(asker)
                 MailAi.scheduleClose()
                 say(
                     reply.fold(

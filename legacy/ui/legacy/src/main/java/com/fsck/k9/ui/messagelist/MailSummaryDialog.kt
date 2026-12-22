@@ -48,7 +48,8 @@ object MailSummaryDialog {
             .setPositiveButton("Fermer", null)
             .setOnDismissListener { open = false }
             .show()
-        MailAi.assistantActive = true // Le tri attend : le résumé passe avant.
+        val asker = Any()
+        MailAi.takeOver(asker) // Le tri attend : le résumé passe avant.
         MailAi.runOnAiThread {
             val reply = runCatching {
                 val engine = MailAi.engineForAssistant() ?: error("modèle absent")
@@ -63,7 +64,7 @@ object MailSummaryDialog {
                     }
                 }
             }
-            MailAi.assistantActive = false
+            MailAi.giveBack(asker)
             MailAi.scheduleClose()
             val seconds = (System.currentTimeMillis() - started) / 1000
             main.post {

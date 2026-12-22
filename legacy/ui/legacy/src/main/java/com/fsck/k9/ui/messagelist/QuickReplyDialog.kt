@@ -103,7 +103,8 @@ object QuickReplyDialog {
             )
             dialog.dismiss()
         }
-        MailAi.assistantActive = true // Le tri attend : le brouillon passe avant.
+        val asker = Any()
+        MailAi.takeOver(asker) // Le tri attend : le brouillon passe avant.
         MailAi.runOnAiThread {
             val reply = runCatching {
                 val engine = MailAi.engineForAssistant() ?: error("modèle absent")
@@ -118,7 +119,7 @@ object QuickReplyDialog {
                     ) { partial -> main.post { if (open) view.text = partial.trim() + " ▌" } }
                 }
             }
-            MailAi.assistantActive = false
+            MailAi.giveBack(asker)
             MailAi.scheduleClose()
             main.post {
                 if (!open) return@post

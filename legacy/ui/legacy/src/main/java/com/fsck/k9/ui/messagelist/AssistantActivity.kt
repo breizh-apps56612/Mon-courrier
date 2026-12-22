@@ -97,7 +97,7 @@ class AssistantActivity : BaseActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.setHomeActionContentDescription(com.fsck.k9.ui.R.string.mon_courrier_navigation_back)
         MailRulesStore(this) // Prépare l'IA et la corbeille d'attente.
-        MailAi.assistantActive = true
+        MailAi.takeOver(this)
 
         if (entries.isEmpty()) entries.add(greeting())
         warmUp()
@@ -113,7 +113,10 @@ class AssistantActivity : BaseActivity() {
                     onSend = ::send,
                     onHistory = ::showHistory,
                     onNew = ::newChat,
-                    onLive = { startActivity(android.content.Intent(this, AiLiveActivity::class.java)) },
+                    onLive = {
+                        leaveAi()
+                        startActivity(android.content.Intent(this, AiLiveActivity::class.java))
+                    },
                     onJournal = ::showJournal,
                     onReminders = {
                         Reminders.show(this, InboxSnapshot.items.filter { !DeferredTrash.isHidden(it) })
@@ -152,11 +155,13 @@ class AssistantActivity : BaseActivity() {
             "« À supprimer » tant que tu ne la vides pas toi-même.",
     )
 
+    private fun historyLines() = entries.map { entry ->
+        val actions = entry.actions.joinToString("") { "\n→ ${it.title} (${stateLabel(it.state)})" }
+        AssistantHistory.Line(entry.fromUser, entry.text + actions)
+    }
+
     private fun saveHistory() {
-        val lines = entries.map { entry ->
-            val actions = entry.actions.joinToString("") { "\n→ ${it.title} (${stateLabel(it.state)})" }
-            AssistantHistory.Line(entry.fromUser, entry.text + actions)
-        }
+        val lines = historyLines()
         val id = historyId
         val context = applicationContext
         Thread { AssistantHistory.save(context, id, lines) }.start()
@@ -312,6 +317,44 @@ class AssistantActivity : BaseActivity() {
             .show()
     }
 
+    // L'IA a été rendue au tri pendant que l'assistant était caché.
+    private var aiLeft = false
+    private val leaveAiLater = Runnable { leaveAi() }
+
+    /**
+     * Gives the AI back to the sorting. The conversation is closed after the answer being written, if any: the model
+     * holds one conversation at a time. Without this, the sorting stayed paused as long as the assistant existed,
+     * even hidden behind another screen.
+     */
+    private fun leaveAi() {
+        main.removeCallbacks(leaveAiLater)
+        if (aiLeft) return
+        aiLeft = true
+        MailAi.runOnAiThread {
+            runCatching { conversation?.close() }
+            conversation = null
+        }
+        MailAi.giveBack(this)
+        MailAi.scheduleClose()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        main.removeCallbacks(leaveAiLater)
+        if (!aiLeft) return
+        aiLeft = false
+        MailAi.takeOver(this)
+        // La conversation repart de ce qui est affiché.
+        recap = AssistantHistory.recap(historyLines())
+        warmUp()
+    }
+
+    override fun onStop() {
+        // Un aller-retour rapide (ouvrir un mail trouvé) garde la conversation prête.
+        if (!aiLeft) main.postDelayed(leaveAiLater, LEAVE_AI_MS)
+        super.onStop()
+    }
+
     override fun onPause() {
         saveHistory()
         super.onPause()
@@ -319,12 +362,7 @@ class AssistantActivity : BaseActivity() {
 
     override fun onDestroy() {
         stopped = true
-        MailAi.runOnAiThread {
-            runCatching { conversation?.close() }
-            conversation = null
-        }
-        MailAi.assistantActive = false
-        MailAi.scheduleClose()
+        leaveAi()
         super.onDestroy()
     }
 
@@ -648,6 +686,7 @@ class AssistantActivity : BaseActivity() {
 
     private companion object {
         const val DAY_MS = 24L * 60 * 60 * 1000
+        const val LEAVE_AI_MS = 30_000L
     }
 }
 

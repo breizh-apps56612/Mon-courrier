@@ -75,12 +75,11 @@ class AiLiveActivity : BaseActivity() {
 
     override fun onStart() {
         super.onStart()
-        MailAi.watched = true
+        MailAi.watch(this)
     }
 
     override fun onStop() {
-        MailAi.watched = false
-        MailAi.onUserActive()
+        MailAi.unwatch(this)
         super.onStop()
     }
 
@@ -157,7 +156,8 @@ private fun PhaseCard(state: AiLive.State, now: Long, waiting: Int) {
             val speed = state.stream.length * 1000 / writingMs
             Triple("✍️", "L'IA écrit ses réponses", "$speed caractères par seconde · $seconds s pour ce lot")
         }
-        AiLive.Phase.PAUSED -> Triple("⏸", "En pause", "Le tri laisse la place à ce que tu fais. Il reprend tout seul.")
+        // Cet écran ouvert, le tri ne s'arrête plus que pour une réponse demandée à l'IA.
+        AiLive.Phase.PAUSED -> Triple("⏸", "En pause", "L'IA termine une réponse demandée. Le tri reprend juste après.")
         AiLive.Phase.IDLE -> if (!MailAi.isActive) {
             Triple("💤", "IA désactivée", "Installe-la ou active-la dans Menu > L'IA.")
         } else if (waiting > 0) {
@@ -209,7 +209,7 @@ private fun Steps(state: AiLive.State) {
         else -> -1
     }
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        listOf("1. Charger", "2. Lire", "3. Écrire et ranger").forEachIndexed { index, label ->
+        listOf("1. Charger", "2. Lire", "3. Ranger").forEachIndexed { index, label ->
             val done = current > index
             val on = current == index
             Box(
