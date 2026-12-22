@@ -8,6 +8,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import app.k9mail.legacy.message.controller.MessageReference
@@ -15,6 +16,7 @@ import com.fsck.k9.activity.MessageHomeActivity
 import com.fsck.k9.notification.NotificationResourceProvider
 import com.fsck.k9.notification.SmartNotificationGate
 import java.util.Calendar
+import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 import org.json.JSONArray
 import org.koin.java.KoinJavaComponent.getKoin
 
@@ -223,9 +225,11 @@ object MonCourrierApp {
     @JvmStatic
     fun init(context: Context) {
         val app = context.applicationContext
+        LookStore.init(app)
         SmartNotificationGate.decide = { address, name, subject, preview ->
             SmartNotifications.shouldNotify(app, address, name, subject, preview)
         }
+        SmartNotificationGate.style = { address, name, subject, preview -> styleOf(app, address, name, subject, preview) }
         if (started) return
         started = true
         Thread {
@@ -234,6 +238,20 @@ object MonCourrierApp {
             runCatching { ScheduledSend.reschedule(app) }
             runCatching { InboxPush.apply(app) }
         }.start()
+    }
+
+    /** Thèmes Casiers et Un par un : la notification prend la couleur et le nom de la catégorie du mail. */
+    private fun styleOf(
+        context: Context,
+        address: String,
+        name: String,
+        subject: String,
+        preview: String,
+    ): SmartNotificationGate.Style? {
+        val palette = LookStore.palette ?: return null
+        val category = MailSorter.sort(address, name, subject, MailRulesStore(context).rules(), preview).category
+        val color = palette.light.category(category.name).background
+        return SmartNotificationGate.Style(color.toArgb(), category.label)
     }
 
     /** Push de la boîte de réception pour un compte ajouté depuis le démarrage (voir [InboxPush]). */

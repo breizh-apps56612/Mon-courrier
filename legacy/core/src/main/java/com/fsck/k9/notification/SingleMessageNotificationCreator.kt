@@ -28,6 +28,13 @@ internal class SingleMessageNotificationCreator(
         val accountId = baseNotificationData.accountId
         val notificationId = singleNotificationData.notificationId
         val content = singleNotificationData.content
+        // Mon Courrier : couleur et nom de la catégorie du mail.
+        val style = SmartNotificationGate.styleOf(
+            address = content.sender.address.orEmpty(),
+            name = content.sender.personal.orEmpty(),
+            subject = content.subject,
+            preview = content.preview.toString(),
+        )
 
         val notification = notificationHelper.createNotificationBuilder(
             accountId,
@@ -40,12 +47,12 @@ internal class SingleMessageNotificationCreator(
             .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_SUMMARY)
             .setSmallIcon(resourceProvider.iconNewMail)
             .setAvatar(singleNotificationData.content)
-            .setColor(baseNotificationData.color)
+            .setColor(style?.color ?: baseNotificationData.color)
             .setWhen(singleNotificationData.timestamp)
             .setTicker(content.summary)
             .setContentTitle(content.sender.personal)
             .setContentText(content.subject)
-            .setSubText(baseNotificationData.accountName)
+            .setSubText(listOfNotNull(style?.label, baseNotificationData.accountName).joinToString(" · "))
             .setBigText(content.preview)
             .setContentIntent(actionCreator.createViewMessagePendingIntent(content.messageReference))
             .setDeleteIntent(actionCreator.createDismissMessagePendingIntent(content.messageReference))

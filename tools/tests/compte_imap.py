@@ -69,6 +69,10 @@ def configurer():
         log(f"[compte imap {etape}] {act}")
         if ("MessageList" in act or "MessageHome" in act) and chercher(xml, "Get started", "Commencer") is None:
             return True
+        if "LookFirstActivity" in act:
+            if not appuyer("Prendre Un par un"):
+                adb("shell", "input", "keyevent", "4")
+            continue
         if "TourActivity" in act:
             for _ in range(10):
                 if not appuyer("Next", "Suivant"):
@@ -109,4 +113,7 @@ def configurer():
 
 if __name__ == "__main__":
     banc.preparer(sys.argv[1] if len(sys.argv) > 1 else "captures")
-    sys.exit(0 if configurer() else 1)
+    reussi = configurer()
+    if reussi:  # les parcours écrits connaissent la liste classique
+        banc.choisir_theme("Classique")
+    sys.exit(0 if reussi else 1)

@@ -9,6 +9,15 @@ object SmartNotificationGate {
     @Volatile
     var decide: ((address: String, name: String, subject: String, preview: String) -> Boolean)? = null
 
+    /** The colour and the name of the category of a mail, or `null` to keep the look of the account. */
+    @Volatile
+    var style: ((address: String, name: String, subject: String, preview: String) -> Style?)? = null
+
+    class Style(val color: Int, val label: String)
+
+    fun styleOf(address: String, name: String, subject: String, preview: String): Style? =
+        runCatching { style?.invoke(address, name, subject, preview) }.getOrNull()
+
     fun shouldNotify(address: String, name: String, subject: String, preview: String): Boolean =
         runCatching { decide?.invoke(address, name, subject, preview) ?: true }.getOrDefault(true)
 }

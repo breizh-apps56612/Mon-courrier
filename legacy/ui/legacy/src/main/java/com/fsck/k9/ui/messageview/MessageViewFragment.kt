@@ -149,6 +149,7 @@ class MessageViewFragment :
         }
 
     private lateinit var messageTopView: MessageTopView
+    private var lookRead: com.fsck.k9.ui.messagelist.LookRead? = null
 
     private var message: LocalMessage? = null
     private lateinit var messageLoaderHelper: MessageLoaderHelper
@@ -237,7 +238,49 @@ class MessageViewFragment :
 
         initializeMessageTopView(messageTopView)
 
+        // Les trois actions IA, juste sous l'objet du mail.
+        val aiScroll = view.findViewById<View?>(R.id.ai_mail_actions_scroll)
+        val aiRow = view.findViewById<android.widget.LinearLayout?>(R.id.ai_mail_actions)
+        if (aiScroll != null && aiRow != null) {
+            com.fsck.k9.ui.messagelist.AiMailActions.bind(
+                aiScroll,
+                aiRow,
+                com.fsck.k9.ui.messagelist.AiMailActions.Actions(
+                    onSummary = { onAiSummary() },
+                    onWhoIsIt = { onSenderInfo() },
+                    onReply = { onAiReply() },
+                ),
+            )
+        }
+
+        // Thèmes Casiers et Un par un : même écran, habillé, avec la barre d'actions en bas.
+        lookRead = com.fsck.k9.ui.messagelist.LookRead.attach(
+            fragment = this,
+            root = messageTopView,
+            reference = messageReference,
+            isDark = themeManager.messageViewTheme === Theme.DARK,
+            actions = com.fsck.k9.ui.messagelist.LookReadActions(
+                reply = { if (message != null) onReply() },
+                archive = ::onLookArchive,
+                later = ::onSnooze,
+                trash = { if (message != null) onDelete() },
+                leave = { fragmentListener.performNavigationAfterMessageRemoval() },
+            ),
+        )
+
         return view
+    }
+
+    private fun onLookArchive() {
+        if (account.hasArchiveFolder()) {
+            onArchive()
+        } else {
+            Toast.makeText(
+                activity,
+                "Ce compte n'a pas de dossier Archives : choisis-le dans Réglages > ton compte > Dossiers.",
+                Toast.LENGTH_LONG,
+            ).show()
+        }
     }
 
     private fun initializeMessageTopView(messageTopView: MessageTopView) {
@@ -473,6 +516,7 @@ class MessageViewFragment :
             }
             toggleTheme.isVisible = true
         }
+        lookRead?.onMenu(menu)
     }
 
     @Suppress("CyclomaticComplexMethod", "ReturnCount")
@@ -553,6 +597,7 @@ class MessageViewFragment :
 
         if (!handledByCryptoPresenter) {
             messageTopView.showMessage(account, messageViewInfo)
+            lookRead?.onBody(messageViewInfo.text)
 
             if (account.isOpenPgpProviderConfigured()) {
                 messageTopView.messageHeaderView.setCryptoStatusDisabled()
@@ -583,6 +628,7 @@ class MessageViewFragment :
         }
 
         displaySubject(message.subject)
+        lookRead?.onMessage(message)
         invalidateMenu()
     }
 

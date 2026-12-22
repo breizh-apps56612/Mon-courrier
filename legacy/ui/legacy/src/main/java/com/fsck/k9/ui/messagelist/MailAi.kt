@@ -546,8 +546,9 @@ object MailAi {
             $lines
             PEOPLE est pour les vraies personnes qui écrivent (famille, amis, collègues, artisans), pas les envois
             automatiques. PROMO regroupe la publicité, les newsletters et les notifications automatiques.
-            Garde de préférence un sous-filtre de la liste. N'en invente un nouveau (deux ou trois mots, par exemple le
-            nom d'une enseigne) que si aucun ne convient vraiment. Utilise « Autres » en dernier recours.
+            Le sous-filtre est TOUJOURS un nom de la liste, écrit à l'identique, en français. N'invente jamais de
+            sous-filtre et n'écris jamais le nom d'une catégorie à sa place. Si rien ne convient, écris « Autres ».
+            Le nom précis (enseigne, organisme, personne) va dans le détail, pas dans le sous-filtre.
             Ajoute un détail, le niveau le plus précis :
             - pour une entreprise ou un organisme, son vrai nom, même si le mail vient d'une adresse « noreply » ou
               d'un prestataire (par exemple « EDF », « Amazon », « Impots.gouv », « Crédit Mutuel ») ;

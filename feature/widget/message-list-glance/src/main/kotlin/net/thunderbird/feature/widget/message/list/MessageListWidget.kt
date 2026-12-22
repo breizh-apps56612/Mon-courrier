@@ -14,11 +14,14 @@ import com.fsck.k9.CoreResourceProvider
 import com.fsck.k9.activity.MessageCompose
 import com.fsck.k9.activity.MessageHomeActivity
 import com.fsck.k9.activity.MessageHomeActivity.Companion.intentDisplaySearch
+import com.fsck.k9.activity.compose.MessageActions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 import net.thunderbird.core.android.account.SortType
 import net.thunderbird.core.preference.GeneralSettingsManager
+import net.thunderbird.feature.navigation.drawer.api.look.LookPalette
+import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 import net.thunderbird.feature.search.legacy.SearchAccount.Companion.createUnifiedInboxSearch
 import net.thunderbird.feature.widget.message.list.ui.MessageListWidgetContent
 import net.thunderbird.feature.widget.message.list.ui.WidgetIntents
@@ -45,6 +48,10 @@ internal class MessageListWidget : GlanceAppWidget(), KoinComponent {
     companion object {
         // What the widget shows. A widget on screen follows it on its own.
         private val shown = MutableStateFlow(WidgetMailData.EMPTY)
+
+        // The colours the widget was last drawn with: choosing another theme draws it again.
+        @Volatile
+        private var shownPalette: LookPalette? = null
 
         @Volatile
         private var hasLoaded = false
@@ -81,7 +88,9 @@ internal class MessageListWidget : GlanceAppWidget(), KoinComponent {
         val data = load() ?: return false
         hasLoaded = true
         loadedAt = SystemClock.elapsedRealtime()
-        if (!first && data == shown.value) return false
+        val palette = LookStore.palette
+        if (!first && data == shown.value && palette == shownPalette) return false
+        shownPalette = palette
         shown.value = data
         return true
     }
@@ -130,6 +139,7 @@ internal class MessageListWidget : GlanceAppWidget(), KoinComponent {
             attachments = tool(MessageHomeActivity.WIDGET_TOOL_ATTACHMENTS),
             tools = tool(MessageHomeActivity.WIDGET_TOOL_TOOLS),
             compose = compose,
+            reply = { item -> MessageActions.getActionReplyIntent(context, item.messageReference) },
             openMessage = { item ->
                 MessageHomeActivity.actionDisplayMessageIntent(context, item.messageReference).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

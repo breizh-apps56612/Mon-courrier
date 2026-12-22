@@ -14,8 +14,8 @@ import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "banc"))
 from banc import (  # noqa: E402
-    DOSSIER_APPLI, PKG, adb, appuyer, attendre, capture, centre, champ_saisie, chercher, configurer_compte, defiler, ecran,
-    ecrire_resume, info, ko, log, menu_outil, noeuds, ok, ouvrir_appli, pastille, pastilles_au_debut, plantages, preparer,
+    DOSSIER_APPLI, PKG, adb, appuyer, attendre, capture, centre, champ_saisie, chercher, choisir_theme, configurer_compte, defiler, ecran,
+    ecrire_resume, info, ko, log, menu_outil, noeuds, ok, ouvrir_appli, ouvrir_menu, pastille, pastilles_au_debut, plantages, preparer,
     present, retour, saisir, textes, toucher, verifier,
 )
 
@@ -83,6 +83,8 @@ def socle_debut():
         adb("logcat", "-c", "-b", "crash")
         ouvrir_appli()
         time.sleep(5)
+        capture("accueil-imap")
+        verifier(choisir_theme("Classique"), "Thème Classique choisi pour les tests de la liste")
         capture("liste-imap")
         verifier(voir_mail("Repas de Noël") is not None, "Vrai compte IMAP : mails reçus", "mail « Repas de Noël » visible")
         liste_en_haut()
@@ -117,6 +119,10 @@ def socle_debut():
     verifier(PKG in adb("shell", "pidof", PKG) or PKG in adb("shell", "ps", "-A"), "Lancement de l'appli")
     verifier(configurer_compte(), "Compte démo configuré (demo@example.com)")
     time.sleep(8)  # synchronisation du compte démo
+    capture("accueil-un-par-un")
+    verifier(present("attend", "Tout est traité"), "Premier lancement : accueil « Un par un »")
+    # Les autres zones testent la liste classique ; les nouveaux thèmes ont leur zone « themes ».
+    verifier(choisir_theme("Classique"), "Thème Classique choisi pour les tests de la liste")
     xml = capture("liste")
     verifier(chercher(xml, "Repas de Noël", exact=False) is not None, "Boîte de réception affiche les mails démo",
              "mail « Repas de Noël » visible")
@@ -476,12 +482,107 @@ def zone_outils():
     ouvrir_appli()
 
 
+def zone_themes():
+    """Accueil, boîte, lecture, retour et menu des thèmes « Un par un » et « Casiers », en clair puis en sombre."""
+    if not verifier_theme("Un par un", "un-par-un"):
+        return
+    verifier(present("Voir tous mes mails"), "Un par un : accès à la liste complète")
+    # La pile : la carte jetée disparaît et revient avec Annuler.
+    premiere = next((n for n in noeuds(ecran()) if (n.get("text") or "").strip() == "Jeter"), None)
+    if premiere is not None:
+        avant = textes(ecran())
+        toucher(premiere)
+        time.sleep(2)
+        capture("un-par-un-jete")
+        verifier(textes(ecran()) != avant and present("À supprimer"), "Un par un : la carte jetée laisse la place")
+        verifier(appuyer("Annuler"), "Un par un : Annuler proposé")
+        time.sleep(2)
+        verifier(chercher(ecran(), "Jeter") is not None, "Un par un : la carte est revenue")
+    else:
+        ko("Un par un : carte du dessus", "bouton Jeter introuvable")
+    if appuyer("Boîte"):
+        time.sleep(1)
+        capture("un-par-un-boite")
+        verifier(present("Montre-moi"), "Un par un : la boîte en une phrase")
+        appuyer("tout")
+        time.sleep(1)
+        capture("un-par-un-choix")
+        verifier(appuyer("Banque et factures"), "Un par un : catégorie choisie dans la phrase")
+        time.sleep(1)
+        capture("un-par-un-banque")
+        if appuyer("facture", exact=False):
+            time.sleep(3)
+            capture("un-par-un-lecture")
+            for bouton in ("Résumer", "Qui est-ce ?", "Répondre", "Archiver", "Plus tard", "Jeter"):
+                verifier(present(bouton), f"Un par un, lecture : bouton « {bouton} »")
+            retour()
+            time.sleep(1)
+        retour()
+        verifier(present("Déjà rangé", "attend"), "Un par un : retour à l'accueil")
+    verifier_ecriture("Un par un", "un-par-un")
+    if not verifier_theme("Casiers", "casiers"):
+        return
+    for casier in ("Derniers reçus", "Personnes", "Banque et factures", "Colis", "Réseaux sociaux", "Promos"):
+        verifier(present(casier), f"Casiers : casier « {casier} »")
+    if appuyer("Personnes"):
+        time.sleep(1)
+        capture("casiers-personnes")
+        verifier(voir_mail("Repas de Noël") is not None, "Casiers : « Repas de Noël » dans Personnes")
+        if appuyer("Repas de Noël", exact=False):
+            time.sleep(3)
+            capture("casiers-lecture")
+            for bouton in ("Résumer", "Qui est-ce ?", "Répondre", "Archiver", "Plus tard", "Jeter"):
+                verifier(present(bouton), f"Casiers, lecture : bouton « {bouton} »")
+            retour()
+            time.sleep(1)
+            verifier(present("Conversations", "Nouveaux messages", "Personnes"), "Casiers : retour au casier après la lecture")
+        retour()
+        verifier(present("Dernier courrier", "non lus"), "Casiers : retour à l'accueil")
+    verifier_ecriture("Casiers", "casiers")
+    choisir_theme("Classique")
+
+
+def verifier_ecriture(nom, court):
+    if not appuyer("Écrire"):
+        ko(f"{nom} : écrire un mail", "bouton Écrire introuvable")
+        return
+    time.sleep(3)
+    capture(f"{court}-ecriture")
+    verifier(present("Envoyer"), f"{nom}, écriture : bouton Envoyer en bas")
+    verifier(present("Plus tard", "Envoyer plus tard"), f"{nom}, écriture : bouton Plus tard en bas")
+    retour()
+    time.sleep(1)
+    if not present("Envoyer"):
+        return
+    # Le premier retour n'a fermé que le clavier.
+    retour()
+    time.sleep(1)
+
+
+def verifier_theme(nom, court):
+    if not choisir_theme(nom):
+        ko(f"Thème « {nom} »", "introuvable dans Apparence")
+        return False
+    capture(f"{court}-accueil")
+    ouvrir_menu()
+    capture(f"{court}-menu")
+    verifier(present("Réception") and present("Réglages"), f"{nom} : menu plein écran")
+    retour()
+    adb("shell", "cmd", "uimode", "night", "yes")
+    time.sleep(4)
+    capture(f"{court}-accueil-sombre")
+    adb("shell", "cmd", "uimode", "night", "no")
+    time.sleep(4)
+    verifier(PKG in ecran(), f"{nom} : clair puis sombre sans plantage")
+    return True
+
+
 def zone_widget():
     info("Widget", "compilé ; l'ajout sur l'écran d'accueil n'est pas automatisable ici, à vérifier sur le téléphone")
 
 
 ZONES_TESTS = {"tri": zone_tri, "lecture": zone_lecture, "ia": zone_ia, "assistant": zone_assistant,
-               "outils": zone_outils, "widget": zone_widget}
+               "outils": zone_outils, "themes": zone_themes, "widget": zone_widget}
 
 
 def main():

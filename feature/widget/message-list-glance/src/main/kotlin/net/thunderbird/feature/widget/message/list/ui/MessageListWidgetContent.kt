@@ -34,6 +34,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import app.k9mail.core.ui.legacy.designsystem.atom.icon.Icons
+import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 import net.thunderbird.feature.widget.message.list.MessageListItem
 import net.thunderbird.feature.widget.message.list.R
 import net.thunderbird.feature.widget.message.list.WidgetMailData
@@ -53,6 +54,11 @@ internal fun MessageListWidgetContent(
     isLoaded: Boolean,
     intents: WidgetIntents,
 ) {
+    val palette = LookStore.palette
+    if (palette != null) {
+        LookWidget(palette, data, isLoaded, intents)
+        return
+    }
     val size = LocalSize.current
     val compact = size.width < COMPACT_WIDTH || size.height < COMPACT_HEIGHT
 

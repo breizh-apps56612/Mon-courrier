@@ -170,6 +170,16 @@
             />
 
         <activity
+            android:name="com.fsck.k9.ui.messagelist.LookActivity"
+            android:label="Apparence"
+            />
+
+        <activity
+            android:name="com.fsck.k9.ui.messagelist.LookFirstActivity"
+            android:label="Choisis ton thème"
+            />
+
+        <activity
             android:name="com.fsck.k9.ui.messagelist.SmartSearchActivity"
             android:label="Rechercher"
             android:windowSoftInputMode="adjustResize"

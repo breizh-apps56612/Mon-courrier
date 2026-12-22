@@ -269,6 +269,61 @@ object MailSorter {
 
     private fun List<Regex>.foundIn(text: String): Boolean = any { it.containsMatchIn(text) }
 
+    private val collator = java.text.Collator.getInstance(java.util.Locale.FRENCH).apply {
+        strength = java.text.Collator.PRIMARY
+    }
+
+    /** Names in alphabetical order (accents ignored), « Autres » last. Used by every screen that lists filters. */
+    fun alphabetical(names: Collection<String>): List<String> =
+        names.distinct().sortedWith { a, b ->
+            when {
+                a == OTHERS && b != OTHERS -> 1
+                b == OTHERS && a != OTHERS -> -1
+                else -> collator.compare(a, b)
+            }
+        }
+
+    // Noms que l'IA donne parfois au lieu d'un vrai sous-filtre : le nom de la catégorie, en anglais ou en français.
+    private val categoryWords = setOf(
+        "people", "person", "persons", "personne", "personnes", "contact", "contacts", "humain", "humains",
+        "bank", "banque", "banques", "finance", "finances", "parcels", "parcel", "colis", "social", "reseaux",
+        "reseaux sociaux", "promo", "promos", "promotion", "promotions", "other", "others", "autre", "autres", "divers",
+        "misc", "general", "inbox",
+    )
+    private val englishSubs = mapOf(
+        "invoices" to "factures", "invoice" to "factures", "bills" to "factures", "payments" to "paiements",
+        "payment" to "paiements", "taxes" to "impots", "tax" to "impots", "insurance" to "assurance",
+        "health" to "sante", "orders" to "commandes", "order" to "commandes", "shipping" to "en route",
+        "shipped" to "en route", "delivered" to "livre", "returns" to "retours", "newsletter" to "newsletters",
+        "subscriptions" to "abonnements", "deals" to "offres", "offers" to "offres", "sales" to "soldes",
+        "notifications" to "notifications", "conversation" to "conversations", "replies" to "conversations",
+        "new" to "nouveaux messages", "messages" to "nouveaux messages",
+    )
+
+    /**
+     * Brings a sub-filter written by the AI back to one of the sub-filters of the category (or of the person's
+     * rules): « Assurance » becomes « Santé et assurance », « People » becomes « Nouveaux messages », « Taxes »
+     * becomes « Impôts et administration ». Applied to old answers too, so the chips never show twins.
+     */
+    fun canonicalSub(category: MailCategory, raw: String, own: List<String> = emptyList()): String {
+        val choices = (own + builtInSubs(category)).distinct()
+        val n = MailRulesStore.normalize(raw).replace(Regex("[^a-z0-9 ]+"), " ").replace(Regex("\\s+"), " ").trim()
+        val fallback = if (category == MailCategory.PEOPLE) NEW_MESSAGES else OTHERS
+        if (n.isBlank() || n in categoryWords) return fallback
+        choices.firstOrNull { MailRulesStore.normalize(it) == n }?.let { return it }
+        val text = englishSubs[n] ?: n
+        // Mêmes mots-clés que le tri de l'appli : « assurance » → Santé et assurance, « impot » → Impôts…
+        val byKeywords = builtInSub(category, text, text, text)
+        if (byKeywords != OTHERS && byKeywords in choices) return byKeywords
+        // Un mot en commun avec un sous-filtre existant (début de mot).
+        val stems = text.split(' ').filter { it.length >= 4 }.map { it.take(5) }
+        choices.firstOrNull { choice ->
+            MailRulesStore.normalize(choice).split(Regex("[^a-z0-9]+")).filter { it.length >= 4 }
+                .any { word -> stems.any { word.startsWith(it) } }
+        }?.let { return it }
+        return fallback
+    }
+
     /** [base] comes from the rules and keywords (slow to compute), [result] adds the answer of the AI (quick). */
     private class Cached(val base: MailSort, val result: MailSort, val aiVersion: Int)
 
@@ -318,7 +373,8 @@ object MailSorter {
         val result = if (base.source == MailSort.Source.RULE) {
             base
         } else {
-            MailAi.lookup(sender, name, subject)?.let { ai ->
+            MailAi.lookup(sender, name, subject)?.let { found ->
+                val ai = found.copy(sub = canonicalSub(found.category, found.sub, ownSubs(rules, found.category)))
                 // Le détail donné par l'IA est le plus précis ; sinon l'expéditeur (ou le genre de notification).
                 when {
                     ai.detail.isNotBlank() -> ai
@@ -363,6 +419,9 @@ object MailSorter {
         }
         return MailSort(category, builtInSub(category, who, title, text), detail = detailFor(category, sender, name, subject))
     }
+
+    private fun ownSubs(rules: List<MailRule>, category: MailCategory): List<String> =
+        rules.filter { it.category == category }.mapNotNull { it.sub }
 
     /** Third level: the kind of notification for social networks, the sender for everything else. */
     private fun detailFor(category: MailCategory, sender: String, name: String, subject: String): String {

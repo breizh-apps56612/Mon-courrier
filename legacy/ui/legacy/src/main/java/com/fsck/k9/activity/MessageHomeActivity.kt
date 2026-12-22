@@ -707,6 +707,8 @@ open class MessageHomeActivity :
         }
         // Mon Courrier : le tour de l'appli, une seule fois.
         com.fsck.k9.ui.messagelist.TourActivity.showOnce(this)
+        // Puis le choix du thème, par-dessus le tour : une seule fois aussi.
+        com.fsck.k9.ui.messagelist.LookFirstActivity.showOnce(this)
     }
 
     override fun onUserInteraction() {
@@ -776,6 +778,8 @@ open class MessageHomeActivity :
             val target = when (tool) {
                 "search" -> com.fsck.k9.ui.messagelist.SmartSearchActivity::class.java
                 "attachments" -> com.fsck.k9.ui.messagelist.AttachmentsActivity::class.java
+                "assistant" -> com.fsck.k9.ui.messagelist.AssistantActivity::class.java
+                "look" -> com.fsck.k9.ui.messagelist.LookActivity::class.java
                 else -> com.fsck.k9.ui.messagelist.ToolsActivity::class.java
             }
             startActivity(android.content.Intent(this, target))
@@ -925,6 +929,8 @@ open class MessageHomeActivity :
             }
         } else if (!isSearchViewCollapsed()) {
             collapseSearchView()
+        } else if (com.fsck.k9.ui.messagelist.LookHome.onBack()) {
+            // Mon Courrier : retour à l'accueil du thème Casiers ou Un par un.
         } else if (isDrawerEnabled && currentAccount != null && supportFragmentManager.backStackEntryCount == 0) {
             if (generalSettingsManager.getConfig().display.inboxSettings.isShowUnifiedInbox) {
                 if (currentSearch?.unifiedFolderRole != FolderRole.INBOX) {
@@ -1447,6 +1453,7 @@ open class MessageHomeActivity :
         messageViewOnly = false
         messageListWasDisplayed = true
         displayMode = DisplayMode.MESSAGE_LIST
+        com.fsck.k9.ui.messagelist.LookHome.onListVisible(this, true)
 
         messageViewContainerFragment?.isActive = false
         messageListFragment!!.isActive = true
@@ -1475,6 +1482,7 @@ open class MessageHomeActivity :
         val messageViewContainerFragment = checkNotNull(this.messageViewContainerFragment)
 
         displayMode = DisplayMode.MESSAGE_VIEW
+        com.fsck.k9.ui.messagelist.LookHome.onListVisible(this, false)
         messageListFragment?.isActive = false
         messageViewContainerFragment.isActive = true
 
