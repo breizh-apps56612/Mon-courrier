@@ -17,7 +17,7 @@ fun Icon(
     tint: Color? = null,
 ) {
     Material3Icon(
-        imageVector = imageVector,
+        imageVector = LocalIconSwap.current(imageVector),
         contentDescription = contentDescription,
         modifier = modifier,
         tint = tint ?: Material3LocalContentColor.current,

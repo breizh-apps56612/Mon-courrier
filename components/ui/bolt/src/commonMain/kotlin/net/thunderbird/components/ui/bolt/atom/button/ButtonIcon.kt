@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import net.thunderbird.components.ui.bolt.PreviewWithThemes
 import net.thunderbird.components.ui.bolt.atom.icon.Icons
+import net.thunderbird.components.ui.bolt.atom.icon.LocalIconSwap
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
 
 @Composable
@@ -33,7 +34,7 @@ fun ButtonIcon(
     ) {
         Material3Icon(
             modifier = Modifier.size(BoltTheme.sizes.icon),
-            imageVector = imageVector,
+            imageVector = LocalIconSwap.current(imageVector),
             contentDescription = contentDescription,
         )
     }

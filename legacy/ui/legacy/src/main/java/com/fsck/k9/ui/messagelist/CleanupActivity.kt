@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -243,13 +242,13 @@ private fun CleanupScreen(
             }
             item { CategoryBar(senders, filter) { filter = if (filter == it) null else it } }
             if (suggestions.isNotEmpty()) {
-                item { TextTitleMedium(text = "Propositions") }
+                item { ToolHeading("Propositions") }
                 items(suggestions, key = { it.title }) { s ->
                     SuggestionCard(s, onArchive, onDelete)
                 }
             }
             item {
-                TextTitleMedium(text = "Arrivées par mois")
+                ToolHeading("Arrivées par mois")
             }
             item { MonthChart(remember(shown) { shown.flatMap { it.mails } }, now) }
             item {
@@ -332,7 +331,7 @@ private fun Totals(all: List<MessageListItem>, now: Long) {
 private fun Stat(label: String, value: Int, modifier: Modifier) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(lookShape(14.dp))
             .background(BoltTheme.colors.surfaceContainerHigh)
             .padding(12.dp),
     ) {
@@ -347,14 +346,14 @@ private fun CategoryBar(senders: List<Sender>, selected: MailCategory?, onPick: 
     val total = perCategory.values.sum().coerceAtLeast(1)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
-            modifier = Modifier.fillMaxWidth().height(28.dp).clip(RoundedCornerShape(10.dp)),
+            modifier = Modifier.fillMaxWidth().height(28.dp).clip(lookShape(10.dp)),
         ) {
             MailCategory.entries.filter { (perCategory[it] ?: 0) > 0 }.forEach { c ->
                 Box(
                     modifier = Modifier
                         .weight((perCategory.getValue(c)).toFloat())
                         .height(28.dp)
-                        .background(tints.getValue(c).first.copy(alpha = if (selected == null || selected == c) 1f else 0.35f))
+                        .background(lookTint(c, tints.getValue(c).first to tints.getValue(c).first).second.copy(alpha = if (selected == null || selected == c) 1f else 0.35f))
                         .clickable { onPick(c) },
                 )
             }
@@ -365,14 +364,14 @@ private fun CategoryBar(senders: List<Sender>, selected: MailCategory?, onPick: 
                 val on = selected == c
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(if (on) tints.getValue(c).second else tints.getValue(c).first)
+                        .clip(lookShape(999.dp))
+                        .background(lookTint(c, tints.getValue(c)).let { (light, strong) -> if (on) strong else light })
                         .clickable { onPick(c) }
                         .padding(horizontal = 12.dp, vertical = 6.dp),
                 ) {
                     TextLabelLarge(
                         text = "${c.label} $count · ${count * 100 / total} %",
-                        color = if (on) Color.White else Color(0xFF13201C),
+                        color = lookTintText(c, on),
                     )
                 }
             }
@@ -389,7 +388,7 @@ private fun SuggestionCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(lookShape(14.dp))
             .background(BoltTheme.colors.surfaceContainerHigh)
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -413,12 +412,12 @@ private fun SenderRow(
     onDelete: (List<MessageListItem>, String) -> Unit,
     onRule: (MessageListItem) -> Unit,
 ) {
-    val (light, dark) = tints.getValue(sender.category)
+    val (light, dark) = lookTint(sender.category, tints.getValue(sender.category))
     val read = sender.mails.size - sender.unread
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(lookShape(12.dp))
             .clickable(onClick = onToggle)
             .padding(vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -435,7 +434,7 @@ private fun SenderRow(
                     modifier = Modifier
                         .fillMaxWidth(sender.mails.size.toFloat() / maxCount)
                         .height(20.dp)
-                        .clip(RoundedCornerShape(6.dp)),
+                        .clip(lookShape(6.dp)),
                 ) {
                     if (sender.unread > 0) {
                         Box(Modifier.weight(sender.unread.toFloat()).height(20.dp).background(dark))
@@ -472,7 +471,7 @@ private fun SenderRow(
 private fun ActionButton(text: String, filled: Boolean, onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(999.dp))
+            .clip(lookShape(999.dp))
             .background(if (filled) BoltTheme.colors.primary else BoltTheme.colors.surfaceContainerHighest)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 9.dp),
@@ -497,7 +496,7 @@ private fun SortChips(selected: SortMode, onPick: (SortMode) -> Unit) {
             val on = mode == selected
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(999.dp))
+                    .clip(lookShape(999.dp))
                     .background(if (on) BoltTheme.colors.primary else BoltTheme.colors.surfaceContainerHigh)
                     .clickable { onPick(mode) }
                     .padding(horizontal = 12.dp, vertical = 6.dp),
@@ -522,7 +521,7 @@ private fun Hero(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(lookShape(18.dp))
             .background(BoltTheme.colors.primary)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -532,7 +531,7 @@ private fun Hero(
         Spacer(Modifier.height(4.dp))
         Box(
             modifier = Modifier
-                .clip(RoundedCornerShape(999.dp))
+                .clip(lookShape(999.dp))
                 .background(BoltTheme.colors.onPrimary)
                 .clickable {
                     onArchive(all, suggestions.joinToString(", ") { it.title.lowercase() })
@@ -573,7 +572,7 @@ private fun MonthChart(mails: List<MessageListItem>, now: Long) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .height((6 + 54 * counts[index] / max).dp)
-                        .clip(RoundedCornerShape(6.dp))
+                        .clip(lookShape(6.dp))
                         .background(BoltTheme.colors.primary.copy(alpha = if (index == months.lastIndex) 1f else 0.55f)),
                 )
                 TextBodySmall(text = label, color = BoltTheme.colors.onSurfaceVariant)

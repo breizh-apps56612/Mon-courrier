@@ -97,7 +97,7 @@ fun LookText(
 @Composable
 fun LookIcon(icon: ImageVector, color: Color, size: Dp = 24.dp, description: String? = null) {
     Image(
-        imageVector = icon,
+        imageVector = icon.drawnFor(LookStore.look),
         contentDescription = description,
         colorFilter = ColorFilter.tint(color),
         modifier = Modifier.size(size),

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,7 +31,6 @@ import java.util.Locale
 import net.thunderbird.components.ui.bolt.atom.Surface
 import net.thunderbird.components.ui.bolt.atom.text.TextBodyMedium
 import net.thunderbird.components.ui.bolt.atom.text.TextBodySmall
-import net.thunderbird.components.ui.bolt.atom.text.TextLabelLarge
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
 import net.thunderbird.core.ui.theme.api.FeatureThemeProvider
 import org.koin.android.ext.android.inject
@@ -164,14 +162,14 @@ private fun FileRow(file: AttachmentFile, onOpen: () -> Unit, onMail: () -> Unit
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(lookShape(14.dp))
             .background(BoltTheme.colors.surfaceContainerLow)
             .clickable(onClick = onOpen)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            TextLabelLarge(text = "${file.kind.label.substringBefore(' ')} ${file.name}", color = BoltTheme.colors.onSurface)
+            ToolLabel(text = "${file.kind.label.substringBefore(' ')} ${file.name}", color = BoltTheme.colors.onSurface)
             TextBodySmall(
                 text = listOf(
                     file.mail.displayName.toString(),

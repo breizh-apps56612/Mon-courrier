@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.dp
 private const val GRID = 24f
 private const val STROKE = 1.8f
 
-private fun lineIcon(name: String, vararg paths: String): ImageVector {
+internal fun lineIcon(name: String, vararg paths: String): ImageVector {
     val builder = ImageVector.Builder(name, GRID.dp, GRID.dp, GRID, GRID)
     paths.forEach { path ->
         builder.addPath(

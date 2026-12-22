@@ -10,6 +10,8 @@ internal class TbThemeProvider : ThemeProvider {
         get() = currentLookStyles()?.light ?: R.style.Theme_Thunderbird_Light
     override val appDarkThemeResourceId: Int
         get() = currentLookStyles()?.dark ?: R.style.Theme_Thunderbird_Dark
-    override val dialogThemeResourceId = R.style.Theme_Thunderbird_DayNight_Dialog
-    override val translucentDialogThemeResourceId = R.style.Theme_Thunderbird_DayNight_Dialog_Translucent
+    override val dialogThemeResourceId: Int
+        get() = currentLookStyles()?.dayNight ?: R.style.Theme_Thunderbird_DayNight_Dialog
+    override val translucentDialogThemeResourceId: Int
+        get() = currentLookStyles()?.translucent ?: R.style.Theme_Thunderbird_DayNight_Dialog_Translucent
 }

@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -50,6 +49,8 @@ import net.thunderbird.components.ui.bolt.atom.text.TextBodySmall
 import net.thunderbird.components.ui.bolt.atom.text.TextLabelLarge
 import net.thunderbird.components.ui.bolt.atom.text.TextTitleMedium
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
+import net.thunderbird.feature.navigation.drawer.api.look.Look
+import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 import net.thunderbird.core.ui.theme.api.FeatureThemeProvider
 import org.koin.android.ext.android.inject
 
@@ -114,19 +115,19 @@ private fun AiLiveScreen() {
             item { Steps(state) }
             item { Counters(totalSorted, waiting, state) }
             if (state.batch.isNotEmpty()) {
-                item { TextTitleMedium(text = "Mails du lot en cours") }
+                item { ToolHeading("Mails du lot en cours") }
                 items(state.batch) { item -> BatchRow(item) }
             }
             if (state.stream.isNotBlank()) {
-                item { TextTitleMedium(text = "Ce que l'IA écrit, mot à mot") }
+                item { ToolHeading("Ce que l'IA écrit, mot à mot") }
                 item { StreamBox(state.stream, writing = state.phase == AiLive.Phase.WRITING) }
             }
             if (sorted.isNotEmpty()) {
-                item { TextTitleMedium(text = "Ce que l'IA a rangé ($totalSorted mails)") }
+                item { ToolHeading("Ce que l'IA a rangé ($totalSorted mails)") }
                 item { CategoryChart(sorted) }
             }
             if (state.recent.isNotEmpty()) {
-                item { TextTitleMedium(text = "Dernières décisions") }
+                item { ToolHeading("Dernières décisions") }
                 items(state.recent) { decision -> DecisionRow(decision, now) }
             }
             item {
@@ -169,15 +170,15 @@ private fun PhaseCard(state: AiLive.State, now: Long, waiting: Int) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(if (active) BoltTheme.colors.primaryContainer else BoltTheme.colors.surfaceContainerHigh)
+            .clip(lookShape(18.dp))
+            .background(if (active && LookStore.look == Look.CLASSIC) BoltTheme.colors.primaryContainer else BoltTheme.colors.surfaceContainerHigh)
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Box(contentAlignment = Alignment.Center) {
             if (active) Pulse(BoltTheme.colors.primary)
-            TextTitleMedium(text = icon)
+            ToolEmoji(icon)
         }
         Column(modifier = Modifier.weight(1f)) {
             TextLabelLarge(text = title)
@@ -214,7 +215,7 @@ private fun Steps(state: AiLive.State) {
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(lookShape(10.dp))
                     .background(
                         when {
                             on -> BoltTheme.colors.primary
@@ -265,7 +266,7 @@ private fun Counters(totalSorted: Int, waiting: Int, state: AiLive.State) {
 private fun Stat(label: String, value: String, modifier: Modifier) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(lookShape(14.dp))
             .background(BoltTheme.colors.surfaceContainerHigh)
             .padding(vertical = 10.dp, horizontal = 12.dp),
     ) {
@@ -280,14 +281,14 @@ private fun Bar(fraction: Float, color: Color) {
         modifier = Modifier
             .fillMaxWidth()
             .height(10.dp)
-            .clip(RoundedCornerShape(5.dp))
+            .clip(lookShape(5.dp))
             .background(BoltTheme.colors.surfaceContainerHighest),
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth(fraction.coerceIn(0f, 1f))
                 .height(10.dp)
-                .clip(RoundedCornerShape(5.dp))
+                .clip(lookShape(5.dp))
                 .background(color),
         )
     }
@@ -300,7 +301,7 @@ private fun BatchRow(item: AiLive.Item) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        TextBodyMedium(text = if (item.result == null) "⏳" else "✓")
+        ToolEmoji(if (item.result == null) "⏳" else "✓")
         Column(modifier = Modifier.weight(1f)) {
             TextBodyMedium(text = item.who.take(40), maxLines = 1)
             TextBodySmall(text = item.subject.take(70), color = BoltTheme.colors.onSurfaceVariant, maxLines = 1)
@@ -313,7 +314,7 @@ private fun BatchRow(item: AiLive.Item) {
 private fun SortTag(sort: MailSort) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(999.dp))
+            .clip(lookShape(999.dp))
             .background(categoryColor(sort.category).copy(alpha = 0.22f))
             .padding(horizontal = 10.dp, vertical = 4.dp),
     ) {
@@ -327,7 +328,7 @@ private fun StreamBox(text: String, writing: Boolean) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(lookShape(12.dp))
             .background(BoltTheme.colors.surfaceContainerHighest)
             .padding(12.dp),
     ) {
@@ -357,7 +358,7 @@ private fun CategoryChart(sorted: Map<MailCategory, Map<String, Int>>) {
                     modifier = Modifier
                         .fillMaxWidth(count.toFloat() / max)
                         .height(14.dp)
-                        .clip(RoundedCornerShape(7.dp)),
+                        .clip(lookShape(7.dp)),
                 ) {
                     subs.forEachIndexed { index, (_, n) ->
                         Box(
@@ -401,7 +402,10 @@ private fun DecisionRow(decision: AiLive.Decision, now: Long) {
     }
 }
 
-private fun categoryColor(category: MailCategory): Color = when (category) {
+@Composable
+private fun categoryColor(category: MailCategory): Color = lookTint(category, Color.Unspecified to classicColor(category)).second
+
+private fun classicColor(category: MailCategory): Color = when (category) {
     MailCategory.PARCELS -> Color(0xFFE08A1E)
     MailCategory.BANK -> Color(0xFF2E7D6B)
     MailCategory.SOCIAL -> Color(0xFF3F6FD8)
