@@ -156,7 +156,15 @@ class MessageListAdapter internal constructor(
         val sorts = allMessages.associate { it.item.uniqueId to MailSorter.sort(it.item, rules) }
         if (MailAi.isActive) {
             // Les mails pas encore vus par l'IA partent en arrière-plan, les plus récents d'abord.
-            val unsorted = allMessages.filter { sorts[it.item.uniqueId]?.source == MailSort.Source.KEYWORDS }
+            val unsorted = allMessages.filter { sorts[it.item.uniqueId]?.source == MailSort.Source.KEYWORDS } +
+                // Puis ceux rangés avant les sous-sous-filtres, pour leur donner un troisième niveau précis.
+                allMessages.filter {
+                    sorts[it.item.uniqueId]?.source == MailSort.Source.AI && MailAi.needsDetail(
+                        it.item.displayAddress?.address.orEmpty(),
+                        it.item.displayName.toString(),
+                        it.item.subject.orEmpty(),
+                    )
+                }
             background.launch {
                 MailAi.enqueue(
                     unsorted.map {
