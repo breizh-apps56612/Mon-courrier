@@ -346,8 +346,13 @@ def zone_lecture():
     verifier(present("ressemble beaucoup à une arnaque"), "Alerte arnaque affichée dans le mail")
     if appuyer("Touche pour savoir pourquoi", exact=False, nom="arnaque-raisons"):
         verifier(present("Il se présente comme Chronopost"), "Alerte arnaque : la raison est expliquée")
+        defiler()  # Les boutons des listes sont sous les explications.
         if appuyer("C'est normal, lui faire confiance", exact=False, nom="arnaque-confiance"):
-            verifier(not present("ressemble beaucoup à une arnaque"), "Liste de confiance : l'alerte disparaît")
+            verifier(present("paquet bloqué") and not present("ressemble beaucoup à une arnaque"),
+                     "Liste de confiance : l'alerte disparaît")
+        else:
+            ko("Liste de confiance : l'alerte disparaît", "bouton introuvable dans la fenêtre")
+            retour()
     retour()
     liste_en_haut()
     listes_arnaques()
