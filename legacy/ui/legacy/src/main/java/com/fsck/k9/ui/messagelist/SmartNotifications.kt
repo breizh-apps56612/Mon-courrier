@@ -238,6 +238,7 @@ object MonCourrierApp {
             runCatching { ScheduledSend.reschedule(app) }
             runCatching { InboxPush.apply(app) }
             runCatching { NightSort.schedule(app) }
+            runCatching { ScamBase.schedule(app) }
         }.start()
     }
 

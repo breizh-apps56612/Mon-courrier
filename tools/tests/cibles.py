@@ -648,6 +648,24 @@ def zone_outils():
             retour(2)
     if menu_outil("Outils", "outils"):
         ok("Mes outils")
+        # Listes publiques d'arnaques : vrai téléchargement, les deux doivent afficher un nombre de domaines.
+        for _ in range(4):
+            if present("Listes publiques d'arnaques"):
+                break
+            defiler()
+        if appuyer("Listes publiques d'arnaques") and appuyer("Mettre à jour maintenant", exact=False):
+            attendu, vu = time.time() + 120, ""
+            while time.time() < attendu:
+                vu = " ".join(textes(ecran()))
+                if vu.count(" domaines, ") >= 2:
+                    break
+                time.sleep(5)
+            capture("arnaques-listes")
+            verifier(vu.count(" domaines, ") >= 2, "Listes publiques d'arnaques téléchargées")
+        else:
+            ko("Listes publiques d'arnaques téléchargées", "carte ou bouton introuvable dans Mes outils")
+        for _ in range(4):
+            defiler(False)
         adb("shell", "input", "swipe", "540", "500", "540", "1900", "400")
         if appuyer("Repas de Noël", exact=False):
             verifier(appuyer("Le remettre maintenant"), "Mail reporté remis tout de suite")

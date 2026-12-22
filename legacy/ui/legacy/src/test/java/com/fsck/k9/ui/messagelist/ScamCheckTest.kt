@@ -122,4 +122,17 @@ class ScamCheckTest {
 
         assertThat(ScamCheck.check(mail).isSuspicious).isTrue()
     }
+
+    @Test
+    fun `should warn when a public list names the sender or a link`() {
+        val domains = ScamDomains.parse(listOf("#last-update\nfaux-site.example\nPas un domaine\n".reader().buffered()))
+        val known = { host: String -> ScamSource.RED_FLAG.takeIf { domains.entryFor(host) != null } }
+        val links = listOf(ScamMail.Link("https://www.faux-site.example/x", "Ouvrir"))
+
+        assertThat(domains.size).isEqualTo(1)
+        assertThat(domains.entryFor("site.example")).isEqualTo(null)
+        assertThat(ScamCheck.check(ScamMail("a@faux-site.example", "A", "B", "C"), known).isSuspicious).isTrue()
+        assertThat(ScamCheck.check(ScamMail("a@b.example", "A", "B", "C", links), known).isSuspicious).isTrue()
+        assertThat(ScamCheck.check(ScamMail("a@b.example", "A", "B", "C"), known).isSuspicious).isFalse()
+    }
 }

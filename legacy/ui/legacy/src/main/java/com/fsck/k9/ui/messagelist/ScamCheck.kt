@@ -264,10 +264,14 @@ internal object ScamCheck {
         }
     }
 
-    fun check(mail: ScamMail): ScamVerdict {
+    /** [known] tells which public list names a host, see [ScamBase]. */
+    fun check(mail: ScamMail, known: (String) -> ScamSource? = ScamBase::find): ScamVerdict {
         val found = Found()
         val domain = SenderInfoDialog.registrableDomain(mail.address.substringAfterLast('@', ""))
         val name = MailRulesStore.normalize(mail.name)
+        known(mail.address.substringAfterLast('@', "").lowercase())?.let { source ->
+            found.add(source.points, "Son adresse finit par « $domain », ${source.certainty} (liste ${source.label}).")
+        }
         val senderBrand = brands.firstOrNull { it.owns(domain) }
         val isPersonal = domain in SenderInfoDialog.personalProviders
         // laposte.net, orange.fr… sont à la fois une marque et l'adresse de millions de particuliers.
@@ -300,6 +304,7 @@ internal object ScamCheck {
         if (!isOfficial) content(mail, found)
         authentication(mail, isOfficial, domain, found)
         links(mail, isOfficial, domain, copied, found)
+        listedLinks(mail, known, found)
         attachments(mail, found)
 
         val replyDomain = SenderInfoDialog.registrableDomain(mail.replyTo.substringAfterLast('@', ""))
@@ -370,6 +375,16 @@ internal object ScamCheck {
                 found.add(2, "Un lien affiche « $shown » mais mène en fait à « $targetDomain ».")
             }
         }
+    }
+
+    private fun listedLinks(mail: ScamMail, known: (String) -> ScamSource?, found: Found) {
+        // Un seul suffit : le même site revient souvent dix fois dans un mail.
+        mail.links.mapNotNull { host.find(it.url)?.groupValues?.get(1)?.lowercase() }.distinct()
+            .mapNotNull { target -> known(target)?.let { target to it } }
+            .maxByOrNull { it.second.points }
+            ?.let { (target, source) ->
+                found.add(source.points, "Un lien mène à « $target », ${source.certainty} (liste ${source.label}).")
+            }
     }
 
     private fun attachments(mail: ScamMail, found: Found) {

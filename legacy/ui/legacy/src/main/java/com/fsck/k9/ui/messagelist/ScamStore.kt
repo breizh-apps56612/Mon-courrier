@@ -39,6 +39,7 @@ internal object ScamStore {
         synchronized(this) {
             if (prefs != null) return
             val app = context.applicationContext
+            ScamBase.init(app)
             val p = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             seenPrefs = app.getSharedPreferences(PREFS_SEEN, Context.MODE_PRIVATE)
             synchronized(seen) {
@@ -116,7 +117,9 @@ internal object ScamStore {
             Listed.BLOCKED -> return true
             null -> Unit
         }
-        synchronized(seen) { seen[key(address, subject)] }?.let { return it }
+        // Mail ouvert et jugé normal : une liste mise à jour depuis peut avoir ajouté son expéditeur.
+        synchronized(seen) { seen[key(address, subject)] }
+            ?.let { return it || ScamBase.find(address.substringAfterLast('@', "")) != null }
         return quickCheck(address, name, subject, preview)
     }
 
@@ -142,6 +145,12 @@ internal object ScamStore {
             subject = item.subject.orEmpty(),
             preview = item.previewText,
         )
+    }
+
+    /** The public lists changed: the answers are looked for again. */
+    fun onBaseChanged() {
+        synchronized(quick) { quick.clear() }
+        version++
     }
 
     /** Analyses these mails ahead of time, away from the main thread, so that scrolling only reads the answers. */

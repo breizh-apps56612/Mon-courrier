@@ -1,5 +1,6 @@
 package com.fsck.k9.ui.messagelist
 
+import android.app.Activity
 import android.content.Context
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
@@ -20,6 +21,9 @@ import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.SamplerConfig
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -239,6 +243,40 @@ internal object ScamView {
                 Toast.makeText(context, "${entries[which]} est retiré de la liste.", Toast.LENGTH_LONG).show()
                 onChange()
             }
+            .show()
+    }
+
+    private fun baseLine(context: Context, source: ScamSource): String {
+        val at = ScamBase.checkedAt(context, source)
+        if (at == 0L) return "${source.label} : pas encore téléchargée"
+        val count = String.format(Locale.FRENCH, "%,d", ScamBase.count(context, source))
+        return "${source.label} : $count domaines, ${SimpleDateFormat("d MMM à HH:mm", Locale.FRENCH).format(Date(at))}"
+    }
+
+    fun basesSummary(context: Context): String = ScamSource.entries.joinToString("\n") { baseLine(context, it) }
+
+    /** Where the public lists come from, and a button to download them now. */
+    fun showBases(activity: Activity, onChange: () -> Unit) {
+        MaterialAlertDialogBuilder(activity)
+            .setTitle("Listes publiques d'arnaques")
+            .setMessage(
+                basesSummary(activity) + "\n\nVérifiées une fois par jour (la plus grosse, seulement en Wi-Fi). Elles sont " +
+                    "téléchargées en entier et comparées sur ton téléphone : aucun mail, expéditeur ou lien n'est envoyé.\n\n" +
+                    "Sources : Red Flag Domains (red.flag.domains, licence CC BY-NC-SA 4.0) et Phishing.Database " +
+                    "(github.com/Phishing-Database, licence MIT).",
+            )
+            .setPositiveButton("Mettre à jour maintenant") { _, _ ->
+                Toast.makeText(activity, "Téléchargement des listes…", Toast.LENGTH_SHORT).show()
+                Thread {
+                    val ok = runCatching { ScamBase.update(activity, force = true) }.getOrDefault(false)
+                    activity.runOnUiThread {
+                        val result = if (ok) "Listes à jour." else "Une liste n'a pas pu être téléchargée. L'ancienne est gardée."
+                        Toast.makeText(activity, result, Toast.LENGTH_LONG).show()
+                        if (!activity.isDestroyed) onChange()
+                    }
+                }.start()
+            }
+            .setNegativeButton("Fermer", null)
             .show()
     }
 

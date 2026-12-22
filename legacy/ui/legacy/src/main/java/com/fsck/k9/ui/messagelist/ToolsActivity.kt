@@ -201,6 +201,9 @@ class ToolsActivity : BaseActivity() {
                 ToolCard("Ma liste noire (${blocked.size})", "Une alerte à chaque mail. Rien n'est bloqué ni supprimé") {
                     ScamView.showList(this@ToolsActivity, ScamStore.Listed.BLOCKED, ::refresh)
                 }
+                ToolCard("Listes publiques d'arnaques", ScamView.basesSummary(this@ToolsActivity)) {
+                    ScamView.showBases(this@ToolsActivity, ::refresh)
+                }
 
                 ToolHeading("✍️ Mes réponses")
                 val imitates = WritingStyle.isEnabled(this@ToolsActivity)
