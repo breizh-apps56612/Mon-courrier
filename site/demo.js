@@ -43,11 +43,12 @@ const Demo = (() => {
   const of = (cat) => here().filter((m) => m.cat === cat);
   const unread = (list) => list.filter((m) => m.unread).length;
   const uniq = (list) => [...new Set(list.filter(Boolean))];
+  const sorted = (list) => uniq(list).sort((a, b) => (a === 'Autres') - (b === 'Autres') || a.localeCompare(b, 'fr'));
   const act = (name, value = '') => `data-a="${name}" data-v="${value}"`;
   const pal = (cat) => `background:var(--${cat});color:var(--${cat}t)`;
   const ib = (name, label, a, size = 24) => `<button class="ib" ${a} aria-label="${label}">${icon(name, size)}</button>`;
-  const subs = () => (s.cat ? uniq(of(s.cat).map((m) => m.sub)) : []);
-  const details = () => (s.sub ? uniq(of(s.cat).filter((m) => m.sub === s.sub).map((m) => m.detail)) : []);
+  const subs = () => (s.cat ? sorted(of(s.cat).map((m) => m.sub)) : []);
+  const details = () => (s.sub ? sorted(of(s.cat).filter((m) => m.sub === s.sub).map((m) => m.detail)) : []);
   const shown = () => (s.cat ? of(s.cat) : here()).filter((m) => (!s.sub || m.sub === s.sub) && (!s.detail || m.detail === s.detail));
 
   /* Casiers */
@@ -98,12 +99,18 @@ const Demo = (() => {
   };
 
   /* Lecture et menu */
+  const AI = {
+    casiers: { sum: 'M3 5h17M3 11h8M3 17h4M15.500 9.500l1.900 4.600 4.600 1.900-4.600 1.900-1.900 4.600-1.900-4.600-4.600-1.900 4.600-1.900z', who: 'M3 20v-5.500h9V20M4.500 4h6v6h-6zM15.500 7V4.500h5.500v5h-3v3.500M18 17.800v0.200', ans: 'M9 4L3.500 9.500 9 15M4 9.500h9.500M12 20.500l0.500-4L19 10l3.500 3.500-6.500 6.500z' },
+    unparun: { sum: 'M4 6h16M4 11.500h8M4 17h6M17 11.500l1.300 3.700 3.700 1.300-3.700 1.300-1.300 3.700-1.300-3.700-3.700-1.300 3.700-1.300z', who: 'M4.500 8a3.500 3.500 0 1 0 7 0a3.500 3.500 0 1 0 -7 0M2.500 19.500a5.500 5.500 0 0 1 11 0M15.800 8.500a2.500 2.500 0 1 1 3.600 2.200c-0.800 0.400-1.100 0.900-1.100 1.800M18.300 15.500v0.200', ans: 'M8.500 4.500L3.500 9.500l5 5M4 9.500h8.500a4 4 0 0 1 2.500 0.900M11.500 20.500l0.700-3.300 6.300-6.300a1.800 1.800 0 0 1 2.600 2.600l-6.300 6.300z' },
+  };
+  const chips = () => [['sum', 'Résumer', 'Dans l’appli, l’IA du téléphone résume ce mail.'], ['who', 'Qui est-ce ?', 'Dans l’appli, seul le nom de domaine est cherché sur le web.'], ['ans', 'Répondre avec l’IA', 'Dans l’appli, l’IA prépare un brouillon à relire.']]
+    .map(([k, t, say]) => `<button ${act('say', say)}><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="${AI[look][k]}"/></svg>${t}</button>`).join('');
   const read = () => {
     const m = mails[s.mail], path = [NAME[m.cat], m.sub, m.detail].filter(Boolean).join(' › ');
     const body = m.body || ['Bonjour,', m.prev, `À bientôt, ${m.who}`];
     const b = (a, n, l) => `<button ${act(a, m.id)} aria-label="${l}">${icon(n)}<span>${l}</span></button>`;
     return `<div class="r-top" ${look === 'casiers' ? `style="${pal(m.cat)}"` : ''}>${ib('back', 'Retour', act('close'))}<span>${path}</span></div>
-      <div class="scroll paper"><h3>${m.subj}</h3><p class="from"><b>${m.who}</b><small>${m.time}</small></p>
+      <div class="scroll paper"><h3>${m.subj}</h3><div class="chips">${chips()}</div><p class="from"><b>${m.who}</b><small>${m.time}</small></p>
       ${m.facts ? `<div class="facts">${m.facts.map(([k, v]) => `<p><small>${k} dans ce mail</small><b>${v}</b></p>`).join('')}</div>` : ''}${body.map((p) => `<p>${p}</p>`).join('')}</div>
       <div class="r-bar"><button class="main" ${look === 'casiers' ? `style="${pal(m.cat)}"` : ''} ${act('answer', m.id)}>${icon('reply')}Répondre</button>${b('archive', 'archive', 'Archiver')}${b('later', 'clock', 'Plus tard')}${b('trash', 'trash', 'Jeter')}</div>`;
   };

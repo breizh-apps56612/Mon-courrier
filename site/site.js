@@ -66,20 +66,35 @@
   $('#list').innerHTML = FEATURES.map((f, i) => `<li><button type="button" data-card="${i}">${icon(f.i, 24)}${f.t}</button></li>`).join('');
   showCard(0);
 
-  // Le dernier APK n'est demandé à GitHub qu'au moment où on touche le bouton.
+  // La dernière version publiée dont le commit a réussi le banc (tests.yml sur dev). Demandé à GitHub en arrivant sur la section.
+  const API = 'https://api.github.com/repos/breizh-apps56612/Mon-courrier', THEMES = 101; // 101 : première version avec les deux thèmes
+  const get = async (path) => { const r = await fetch(API + path, { signal: AbortSignal.timeout(10000) }); if (!r.ok) throw new Error(r.status); return r.json(); };
+  let versions;
+  const findVersions = () => (versions ??= Promise.all([
+    get('/releases?per_page=60'), get('/actions/workflows/tests.yml/runs?branch=dev&status=success&per_page=60'),
+  ]).then(([releases, { workflow_runs: runs }]) => {
+    const green = new Set(runs.filter((x) => x.event !== 'workflow_dispatch').map((x) => x.head_sha));
+    const list = releases.map((x) => ({ n: +(x.tag_name.match(/^build-(\d+)$/) || [])[1], sha: x.target_commitish, date: x.published_at, url: x.assets.find((y) => y.name.endsWith('.apk'))?.browser_download_url }))
+      .filter((x) => x.n && x.url).sort((p, q) => q.n - p.n);
+    return { last: list[0], good: list.find((x) => green.has(x.sha)) };
+  }).catch((e) => { versions = null; throw e; }));
+  async function showVersions() {
+    const { last, good } = await findVersions();
+    if (!good) return;
+    $('#apk-info').textContent = `Version ${good.n}, du ${new Date(good.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}, banc réussi.${good.n < THEMES ? ' Les thèmes Casiers et Un par un arriveront avec la prochaine version validée.' : ''}`;
+    if (last.n > good.n) {
+      const a = Object.assign(document.createElement('a'), { href: last.url, textContent: `Essayer la version ${last.n}` });
+      $('#apk-new').replaceChildren(a, ', plus récente mais pas encore validée par le banc.');
+    }
+  }
+  new IntersectionObserver(([x], me) => { if (x.isIntersecting) { me.disconnect(); showVersions().catch(() => {}); } }, { rootMargin: '400px' }).observe($('#installer'));
   $('#apk').addEventListener('click', async (e) => {
     e.preventDefault();
-    const page = e.currentTarget.href, info = $('#apk-info');
-    info.textContent = 'Recherche de la dernière version…';
+    const page = e.currentTarget.href;
     try {
-      const r = await fetch('https://api.github.com/repos/breizh-apps56612/Mon-courrier/releases?per_page=20', { signal: AbortSignal.timeout(8000) });
-      const num = (x) => +(x.tag_name.match(/^build-(\d+)$/) || [])[1] || 0;
-      const last = (await r.json()).filter(num).sort((a, b) => num(b) - num(a)).find((x) => x.assets.some((y) => y.name.endsWith('.apk')));
-      const file = last.assets.find((y) => y.name.endsWith('.apk'));
-      info.textContent = `Le téléchargement de la version ${num(last)} commence (${Math.round(file.size / 1e6)} Mo).`;
-      location.href = file.browser_download_url;
+      location.href = (await findVersions()).good.url;
     } catch {
-      info.textContent = 'La dernière version n’a pas répondu. La page des téléchargements s’ouvre.';
+      $('#apk-info').textContent = 'GitHub ne répond pas. La page des versions s’ouvre, sans indiquer lesquelles ont réussi le banc.';
       location.href = page;
     }
   });

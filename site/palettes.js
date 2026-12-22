@@ -1,4 +1,4 @@
-/* Tiré de LookPalettes.kt : garder les deux identiques. */
+/* Tiré de LookPalettes.kt par verifier.py. */
 const PALETTES = [
  {
   "look": "casiers",

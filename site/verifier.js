@@ -1,0 +1,52 @@
+// Essai du site dans un vrai navigateur : node site/verifier.js <adresse>
+const { chromium } = require('playwright');
+const assert = require('assert');
+
+(async () => {
+  const url = process.argv[2], browser = await chromium.launch(), problems = [];
+  const sizes = [[1440, 900], [820, 1100], [390, 844], [360, 740]];
+  await Promise.all(sizes.map(async ([width, height]) => {
+    const page = await browser.newPage({ viewport: { width, height } });
+    page.setDefaultTimeout(8000);
+    page.on('pageerror', (e) => problems.push(`${width} : ${e}`));
+    const demo = (q) => page.locator(`#demo ${q}`).first();
+    const tap = async (q) => demo(q).click();
+    const text = (q) => demo(q).innerText();
+    const wide = async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'la page déborde');
+
+    await page.goto(`${url}?theme=casiers`);
+    assert.equal(await text('h3'), '7 non lus');
+    await wide();
+    await tap('[data-v=BANK]');
+    const tabs = await page.locator('#demo .tabs button').allInnerTexts();
+    assert.deepEqual(tabs, ['Tout', 'Comptes et virements', 'Factures', 'Santé et assurance']);
+    await tap('[data-a=sub][data-v=Factures]');
+    await tap('[data-a=detail][data-v=Internet]');
+    assert.equal(await page.locator('#demo .row').count(), 1);
+    await tap('.row');
+    assert.equal(await page.locator('#demo .chips button').count(), 3);
+    await tap('[data-a=trash]');
+    assert.equal(await page.locator('#demo .row').count(), 0);
+    await tap('[data-a=undo]');
+    assert.equal(await page.locator('#demo .row').count(), 1);
+    await tap('[data-a=menu]');
+    await tap('[data-a=look]');
+    await page.waitForTimeout(700);
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.look), 'unparun');
+    assert.equal(await text('h3'), '5 mails t’attendent');
+    await wide();
+    for (let i = 0; i < 5; i += 1) await tap('[data-a=seen]');
+    assert.equal(await text('h3'), 'Tout est traité.');
+    await page.click('#next');
+    assert.equal(await page.locator('#card h3').innerText(), 'Cherche avec tes mots');
+
+    const info = page.locator('#apk-info');
+    await info.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector('#apk-info').textContent.startsWith('Version'));
+    if (width === 1440) console.log(await info.innerText(), '|', await page.locator('#apk-new').innerText());
+    await page.close();
+  }));
+  await browser.close();
+  assert.deepEqual(problems, []);
+  console.log('Site bon');
+})().catch((e) => { console.error(e.message); process.exit(1); });
