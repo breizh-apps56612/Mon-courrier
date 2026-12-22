@@ -8,6 +8,10 @@
     <!-- Mon Courrier installs its own updates from the official GitHub Releases, after a SHA-256 check. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <!-- Mon Courrier (hors Play Store) : alarmes exactes accordées à l'installation, sans réglage à toucher.
+         Sans elles, Android 14 coupe le push (mails tout de suite) et retarde les rappels « plus tard ». -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+
     <application
         android:name=".ThunderbirdApp"
         android:icon="@mipmap/ic_launcher"
