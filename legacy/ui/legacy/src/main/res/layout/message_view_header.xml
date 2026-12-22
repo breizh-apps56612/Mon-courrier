@@ -68,6 +68,27 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
+    <!-- Actions IA du mail (Résumer, Qui est-ce ?, Répondre), remplies par AiMailActions. -->
+    <HorizontalScrollView
+        android:id="@+id/ai_mail_actions_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="-8dp"
+        android:scrollbars="none"
+        android:visibility="gone"
+        >
+
+        <LinearLayout
+            android:id="@+id/ai_mail_actions"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            />
+
+    </HorizontalScrollView>
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/participants_container"
         android:layout_width="match_parent"

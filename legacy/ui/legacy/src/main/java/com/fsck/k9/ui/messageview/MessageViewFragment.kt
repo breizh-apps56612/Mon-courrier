@@ -237,6 +237,21 @@ class MessageViewFragment :
 
         initializeMessageTopView(messageTopView)
 
+        // Les trois actions IA, juste sous l'objet du mail.
+        val aiScroll = view.findViewById<View?>(R.id.ai_mail_actions_scroll)
+        val aiRow = view.findViewById<android.widget.LinearLayout?>(R.id.ai_mail_actions)
+        if (aiScroll != null && aiRow != null) {
+            com.fsck.k9.ui.messagelist.AiMailActions.bind(
+                aiScroll,
+                aiRow,
+                com.fsck.k9.ui.messagelist.AiMailActions.Actions(
+                    onSummary = { onAiSummary() },
+                    onWhoIsIt = { onSenderInfo() },
+                    onReply = { onAiReply() },
+                ),
+            )
+        }
+
         return view
     }
 
