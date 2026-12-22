@@ -1,0 +1,158 @@
+# Tests ciblés : socle, suppression, tri, lecture, ia, assistant, outils, themes, widget
+
+**1 échec(s)**
+
+- ✅ Installation de l'APK
+- ✅ Modèle d'IA copié dans l'appli : 2481831936 octets en 24 s
+- ✅ Lancement de l'appli
+- ✅ Compte démo configuré (demo@example.com)
+- ✅ Premier lancement : le choix du thème est le tout premier écran : 01-choix-theme.png
+- ✅ Premier lancement : choix du thème affiché
+- ✅ Premier lancement : présentation de l'IA affiché
+- ✅ Premier lancement : installation de l'IA affiché
+- ✅ Premier lancement : tour de l'appli affiché
+- ✅ Premier lancement : accueil « Un par un »
+- ✅ Thème Classique choisi pour les tests de la liste
+- ✅ Boîte de réception affiche les mails démo : mail « Repas de Noël » visible
+- ✅ Pastilles de tri visibles
+- ✅ Menu ouvert
+- ✅ Suppression automatique : désactivée au départ, aucun accord
+- ✅ Suppression automatique : la vieille promo est dans l'aperçu
+- ✅ Suppression automatique : ni proches, ni factures, ni colis, ni promo récente
+- ✅ Suppression automatique : l'accord peut être refusé
+- ✅ Suppression automatique : accord donné
+- ✅ Suppression automatique : accord affiché avec sa date
+- ✅ Suppression automatique : la vieille promo a quitté la liste
+- ✅ Suppression automatique : tout remettre
+- ✅ Suppression automatique : un mail remis n'est plus jamais repris
+- ✅ Suppression automatique : accord retiré
+- ✅ Suppression automatique : de nouveau désactivée
+- ✅ Suppression automatique : la promo est revenue dans la liste
+- ℹ️ Durée zone suppression : 235 s
+- ✅ Pastille « Colis »
+- ✅ Pastille « Banque et factures »
+- ✅ Pastille « Réseaux sociaux »
+- ✅ Pastille « Promos »
+- ✅ Pastille « Personnes »
+- ✅ Sous-filtres de Banque
+- ✅ Écran des règles
+- ✅ Écran de ménage
+- ✅ Correction du tri : le mail passe dans Colis
+- ✅ Correction du tri : notée dans Mes outils
+- ✅ Correction oubliée : le mail quitte Colis
+- ℹ️ Durée zone tri : 340 s
+- ✅ Ouvrir un mail
+- ✅ Menu d'un mail
+- ✅ Mail normal : pas d'alerte arnaque
+- ✅ Alerte arnaque affichée dans la liste
+- ✅ Vrais colis : pas d'alerte dans la liste
+- ✅ Alerte arnaque affichée dans le mail
+- ✅ Alerte arnaque : la raison est expliquée
+- ✅ Liste de confiance : l'alerte disparaît
+- ✅ Listes publiques d'arnaques téléchargées
+- ℹ️ Durée zone lecture : 192 s
+- ✅ IA activée avec le modèle déjà présent
+- ✅ IA : tri des mails par Gemma : 52 s
+- ✅ IA : le tri reprend dans « IA en direct » ouvert depuis l'assistant : 132 s
+- ✅ Tri de nuit : le bouton change quand on le touche
+- ✅ IA : tri de nuit pendant la charge : tri de nuit : 7 mails lus, 2 changés, 0 restants (150 s)
+- ✅ IA : résumé d'un mail : 27 s
+- ✅ IA : brouillon dans le style des mails envoyés : mails envoyés lus : 18 s : "✍️ Dans ton style, d'après 4 mail(s) envoyé(s), dont 2 à Maman.\n\nHello Maman !\n\nOui, ça me va super bien. Je t'apporte le dessert.\n\nBizz\nAlexis"
+- ✅ IA : brouillon dans le style des mails envoyés : ses mots repris : 18 s : "✍️ Dans ton style, d'après 4 mail(s) envoyé(s), dont 2 à Maman.\n\nHello Maman !\n\nOui, ça me va super bien. Je t'apporte le dessert.\n\nBizz\nAlexis"
+- ✅ IA : brouillon dans le style des mails envoyés : aucun fait repris des anciens mails : 18 s : "✍️ Dans ton style, d'après 4 mail(s) envoyé(s), dont 2 à Maman.\n\nHello Maman !\n\nOui, ça me va super bien. Je t'apporte le dessert.\n\nBizz\nAlexis"
+- ℹ️ Durée zone ia : 622 s
+- ✅ Assistant : ouverture
+- ✅ Assistant : contenu des pièces jointes : PDF et Word trouvés
+- ✅ Assistant : pas de fichier sans rapport
+- ✅ Assistant : reprend la recherche précédente
+- ✅ Assistant : propose des filtres : 4 s
+- ✅ Assistant : demande de suppression : 45 s
+- ✅ Corbeille d'attente : tout restaurer
+- ✅ Assistant : journal des actions
+- ℹ️ Durée zone assistant : 223 s
+- ❌ À faire : facture et rendez-vous repérés : manque : Cabinet dentaire, 21 septembre, 14h30 ; en trop : Chronopost
+- ✅ À faire : rappel posé
+- ✅ À faire : « C'est fait » retire la facture
+- ✅ À faire : remettre ce qui est fait
+- ✅ Recherche « la facture free de novembre » : 5 texte(s) de résultats, les bons mails y sont
+- ✅ Recherche « colis » : 27 texte(s) de résultats, les bons mails y sont
+- ✅ Recherche « mails de maman » : 5 texte(s) de résultats, les bons mails y sont
+- ✅ Recherche « photos de la rando » : 5 texte(s) de résultats, les bons mails y sont
+- ✅ Recherche « fete de l'ecole » : 5 texte(s) de résultats, les bons mails y sont
+- ✅ Recherche « paiement leboncoin » : 5 texte(s) de résultats, les bons mails y sont
+- ✅ Recherche modifiée : résultats affichés depuis le haut : « Reçu de votre paiement à Leboncoin » visible sans remonter
+- ✅ Pièces jointes regroupées
+- ✅ Ouvrir le PDF « 🧾 Facture_Free_novembre_2026.pdf » : OK type=application/pdf taille=567 octets signature %PDF
+- ✅ Me le rappeler plus tard : mail caché
+- ✅ Mes outils
+- ✅ Mail reporté remis tout de suite
+- ✅ Désabonnements : rien de proposé sans raison
+- ℹ️ Durée zone outils : 392 s
+- ✅ Un par un : menu plein écran
+- ✅ Un par un : clair puis sombre sans plantage
+- ✅ Un par un : accès à la liste complète
+- ✅ Un par un : la carte jetée laisse la place
+- ✅ Un par un : Annuler proposé
+- ✅ Un par un : la carte est revenue
+- ✅ Un par un : la boîte en une phrase
+- ✅ Un par un : catégorie choisie dans la phrase
+- ✅ Un par un, lecture : bouton « Résumer »
+- ✅ Un par un, lecture : bouton « Qui est-ce ? »
+- ✅ Un par un, lecture : bouton « Répondre »
+- ✅ Un par un, lecture : bouton « Archiver »
+- ✅ Un par un, lecture : bouton « Plus tard »
+- ✅ Un par un, lecture : bouton « Jeter »
+- ✅ Un par un : retour à l'accueil
+- ✅ Un par un, écriture : bouton Envoyer en bas
+- ✅ Un par un, écriture : bouton Plus tard en bas
+- ✅ Un par un : écran outils
+- ✅ Un par un : écran fichiers
+- ✅ Un par un : écran a-faire
+- ✅ Un par un : écran recherche
+- ✅ Un par un : écran assistant
+- ✅ Un par un : écran ia-en-direct
+- ✅ Un par un : écran menage
+- ✅ Un par un : écran ia-presentation
+- ✅ Un par un : écran tour
+- ✅ Un par un : écran apparence
+- ✅ Un par un : écran reglages
+- ✅ Un par un : écran reglages-generaux
+- ✅ Un par un : écran actions-notifications
+- ✅ Casiers : menu plein écran
+- ✅ Casiers : clair puis sombre sans plantage
+- ✅ Casiers : casier « Derniers reçus »
+- ✅ Casiers : casier « Personnes »
+- ✅ Casiers : casier « Banque et factures »
+- ✅ Casiers : casier « Colis »
+- ✅ Casiers : casier « Réseaux sociaux »
+- ✅ Casiers : casier « Promos »
+- ✅ Casiers : « Repas de Noël » dans Personnes
+- ✅ Casiers, lecture : bouton « Résumer »
+- ✅ Casiers, lecture : bouton « Qui est-ce ? »
+- ✅ Casiers, lecture : bouton « Répondre »
+- ✅ Casiers, lecture : bouton « Archiver »
+- ✅ Casiers, lecture : bouton « Plus tard »
+- ✅ Casiers, lecture : bouton « Jeter »
+- ✅ Casiers : retour au casier après la lecture
+- ✅ Casiers : retour à l'accueil
+- ✅ Casiers, écriture : bouton Envoyer en bas
+- ✅ Casiers, écriture : bouton Plus tard en bas
+- ✅ Casiers : écran outils
+- ✅ Casiers : écran fichiers
+- ✅ Casiers : écran a-faire
+- ✅ Casiers : écran recherche
+- ✅ Casiers : écran assistant
+- ✅ Casiers : écran ia-en-direct
+- ✅ Casiers : écran menage
+- ✅ Casiers : écran ia-presentation
+- ✅ Casiers : écran tour
+- ✅ Casiers : écran apparence
+- ✅ Casiers : écran reglages
+- ✅ Casiers : écran reglages-generaux
+- ✅ Casiers : écran actions-notifications
+- ℹ️ Durée zone themes : 718 s
+- ℹ️ Widget : compilé ; l'ajout sur l'écran d'accueil n'est pas automatisable ici, à vérifier sur le téléphone
+- ℹ️ Durée zone widget : 0 s
+- ✅ Thème sombre : liste lisible
+- ✅ Aucun plantage
+- ℹ️ Durée totale sur l'émulateur : 3049 s
