@@ -148,7 +148,7 @@ private fun WhatItDoes() {
     )
     ToolCard("🏷 Elle trie", "Chaque mail va dans la bonne catégorie, avec un sous-filtre et le nom de l'expéditeur.")
     ToolCard("📄 Elle résume", "Dans un mail, touche « Résumer » : l'essentiel en quelques lignes.")
-    ToolCard("✍️ Elle prépare tes réponses", "Elle écrit un brouillon. Tu le relis, et c'est toi qui l'envoies.")
+    ToolCard("✍️ Elle prépare tes réponses", "Elle écrit un brouillon dans ton style, d'après tes mails envoyés. Tu le relis, et c'est toi qui l'envoies.")
     ToolCard("🔎 Elle répond à tes questions", "Dans l'Assistant, demande-lui par exemple de résumer tes mails non lus.")
 }
 

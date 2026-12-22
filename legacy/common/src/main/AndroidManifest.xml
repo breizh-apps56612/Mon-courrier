@@ -170,6 +170,11 @@
             />
 
         <activity
+            android:name="com.fsck.k9.ui.messagelist.UnsubscribeActivity"
+            android:label="Désabonnements"
+            />
+
+        <activity
             android:name="com.fsck.k9.ui.messagelist.LookActivity"
             android:label="Apparence"
             />

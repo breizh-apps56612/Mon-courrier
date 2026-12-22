@@ -23,6 +23,7 @@
             "fr-18-mairie",
             "fr-19-garage",
             "fr-20-dentiste",
+            "fr-arnaque-colis",
             "01-intro",
             "02-many-recipients",
             "03-thread-1",
@@ -40,7 +41,12 @@
     "sent": {
         "name": "Sent",
         "type": "SENT",
-        "messageServerIds": []
+        "messageServerIds": [
+            "fr-envoye-01",
+            "fr-envoye-02",
+            "fr-envoye-03",
+            "fr-envoye-04"
+        ]
     },
     "spam": {
         "name": "Spam",

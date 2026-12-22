@@ -7,8 +7,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import net.thunderbird.feature.navigation.drawer.api.MailCategoryHub
 
 /**
- * Asks where the mails of one sender belong. The categories are computed from rules, so one rule is enough to move
- * every mail of that sender, the old ones and the future ones.
+ * Asks where a mail belongs. The answer is a correction the sorting learns from ([MailLessons]), or, when the person
+ * asks for it, a rule that moves every mail of that sender, the old ones and the future ones.
  */
 object SenderSortDialog {
     private val webmailDomains = setOf(
@@ -17,27 +17,92 @@ object SenderSortDialog {
         "icloud.com", "me.com", "proton.me", "protonmail.com", "gmx.com", "gmx.fr", "bbox.fr",
     )
 
-    fun show(context: Context, address: String, name: String, subject: String) {
+    /** [wholeSender]: the question is about all the mails of the sender, so the answer is always a rule. */
+    fun show(context: Context, address: String, name: String, subject: String, wholeSender: Boolean = false) {
         if (address.isBlank()) {
             Toast.makeText(context, "Cet expéditeur n'a pas d'adresse.", Toast.LENGTH_LONG).show()
             return
         }
         val store = MailRulesStore(context)
-        val suggested = MailSorter.classify(address, name, subject, store.rules())
+        // La liste connaît le nom affiché et le début du texte, avec lesquels ce mail a été trié.
+        val mail = InboxSnapshot.items.firstOrNull {
+            it.displayAddress?.address.equals(address, ignoreCase = true) && it.subject.orEmpty() == subject
+        }?.forAi() ?: MailAi.MailForAi(address, name, subject, "")
+        val suggested = MailSorter.sort(mail.sender, mail.name, mail.subject, store.rules(), mail.preview).category
         val who = name.ifBlank { address }
         val categories = MailCategory.entries.toList()
-        val labels = categories.map { if (it == suggested) "${it.label} (suggéré)" else it.label }.toTypedArray()
+        val labels = categories.map { if (it == suggested) "${it.label} (${if (wholeSender) "suggéré" else "actuel"})" else it.label }.toTypedArray()
 
-        MaterialAlertDialogBuilder(context)
-            .setTitle("Où ranger les mails de $who ?")
+        val dialog = MaterialAlertDialogBuilder(context)
+            .setTitle(if (wholeSender) "Où ranger les mails de $who ?" else "Où ranger ce mail de $who ?")
             .setSingleChoiceItems(labels, categories.indexOf(suggested), null)
             .setNegativeButton("Annuler", null)
             .setPositiveButton("Suivant") { dialog, _ ->
                 val position = (dialog as androidx.appcompat.app.AlertDialog).listView.checkedItemPosition
                 val category = categories.getOrNull(position) ?: suggested
-                askScope(context, store, address, who, category, subject)
+                if (wholeSender) {
+                    askScope(context, store, address, who, category, subject)
+                } else {
+                    askLessonSub(context, store, mail, who, category)
+                }
+            }
+        if (!wholeSender) {
+            dialog.setNeutralButton("Créer une règle…") { d, _ ->
+                val position = (d as androidx.appcompat.app.AlertDialog).listView.checkedItemPosition
+                askScope(context, store, address, who, categories.getOrNull(position) ?: suggested, subject)
+            }
+        }
+        dialog.show()
+    }
+
+    private fun subsOf(store: MailRulesStore, category: MailCategory): List<String> {
+        val own = store.rules().filter { it.category == category }.mapNotNull { it.sub }
+        return (own + MailSorter.builtInSubs(category)).distinct().filter { it != MailSorter.OTHERS }
+    }
+
+    /** Asks the sub-filter, then keeps the correction. */
+    private fun askLessonSub(
+        context: Context,
+        store: MailRulesStore,
+        mail: MailAi.MailForAi,
+        who: String,
+        category: MailCategory,
+    ) {
+        val subs = subsOf(store, category)
+        MaterialAlertDialogBuilder(context)
+            .setTitle("Dans quel sous-filtre de « ${category.label} » ?")
+            .setSingleChoiceItems((listOf("Choisi par l'appli") + subs).toTypedArray(), 0, null)
+            .setNegativeButton("Annuler", null)
+            .setPositiveButton("Ranger") { dialog, _ ->
+                val position = (dialog as androidx.appcompat.app.AlertDialog).listView.checkedItemPosition
+                learn(context, store, mail, who, category, subs.getOrNull(position - 1).orEmpty())
             }
             .show()
+    }
+
+    private fun learn(
+        context: Context,
+        store: MailRulesStore,
+        mail: MailAi.MailForAi,
+        who: String,
+        category: MailCategory,
+        sub: String,
+    ) {
+        val rules = store.rules()
+        val shown = MailSorter.sort(mail.sender, mail.name, mail.subject, rules, mail.preview)
+        val raw = MailSorter.sortWithoutLessons(mail.sender, mail.name, mail.subject, rules, mail.preview)
+        val target = if (sub.isBlank()) category.label else "${category.label} / $sub"
+        val message = if (shown.category == category && (sub.isBlank() || shown.sub == sub)) {
+            "Ce mail est déjà rangé dans « $target »."
+        } else {
+            MailLessons.learn(mail.sender, mail.name, mail.subject, raw, category, sub)
+            if (raw.source == MailSort.Source.RULE) {
+                "Mail rangé dans « $target ». Ta règle s'applique toujours aux autres mails de $who."
+            } else {
+                "Mail rangé dans « $target ». Le tri s'en souvient pour les suivants."
+            }
+        }
+        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
     }
 
     private fun askScope(
@@ -122,8 +187,7 @@ object SenderSortDialog {
         category: MailCategory,
         scope: String,
     ) {
-        val own = store.rules().filter { it.category == category }.mapNotNull { it.sub }
-        val subs = (own + MailSorter.builtInSubs(category)).distinct().filter { it != MailSorter.OTHERS }
+        val subs = subsOf(store, category)
         val options = (listOf("Choisi par l'appli") + subs + "Nouveau sous-filtre…").toTypedArray()
         MaterialAlertDialogBuilder(context)
             .setTitle("Dans quel sous-filtre de « ${category.label} » ?")
@@ -180,7 +244,9 @@ object SenderSortDialog {
             index <= 0 || MailRulesStore.normalize(line.substring(0, index)) != key
         }.filter { it.isNotBlank() }
         val target = if (sub == null) category.label else "${category.label} / $sub"
-        store.text = (listOf("${pattern.trim()} = $target") + kept).joinToString("\n")
+        val line = "${pattern.trim()} = $target"
+        store.text = (listOf(line) + kept).joinToString("\n")
+        MailRulesStore.parse(line).forEach { MailLessons.forgetSortedBy(it) }
         MailCategoryHub.notifyRulesChanged()
         Toast.makeText(
             context,

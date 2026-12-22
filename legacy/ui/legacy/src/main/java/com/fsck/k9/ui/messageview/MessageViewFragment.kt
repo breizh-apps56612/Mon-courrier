@@ -538,6 +538,7 @@ class MessageViewFragment :
             R.id.ai_summary -> onAiSummary()
             R.id.ai_reply -> onAiReply()
             R.id.sender_info -> onSenderInfo()
+            R.id.scam_check -> onScamCheck()
             R.id.archive, R.id.refile_archive -> onArchive()
             R.id.spam, R.id.refile_spam -> onSpam()
             R.id.move, R.id.refile_move -> onMove()
@@ -598,6 +599,7 @@ class MessageViewFragment :
         if (!handledByCryptoPresenter) {
             messageTopView.showMessage(account, messageViewInfo)
             lookRead?.onBody(messageViewInfo.text)
+            showScamAlert(messageViewInfo)
 
             if (account.isOpenPgpProviderConfigured()) {
                 messageTopView.messageHeaderView.setCryptoStatusDisabled()
@@ -1045,6 +1047,22 @@ class MessageViewFragment :
         )
     }
 
+    /** Alerte arnaque sous l'objet. Pas sur les mails que la personne a écrits elle-même. */
+    private fun showScamAlert(info: MessageViewInfo) {
+        val current = message ?: return
+        val folder = messageReference.folderId
+        if (isOutbox || folder == account.sentFolderId || folder == account.draftsFolderId) return
+        val alert = messageTopView.findViewById<android.widget.TextView?>(R.id.scam_alert) ?: return
+        com.fsck.k9.ui.messagelist.ScamView.bind(viewLifecycleOwner, alert, current, info)
+    }
+
+    private fun onScamCheck() {
+        val current = message ?: return
+        val info = mMessageViewInfo ?: return
+        val alert = messageTopView.findViewById<android.widget.TextView?>(R.id.scam_alert)
+        com.fsck.k9.ui.messagelist.ScamView.explain(viewLifecycleOwner, requireContext(), alert, current, info)
+    }
+
     private fun onAiReply() {
         val current = message ?: return
         val info = mMessageViewInfo ?: return
@@ -1054,6 +1072,7 @@ class MessageViewFragment :
             context = requireContext(),
             reference = current.makeMessageReference(),
             sender = sender?.personal ?: sender?.address.orEmpty(),
+            senderAddress = sender?.address.orEmpty(),
             subject = current.subject.orEmpty(),
             body = body,
         )

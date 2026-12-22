@@ -158,6 +158,19 @@ object MonCourrierNotifications {
         post(context, 7_001, builder)
     }
 
+    fun unsubscribe(context: Context, title: String, names: String) {
+        channels(context)
+        val text = "$names. Touche pour t'en désabonner."
+        val builder = NotificationCompat.Builder(context, CHANNEL_DIGEST)
+            .setSmallIcon(icon())
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setAutoCancel(true)
+            .setContentIntent(open(context, Intent(context, UnsubscribeActivity::class.java), 7_003))
+        post(context, 7_003, builder)
+    }
+
     fun reminder(
         context: Context,
         reference: MessageReference,
@@ -197,7 +210,17 @@ class MonCourrierReceiver : BroadcastReceiver() {
         val app = context.applicationContext
         val key = intent.getStringExtra(EXTRA_KEY).orEmpty()
         when (intent.action) {
-            ACTION_DIGEST -> SmartNotifications.postDigest(app)
+            ACTION_DIGEST -> {
+                SmartNotifications.postDigest(app)
+                val pending = goAsync()
+                Thread {
+                    try {
+                        runCatching { UnsubscribeProposals.notifyNew(app) }
+                    } finally {
+                        pending.finish()
+                    }
+                }.start()
+            }
             ACTION_SNOOZE -> Snooze.wake(app, key)
             ACTION_TODO -> MailTodo.ring(app, key)
             ACTION_SEND -> {
@@ -247,6 +270,7 @@ object MonCourrierApp {
             runCatching { ScheduledSend.reschedule(app) }
             runCatching { MailTodo.reschedule(app) }
             runCatching { InboxPush.apply(app) }
+            runCatching { NightSort.schedule(app) }
         }.start()
     }
 
@@ -258,6 +282,10 @@ object MonCourrierApp {
         subject: String,
         preview: String,
     ): SmartNotificationGate.Style? {
+        MailRulesStore(context) // Prépare les listes.
+        if (ScamStore.isSuspicious(address, name, subject, preview)) {
+            return SmartNotificationGate.Style(ScamView.AMBER, ScamStore.LABEL)
+        }
         val palette = LookStore.palette ?: return null
         val category = MailSorter.sort(address, name, subject, MailRulesStore(context).rules(), preview).category
         val color = palette.light.category(category.name).background
@@ -268,6 +296,9 @@ object MonCourrierApp {
     @JvmStatic
     fun onListShown(context: Context) {
         val app = context.applicationContext
-        Thread { runCatching { InboxPush.apply(app) } }.start()
+        Thread {
+            runCatching { InboxPush.apply(app) }
+            runCatching { WritingStyle.refreshSent(app) }
+        }.start()
     }
 }

@@ -19,6 +19,10 @@ internal data class LookMail(val item: MessageListItem, val sort: MailSort) {
     val who: String = item.displayName.toString().ifBlank { "(inconnu)" }
     val subject: String = item.subject.orEmpty().ifBlank { "(sans objet)" }
     val isUnread: Boolean get() = !item.isRead
+    val isSuspicious: Boolean get() = ScamStore.isSuspicious(item)
+
+    /** The subject as the lists show it: with a warning when the mail looks like a scam. */
+    val shownSubject: String get() = if (isSuspicious) "${ScamStore.LABEL} · $subject" else subject
 }
 
 /** What the home screens of the looks Casiers and Un par un show, computed once for each new list. */
@@ -76,7 +80,7 @@ internal class LookInbox(sorted: SortedMails, gone: Set<String>) {
 }
 
 /** Why a mail is in the pile « À traiter ». */
-internal fun LookMail.reason(): String = MailTodo.shortLabel(item) ?: when {
+internal fun LookMail.reason(): String = if (isSuspicious) ScamStore.LABEL else MailTodo.shortLabel(item) ?: when {
     !isUnread -> "Déjà lu, à ranger"
     sort.category == MailCategory.PEOPLE -> "Quelqu'un t'écrit"
     sort.sub == MailSorter.OTHERS || sort.sub.isBlank() -> sort.category.label

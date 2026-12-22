@@ -104,6 +104,9 @@ private fun CasiersHome(inbox: LookInbox?, colors: LookColors, actions: LookActi
                     }
                 }
                 item(key = "casiers") { Casiers(inbox, colors) }
+                item(key = "desabonnements") {
+                    LookUnsubscribeCard(colors, actions, Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp))
+                }
                 item(key = "dernier") {
                     Row(
                         modifier = Modifier
@@ -189,7 +192,7 @@ private fun LatestCasier(inbox: LookInbox?, colors: LookColors) {
         Column(Modifier.weight(1f)) {
             LookText("Derniers reçus", colors.onNight, size = 22, weight = FontWeight.Bold)
             LookText(
-                text = latest?.let { "${it.who}, ${it.subject}" } ?: "Aucun mail",
+                text = latest?.let { "${it.who}, ${it.shownSubject}" } ?: "Aucun mail",
                 color = colors.onNight,
                 maxLines = 1,
             )
@@ -215,7 +218,7 @@ private fun BigCasier(category: MailCategory, inbox: LookInbox?, colors: LookCol
             LookText(category.label, pair.content, size = 22, weight = FontWeight.Bold)
             Column {
                 LookText(latest?.who ?: "Aucun mail", pair.content, weight = FontWeight.Bold, maxLines = 1)
-                LookText(latest?.subject.orEmpty(), pair.content, maxLines = 1)
+                LookText(latest?.shownSubject.orEmpty(), pair.content, maxLines = 1)
             }
         }
         Spacer(Modifier.width(16.dp))
@@ -295,7 +298,7 @@ private fun LatestRow(mail: LookMail, colors: LookColors, actions: LookActions) 
                 weight = if (mail.isUnread) FontWeight.Bold else FontWeight.Medium,
                 maxLines = 1,
             )
-            LookText(mail.subject, colors.soft, Modifier.padding(bottom = 12.dp), maxLines = 1)
+            LookText(mail.shownSubject, colors.soft, Modifier.padding(bottom = 12.dp), maxLines = 1)
             Hair(colors)
         }
     }
@@ -457,7 +460,7 @@ private fun CasierRow(mail: LookMail, colors: LookColors, actions: LookActions) 
                 Spacer(Modifier.width(8.dp))
                 LookText(remember(mail) { lookTime(mail.item.messageDate) }, colors.soft, size = 14)
             }
-            LookText(mail.subject, colors.ink, weight = weight, maxLines = 2)
+            LookText(mail.shownSubject, colors.ink, weight = weight, maxLines = 2)
             if (mail.item.previewText.isNotBlank()) {
                 LookText(mail.item.previewText, colors.soft, maxLines = 1)
             }

@@ -7,6 +7,7 @@ Usage : python3 tools/tests/cibles.py <apk> <dossier de sortie> <zones séparée
 
 Chaque vérification donne une ligne OK / ECHEC / INFO (journal + resume.md). Code de sortie 1 s'il y a un échec.
 """
+import imaplib
 import os
 import re
 import sys
@@ -187,6 +188,104 @@ def zone_tri():
     else:
         info("Écran de ménage", "entrée introuvable dans le menu")
     ouvrir_appli()
+    correction_retenue()
+
+
+def ranger_ailleurs(sujet, categorie):
+    """Comme un humain : ouvre le mail, menu ⋮ > « Ranger ce mail ailleurs », choisit la catégorie."""
+    pastilles_au_debut()
+    if not ouvrir_mail(sujet):
+        return False
+    fait = appuyer("More options", "Plus d'options") and appuyer("Ranger ce mail ailleurs", exact=False) \
+        and appuyer(categorie) and appuyer("Suivant") and appuyer("Ranger")
+    time.sleep(2)
+    retour()
+    liste_en_haut()
+    return bool(fait)
+
+
+def dans_categorie(sujet, categorie):
+    """Vrai si le mail est dans la liste quand seule la pastille de cette catégorie est choisie."""
+    pastilles_au_debut()
+    if not pastille(categorie):
+        return None
+    time.sleep(2)
+    vu = voir_mail(sujet, pages=3) is not None
+    liste_en_haut()
+    pastille(categorie)
+    pastilles_au_debut()
+    return vu
+
+
+def outil_visible(*libelles, pages=6):
+    """Fait défiler « Mes outils » jusqu'à une ligne."""
+    for _ in range(pages):
+        n = chercher(ecran(), *libelles, exact=False)
+        if n is not None and centre(n)[1] < 2150:
+            return n
+        defiler(True)
+    return None
+
+
+def correction_retenue():
+    """Un mail déplacé change vraiment de pastille, et y revient quand la correction est oubliée."""
+    sujet = "Planning des entraînements"
+    ouvrir_appli()
+    if dans_categorie(sujet, "Colis") is not False:
+        info("Correction du tri", "mail déjà dans Colis ou pastille introuvable : essai sans valeur")
+        return
+    if not ranger_ailleurs(sujet, "Colis"):
+        ko("Correction du tri", "« Ranger ce mail ailleurs » n'a pas pu être suivi jusqu'au bout")
+        ouvrir_appli()
+        return
+    verifier(dans_categorie(sujet, "Colis") is True, "Correction du tri : le mail passe dans Colis")
+    capture("correction-colis")
+    if menu_outil("Outils", "outils-corrections"):
+        carte = outil_visible("1 correction retenue")
+        verifier(carte is not None, "Correction du tri : notée dans Mes outils")
+        capture("outils-tri-qui-apprend")
+        if carte is not None:
+            toucher(carte)
+            appuyer(sujet, exact=False)
+            appuyer("Oublier")
+            time.sleep(1)
+        retour()
+    ouvrir_appli()
+    verifier(dans_categorie(sujet, "Colis") is False, "Correction oubliée : le mail quitte Colis")
+
+
+def tri_de_nuit():
+    """Écran éteint et en charge : l'IA relit les mails de la catégorie corrigée, puis s'arrête."""
+    nom = "IA : tri de nuit pendant la charge"
+    ouvrir_appli()
+    if not ranger_ailleurs("Planning des entraînements", "Promos"):
+        ko(nom, "la correction de départ n'a pas pu être faite")
+        ouvrir_appli()
+        return
+    # Désactiver puis réactiver relance l'attente de 2 minutes avant le premier passage.
+    if not menu_outil("Outils") or outil_visible("Tri de nuit activé") is None:
+        ko(nom, "réglage « Tri de nuit » introuvable dans Mes outils")
+        ouvrir_appli()
+        return
+    appuyer("Tri de nuit activé", exact=False)
+    appuyer("Tri de nuit désactivé", exact=False)
+    adb("shell", "dumpsys", "battery", "set", "ac", "1")
+    adb("logcat", "-c")
+    adb("shell", "input", "keyevent", "KEYCODE_SLEEP")
+    debut, lignes = time.time(), []
+    while time.time() - debut < 900 and not lignes:
+        time.sleep(10)
+        lignes = [l for l in adb("logcat", "-d", "-s", "MonCourrierIA:I").splitlines() if "tri de nuit" in l]
+    adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
+    adb("shell", "wm", "dismiss-keyguard")
+    adb("shell", "dumpsys", "battery", "reset")
+    detail = lignes[0].split("MonCourrierIA", 1)[-1].strip(" :") if lignes else "aucun passage en 15 min"
+    lus = re.search(r"(\d+) mails lus", detail)
+    verifier(bool(lus) and int(lus.group(1)) > 0, nom, f"{detail} ({int(time.time() - debut)} s)")
+    ouvrir_appli()
+    if menu_outil("Outils") and outil_visible("Dernier passage") is not None:
+        capture("outils-tri-de-nuit")
+    ouvrir_appli()
 
 
 def zone_lecture():
@@ -199,6 +298,19 @@ def zone_lecture():
     if appuyer("More options", "Plus d'options", nom="lecture-menu"):
         verifier(present("Me le rappeler plus tard", "Résumer", "Transférer", "Forward"), "Menu d'un mail")
         retour()
+    verifier(present("Repas de Noël") and not present("Méfiance avec ce mail", "ressemble beaucoup à une arnaque"),
+             "Mail normal : pas d'alerte arnaque")
+    retour()
+    liste_en_haut()
+    # Faux colis : l'alerte, ses raisons, puis la liste de confiance qui la retire.
+    if not ouvrir_mail("paquet bloqué", nom="arnaque-mail"):
+        ko("Alerte arnaque", "mail « Dernier avis : paquet bloqué en douane » introuvable")
+        return
+    verifier(present("ressemble beaucoup à une arnaque"), "Alerte arnaque affichée dans le mail")
+    if appuyer("Touche pour savoir pourquoi", exact=False, nom="arnaque-raisons"):
+        verifier(present("Il se présente comme Chronopost"), "Alerte arnaque : la raison est expliquée")
+        if appuyer("C'est normal, lui faire confiance", exact=False, nom="arnaque-confiance"):
+            verifier(not present("ressemble beaucoup à une arnaque"), "Liste de confiance : l'alerte disparaît")
     retour()
     liste_en_haut()
 
@@ -263,6 +375,36 @@ def zone_ia():
             ko("IA : résumé d'un mail", "entrée « Résumer avec l'IA » absente")
             retour()
         retour()
+    brouillon_dans_mon_style()
+    tri_de_nuit()
+
+
+def brouillon_dans_mon_style():
+    """Les mails envoyés de la démo à Maman disent « Hello » et « Bizz », elle écrit « Coucou » et « Bisous »."""
+    nom = "IA : brouillon dans le style des mails envoyés"
+    ouvrir_appli()
+    if not ouvrir_mail("Repas de Noël") or not appuyer("Répondre avec l'IA", exact=False):
+        ko(nom, "bouton « Répondre avec l'IA » introuvable")
+        return
+    time.sleep(2)
+    if not appuyer("Dire oui, accepter"):
+        ko(nom, "liste des idées absente")
+        return
+    debut = time.time()
+    texte = ""
+    while time.time() - debut < 600:
+        textes = [n.get("text") or "" for n in noeuds(ecran())]
+        texte = next((t for t in textes if t.startswith("✍️") or "pas réussi" in t), "")
+        if "pas réussi" in texte or (texte and "▌" not in texte):
+            break
+        time.sleep(5)
+    capture("brouillon-mon-style")
+    duree = f"{int(time.time() - debut)} s : {texte[:400]!r}"
+    verifier("dont 2 à Maman" in texte, nom + " : mails envoyés lus", duree)
+    verifier("hello" in texte.lower() and "bizz" in texte.lower(), nom + " : ses mots repris", duree)
+    verifier("tiroir" not in texte and "pain" not in texte, nom + " : aucun fait repris des anciens mails", duree)
+    appuyer("Fermer")
+    retour()
 
 
 def tri_repris_en_direct():
@@ -452,7 +594,7 @@ def a_faire():
     xml = capture("a-faire")
     tous = " | ".join(textes(xml))
     manque = [m for m in ("Garage du Port", "186,40", "15 septembre", "Cabinet dentaire", "21 septembre", "14h30") if m not in tous]
-    intrus = [i for i in ("EDF", "PayPal", "Soldes d'hiver", "Vente flash") if i in tous]
+    intrus = [i for i in ("EDF", "PayPal", "Soldes d'hiver", "Vente flash", "Chronopost") if i in tous]
     verifier(fini and not manque and not intrus, "À faire : facture et rendez-vous repérés",
              (f"manque : {', '.join(manque)}" if manque else "") + (f" ; en trop : {', '.join(intrus)}" if intrus else ""))
     if appuyer("Me le rappeler", exact=False):
@@ -547,7 +689,84 @@ def zone_outils():
         retour()
     else:
         ko("Mes outils", "bouton « Outils » introuvable")
+    desabonnements()
     ouvrir_appli()
+
+
+def desabonnement_recu():
+    """Relève la boîte de la liste sur le serveur de test : objets des demandes reçues (créée au premier mail)."""
+    try:
+        with imaplib.IMAP4("127.0.0.1", 3143, timeout=20) as imap:
+            imap.login("desabonnement@banc.test", "desabonnement@banc.test")
+            imap.select("INBOX")
+            numeros = imap.search(None, "ALL")[1][0].split()
+            return [str(imap.fetch(n, "(BODY[HEADER])")[1][0][1], "utf-8", "replace") for n in numeros]
+    except (OSError, imaplib.IMAP4.error) as e:
+        log(f"[désabonnement] boîte de la liste : {e!r}")
+        return []
+
+
+def desabonnements():
+    """La liste jamais lue est proposée, rien ne part avant l'accord, puis la demande arrive vraiment."""
+    if not menu_outil("Outils", None):
+        ko("Désabonnements", "bouton « Outils » introuvable")
+        return
+    time.sleep(2)
+    if not appuyer("Désabonnements", exact=False):
+        ko("Désabonnements", "carte introuvable dans Mes outils")
+        return
+    attendre("que tu ne lis jamais", "Aucune liste à quitter", delai=60)
+    xml = capture("desabonnements")
+    if not COMPTE_EXISTANT:  # la boîte démo n'a aucune liste avec désabonnement officiel
+        verifier(chercher(xml, "Aucune liste à quitter") is not None, "Désabonnements : rien de proposé sans raison")
+        retour(2)
+        return
+    vus = textes(xml)
+    verifier("Infolettre Exemple" in vus, "Désabonnements : la liste jamais lue est proposée")
+    verifier(not any("Banque Exemple" in t or "Camille" in t for t in vus), "Désabonnements : ni la banque ni les proches")
+    if not appuyer("Se désabonner"):
+        ko("Désabonnements : bouton", "« Se désabonner » introuvable")
+        return
+    time.sleep(1)
+    capture("desabonnement-accord")
+    verifier(present("desabonnement@banc.test"), "Désabonnements : l'accord dit à qui part la demande")
+    verifier(not desabonnement_recu(), "Désabonnements : rien n'est parti avant l'accord")
+    # Le bouton du message est au-dessus de celui de la carte dans l'arbre de l'écran : seul le message est lisible.
+    appuyer("Se désabonner")
+    attendre("C'est demandé", "Désabonnement impossible", delai=60)
+    capture("desabonnement-fait")
+    recus = []
+    for _ in range(12):
+        recus = desabonnement_recu()
+        if recus:
+            break
+        time.sleep(5)
+    verifier(len(recus) == 1 and "stop-jardin" in recus[0] and "testeur@banc.test" in recus[0],
+             "Désabonnements : la demande arrive à la liste, une seule fois", f"{len(recus)} reçue(s)")
+    appuyer("Non, les garder")
+    time.sleep(1)
+    xml = capture("desabonnement-decide")
+    verifier(chercher(xml, "Désabonnement demandé le", exact=False) is not None, "Désabonnements : décision gardée")
+    retour(2)
+
+
+def zone_desabonnement():
+    """Avec le vrai compte IMAP seulement : la carte de l'accueil dans les deux thèmes, puis le parcours complet."""
+    for theme, court in (("Un par un", "un-par-un"), ("Casiers", "casiers")):
+        if not choisir_theme(theme):
+            ko(f"Désabonnements : thème {theme}", "introuvable")
+            continue
+        time.sleep(8)
+        vue = False
+        for _ in range(5):
+            if present("Me désabonner"):
+                vue = True
+                break
+            defiler(True)
+        capture(f"desabonnement-carte-{court}")
+        verifier(vue, f"Désabonnements : carte sur l'accueil {theme}")
+    choisir_theme("Classique")
+    desabonnements()
 
 
 def zone_themes():
@@ -719,7 +938,8 @@ def zone_widget():
 
 
 ZONES_TESTS = {"tri": zone_tri, "lecture": zone_lecture, "ia": zone_ia, "assistant": zone_assistant,
-               "outils": zone_outils, "themes": zone_themes, "widget": zone_widget}
+               "outils": zone_outils, "themes": zone_themes, "widget": zone_widget,
+               "desabonnement": zone_desabonnement}
 
 
 def main():

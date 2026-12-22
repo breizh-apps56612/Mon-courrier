@@ -124,6 +124,8 @@ internal object MailTodo {
         val rules = MailRulesStore(context).rules()
         mails = LocalMails.load(listOf(FolderRole.INBOX))
             .filter { now - it.messageDate < MAX_AGE_DAYS * TodoRules.DAY_MS && !isMine(it) && !Snooze.isHidden(it) }
+            // Une fausse facture ne doit jamais être présentée comme une chose à payer.
+            .filter { !ScamStore.isSuspicious(it) }
             .map { keyOf(it) to it }
         val sorts = mails.associate { (key, mail) -> key to MailSorter.sort(mail, rules).category }
 
