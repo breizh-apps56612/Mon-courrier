@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
+import com.fsck.k9.ui.messagelist.AiIntroActivity
 import com.fsck.k9.ui.messagelist.AiLiveActivity
 import com.fsck.k9.ui.messagelist.AssistantActivity
 import com.fsck.k9.ui.messagelist.DeferredTrash
