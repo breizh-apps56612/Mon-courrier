@@ -36,6 +36,7 @@ import net.thunderbird.components.ui.bolt.atom.text.TextTitleMedium
 import net.thunderbird.feature.mail.folder.FolderRole
 import net.thunderbird.feature.mail.folder.FolderType
 import net.thunderbird.feature.navigation.drawer.api.MailCategoryHub
+import net.thunderbird.feature.navigation.drawer.api.look.currentLookColors
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.DisplayFolder
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.DisplayTreeFolder
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.MailDisplayFolder
@@ -99,6 +100,13 @@ internal fun DrawerContent(
     onEvent: (Event) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Mon Courrier : les thèmes Casiers et Un par un ont leur propre menu.
+    val lookColors = currentLookColors()
+    if (lookColors != null) {
+        LookMenu(state, onEvent, lookColors, modifier)
+        return
+    }
+
     val additionalWidth = getAdditionalWidth()
     val areAnimationsEnabled = areSystemAnimationsEnabled()
 
@@ -142,10 +150,10 @@ internal fun DrawerContent(
     }
 }
 
-private fun allFolders(tree: DisplayTreeFolder): List<DisplayFolder> =
+internal fun allFolders(tree: DisplayTreeFolder): List<DisplayFolder> =
     tree.children.flatMap { listOfNotNull(it.displayFolder) + allFolders(it) }
 
-private fun List<DisplayFolder>.findByType(type: FolderType, role: FolderRole): DisplayFolder? =
+internal fun List<DisplayFolder>.findByType(type: FolderType, role: FolderRole): DisplayFolder? =
     firstOrNull { it is MailDisplayFolder && it.folder.type == type }
         ?: firstOrNull { it is UnifiedDisplayFolder && it.role == role }
 

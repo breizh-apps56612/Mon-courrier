@@ -12,7 +12,7 @@ dans tools/tests/cibles.py, dans la fonction de sa zone.
 import re
 import sys
 
-TOUTES = ["socle", "tri", "lecture", "ia", "assistant", "outils", "widget"]
+TOUTES = ["socle", "tri", "lecture", "ia", "assistant", "outils", "themes", "widget"]
 # « autotest » (20 questions pièges, ~30 min) : seulement quand l'assistant lui-même change, et chaque nuit.
 ORDRE = TOUTES + ["autotest"]
 
@@ -38,7 +38,8 @@ CARTE = [
     (ML + r"(MailSorting|SenderSortDialog|DeferredTrash|CleanupActivity|MessageList[^/]*|item/[^/]*)\.(kt|java)$", ["tri"]),
     (r"legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messageview/|res/menu/message_view", ["lecture"]),
     (r"legacy/ui/legacy/src/main/java/com/fsck/k9/activity/MessageCompose", ["lecture", "outils"]),
-    (r"^feature/navigation/drawer/", ["socle", "outils"]),
+    (ML + r"Look[^/]*\.kt$|/look/[^/]*$|LookMenu\.kt$|look_themes\.xml$|LookBoltTheme\.kt$", ["themes"]),
+    (r"^feature/navigation/drawer/", ["socle", "outils", "themes"]),
     (r"^feature/widget/", ["widget"]),
     (r"^legacy/ui/legacy/src/main/res/values[^/]*/strings\.xml$", ["tri", "lecture", "outils"]),
     (r"^backend/demo/", ["tri", "lecture", "outils"]),

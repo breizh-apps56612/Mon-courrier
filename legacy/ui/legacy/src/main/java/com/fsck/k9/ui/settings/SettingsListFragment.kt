@@ -98,6 +98,12 @@ class SettingsListFragment : Fragment(), ItemTouchCallback {
                 intent = Intent(requireContext(), com.fsck.k9.ui.messagelist.ToolsActivity::class.java),
             )
 
+            addIntent(
+                text = "Apparence : thème et couleurs",
+                icon = Icons.Outlined.Star,
+                intent = Intent(requireContext(), com.fsck.k9.ui.messagelist.LookActivity::class.java),
+            )
+
             addAction(
                 text = getString(R.string.general_settings_title),
                 navigationAction = R.id.action_settingsListScreen_to_generalSettingsScreen,

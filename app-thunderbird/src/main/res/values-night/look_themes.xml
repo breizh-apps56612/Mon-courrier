@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mon Courrier : couleurs des thèmes Casiers et Un par un pour les écrans en XML. Mêmes valeurs que LookPalettes.kt. -->
+<resources>
+
+    <style name="Theme.Thunderbird.Look.Casiers.Franc" parent="Theme.Thunderbird.Look.Casiers.Franc.Dark" />
+
+    <style name="Theme.Thunderbird.Look.Casiers.Mer" parent="Theme.Thunderbird.Look.Casiers.Mer.Dark" />
+
+    <style name="Theme.Thunderbird.Look.Casiers.Epices" parent="Theme.Thunderbird.Look.Casiers.Epices.Dark" />
+
+    <style name="Theme.Thunderbird.Look.Casiers.Craie" parent="Theme.Thunderbird.Look.Casiers.Craie.Dark" />
+
+    <style name="Theme.Thunderbird.Look.UnParUn.Nuit" parent="Theme.Thunderbird.Look.UnParUn.Nuit.Dark" />
+
+    <style name="Theme.Thunderbird.Look.UnParUn.Eau" parent="Theme.Thunderbird.Look.UnParUn.Eau.Dark" />
+
+    <style name="Theme.Thunderbird.Look.UnParUn.Prune" parent="Theme.Thunderbird.Look.UnParUn.Prune.Dark" />
+
+    <style name="Theme.Thunderbird.Look.UnParUn.Encre" parent="Theme.Thunderbird.Look.UnParUn.Encre.Dark" />
+
+</resources>
