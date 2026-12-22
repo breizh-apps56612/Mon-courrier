@@ -355,6 +355,10 @@ def zone_lecture():
 
 def ia_activee():
     """Active l'IA depuis la pastille ✨ IA (modèle copié : « Activer » ; sinon téléchargement réel)."""
+    # La zone d'avant peut laisser la liste défilée : les pastilles sont tout en haut.
+    ouvrir_appli()
+    liste_en_haut()
+    pastilles_au_debut()
     if not pastille("✨ IA"):
         ko("IA : pastille ✨ IA", "introuvable")
         return False
@@ -399,6 +403,7 @@ def zone_ia():
     verifier("réponses" in journal, "IA : tri des mails par Gemma", f"{int(time.time() - debut)} s")
     capture("liste-apres-tri-ia")
     tri_repris_en_direct()
+    tri_de_nuit()
     ouvrir_appli()
     if appuyer("Repas de Noël", exact=False):
         appuyer("More options", "Plus d'options")
@@ -414,7 +419,6 @@ def zone_ia():
             retour()
         retour()
     brouillon_dans_mon_style()
-    tri_de_nuit()
 
 
 def brouillon_dans_mon_style():
