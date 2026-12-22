@@ -158,13 +158,19 @@ object MonCourrierNotifications {
         post(context, 7_001, builder)
     }
 
-    fun reminder(context: Context, reference: MessageReference, who: String, subject: String) {
+    fun reminder(
+        context: Context,
+        reference: MessageReference,
+        who: String,
+        subject: String,
+        title: String = "⏰ À revoir : $who",
+    ) {
         channels(context)
         val intent = MessageHomeActivity.actionDisplayMessageIntent(context, reference)
         val code = reference.toIdentityString().hashCode()
         val builder = NotificationCompat.Builder(context, CHANNEL_REMINDER)
             .setSmallIcon(icon())
-            .setContentTitle("⏰ À revoir : $who")
+            .setContentTitle(title)
             .setContentText(subject.ifBlank { "(sans objet)" })
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -193,6 +199,7 @@ class MonCourrierReceiver : BroadcastReceiver() {
         when (intent.action) {
             ACTION_DIGEST -> SmartNotifications.postDigest(app)
             ACTION_SNOOZE -> Snooze.wake(app, key)
+            ACTION_TODO -> MailTodo.ring(app, key)
             ACTION_SEND -> {
                 val pending = goAsync()
                 Thread {
@@ -213,6 +220,7 @@ class MonCourrierReceiver : BroadcastReceiver() {
         const val EXTRA_KEY = "key"
         const val ACTION_DIGEST = "net.moncourrier.DIGEST"
         const val ACTION_SNOOZE = "net.moncourrier.SNOOZE"
+        const val ACTION_TODO = "net.moncourrier.TODO"
         const val ACTION_SEND = "net.moncourrier.SEND"
     }
 }
@@ -226,6 +234,7 @@ object MonCourrierApp {
     fun init(context: Context) {
         val app = context.applicationContext
         LookStore.init(app)
+        MailTodo.init(app)
         SmartNotificationGate.decide = { address, name, subject, preview ->
             SmartNotifications.shouldNotify(app, address, name, subject, preview)
         }
@@ -236,6 +245,7 @@ object MonCourrierApp {
             runCatching { SmartNotifications.scheduleDigest(app) }
             runCatching { Snooze.reschedule(app) }
             runCatching { ScheduledSend.reschedule(app) }
+            runCatching { MailTodo.reschedule(app) }
             runCatching { InboxPush.apply(app) }
         }.start()
     }

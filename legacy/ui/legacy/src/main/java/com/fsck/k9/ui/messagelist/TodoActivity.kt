@@ -1,0 +1,190 @@
+package com.fsck.k9.ui.messagelist
+
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.os.Bundle
+import android.provider.CalendarContract
+import android.widget.Toast
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.unit.dp
+import com.fsck.k9.ui.R
+import com.fsck.k9.ui.base.BaseActivity
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+import kotlin.math.roundToInt
+import net.thunderbird.components.ui.bolt.atom.Surface
+import net.thunderbird.components.ui.bolt.atom.text.TextBodySmall
+import net.thunderbird.components.ui.bolt.theme.BoltTheme
+import net.thunderbird.core.ui.theme.api.FeatureThemeProvider
+import org.koin.android.ext.android.inject
+
+/** « À faire »: what the mails ask for, with a reminder offered for each. See [MailTodo]. */
+class TodoActivity : BaseActivity() {
+    private val themeProvider: FeatureThemeProvider by inject()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setLayout(R.layout.activity_cleanup)
+        title = "À faire"
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        supportActionBar?.setHomeActionContentDescription(R.string.mon_courrier_navigation_back)
+        MailRulesStore(this) // Prépare le tri et l'IA.
+        MailTodo.init(this)
+        findViewById<ComposeView>(R.id.cleanup_compose).setContent {
+            themeProvider.WithTheme { TodoScreen(MailTodo.state) }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        MailTodo.refreshNow()
+    }
+
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        // L'IA partage la puce qui dessine l'écran : elle attend que la personne ne touche plus à rien.
+        MailAi.onUserActive()
+    }
+
+    override fun onSupportNavigateUp(): Boolean {
+        finish()
+        return true
+    }
+
+    @Composable
+    private fun TodoScreen(state: MailTodo.State) {
+        Surface(modifier = Modifier.fillMaxSize(), color = BoltTheme.colors.surface) {
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Note(intro(state))
+                TodoKind.entries.forEach { kind ->
+                    val items = state.items.filter { it.fact.kind == kind }
+                    if (items.isNotEmpty()) {
+                        ToolHeading("${heading(kind)} (${items.size})")
+                        items.forEach { TodoCard(it) }
+                    }
+                }
+                if (state.done.isNotEmpty()) {
+                    ToolHeading("✓ Déjà fait")
+                    state.done.take(DONE_SHOWN).forEach { item ->
+                        ToolCard("${item.mail.displayName} : ${item.mail.subject.orEmpty()}", "Touche pour le remettre à faire") {
+                            MailTodo.setDone(item, isDone = false)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun Note(text: String) = TextBodySmall(text = text, color = BoltTheme.colors.onSurfaceVariant)
+
+    private fun intro(state: MailTodo.State): String {
+        val found = when {
+            !state.isScanned -> return "Lecture de tes mails…"
+            state.items.isEmpty() -> "Rien à faire repéré dans ta boîte de réception."
+            else -> "Repéré dans ta boîte de réception. Touche une ligne pour ouvrir le mail."
+        }
+        val ai = when {
+            !MailAi.isActive -> "L'IA n'est pas active : seules les demandes écrites clairement sont repérées."
+            state.waitingForAi > 0 -> "L'IA doit encore vérifier ${state.waitingForAi} mail(s), quand tu ne touches pas l'écran."
+            else -> "Vérifié par l'IA sur ton téléphone. Elle peut se tromper ou en oublier."
+        }
+        return "$found\n$ai"
+    }
+
+    private fun heading(kind: TodoKind) = when (kind) {
+        TodoKind.PAY -> "🧾 Factures à payer"
+        TodoKind.MEETING -> "⏰ Rendez-vous"
+        TodoKind.REPLY -> "✍️ Réponses attendues"
+    }
+
+    @Composable
+    private fun TodoCard(item: MailTodo.Item) {
+        val now = System.currentTimeMillis()
+        val fact = item.fact
+        val details = listOfNotNull(
+            listOf(whenLabel(fact, now), fact.amount).filter { it.isNotBlank() }.joinToString(" · ").ifBlank { null },
+            fact.what.ifBlank { null },
+            item.mail.subject.orEmpty().ifBlank { "(sans objet)" },
+        )
+        ToolCard(item.mail.displayName.toString(), details.joinToString("\n")) { openMail(this, item.mail) }
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val suggested = TodoRules.suggestReminder(fact, now)
+            if (item.reminder != null) {
+                ToolPill("🔔 Rappel ${shortTime(item.reminder)}", filled = true) { MailTodo.cancelReminder(item) }
+            } else {
+                if (suggested != null) {
+                    ToolPill("⏰ Me le rappeler ${shortTime(suggested)}", filled = true) { remind(item, suggested) }
+                }
+                ToolPill("Autre moment") {
+                    LaterPicker.pick(this@TodoActivity, "Me le rappeler quand ?") { remind(item, it) }
+                }
+            }
+            ToolPill("✓ C'est fait") { MailTodo.setDone(item, isDone = true) }
+            if (fact.due != null) ToolPill("Agenda") { addToCalendar(item, fact.due) }
+        }
+    }
+
+    private fun remind(item: MailTodo.Item, at: Long) {
+        MailTodo.setReminder(item, at)
+        Toast.makeText(this, "Rappel ${LaterPicker.label(at)}, par une notification.", Toast.LENGTH_LONG).show()
+    }
+
+    private fun shortTime(at: Long) = SimpleDateFormat("EEE d MMM 'à' H'h'mm", Locale.FRENCH).format(Date(at))
+
+    /** « Avant le mardi 5 janvier (dans 14 jours) ». */
+    private fun whenLabel(fact: TodoFact, now: Long): String {
+        val due = fact.due ?: return ""
+        val pattern = if (fact.hasTime) "EEEE d MMMM 'à' H'h'mm" else "EEEE d MMMM"
+        val date = SimpleDateFormat(pattern, Locale.FRENCH).format(Date(due))
+        // Arrondi : le jour du changement d'heure ne dure pas 24 heures.
+        val days = ((TodoRules.startOfDay(due) - TodoRules.startOfDay(now)).toDouble() / TodoRules.DAY_MS).roundToInt()
+        val left = when {
+            days < 0 -> "date passée"
+            days == 0 -> "aujourd'hui"
+            days == 1 -> "demain"
+            else -> "dans $days jours"
+        }
+        return if (fact.kind == TodoKind.PAY) "Avant le $date ($left)" else "Le $date ($left)"
+    }
+
+    private fun addToCalendar(item: MailTodo.Item, due: Long) {
+        val fact = item.fact
+        // Une journée entière s'écrit à minuit, heure universelle : sinon l'agenda la pose la veille.
+        val start = if (fact.hasTime) due else due + TimeZone.getDefault().getOffset(due)
+        val end = start + if (fact.hasTime) HOUR_MS else TodoRules.DAY_MS
+        val intent = Intent(Intent.ACTION_INSERT)
+            .setData(CalendarContract.Events.CONTENT_URI)
+            .putExtra(CalendarContract.Events.TITLE, "${fact.kind.label} : ${item.mail.subject.orEmpty().take(TITLE_CHARS)}")
+            .putExtra(CalendarContract.Events.DESCRIPTION, "Mail de ${item.mail.displayName}")
+            .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, start)
+            .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, end)
+            .putExtra(CalendarContract.EXTRA_EVENT_ALL_DAY, !fact.hasTime)
+        try {
+            startActivity(intent)
+        } catch (@Suppress("SwallowedException") e: ActivityNotFoundException) {
+            Toast.makeText(this, "Aucune application d'agenda trouvée.", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private companion object {
+        const val DONE_SHOWN = 5
+        const val TITLE_CHARS = 80
+        const val HOUR_MS = 3_600_000L
+    }
+}

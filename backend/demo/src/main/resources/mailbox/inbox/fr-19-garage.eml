@@ -1,0 +1,15 @@
+MIME-Version: 1.0
+From: Garage du Port <compta@garage-exemple.fr>
+Date: Wed, 09 Dec 2026 11:20:00 +0100
+Message-ID: <fr-19-garage@mon-courrier.demo>
+Subject: Votre facture du garage
+To: Alexis <demo@example.com>
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Voici la facture de votre révision. Montant à payer : 186,40 €.
+Merci de régler avant le 15 septembre 2028.
+
+Le Garage du Port

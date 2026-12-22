@@ -186,6 +186,11 @@
             />
 
         <activity
+            android:name="com.fsck.k9.ui.messagelist.TodoActivity"
+            android:label="À faire"
+            />
+
+        <activity
             android:name="com.fsck.k9.ui.messagelist.AttachmentsActivity"
             android:label="Pièces jointes"
             />

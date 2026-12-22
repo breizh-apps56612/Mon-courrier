@@ -443,7 +443,41 @@ def recherche_modifiee():
     verifier(any(plus_recent in t for t in resultats_recherche(xml)), nom, f"« {plus_recent} » visible sans remonter")
 
 
+def a_faire():
+    """« À faire » : la facture et le rendez-vous du compte de test y sont, pas la facture prélevée ni les promos."""
+    if not menu_outil("À faire", None):
+        ko("À faire", "bouton « À faire » introuvable dans le menu")
+        return
+    fini = attendre("Factures à payer", "Rien à faire repéré", delai=60)
+    xml = capture("a-faire")
+    tous = " | ".join(textes(xml))
+    manque = [m for m in ("Garage du Port", "186,40", "15 septembre", "Cabinet dentaire", "21 septembre", "14h30") if m not in tous]
+    intrus = [i for i in ("EDF", "PayPal", "Soldes d'hiver", "Vente flash") if i in tous]
+    verifier(fini and not manque and not intrus, "À faire : facture et rendez-vous repérés",
+             (f"manque : {', '.join(manque)}" if manque else "") + (f" ; en trop : {', '.join(intrus)}" if intrus else ""))
+    if appuyer("Me le rappeler", exact=False):
+        time.sleep(2)
+        xml = capture("a-faire-rappel")
+        verifier(any(t.startswith("Rappel ") or t.startswith("🔔 Rappel") for t in textes(xml)), "À faire : rappel posé")
+        appuyer("Rappel ", exact=False)
+        time.sleep(1)
+    else:
+        ko("À faire : rappel posé", "aucun rappel proposé")
+    if appuyer("C'est fait", exact=False):
+        time.sleep(2)
+        reste = " | ".join(textes(ecran()))
+        verifier("186,40" not in reste, "À faire : « C'est fait » retire la facture")
+        for _ in range(3):
+            adb("shell", "input", "swipe", "540", "1900", "540", "600", "300")
+        time.sleep(1)
+        capture("a-faire-deja-fait")
+        verifier(appuyer("Touche pour le remettre à faire", exact=False), "À faire : remettre ce qui est fait")
+    retour()
+    ouvrir_appli()
+
+
 def zone_outils():
+    a_faire()
     if menu_outil("Chercher", None):
         time.sleep(2)
         # Comme un humain : des phrases variées, et on regarde si les BONS mails sortent (et pas les autres).
@@ -586,6 +620,7 @@ def zone_themes():
 ECRANS = [
     ("outils", "messagelist.ToolsActivity"),
     ("fichiers", "messagelist.AttachmentsActivity"),
+    ("a-faire", "messagelist.TodoActivity"),
     ("recherche", "messagelist.SmartSearchActivity"),
     ("assistant", "messagelist.AssistantActivity"),
     ("ia-en-direct", "messagelist.AiLiveActivity"),

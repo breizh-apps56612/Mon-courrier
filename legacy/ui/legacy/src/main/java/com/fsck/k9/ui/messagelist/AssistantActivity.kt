@@ -119,7 +119,7 @@ class AssistantActivity : BaseActivity() {
                     },
                     onJournal = ::showJournal,
                     onReminders = {
-                        Reminders.show(this, InboxSnapshot.items.filter { !DeferredTrash.isHidden(it) })
+                        startActivity(android.content.Intent(this, TodoActivity::class.java))
                     },
                     onUnsubscribe = {
                         Unsubscribe.show(this, InboxSnapshot.items.filter { !DeferredTrash.isHidden(it) }, localStores)
@@ -757,7 +757,7 @@ private fun AssistantScreen(
                 Pill("＋ Nouvelle", filled = false, onClick = onNew)
                 Pill("👁 IA en direct", filled = false, onClick = onLive)
                 Pill("📜 Journal", filled = false, onClick = onJournal)
-                Pill("⏰ Rappels", filled = false, onClick = onReminders)
+                Pill("✅ À faire", filled = false, onClick = onReminders)
                 Pill("📭 Désabonnement", filled = false, onClick = onUnsubscribe)
             }
             if (!MailAi.isModelReady) {

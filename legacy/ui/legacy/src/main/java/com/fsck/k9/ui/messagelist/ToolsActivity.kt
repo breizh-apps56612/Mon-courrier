@@ -188,6 +188,10 @@ class ToolsActivity : BaseActivity() {
                     startActivity(Intent(this@ToolsActivity, AttachmentsActivity::class.java))
                 }
 
+                ToolCard("✅ À faire", "Factures à payer, rendez-vous et réponses attendues, repérés dans tes mails") {
+                    startActivity(Intent(this@ToolsActivity, TodoActivity::class.java))
+                }
+
                 ToolCard("🎨 Apparence", "Thème de l'appli, couleurs, clair ou sombre") {
                     startActivity(Intent(this@ToolsActivity, LookActivity::class.java))
                 }

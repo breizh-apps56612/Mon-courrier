@@ -121,6 +121,7 @@ private fun otherFolders(folders: List<DisplayFolder>, main: List<FolderEntry>):
 
 private fun tools(state: State, onEvent: (Event) -> Unit): List<MenuEntry> = buildList {
     fun tool(key: String): () -> Unit = { MailCategoryHub.openTool?.invoke(key) }
+    add(MenuEntry("À faire", lookIcon("check_circle") ?: LookIcons.Check, LookNav.todoCount, tool("todo")))
     add(MenuEntry("Chercher", LookIcons.Search, onClick = tool("search")))
     add(MenuEntry("Fichiers", LookIcons.Clip, onClick = tool("attachments")))
     add(MenuEntry("Assistant", LookIcons.Spark, onClick = tool("assistant")))
