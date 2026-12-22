@@ -102,7 +102,7 @@ class MessageListAdapter internal constructor(
 
     private val menuListener: (String?) -> Unit = { key ->
         val category = key?.let { name -> MailCategory.entries.firstOrNull { it.name == name } }
-        if (filter.category != category) filter = filter.copy(category = category, sub = null)
+        if (filter.category != category) filter = filter.copy(category = category, sub = null, detail = null)
         viewItems = rawItems
     }
 
@@ -175,6 +175,7 @@ class MessageListAdapter internal constructor(
             unread = allMessages.count { !it.item.isRead },
         )
         val selectedCategory = filter.category
+        val selectedSub = filter.sub
         val bar = MessageListViewItem.CategoryBar(
             selected = filter,
             unreadCount = allMessages.count { !it.item.isRead },
@@ -194,6 +195,15 @@ class MessageListAdapter internal constructor(
                         if (index < 0) -1 else index
                     }.thenByDescending { it.second },
                 )
+            },
+            detailCounts = if (selectedCategory == null || selectedSub == null) {
+                emptyList()
+            } else {
+                sorts.values.filter { it.category == selectedCategory && it.sub == selectedSub }
+                    .groupingBy { it.detail }.eachCount()
+                    .toList()
+                    // Les plus fréquents d'abord, « Autres » en dernier.
+                    .sortedWith(compareBy<Pair<String, Int>> { it.first == MailSorter.OTHERS }.thenByDescending { it.second })
             },
         )
 
@@ -639,6 +649,7 @@ sealed interface MessageListViewItem {
         val starredCount: Int = 0,
         val attachmentCount: Int = 0,
         val subCounts: List<Pair<String, Int>> = emptyList(),
+        val detailCounts: List<Pair<String, Int>> = emptyList(),
         // État de l'IA et de la corbeille d'attente : la rangée de pastilles se redessine quand il change.
         val extraState: String = "",
     ) : MessageListViewItem {

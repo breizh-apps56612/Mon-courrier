@@ -26,12 +26,15 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 /**
  * The chips at the top of the list. First row: all, unread, starred, attachments, one chip for each category, and
  * the rules. Second row, when a category is picked: its sub-filters (for example Impôts, Factures, Paiements).
+ * Third row, when a sub-filter is picked: what is inside it (for example PayPal, Lydia).
  */
 class CategoryBarViewHolder private constructor(
     root: LinearLayout,
     private val row: LinearLayout,
     private val subScroll: HorizontalScrollView,
     private val subRow: LinearLayout,
+    private val detailScroll: HorizontalScrollView,
+    private val detailRow: LinearLayout,
     private val onFilterSelected: (MailFilter) -> Unit,
     private val onRulesChanged: () -> Unit,
 ) : MessageListViewHolder(root) {
@@ -65,7 +68,7 @@ class CategoryBarViewHolder private constructor(
             if (count > 0 || selected) {
                 chips.add(
                     ChipSpec("${category.label} $count", selected) {
-                        onFilterSelected(bar.selected.copy(category = if (selected) null else category, sub = null))
+                        onFilterSelected(bar.selected.copy(category = if (selected) null else category, sub = null, detail = null))
                     },
                 )
             }
@@ -106,6 +109,7 @@ class CategoryBarViewHolder private constructor(
         // Un seul sous-filtre n'apporte rien : la deuxième ligne n'apparaît qu'à partir de deux.
         if (category == null || subs.size < 2) {
             subScroll.visibility = View.GONE
+            detailScroll.visibility = View.GONE
             return
         }
         subScroll.visibility = View.VISIBLE
@@ -113,18 +117,47 @@ class CategoryBarViewHolder private constructor(
         val total = subs.sumOf { it.second }
         chips.add(
             ChipSpec("Tout « ${category.label} » $total", current == null) {
-                onFilterSelected(bar.selected.copy(sub = null))
+                onFilterSelected(bar.selected.copy(sub = null, detail = null))
             },
         )
         subs.forEach { (sub, count) ->
             val selected = current == sub
             chips.add(
                 ChipSpec("$sub $count", selected) {
-                    onFilterSelected(bar.selected.copy(sub = if (selected) null else sub))
+                    onFilterSelected(bar.selected.copy(sub = if (selected) null else sub, detail = null))
                 },
             )
         }
         render(subRow, chips)
+        bindDetails(bar)
+    }
+
+    /** Third row, when a sub-filter is picked: what is inside it (the senders, or the kind of notification). */
+    private fun bindDetails(bar: MessageListViewItem.CategoryBar) {
+        val sub = bar.selected.sub
+        val details = bar.detailCounts.toMutableList()
+        val current = bar.selected.detail
+        if (current != null && details.none { it.first == current }) details.add(current to 0)
+        if (sub == null || details.size < 2) {
+            detailScroll.visibility = View.GONE
+            return
+        }
+        detailScroll.visibility = View.VISIBLE
+        val chips = mutableListOf<ChipSpec>()
+        chips.add(
+            ChipSpec("Tout « $sub » ${details.sumOf { it.second }}", current == null) {
+                onFilterSelected(bar.selected.copy(detail = null))
+            },
+        )
+        details.forEach { (detail, count) ->
+            val selected = current == detail
+            chips.add(
+                ChipSpec("$detail $count", selected) {
+                    onFilterSelected(bar.selected.copy(detail = if (selected) null else detail))
+                },
+            )
+        }
+        render(detailRow, chips)
     }
 
     /** What a chip shows. */
@@ -157,15 +190,16 @@ class CategoryBarViewHolder private constructor(
             hint = "banque postale = Banque et factures\n" +
                 "de:edf & objet:echeance = Banque et factures / Électricité\n" +
                 "colissimo | chronopost = Colis\n" +
-                "de:amazon & sauf objet:livre = Promos / Amazon"
-            minLines = 6
+                "de:amazon & sauf objet:livre = Promos / Amazon\n" +
+                "de:paypal & objet:leboncoin = Banque et factures / Paiements / Leboncoin"
+            minLines = 7
             setPadding(48, 24, 48, 24)
         }
         MaterialAlertDialogBuilder(context)
             .setTitle("Mes règles de tri")
             .setMessage(
-                "Une règle par ligne : condition = catégorie, ou condition = catégorie / sous-filtre " +
-                    "(le sous-filtre est créé s'il n'existe pas).\n" +
+                "Une règle par ligne : condition = catégorie, condition = catégorie / sous-filtre, ou " +
+                    "condition = catégorie / sous-filtre / sous-sous-filtre (créés s'ils n'existent pas).\n" +
                     "• mot : cherché dans l'expéditeur et l'objet\n" +
                     "• de:mot, objet:mot, texte:mot : cherché seulement là\n" +
                     "• mot1 | mot2 : l'un ou l'autre\n" +
@@ -410,6 +444,8 @@ class CategoryBarViewHolder private constructor(
             val (scroll, row) = scrollingRow(12, 12)
             val (subScroll, subRow) = scrollingRow(0, 12)
             subScroll.visibility = View.GONE
+            val (detailScroll, detailRow) = scrollingRow(0, 12)
+            detailScroll.visibility = View.GONE
             val root = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 layoutParams = ViewGroup.LayoutParams(
@@ -418,8 +454,11 @@ class CategoryBarViewHolder private constructor(
                 )
                 addView(scroll)
                 addView(subScroll)
+                addView(detailScroll)
             }
-            return CategoryBarViewHolder(root, row, subScroll, subRow, onFilterSelected, onRulesChanged)
+            return CategoryBarViewHolder(
+                root, row, subScroll, subRow, detailScroll, detailRow, onFilterSelected, onRulesChanged,
+            )
         }
     }
 }

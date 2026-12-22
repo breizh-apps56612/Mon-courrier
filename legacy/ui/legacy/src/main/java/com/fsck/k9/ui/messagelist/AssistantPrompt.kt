@@ -133,7 +133,12 @@ internal object AssistantActions {
         val category = AssistantBrain.category(json.optString("categorie")) ?: return null
         if (condition.isBlank() || MailRulesStore.parseTerms(MailRulesStore.normalize(condition)).isEmpty()) return null
         val sub = json.optString("sous_filtre").substringAfterLast("/").replace("=", " ").trim()
-        val target = if (sub.isBlank()) category.label else "${category.label} / $sub"
+        val detail = json.optString("detail").replace("/", " ").replace("=", " ").trim()
+        val target = when {
+            sub.isBlank() -> category.label
+            detail.isBlank() -> "${category.label} / $sub"
+            else -> "${category.label} / $sub / $detail"
+        }
         val line = "$condition = $target"
         return ProposedAction(ActionKind.RULE, "Nouveau filtre : « $condition » vers $target", ruleLine = line)
     }
