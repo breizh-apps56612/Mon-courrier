@@ -1,0 +1,15 @@
+{
+ "commit": "5d289536d3411af554aba907a10d7b07ce5d5462",
+ "fichiers": {
+  "feature/navigation/drawer/api/src/main/kotlin/net/thunderbird/feature/navigation/drawer/api/look/LookIconSet.kt": "53e062dca7399ac844d5d707a528a3403a6d776d",
+  "feature/navigation/drawer/api/src/main/kotlin/net/thunderbird/feature/navigation/drawer/api/look/LookIcons.kt": "e2b782b766367360587185c76afe53a1c2abac46",
+  "feature/navigation/drawer/api/src/main/kotlin/net/thunderbird/feature/navigation/drawer/api/look/LookPalettes.kt": "85fc72a754685ec47a38f8fb67aa839ff626fbf1",
+  "feature/navigation/drawer/dropdown/src/main/kotlin/net/thunderbird/feature/navigation/drawer/dropdown/ui/LookMenu.kt": "fd71b34f19cb38d81cea61e7e8392ed4c816c938",
+  "legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/AiMailActions.kt": "ba33f24691f4901630e5f76b6583f5c290b3705b",
+  "legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/LookCasiers.kt": "1e27b17842008de8fc15db9f4b9b4fe63371f874",
+  "legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/LookHome.kt": "4f46d6709d8941c2bc3f304a4c4d5757f307d3ae",
+  "legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/LookInbox.kt": "86d9bcfdfebe73c7c0e9562f09d739a8de20a260",
+  "legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/LookRead.kt": "40edfb6b592d634ba3b0453ac4afd3b7cd22b302",
+  "legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/LookUnParUn.kt": "a88ff0e845b4c6cc623f2d45dfea305d79a46b7d"
+ }
+}
