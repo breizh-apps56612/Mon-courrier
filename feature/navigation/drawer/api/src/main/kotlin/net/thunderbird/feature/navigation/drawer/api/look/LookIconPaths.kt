@@ -169,13 +169,13 @@ internal val lookIconPaths: Map<String, List<String>> = mapOf(
         "M4 4.5h16v15H4z",
         "M4 16l4.5-4.5 4 4 3-3L20 17M15 8.5v0.3",
     ),
+    "inbox" to listOf(
+        "M4 4.5h16v15H4z",
+        "M4 14h4.5l1.5 2.5h4l1.5-2.5H20",
+    ),
     "info" to listOf(
         "M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0",
         "M12 11v5.5M12 7.5v0.3",
-    ),
-    "intools" to listOf(
-        "M4 9h16v10.5H4z",
-        "M8.5 9V5.5h7V9M4 13.5h16M10 12v3M14 12v3",
     ),
     "key" to listOf(
         "M4 15.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0",
@@ -329,6 +329,10 @@ internal val lookIconPaths: Map<String, List<String>> = mapOf(
     "ticket" to listOf(
         "M3.5 6.5h17V10a2 2 0 0 0 0 4v3.5h-17V14a2 2 0 0 0 0-4z",
         "M14 7v2M14 11v2M14 15v2",
+    ),
+    "tools" to listOf(
+        "M4 9h16v10.5H4z",
+        "M8.5 9V5.5h7V9M4 13.5h16M10 12v3M14 12v3",
     ),
     "touch_app" to listOf(
         "M9 13V6a1.7 1.7 0 0 1 3.4 0v5l5.6 1.2v4.3L16.5 20.5h-6L6 15.5l1.3-1.2z",
