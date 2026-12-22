@@ -63,7 +63,10 @@ internal object NightSort {
     /** Sorts for a few minutes. Returns true when there is more to do right after. Blocking. */
     fun run(context: Context, stopped: () -> Boolean): Boolean {
         val rules = MailRulesStore(context).rules() // Prépare aussi l'IA et les corrections.
-        if (!isEnabled(context) || !MailAi.isActive || !MailAi.mayKeepSorting()) return false
+        if (!isEnabled(context) || !MailAi.isActive || !MailAi.mayKeepSorting()) {
+            Log.i("MonCourrierIA", "tri de nuit reporté : IA active ${MailAi.isActive}, téléphone libre ${MailAi.mayKeepSorting()}")
+            return false
+        }
         val until = System.currentTimeMillis() + SLICE_MS
         val mails = LocalMails.load().filter { mail ->
             MailSorter.sort(mail, rules).source != MailSort.Source.RULE &&

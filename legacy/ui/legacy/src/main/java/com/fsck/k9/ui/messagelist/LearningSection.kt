@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -13,12 +14,16 @@ import java.util.Locale
 import net.thunderbird.components.ui.bolt.atom.text.TextBodySmall
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
 
-/** The part of « Mes outils » about what the sorting learned and the sorting at night. */
+/**
+ * The part of « Mes outils » about what the sorting learned and the sorting at night. Everything is read again when
+ * [version] changes: without it, Compose skips this part and the button keeps its old text.
+ */
 @Composable
-internal fun LearningSection(onChange: () -> Unit) {
+internal fun LearningSection(version: Int, onChange: () -> Unit) {
     val context = LocalContext.current
-    val lessons = MailLessons.book.lessons
-    val night = NightSort.isEnabled(context)
+    val lessons = remember(version) { MailLessons.book.lessons }
+    val night = remember(version) { NightSort.isEnabled(context) }
+    val nightText = remember(version) { nightText(context, night) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         ToolHeading("🧠 Tri qui apprend")
         ToolCard(
@@ -34,7 +39,7 @@ internal fun LearningSection(onChange: () -> Unit) {
             },
             onClick = if (lessons.isEmpty()) null else ({ showLessons(context, onChange) }),
         )
-        TextBodySmall(text = nightText(context, night), color = BoltTheme.colors.onSurfaceVariant)
+        TextBodySmall(text = nightText, color = BoltTheme.colors.onSurfaceVariant)
         ToolPill(if (night) "🌙 Tri de nuit activé" else "🌙 Tri de nuit désactivé", filled = night) {
             NightSort.setEnabled(context, !night)
             onChange()

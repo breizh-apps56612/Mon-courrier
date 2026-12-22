@@ -98,6 +98,9 @@ class MessageListAdapter internal constructor(
         private set
 
     private var rawItems: List<MessageListViewItem> = emptyList()
+
+    /** Every item given to the list, including the mails the chips hide. [viewItems] only has the ones shown. */
+    val allItems: List<MessageListViewItem> get() = rawItems
     private var filter = MailFilter()
     private val rulesStore by lazy { MailRulesStore(layoutInflater.context) }
 

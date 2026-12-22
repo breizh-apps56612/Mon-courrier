@@ -1464,8 +1464,9 @@ class LegacyMessageListFragment :
     }
 
     override fun updateFooterText(text: String?) {
+        // Tous les mails, pas seulement ceux que la pastille choisie montre : sinon les autres disparaissent de la liste.
         val currentItems = adapter
-            .viewItems
+            .allItems
             .filter { it !is MessageListViewItem.Footer }
             .toMutableList()
 

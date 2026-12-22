@@ -268,18 +268,26 @@ def tri_de_nuit():
         ouvrir_appli()
         return
     appuyer("Tri de nuit activé", exact=False)
+    time.sleep(2)
+    verifier(outil_visible("Tri de nuit désactivé") is not None, "Tri de nuit : le bouton change quand on le touche")
     appuyer("Tri de nuit désactivé", exact=False)
+    time.sleep(2)
+    if outil_visible("Tri de nuit activé") is None:
+        ko(nom, "le réglage n'a pas pu être réactivé")
+        ouvrir_appli()
+        return
     adb("shell", "dumpsys", "battery", "set", "ac", "1")
     adb("logcat", "-c")
     adb("shell", "input", "keyevent", "KEYCODE_SLEEP")
     debut, lignes = time.time(), []
     while time.time() - debut < 900 and not lignes:
         time.sleep(10)
-        lignes = [l for l in adb("logcat", "-d", "-s", "MonCourrierIA:I").splitlines() if "tri de nuit" in l]
+        lignes = [l for l in adb("logcat", "-d", "-s", "MonCourrierIA:I").splitlines() if "mails lus" in l]
     adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
     adb("shell", "wm", "dismiss-keyguard")
     adb("shell", "dumpsys", "battery", "reset")
-    detail = lignes[0].split("MonCourrierIA", 1)[-1].strip(" :") if lignes else "aucun passage en 15 min"
+    detail = lignes[0].split("MonCourrierIA", 1)[-1].strip(" :") if lignes else "aucun passage en 15 min ; journal : " + " / ".join(
+        l.split("MonCourrierIA", 1)[-1].strip(" :") for l in adb("logcat", "-d", "-s", "MonCourrierIA:I").splitlines()[-4:])
     lus = re.search(r"(\d+) mails lus", detail)
     verifier(bool(lus) and int(lus.group(1)) > 0, nom, f"{detail} ({int(time.time() - debut)} s)")
     ouvrir_appli()

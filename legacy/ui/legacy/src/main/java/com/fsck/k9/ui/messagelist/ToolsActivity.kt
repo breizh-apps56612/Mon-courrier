@@ -278,7 +278,7 @@ class ToolsActivity : BaseActivity() {
                     }
                 }
 
-                LearningSection(onChange = ::refresh)
+                LearningSection(version, onChange = ::refresh)
 
                 ToolHeading("💾 Sauvegarde")
                 ToolCard("Sauvegarder mes réglages", "Règles, notifications, IA et historique de l'assistant, dans un fichier") {
