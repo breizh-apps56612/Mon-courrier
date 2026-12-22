@@ -283,6 +283,27 @@ def menu_outil(libelle, nom=None):
     return False
 
 
+def choisir_theme(nom, couleur=None):
+    """Choisit le thème de l'appli (« Un par un », « Casiers » ou « Classique ») dans Apparence, puis revient à l'accueil."""
+    if not menu_outil("Apparence"):  # le menu du thème Classique passe par Outils
+        if not (menu_outil("Outils") and appuyer("Apparence", exact=False)):
+            return False
+    time.sleep(2)
+    if not appuyer(nom):
+        return False
+    time.sleep(3)
+    if couleur:
+        for _ in range(4):
+            if appuyer(couleur):
+                time.sleep(3)
+                break
+            adb("shell", "input", "swipe", "540", "1700", "540", "900", "400")
+            time.sleep(1)
+    ouvrir_appli()
+    time.sleep(2)
+    return True
+
+
 def champ_saisie():
     return next((n for n in noeuds(ecran()) if n.get("class") == "android.widget.EditText"), None)
 

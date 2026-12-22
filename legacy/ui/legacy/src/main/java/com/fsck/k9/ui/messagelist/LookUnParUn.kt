@@ -452,11 +452,12 @@ private fun BottomNav(page: LookPage, colors: LookColors, actions: LookActions) 
             }
         }
         NavItem("Assistant", LookIcons.Spark, false, colors, Modifier.weight(1f), actions::assistant)
-        NavItem("Menu", LookIcons.Menu, false, colors, Modifier.weight(1f), actions::menu)
+        NavItem("Menu", LookIcons.Menu, false, colors, Modifier.weight(1f), actions::menu, "Ouvrir le menu")
     }
 }
 
 @Composable
+@Suppress("LongParameterList")
 private fun NavItem(
     label: String,
     icon: ImageVector,
@@ -464,6 +465,7 @@ private fun NavItem(
     colors: LookColors,
     modifier: Modifier,
     onClick: () -> Unit,
+    description: String? = null,
 ) {
     val color = if (selected) colors.accent else colors.onNight
     Column(
@@ -474,7 +476,7 @@ private fun NavItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        LookIcon(icon, color, 22.dp)
+        LookIcon(icon, color, 22.dp, description)
         Spacer(Modifier.height(3.dp))
         LookText(label, color, size = 13, weight = FontWeight.SemiBold, maxLines = 1)
     }

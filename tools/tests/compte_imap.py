@@ -109,4 +109,7 @@ def configurer():
 
 if __name__ == "__main__":
     banc.preparer(sys.argv[1] if len(sys.argv) > 1 else "captures")
-    sys.exit(0 if configurer() else 1)
+    reussi = configurer()
+    if reussi:  # les parcours écrits connaissent la liste classique
+        banc.choisir_theme("Classique")
+    sys.exit(0 if reussi else 1)
