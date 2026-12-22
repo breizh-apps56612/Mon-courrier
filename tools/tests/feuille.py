@@ -370,6 +370,11 @@ def t25():
         appuyer("Attribuer un dossier Envoyé", "Assign Sent Folder", exact=False)
         time.sleep(3)
         capture("2.5-choix-dossier")
+        # L'appli ouvre les réglages « Dossiers » du compte : « Dossier des envoyés », puis « Sent ».
+        if chercher(ecran(), "Sent", exact=True) is None:
+            appuyer("Dossier des envoyés", "Sent folder", exact=False)
+            time.sleep(2)
+            capture("2.5-liste-dossiers")
         if appuyer("Sent", exact=True):
             attribue = " (dossier Envoyé choisi une fois à la main : le serveur de test ne le signale pas)"
             time.sleep(3)
