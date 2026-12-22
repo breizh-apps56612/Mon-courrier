@@ -268,23 +268,57 @@ def tri_de_nuit():
         ouvrir_appli()
         return
     appuyer("Tri de nuit activé", exact=False)
+    time.sleep(2)
+    verifier(outil_visible("Tri de nuit désactivé") is not None, "Tri de nuit : le bouton change quand on le touche")
     appuyer("Tri de nuit désactivé", exact=False)
+    time.sleep(2)
+    if outil_visible("Tri de nuit activé") is None:
+        ko(nom, "le réglage n'a pas pu être réactivé")
+        ouvrir_appli()
+        return
     adb("shell", "dumpsys", "battery", "set", "ac", "1")
     adb("logcat", "-c")
     adb("shell", "input", "keyevent", "KEYCODE_SLEEP")
     debut, lignes = time.time(), []
     while time.time() - debut < 900 and not lignes:
         time.sleep(10)
-        lignes = [l for l in adb("logcat", "-d", "-s", "MonCourrierIA:I").splitlines() if "tri de nuit" in l]
+        lignes = [l for l in adb("logcat", "-d", "-s", "MonCourrierIA:I").splitlines() if "mails lus" in l]
     adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
     adb("shell", "wm", "dismiss-keyguard")
     adb("shell", "dumpsys", "battery", "reset")
-    detail = lignes[0].split("MonCourrierIA", 1)[-1].strip(" :") if lignes else "aucun passage en 15 min"
+    detail = lignes[0].split("MonCourrierIA", 1)[-1].strip(" :") if lignes else "aucun passage en 15 min ; journal : " + " / ".join(
+        l.split("MonCourrierIA", 1)[-1].strip(" :") for l in adb("logcat", "-d", "-s", "MonCourrierIA:I").splitlines()[-4:])
     lus = re.search(r"(\d+) mails lus", detail)
     verifier(bool(lus) and int(lus.group(1)) > 0, nom, f"{detail} ({int(time.time() - debut)} s)")
     ouvrir_appli()
     if menu_outil("Outils") and outil_visible("Dernier passage") is not None:
         capture("outils-tri-de-nuit")
+    ouvrir_appli()
+
+
+def listes_arnaques():
+    """Vrai téléchargement des listes publiques : les deux doivent afficher un nombre de domaines."""
+    nom = "Listes publiques d'arnaques téléchargées"
+    ouvrir_appli()
+    if not menu_outil("Outils", "outils-arnaques"):
+        ko(nom, "bouton « Outils » introuvable")
+        return
+    carte = outil_visible("Listes publiques d'arnaques")
+    if carte is None:
+        ko(nom, "carte introuvable dans Mes outils")
+        retour()
+        return
+    toucher(carte)
+    if appuyer("Mettre à jour maintenant", exact=False):
+        fin, vu = time.time() + 120, ""
+        while time.time() < fin and vu.count(" domaines, ") < 2:
+            time.sleep(4)
+            vu = " ".join(textes(ecran()))
+        capture("arnaques-listes")
+        verifier(vu.count(" domaines, ") >= 2, nom)
+    else:
+        ko(nom, "bouton « Mettre à jour maintenant » introuvable")
+    retour()
     ouvrir_appli()
 
 
@@ -302,7 +336,10 @@ def zone_lecture():
              "Mail normal : pas d'alerte arnaque")
     retour()
     liste_en_haut()
-    # Faux colis : l'alerte, ses raisons, puis la liste de confiance qui la retire.
+    # Faux colis : l'alerte dans la liste, dans le mail, ses raisons, puis la liste de confiance qui la retire.
+    verifier(voir_mail("Méfiance · Dernier avis") is not None, "Alerte arnaque affichée dans la liste")
+    verifier(voir_mail("Méfiance · Votre colis") is None, "Vrais colis : pas d'alerte dans la liste")
+    liste_en_haut()
     if not ouvrir_mail("paquet bloqué", nom="arnaque-mail"):
         ko("Alerte arnaque", "mail « Dernier avis : paquet bloqué en douane » introuvable")
         return
@@ -313,6 +350,7 @@ def zone_lecture():
             verifier(not present("ressemble beaucoup à une arnaque"), "Liste de confiance : l'alerte disparaît")
     retour()
     liste_en_haut()
+    listes_arnaques()
 
 
 def ia_activee():
@@ -683,24 +721,6 @@ def zone_outils():
             retour(2)
     if menu_outil("Outils", "outils"):
         ok("Mes outils")
-        # Listes publiques d'arnaques : vrai téléchargement, les deux doivent afficher un nombre de domaines.
-        for _ in range(4):
-            if present("Listes publiques d'arnaques"):
-                break
-            defiler()
-        if appuyer("Listes publiques d'arnaques") and appuyer("Mettre à jour maintenant", exact=False):
-            attendu, vu = time.time() + 120, ""
-            while time.time() < attendu:
-                vu = " ".join(textes(ecran()))
-                if vu.count(" domaines, ") >= 2:
-                    break
-                time.sleep(5)
-            capture("arnaques-listes")
-            verifier(vu.count(" domaines, ") >= 2, "Listes publiques d'arnaques téléchargées")
-        else:
-            ko("Listes publiques d'arnaques téléchargées", "carte ou bouton introuvable dans Mes outils")
-        for _ in range(4):
-            defiler(False)
         adb("shell", "input", "swipe", "540", "500", "540", "1900", "400")
         if appuyer("Repas de Noël", exact=False):
             verifier(appuyer("Le remettre maintenant"), "Mail reporté remis tout de suite")

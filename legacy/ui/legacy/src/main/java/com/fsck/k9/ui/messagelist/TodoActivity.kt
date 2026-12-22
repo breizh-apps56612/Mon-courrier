@@ -5,10 +5,10 @@ import android.content.Intent
 import android.os.Bundle
 import android.provider.CalendarContract
 import android.widget.Toast
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -113,6 +113,7 @@ class TodoActivity : BaseActivity() {
         TodoKind.REPLY -> "✍️ Réponses attendues"
     }
 
+    @OptIn(ExperimentalLayoutApi::class)
     @Composable
     private fun TodoCard(item: MailTodo.Item) {
         val now = System.currentTimeMillis()
@@ -123,7 +124,8 @@ class TodoActivity : BaseActivity() {
             item.mail.subject.orEmpty().ifBlank { "(sans objet)" },
         )
         ToolCard(item.mail.displayName.toString(), details.joinToString("\n")) { openMail(this, item.mail) }
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Les boutons passent à la ligne : « C'est fait » se voit sans faire glisser.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val suggested = TodoRules.suggestReminder(fact, now)
             if (item.reminder != null) {
                 ToolPill("🔔 Rappel ${shortTime(item.reminder)}", filled = true) { MailTodo.cancelReminder(item) }
@@ -145,12 +147,17 @@ class TodoActivity : BaseActivity() {
         Toast.makeText(this, "Rappel ${LaterPicker.label(at)}, par une notification.", Toast.LENGTH_LONG).show()
     }
 
-    private fun shortTime(at: Long) = SimpleDateFormat("EEE d MMM 'à' H'h'mm", Locale.FRENCH).format(Date(at))
+    private fun shortTime(at: Long) =
+        SimpleDateFormat("EEE d MMM${yearIfOther(at)} 'à' H'h'mm", Locale.FRENCH).format(Date(at))
+
+    /** The year is written only when it is not this one, or not close. */
+    private fun yearIfOther(at: Long) = if (at - System.currentTimeMillis() > FAR_DAYS * TodoRules.DAY_MS) " yyyy" else ""
 
     /** « Avant le mardi 5 janvier (dans 14 jours) ». */
     private fun whenLabel(fact: TodoFact, now: Long): String {
         val due = fact.due ?: return ""
-        val pattern = if (fact.hasTime) "EEEE d MMMM 'à' H'h'mm" else "EEEE d MMMM"
+        val year = yearIfOther(due)
+        val pattern = if (fact.hasTime) "EEEE d MMMM$year 'à' H'h'mm" else "EEEE d MMMM$year"
         val date = SimpleDateFormat(pattern, Locale.FRENCH).format(Date(due))
         // Arrondi : le jour du changement d'heure ne dure pas 24 heures.
         val days = ((TodoRules.startOfDay(due) - TodoRules.startOfDay(now)).toDouble() / TodoRules.DAY_MS).roundToInt()
@@ -183,6 +190,7 @@ class TodoActivity : BaseActivity() {
     }
 
     private companion object {
+        const val FAR_DAYS = 300
         const val DONE_SHOWN = 5
         const val TITLE_CHARS = 80
         const val HOUR_MS = 3_600_000L

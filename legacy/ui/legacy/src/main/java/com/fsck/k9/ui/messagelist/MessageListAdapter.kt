@@ -98,6 +98,9 @@ class MessageListAdapter internal constructor(
         private set
 
     private var rawItems: List<MessageListViewItem> = emptyList()
+
+    /** Every item given to the list, including the mails the chips hide. [viewItems] only has the ones shown. */
+    val allItems: List<MessageListViewItem> get() = rawItems
     private var filter = MailFilter()
     private val rulesStore by lazy { MailRulesStore(layoutInflater.context) }
 
@@ -113,7 +116,15 @@ class MessageListAdapter internal constructor(
         viewItems = rawItems
     }
 
-    private val rulesListener: () -> Unit = { reapplyRules() }
+    private var scamVersion = ScamStore.version
+    private val rulesListener: () -> Unit = {
+        reapplyRules()
+        if (scamVersion != ScamStore.version) {
+            // Les mails n'ont pas changé, seulement leur alerte arnaque : la liste ne le verrait pas seule.
+            scamVersion = ScamStore.version
+            notifyItemRangeChanged(0, itemCount)
+        }
+    }
 
     override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
         super.onAttachedToRecyclerView(recyclerView)

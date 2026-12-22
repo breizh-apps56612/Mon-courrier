@@ -28,6 +28,7 @@ import com.fsck.k9.mail.Address
 import com.fsck.k9.ui.R
 import com.fsck.k9.ui.messagelist.MessageListAppearance
 import com.fsck.k9.ui.messagelist.MessageListItem
+import com.fsck.k9.ui.messagelist.ScamStore
 import com.fsck.k9.ui.messagelist.MessageListItemKey
 import com.google.android.material.textview.MaterialTextView
 import java.util.Locale
@@ -89,7 +90,7 @@ class MessageViewHolder(
                 subject = subject,
                 noSubjectText = res.getString(R.string.general_no_subject),
                 threadCount = displayThreadCount,
-            )
+            ).let { if (ScamStore.isSuspicious(messageListItem)) "${ScamStore.LABEL} · $it" else it }
 
             if (appearance.showAccountIndicator) {
                 val accountIndicatorDrawable = chipView.drawable.mutate()
