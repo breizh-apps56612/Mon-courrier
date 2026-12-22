@@ -14,9 +14,9 @@ import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "banc"))
 from banc import (  # noqa: E402
-    DOSSIER_APPLI, PKG, adb, appuyer, attendre, capture, champ_saisie, chercher, configurer_compte, ecran,
+    DOSSIER_APPLI, PKG, adb, appuyer, attendre, capture, centre, champ_saisie, chercher, configurer_compte, defiler, ecran,
     ecrire_resume, info, ko, log, menu_outil, noeuds, ok, ouvrir_appli, pastille, pastilles_au_debut, plantages, preparer,
-    present, retour, saisir, toucher, verifier,
+    present, retour, saisir, textes, toucher, verifier,
 )
 
 APK, OUT, ZONES = sys.argv[1], sys.argv[2], [z for z in sys.argv[3].split(",") if z]
@@ -26,6 +26,46 @@ NUIT = "--nuit" in sys.argv
 COMPTE_EXISTANT = "--compte-existant" in sys.argv
 MODELE_NOM = "gemma-4-E2B-it.litertlm"
 MODELE_TAILLE = 2_481_831_936
+
+
+def voir_mail(sujet, pages=8):
+    """Cherche un mail dans la liste comme un humain : en faisant défiler vers le bas, puis en remontant.
+    Dans une vraie boîte, des mails plus récents le poussent sous le bas de l'écran."""
+    for vers_le_bas in (True, False):
+        avant = None
+        for _ in range(pages):
+            xml = ecran()
+            n = chercher(xml, sujet, exact=False)
+            if n is not None and centre(n)[1] < 2150:  # pas coupé par le bas de l'écran
+                return n
+            if textes(xml) == avant:  # bout de la liste
+                break
+            avant = textes(xml)
+            defiler(vers_le_bas)
+    log(f"[absent] mail « {sujet} », même en faisant défiler la liste")
+    return None
+
+
+def liste_en_haut(pages=8):
+    """Remonte en haut de la liste : la rangée de pastilles défile avec les mails, les étapes suivantes en ont besoin."""
+    avant = None
+    for _ in range(pages):
+        vus = textes(ecran())
+        if vus == avant:
+            return
+        avant = vus
+        defiler(False)
+
+
+def ouvrir_mail(sujet, nom=None):
+    n = voir_mail(sujet)
+    if n is None:
+        return False
+    toucher(n)
+    if nom:
+        time.sleep(1.5)
+        capture(nom)
+    return True
 
 
 # ---------------------------------------------------------------- socle (toujours)
@@ -43,8 +83,9 @@ def socle_debut():
         adb("logcat", "-c", "-b", "crash")
         ouvrir_appli()
         time.sleep(5)
-        xml = capture("liste-imap")
-        verifier(chercher(xml, "Repas de Noël", exact=False) is not None, "Vrai compte IMAP : mails reçus", "mail « Repas de Noël » visible")
+        capture("liste-imap")
+        verifier(voir_mail("Repas de Noël") is not None, "Vrai compte IMAP : mails reçus", "mail « Repas de Noël » visible")
+        liste_en_haut()
         return
     try:
         adb("install", "-r", "-g", APK, check=True, timeout=300)
@@ -93,9 +134,9 @@ def socle_fin():
     ouvrir_appli()
     adb("shell", "cmd", "uimode", "night", "yes")
     time.sleep(4)
-    xml = capture("liste-sombre")
-    verifier(chercher(xml, "Repas de Noël", exact=False) is not None, "Thème sombre : liste lisible")
-    if appuyer("Photos de la randonnée", exact=False, nom="lecture-sombre"):
+    capture("liste-sombre")
+    verifier(voir_mail("Repas de Noël") is not None, "Thème sombre : liste lisible")
+    if ouvrir_mail("Photos de la randonnée", nom="lecture-sombre"):
         retour()
     adb("shell", "cmd", "uimode", "night", "no")
     crashs = plantages()
@@ -138,7 +179,7 @@ def zone_tri():
 
 def zone_lecture():
     ouvrir_appli()
-    if not appuyer("Repas de Noël", exact=False, nom="lecture-mail"):
+    if not ouvrir_mail("Repas de Noël", nom="lecture-mail"):
         ko("Ouvrir un mail", "« Repas de Noël » introuvable")
         return
     xml = ecran()
@@ -147,6 +188,7 @@ def zone_lecture():
         verifier(present("Me le rappeler plus tard", "Résumer", "Transférer", "Forward"), "Menu d'un mail")
         retour()
     retour()
+    liste_en_haut()
 
 
 def ia_activee():
@@ -340,6 +382,27 @@ def resultats_recherche(xml):
     return sortie
 
 
+def recherche_modifiee():
+    """Quand on change la recherche, les nouveaux résultats se lisent depuis le haut (ticket n° 5) : la liste restait
+    calée sur le premier mail de la recherche précédente, et les meilleurs résultats étaient cachés au-dessus."""
+    nom = "Recherche modifiée : résultats affichés depuis le haut"
+    plus_recent = "Toutes les photos des vacances" if COMPTE_EXISTANT else "Reçu de votre paiement à Leboncoin"
+    saisir("non lus chronopost", vider=True)
+    time.sleep(2)
+    avant = resultats_recherche(capture("recherche-avant-modification"))
+    # Efface « chronopost » lettre par lettre : tous les mails non lus reviennent, les plus récents d'abord.
+    adb("shell", "input", "keyevent", "KEYCODE_MOVE_END")
+    for _ in range(len(" chronopost")):
+        adb("shell", "input", "keyevent", "67")
+    time.sleep(3)
+    xml = capture("recherche-modifiee")
+    case = next((n for n in noeuds(xml) if n.get("class") == "android.widget.EditText"), None)
+    if case is None or (case.get("text") or "").strip() != "non lus" or not any("Votre colis a été livré" in t for t in avant):
+        ko(nom, "défaut du banc : la recherche de départ n'a pas été tapée ou effacée correctement")
+        return
+    verifier(any(plus_recent in t for t in resultats_recherche(xml)), nom, f"« {plus_recent} » visible sans remonter")
+
+
 def zone_outils():
     if menu_outil("Chercher", None):
         time.sleep(2)
@@ -361,6 +424,7 @@ def zone_outils():
                      (f" ; en trop : {', '.join(intrus)}" if intrus else "")
             verifier(len(trouves) == len(voulus) and not intrus, f"Recherche « {phrase} »",
                      detail.strip(" ;") or f"{len(textes_resultats)} texte(s) de résultats, les bons mails y sont")
+        recherche_modifiee()
         retour(2)
     else:
         ko("Recherche", "bouton « Chercher » introuvable dans le menu")
@@ -388,15 +452,16 @@ def zone_outils():
     else:
         ko("Pièces jointes regroupées", "bouton « Fichiers » introuvable")
     ouvrir_appli()
-    if appuyer("Repas de Noël", exact=False):
+    if ouvrir_mail("Repas de Noël"):
         appuyer("More options", "Plus d'options")
         if appuyer("Me le rappeler plus tard", exact=False):
             appuyer("Dans 3 heures", exact=False)
             time.sleep(2)
             retour()
             time.sleep(2)
-            xml = capture("liste-sans-le-mail")
-            verifier(chercher(xml, "Repas de Noël", exact=False) is None, "Me le rappeler plus tard : mail caché")
+            capture("liste-sans-le-mail")
+            verifier(voir_mail("Repas de Noël") is None, "Me le rappeler plus tard : mail caché")
+            liste_en_haut()
         else:
             ko("Me le rappeler plus tard", "entrée absente du menu")
             retour(2)

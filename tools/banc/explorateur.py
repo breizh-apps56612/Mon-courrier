@@ -89,6 +89,12 @@ def signature_ecran(act, elements):
     return hashlib.sha1(brut.encode()).hexdigest()[:12]
 
 
+def petite_fenetre(xml):
+    """Menu ou bulle posé par-dessus l'écran : la fenêtre ne commence pas au bord gauche."""
+    tous = noeuds(xml)
+    return bool(tous) and int(re.findall(r"\d+", tous[0].get("bounds"))[0]) > 0
+
+
 def constat(genre, detail, xml=None):
     cle = genre + re.sub(r"\d+", "#", detail)[:120]
     if cle in signatures_constats:
@@ -168,7 +174,8 @@ def un_pas():
         ecrans_vus.add(ecran_id)
         if len(ecrans_vus) <= REGLAGES.get("captures_max", 60):
             capture(f"ecran-{len(ecrans_vus)}")
-        if not elements and len(banc.textes(xml)) < 2:
+        # Un petit menu (« Plus d'options ») n'a parfois qu'une seule ligne : ce n'est pas un écran vide.
+        if not elements and len(banc.textes(xml)) < (1 if petite_fenetre(xml) else 2):
             constat("ecran-vide", f"aucun texte ni bouton sur {act}", xml)
     neufs = [n for n in elements if (ecran_id, libelle(n)) not in essayes]
     if neufs:

@@ -24,6 +24,8 @@ motifs_erreur = [
 # Textes normaux qui contiennent ces mots (réglages, aide…).
 textes_toleres = [
   "rapport d'erreur", "error report", "journal de débogage", "debug log", "signaler", "pas réussi à résumer",
+  # Question normale de l'appli au premier envoi : le serveur de test n'annonce pas de dossier Envoyé (voir feuille.py, test 2.5).
+  "le dossier envoyé est introuvable", "sent folder not found",
 ]
 
 # Ce que l'explorateur tape dans les champs.
