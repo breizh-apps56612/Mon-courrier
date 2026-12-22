@@ -1,0 +1,1 @@
+Run 79 - commit d3a05fbd36e9f1780c28eae72a920d18b4e609ca - zones socle,tri,lecture,ia,assistant,outils,widget

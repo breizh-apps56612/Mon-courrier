@@ -1,0 +1,29 @@
+--------- beginning of main
+12-22 09:20:57.728  5175  5255 W native  : W0000 00:00:1797931257.728649    5255 words-map.cc:36] INVALID_ARGUMENT: Empty URI
+12-22 09:20:57.728  5175  5255 W native  : W0000 00:00:1797931257.728680    5255 words-map.cc:40] WordsMap was not properly initialized
+12-22 09:21:36.456  1556  2662 E native  : E0000 00:00:1797931296.451186    2662 scoped-file.cc:106] open() failed for /data/user/0/com.google.android.inputmethod.latin/files/personal/adapt_state.en.dat: No such file or directory [2]
+12-22 09:21:36.458  1556  2662 E native  : E0000 00:00:1797931296.458692    2662 scoped-file.cc:106] open() failed for /data/user/0/com.google.android.inputmethod.latin/files/personal/blacklist.en_us.list: No such file or directory [2]
+12-22 09:21:36.458  1556  2662 E native  : E0000 00:00:1797931296.458720    2662 android-decoder-jni.cc:476] Failed to load dynamic LM from /data/user/0/com.google.android.inputmethod.latin/files/personal/blacklist.en_us.list
+12-22 09:21:36.472  1556  2662 W native  : W0000 00:00:1797931296.472034    2662 dynamic-lm.cc:768] Cannot load dynamic lm from /data/user/0/com.google.android.inputmethod.latin/files/personal/userhistory/UserHistory.en_US.dict, openBuffer failed.
+12-22 09:21:43.537  1556  1556 E native  : E0000 00:00:1797931303.537668    1556 key-correction-manager.cc:322] User feature cache is not ready for key correction!
+12-22 09:22:14.269  1556  2662 E native  : E0000 00:00:1797931334.269639    2662 scoped-file.cc:106] open() failed for /data/user/0/com.google.android.inputmethod.latin/files/personal/adapt_state.en.dat: No such file or directory [2]
+12-22 09:22:19.904  1556  1556 E native  : E0000 00:00:1797931339.904239    1556 key-correction-manager.cc:322] User feature cache is not ready for key correction!
+12-22 09:27:13.347  4917  9466 W native  : W0000 00:00:1797931633.347609    9466 litert_lm_loader.cc:438] Section not found: SP_Tokenizer (tf_lite_prefill_decode)
+12-22 09:27:13.556  4917  9465 W native  : W0000 00:00:1797931633.556199    9465 litert_lm_loader.cc:438] Section not found: ExecutorMetadataProto
+12-22 09:27:13.637  4917  9465 E native  : E0000 00:00:1797931633.637540    9465 delegate_opengl.cc:440] Failed to get or create delegate OpenGL environment: INTERNAL: [GL_INVALID_ENUM]: An unacceptable value is specified for an enumerated argument.
+12-22 09:27:13.637  4917  9465 E native  : === Source Location Trace: === 
+12-22 09:27:13.637  4917  9465 E native  : third_party/ml_drift/pelong/gl_errors.cc:71
+12-22 09:27:13.637  4917  9465 E native  : third_party/ml_drift/pelong/request_gpu_info.cc:173
+12-22 09:27:13.637  4917  9465 E native  : third_party/ml_drift/pelong/egl_environment.cc:105
+12-22 09:27:13.637  4917  9465 E native  : third_party/ml_drift/pelong/egl_environment.cc:63
+12-22 09:27:13.637  4917  9465 E native  : third_party/odml/litert/ml_drift/delegate/delegate_opengl.cc:169
+12-22 09:27:13.646  4917  9465 E litert  : [litert_compiled_model.cc:82] Failed to create compiled model: ERROR: [third_party/odml/litert/litert/runtime/compiled_model.cc:1553]
+12-22 09:27:13.682  4917  9465 I MonCourrierIA: puce graphique indisponible : LiteRtLmJniException
+12-22 09:27:13.683  4917  9467 W native  : W0000 00:00:1797931633.683598    9467 litert_lm_loader.cc:438] Section not found: SP_Tokenizer (tf_lite_prefill_decode)
+12-22 09:27:13.719  4917  9465 W native  : W0000 00:00:1797931633.719519    9465 litert_lm_loader.cc:438] Section not found: ExecutorMetadataProto
+12-22 09:27:18.685  4917  9465 W native  : W0000 00:00:1797931638.685608    9465 litert_lm_loader.cc:438] Section not found: ExecutorMetadataProto
+12-22 09:27:19.110  4917  9465 W litert  : [npu_registry.cc:34] NPU accelerator could not be loaded and registered: kLiteRtStatusErrorNotFound.
+12-22 09:27:19.119  4917  9465 I MonCourrierIA: modèle chargé sur le processeur
+12-22 09:27:19.140  4917  9465 W native  : W0000 00:00:1797931639.140836    9465 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
+12-22 09:28:04.807  4917  9465 I MonCourrierIA: lot de 10 mails : 10 réponses en 51 s
+12-22 09:28:04.820  4917  9465 W native  : W0000 00:00:1797931684.820400    9465 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
