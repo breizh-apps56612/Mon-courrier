@@ -494,8 +494,8 @@ def t32():
     if not ouvrir_mail("Trajet Rennes Nantes"):
         note("3.2", "non vérifié", "mail « Trajet Rennes Nantes » introuvable")
         return
-    if not menu_mail("Ranger cet expéditeur"):
-        note("3.2", "non vérifié", "entrée « Ranger cet expéditeur » introuvable dans le menu ⋮")
+    if not menu_mail("Ranger ce mail ailleurs"):
+        note("3.2", "non vérifié", "entrée « Ranger ce mail ailleurs » introuvable dans le menu ⋮")
         retour()
         return
     time.sleep(1)
@@ -513,8 +513,8 @@ def t32():
     xml = capture("3.2-colis")
     vu = chercher(xml, "Trajet Rennes Nantes", exact=False) is not None
     pastille("Colis")
-    note("3.2", "OK" if vu else "KO", "les trajets de covoiturage apparaissent dans Colis après « Ranger cet expéditeur »"
-         if vu else "après « Ranger cet expéditeur » vers Colis, le mail n'est pas dans la pastille Colis")
+    note("3.2", "OK" if vu else "KO", "les trajets de covoiturage apparaissent dans Colis après « Ranger ce mail ailleurs »"
+         if vu else "après « Ranger ce mail ailleurs » vers Colis, le mail n'est pas dans la pastille Colis")
 
 
 @test("3.3")

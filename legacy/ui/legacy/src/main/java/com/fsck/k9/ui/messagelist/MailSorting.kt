@@ -23,8 +23,8 @@ data class MailSort(
     val source: Source = Source.KEYWORDS,
     val detail: String = "",
 ) {
-    /** Who decided: a rule of the person, the AI, or the built-in keywords. */
-    enum class Source { RULE, AI, KEYWORDS }
+    /** Who decided: a rule of the person, one of their corrections, the AI, or the built-in keywords. */
+    enum class Source { RULE, LEARNED, AI, KEYWORDS }
 }
 
 /** What the chips at the top of the list select. */
@@ -74,6 +74,7 @@ class MailRulesStore(context: Context) {
     private val preferences = context.applicationContext.getSharedPreferences("mon_courrier", Context.MODE_PRIVATE)
 
     init {
+        MailLessons.init(context)
         MailAi.init(context)
         DeferredTrash.init(context)
         Snooze.init(context)
@@ -324,8 +325,11 @@ object MailSorter {
         return fallback
     }
 
-    /** [base] comes from the rules and keywords (slow to compute), [result] adds the answer of the AI (quick). */
-    private class Cached(val base: MailSort, val result: MailSort, val aiVersion: Int)
+    /**
+     * [base] comes from the rules and keywords (slow to compute), [raw] adds the answer of the AI (quick) and
+     * [result] the corrections of the person.
+     */
+    private class Cached(val base: MailSort, val raw: MailSort, val result: MailSort, val aiVersion: Int)
 
     private const val CACHE_SIZE = 20_000
     private val cache = HashMap<String, Cached>()
@@ -355,7 +359,14 @@ object MailSorter {
     fun classify(sender: String, name: String, subject: String, rules: List<MailRule>): MailCategory =
         sort(sender, name, subject, rules).category
 
-    fun sort(sender: String, name: String, subject: String, rules: List<MailRule>, preview: String = ""): MailSort {
+    fun sort(sender: String, name: String, subject: String, rules: List<MailRule>, preview: String = ""): MailSort =
+        find(sender, name, subject, rules, preview).result
+
+    /** Where this mail would be without the corrections of the person. */
+    fun sortWithoutLessons(sender: String, name: String, subject: String, rules: List<MailRule>, preview: String): MailSort =
+        find(sender, name, subject, rules, preview).raw
+
+    private fun find(sender: String, name: String, subject: String, rules: List<MailRule>, preview: String): Cached {
         val aiVersion = MailAi.version
         val usesPreview = synchronized(cache) {
             if (cacheRules !== rules && cacheRules != rules) {
@@ -368,9 +379,9 @@ object MailSorter {
         // The text of the mail only matters when a rule looks into it.
         val key = "$sender\u0000$name\u0000$subject" + if (usesPreview) "\u0000$preview" else ""
         val known = synchronized(cache) { cache[key] }
-        if (known != null && known.aiVersion == aiVersion) return known.result
+        if (known != null && known.aiVersion == aiVersion) return known
         val base = known?.base ?: compute(sender, name, subject, preview, rules)
-        val result = if (base.source == MailSort.Source.RULE) {
+        val raw = if (base.source == MailSort.Source.RULE) {
             base
         } else {
             MailAi.lookup(sender, name, subject)?.let { found ->
@@ -383,14 +394,15 @@ object MailSorter {
                 }
             } ?: base
         }
+        val found = Cached(base, raw, MailLessons.apply(sender, name, subject, raw), aiVersion)
         synchronized(cache) {
             // Another thread may have changed the rules in the meantime: this answer is then not kept.
             if (cacheRules === rules || cacheRules == rules) {
                 if (cache.size > CACHE_SIZE) cache.clear()
-                cache[key] = Cached(base, result, aiVersion)
+                cache[key] = found
             }
         }
-        return result
+        return found
     }
 
     private fun compute(sender: String, name: String, subject: String, preview: String, rules: List<MailRule>): MailSort {
@@ -424,7 +436,7 @@ object MailSorter {
         rules.filter { it.category == category }.mapNotNull { it.sub }
 
     /** Third level: the kind of notification for social networks, the sender for everything else. */
-    private fun detailFor(category: MailCategory, sender: String, name: String, subject: String): String {
+    internal fun detailFor(category: MailCategory, sender: String, name: String, subject: String): String {
         if (category == MailCategory.SOCIAL) {
             val title = MailRulesStore.normalize(subject)
             return socialKinds.firstOrNull { it.second.foundIn(title) }?.first ?: OTHERS
@@ -443,6 +455,13 @@ object MailSorter {
     }
 
     private const val MAX_DETAIL = 28
+
+    /** The sub-filter the keywords choose for this mail inside [category]. */
+    internal fun subFor(category: MailCategory, sender: String, name: String, subject: String): String {
+        val who = MailRulesStore.normalize("$sender $name")
+        val title = MailRulesStore.normalize(subject)
+        return builtInSub(category, who, title, "$who $title")
+    }
 
     private fun builtInSub(category: MailCategory, who: String, title: String, text: String): String = when (category) {
         MailCategory.PARCELS -> parcelSubs.firstOrNull { it.second.foundIn(text) }?.first ?: OTHERS

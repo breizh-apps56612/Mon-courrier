@@ -237,6 +237,7 @@ object MonCourrierApp {
             runCatching { Snooze.reschedule(app) }
             runCatching { ScheduledSend.reschedule(app) }
             runCatching { InboxPush.apply(app) }
+            runCatching { NightSort.schedule(app) }
         }.start()
     }
 

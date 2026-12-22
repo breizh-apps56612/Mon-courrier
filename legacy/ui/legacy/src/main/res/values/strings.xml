@@ -1193,7 +1193,7 @@ You can keep this message and use it as a backup for your secret key. If you wan
     <string name="ai_summary_action">✨ Résumer avec l\'IA</string>
     <string name="sender_info_action">🔎 Qui est-ce ?</string>
     <string name="ai_reply_action">✨ Répondre avec l\'IA</string>
-    <string name="sort_sender_action">Ranger cet expéditeur…</string>
+    <string name="sort_sender_action">Ranger ce mail ailleurs…</string>
     <string name="snooze_action">⏰ Me le rappeler plus tard…</string>
     <string name="send_later_action">⏰ Envoyer plus tard…</string>
     <string name="mon_courrier_navigation_back">Back</string>

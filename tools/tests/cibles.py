@@ -187,6 +187,104 @@ def zone_tri():
     else:
         info("Écran de ménage", "entrée introuvable dans le menu")
     ouvrir_appli()
+    correction_retenue()
+
+
+def ranger_ailleurs(sujet, categorie):
+    """Comme un humain : ouvre le mail, menu ⋮ > « Ranger ce mail ailleurs », choisit la catégorie."""
+    pastilles_au_debut()
+    if not ouvrir_mail(sujet):
+        return False
+    fait = appuyer("More options", "Plus d'options") and appuyer("Ranger ce mail ailleurs", exact=False) \
+        and appuyer(categorie) and appuyer("Suivant") and appuyer("Ranger")
+    time.sleep(2)
+    retour()
+    liste_en_haut()
+    return bool(fait)
+
+
+def dans_categorie(sujet, categorie):
+    """Vrai si le mail est dans la liste quand seule la pastille de cette catégorie est choisie."""
+    pastilles_au_debut()
+    if not pastille(categorie):
+        return None
+    time.sleep(2)
+    vu = voir_mail(sujet, pages=3) is not None
+    liste_en_haut()
+    pastille(categorie)
+    pastilles_au_debut()
+    return vu
+
+
+def outil_visible(*libelles, pages=6):
+    """Fait défiler « Mes outils » jusqu'à une ligne."""
+    for _ in range(pages):
+        n = chercher(ecran(), *libelles, exact=False)
+        if n is not None and centre(n)[1] < 2150:
+            return n
+        defiler(True)
+    return None
+
+
+def correction_retenue():
+    """Un mail déplacé change vraiment de pastille, et y revient quand la correction est oubliée."""
+    sujet = "Planning des entraînements"
+    ouvrir_appli()
+    if dans_categorie(sujet, "Colis") is not False:
+        info("Correction du tri", "mail déjà dans Colis ou pastille introuvable : essai sans valeur")
+        return
+    if not ranger_ailleurs(sujet, "Colis"):
+        ko("Correction du tri", "« Ranger ce mail ailleurs » n'a pas pu être suivi jusqu'au bout")
+        ouvrir_appli()
+        return
+    verifier(dans_categorie(sujet, "Colis") is True, "Correction du tri : le mail passe dans Colis")
+    capture("correction-colis")
+    if menu_outil("Outils", "outils-corrections"):
+        carte = outil_visible("1 correction retenue")
+        verifier(carte is not None, "Correction du tri : notée dans Mes outils")
+        capture("outils-tri-qui-apprend")
+        if carte is not None:
+            toucher(carte)
+            appuyer(sujet, exact=False)
+            appuyer("Oublier")
+            time.sleep(1)
+        retour()
+    ouvrir_appli()
+    verifier(dans_categorie(sujet, "Colis") is False, "Correction oubliée : le mail quitte Colis")
+
+
+def tri_de_nuit():
+    """Écran éteint et en charge : l'IA relit les mails de la catégorie corrigée, puis s'arrête."""
+    nom = "IA : tri de nuit pendant la charge"
+    ouvrir_appli()
+    if not ranger_ailleurs("Planning des entraînements", "Promos"):
+        ko(nom, "la correction de départ n'a pas pu être faite")
+        ouvrir_appli()
+        return
+    # Désactiver puis réactiver relance l'attente de 2 minutes avant le premier passage.
+    if not menu_outil("Outils") or outil_visible("Tri de nuit activé") is None:
+        ko(nom, "réglage « Tri de nuit » introuvable dans Mes outils")
+        ouvrir_appli()
+        return
+    appuyer("Tri de nuit activé", exact=False)
+    appuyer("Tri de nuit désactivé", exact=False)
+    adb("shell", "dumpsys", "battery", "set", "ac", "1")
+    adb("logcat", "-c")
+    adb("shell", "input", "keyevent", "KEYCODE_SLEEP")
+    debut, lignes = time.time(), []
+    while time.time() - debut < 900 and not lignes:
+        time.sleep(10)
+        lignes = [l for l in adb("logcat", "-d", "-s", "MonCourrierIA:I").splitlines() if "tri de nuit" in l]
+    adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
+    adb("shell", "wm", "dismiss-keyguard")
+    adb("shell", "dumpsys", "battery", "reset")
+    detail = lignes[0].split("MonCourrierIA", 1)[-1].strip(" :") if lignes else "aucun passage en 15 min"
+    lus = re.search(r"(\d+) mails lus", detail)
+    verifier(bool(lus) and int(lus.group(1)) > 0, nom, f"{detail} ({int(time.time() - debut)} s)")
+    ouvrir_appli()
+    if menu_outil("Outils") and outil_visible("Dernier passage") is not None:
+        capture("outils-tri-de-nuit")
+    ouvrir_appli()
 
 
 def zone_lecture():
@@ -264,6 +362,7 @@ def zone_ia():
             retour()
         retour()
     brouillon_dans_mon_style()
+    tri_de_nuit()
 
 
 def brouillon_dans_mon_style():
