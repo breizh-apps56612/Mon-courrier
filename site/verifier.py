@@ -2,6 +2,7 @@
 """Dit si la démo du site suit encore les écrans de l'appli.
 
   python3 site/verifier.py            compare avec le dernier commit de dev qui a réussi le banc
+  python3 site/verifier.py --version  note dans version.json le dernier APK validé (secours si GitHub ne répond pas)
   python3 site/verifier.py --noter    régénère palettes.js et note ce commit comme repris dans la démo
 
 Sans rien à faire, la première ligne est « A JOUR ». Demande `gh` et un `git fetch origin dev` récent.
@@ -62,8 +63,20 @@ def ecrire_palettes(commit):
     (SITE / "palettes.js").write_text(f"/* Tiré de LookPalettes.kt par verifier.py. */\nconst PALETTES = {texte};\n")
 
 
+def ecrire_version():
+    valide = commit_valide()
+    releases = json.loads(run("gh", "api", "repos/breizh-apps56612/mon-courrier/releases?per_page=60"))
+    release = next(r for r in releases if r["target_commitish"] == valide)
+    apk = next(a["browser_download_url"] for a in release["assets"] if a["name"].endswith(".apk"))
+    version = {"n": int(release["tag_name"].removeprefix("build-")), "date": release["published_at"], "url": apk}
+    (SITE / "version.json").write_text(json.dumps(version, indent=1) + "\n")
+    print(f"Dernier APK validé : {version['n']}")
+
+
 def main():
     arguments = sys.argv[1:]
+    if "--version" in arguments:
+        return ecrire_version()
     commit = next((a for a in arguments if not a.startswith("-")), None) or commit_valide()
     note = json.loads(NOTE.read_text())
     if "--noter" in arguments:

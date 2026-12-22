@@ -7,6 +7,8 @@ const assert = require('assert');
   const sizes = [[1440, 900], [820, 1100], [390, 844], [360, 740]];
   await Promise.all(sizes.map(async ([width, height]) => {
     const page = await browser.newPage({ viewport: { width, height } });
+    // Une taille sur quatre interroge vraiment GitHub (60 demandes par heure) ; les autres vérifient le secours.
+    if (width !== 1440) await page.route('https://api.github.com/**', (route) => route.fulfill({ status: 403, json: {} }));
     page.setDefaultTimeout(8000);
     page.on('pageerror', (e) => problems.push(`${width} : ${e}`));
     const demo = (q) => page.locator(`#demo ${q}`).first();

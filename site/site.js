@@ -77,7 +77,10 @@
     const list = releases.map((x) => ({ n: +(x.tag_name.match(/^build-(\d+)$/) || [])[1], sha: x.target_commitish, date: x.published_at, url: x.assets.find((y) => y.name.endsWith('.apk'))?.browser_download_url }))
       .filter((x) => x.n && x.url).sort((p, q) => q.n - p.n);
     return { last: list[0], good: list.find((x) => green.has(x.sha)) };
-  }).catch((e) => { versions = null; throw e; }));
+  }).catch(async () => { // GitHub limite les demandes par adresse : secours avec la version validée notée à la mise en ligne.
+    const good = await (await fetch('version.json')).json();
+    return { last: good, good };
+  }));
   async function showVersions() {
     const { last, good } = await findVersions();
     if (!good) return;
