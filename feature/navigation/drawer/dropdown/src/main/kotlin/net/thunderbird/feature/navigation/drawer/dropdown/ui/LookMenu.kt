@@ -206,8 +206,14 @@ private fun CasiersMenu(
         }
     }
     Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
-        tools.forEach { tool ->
-            CasiersLine(tool.label, tool.icon, tool.count, colors, tool.onClick)
+        // Deux par ligne : tous les outils, jusqu'à « Réglages », se voient sans faire défiler.
+        tools.chunked(2).forEach { pair ->
+            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                pair.forEach { tool ->
+                    CasiersLine(tool.label, tool.icon, tool.count, colors, Modifier.weight(1f), tool.onClick)
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
         }
         if (others.isNotEmpty()) {
             LookText("Autres dossiers", colors.soft, Modifier.padding(top = 20.dp, bottom = 4.dp), 15)
@@ -219,14 +225,21 @@ private fun CasiersMenu(
 private const val FOLDERS_IN_A_ROW = 3
 
 @Composable
-private fun CasiersLine(label: String, icon: ImageVector?, count: Int, colors: LookColors, onClick: () -> Unit) {
-    Column(Modifier.clickable(onClick = onClick)) {
+private fun CasiersLine(
+    label: String,
+    icon: ImageVector?,
+    count: Int,
+    colors: LookColors,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    Column(modifier.clickable(onClick = onClick)) {
         Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
             if (icon != null) {
                 LookIcon(icon, colors.ink)
-                Spacer(Modifier.width(16.dp))
+                Spacer(Modifier.width(12.dp))
             }
-            LookText(label, colors.ink, Modifier.weight(1f), 18, FontWeight.SemiBold, maxLines = 2)
+            LookText(label, colors.ink, Modifier.weight(1f), 17, FontWeight.SemiBold, maxLines = 2)
             if (count > 0) LookText(count.toString(), colors.ink, size = 18, weight = FontWeight.Bold)
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(colors.hair))
