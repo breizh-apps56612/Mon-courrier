@@ -235,7 +235,7 @@ private fun mapDisplayUnifiedFolderIcon(folder: UnifiedDisplayFolder): ImageVect
 }
 
 /** Shows the technical folder names of the server (DRAFT, TRASH…) in readable French. */
-private fun prettyFolderName(name: String): String {
+internal fun prettyFolderName(name: String): String {
     val known = mapOf(
         "INBOX" to "Boîte de réception",
         "DRAFT" to "Brouillons",

@@ -189,6 +189,10 @@ class ToolsActivity : BaseActivity() {
                     startActivity(Intent(this@ToolsActivity, AttachmentsActivity::class.java))
                 }
 
+                ToolCard("🎨 Apparence", "Thème de l'appli, couleurs, clair ou sombre") {
+                    startActivity(Intent(this@ToolsActivity, LookActivity::class.java))
+                }
+
                 TextTitleMedium(text = "⏰ Plus tard", color = BoltTheme.colors.onSurface)
                 if (snoozed.isEmpty() && scheduled.isEmpty()) {
                     TextBodySmall(

@@ -37,6 +37,7 @@ abstract class BaseActivity(
     private val appLanguageManager: AppLanguageManager by inject()
 
     private var overrideLocaleOnLaunch: Locale? = null
+    private var themeOnLaunch = 0
 
     override fun attachBaseContext(baseContext: Context) {
         overrideLocaleOnLaunch = appLanguageManager.getOverrideLocale()
@@ -86,6 +87,13 @@ abstract class BaseActivity(
             ThemeType.DIALOG -> themeManager.translucentDialogThemeResourceId
         }
         setTheme(theme)
+        themeOnLaunch = theme
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Mon Courrier : le thème ou sa couleur a changé pendant que cet écran était caché.
+        if (themeType == ThemeType.DEFAULT && themeOnLaunch != themeManager.appThemeResourceId) recreateCompat()
     }
 
     private fun initializePushController() {

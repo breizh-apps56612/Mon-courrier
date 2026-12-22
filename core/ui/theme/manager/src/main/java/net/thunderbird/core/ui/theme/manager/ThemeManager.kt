@@ -44,7 +44,8 @@ class ThemeManager(
         get() = resolveTheme(generalSettings.display.coreSettings.messageComposeTheme)
 
     @get:StyleRes
-    override val appThemeResourceId: Int = themeProvider.appThemeResourceId
+    override val appThemeResourceId: Int
+        get() = themeProvider.appThemeResourceId
 
     @get:StyleRes
     override val messageViewThemeResourceId: Int

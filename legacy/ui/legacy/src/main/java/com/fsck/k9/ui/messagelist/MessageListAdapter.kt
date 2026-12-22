@@ -8,6 +8,9 @@ import android.view.View
 import android.view.View.OnClickListener
 import android.view.View.OnLongClickListener
 import android.view.ViewGroup
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
@@ -90,6 +93,10 @@ class MessageListAdapter internal constructor(
             diffResult.dispatchUpdatesTo(this)
         }
 
+    /** Mon Courrier : les mails triés, lus par les écrans d'accueil des thèmes Casiers et Un par un. */
+    internal var sorted: SortedMails? by mutableStateOf(null)
+        private set
+
     private var rawItems: List<MessageListViewItem> = emptyList()
     private var filter = MailFilter()
     private val rulesStore by lazy { MailRulesStore(layoutInflater.context) }
@@ -149,11 +156,15 @@ class MessageListAdapter internal constructor(
 
     private fun decorateUnsafe(raw: List<MessageListViewItem>): List<MessageListViewItem> {
         val allMessages = raw.filterIsInstance<MessageListViewItem.Message>().filter { !DeferredTrash.isHidden(it.item) && !Snooze.isHidden(it.item) }
-        if (allMessages.isEmpty()) return raw.filter { it !is MessageListViewItem.Message }
+        if (allMessages.isEmpty()) {
+            sorted = SortedMails(emptyList(), emptyMap())
+            return raw.filter { it !is MessageListViewItem.Message }
+        }
 
         InboxSnapshot.items = allMessages.map { it.item }
         val rules = rulesStore.rules()
         val sorts = allMessages.associate { it.item.uniqueId to MailSorter.sort(it.item, rules) }
+        sorted = SortedMails(InboxSnapshot.items, sorts)
         if (MailAi.isActive) {
             // Les mails pas encore vus par l'IA partent en arrière-plan, les plus récents d'abord.
             val unsorted = allMessages.filter { sorts[it.item.uniqueId]?.source == MailSort.Source.KEYWORDS } +

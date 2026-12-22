@@ -1,10 +1,12 @@
 package net.thunderbird.feature.navigation.drawer.dropdown
 
+import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.updateLayoutParams
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,6 +18,9 @@ import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.FolderRole
 import net.thunderbird.feature.navigation.drawer.api.NavigationDrawer
 import net.thunderbird.feature.navigation.drawer.api.R
+import net.thunderbird.feature.navigation.drawer.api.look.Look
+import net.thunderbird.feature.navigation.drawer.api.look.LookNav
+import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.UnifiedDisplayFolder
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.createMailDisplayAccountFolderId
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.DrawerView
@@ -54,6 +59,11 @@ class DropDownDrawer(
             insets
         }
 
+        // Mon Courrier : le menu des thèmes Casiers et Un par un prend tout l'écran.
+        LookNav.openMenu = { open() }
+        LookNav.closeMenu = { close() }
+        drawer.addOnLayoutChangeListener { _, left, _, right, _, _, _, _, _ -> fitDrawer(right - left) }
+
         drawerContent.setContent {
             themeProvider.WithTheme {
                 val state = drawerState.collectAsStateWithLifecycle()
@@ -68,6 +78,13 @@ class DropDownDrawer(
                     closeDrawer = { close() },
                 )
             }
+        }
+    }
+
+    private fun fitDrawer(screenWidth: Int) {
+        val width = if (LookStore.look == Look.CLASSIC) ViewGroup.LayoutParams.WRAP_CONTENT else screenWidth
+        if (drawerContent.layoutParams.width != width) {
+            drawerContent.post { drawerContent.updateLayoutParams { this.width = width } }
         }
     }
 
