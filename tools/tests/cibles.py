@@ -323,6 +323,7 @@ def listes_arnaques():
 
 
 def zone_lecture():
+    global FAUX_COLIS_DE_CONFIANCE
     ouvrir_appli()
     if not ouvrir_mail("Repas de Noël", nom="lecture-mail"):
         ko("Ouvrir un mail", "« Repas de Noël » introuvable")
@@ -340,6 +341,7 @@ def zone_lecture():
     verifier(voir_mail("Méfiance · Dernier avis") is not None, "Alerte arnaque affichée dans la liste")
     verifier(voir_mail("Méfiance · Votre colis") is None, "Vrais colis : pas d'alerte dans la liste")
     liste_en_haut()
+    arnaque_absente_de_a_faire()
     if not ouvrir_mail("paquet bloqué", nom="arnaque-mail"):
         ko("Alerte arnaque", "mail « Dernier avis : paquet bloqué en douane » introuvable")
         return
@@ -348,6 +350,7 @@ def zone_lecture():
         verifier(present("Il se présente comme Chronopost"), "Alerte arnaque : la raison est expliquée")
         defiler()  # Les boutons des listes sont sous les explications.
         if appuyer("C'est normal, lui faire confiance", exact=False, nom="arnaque-confiance"):
+            FAUX_COLIS_DE_CONFIANCE = True
             verifier(present("paquet bloqué") and not present("ressemble beaucoup à une arnaque"),
                      "Liste de confiance : l'alerte disparaît")
         else:
@@ -632,16 +635,51 @@ def recherche_modifiee():
     verifier(any(plus_recent in t for t in resultats_recherche(xml)), nom, f"« {plus_recent} » visible sans remonter")
 
 
+# Vrai dès que le test de lecture a mis le faux Chronopost dans la liste de confiance : il n'est alors plus suspect,
+# et l'appli a raison de montrer ses frais de douane dans « À faire ».
+FAUX_COLIS_DE_CONFIANCE = False
+
+
+def liste_a_faire(nom):
+    """Tous les textes de l'écran « À faire », lus en faisant défiler jusqu'en bas, puis retour en haut."""
+    xml = capture(nom)
+    lus, page, pages = textes(xml), textes(xml), 0
+    while pages < 8:
+        defiler()
+        pages += 1
+        suite = textes(ecran())
+        if suite == page:
+            break
+        lus, page = lus + suite, suite
+    for _ in range(pages):
+        defiler(bas=False)
+    return " | ".join(lus)
+
+
+def arnaque_absente_de_a_faire():
+    """Tant que personne ne lui fait confiance, la fausse demande d'argent n'est jamais une chose à payer."""
+    nom = "À faire : le mail suspect est écarté"
+    if not menu_outil("À faire", None):
+        ko(nom, "bouton « À faire » introuvable dans le menu")
+        return
+    fini = attendre("Factures à payer", "Rien à faire repéré", delai=60)
+    tous = liste_a_faire("a-faire-sans-arnaque")
+    verifier(fini and "Garage du Port" in tous and "Chronopost" not in tous, nom)
+    retour()
+    ouvrir_appli()
+
+
 def a_faire():
     """« À faire » : la facture et le rendez-vous du compte de test y sont, pas la facture prélevée ni les promos."""
     if not menu_outil("À faire", None):
         ko("À faire", "bouton « À faire » introuvable dans le menu")
         return
     fini = attendre("Factures à payer", "Rien à faire repéré", delai=60)
-    xml = capture("a-faire")
-    tous = " | ".join(textes(xml))
+    tous = liste_a_faire("a-faire")
     manque = [m for m in ("Garage du Port", "186,40", "15 septembre", "Cabinet dentaire", "21 septembre", "14h30") if m not in tous]
-    intrus = [i for i in ("EDF", "PayPal", "Soldes d'hiver", "Vente flash", "Chronopost") if i in tous]
+    intrus = [i for i in ("EDF", "PayPal", "Soldes d'hiver", "Vente flash") if i in tous]
+    if not FAUX_COLIS_DE_CONFIANCE and "Chronopost" in tous:
+        intrus.append("Chronopost")
     verifier(fini and not manque and not intrus, "À faire : facture et rendez-vous repérés",
              (f"manque : {', '.join(manque)}" if manque else "") + (f" ; en trop : {', '.join(intrus)}" if intrus else ""))
     if appuyer("Me le rappeler", exact=False):
