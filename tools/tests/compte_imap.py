@@ -73,6 +73,14 @@ def configurer():
             if not appuyer("Prendre Un par un"):
                 adb("shell", "input", "keyevent", "4")
             continue
+        if "AiIntroActivity" in act:
+            for _ in range(2):
+                appuyer("Suivant")
+                time.sleep(1)
+            if not appuyer("Plus tard"):
+                adb("shell", "input", "keyevent", "4")
+            time.sleep(2)
+            continue
         if "TourActivity" in act:
             for _ in range(10):
                 if not appuyer("Next", "Suivant"):

@@ -9,6 +9,7 @@ android {
 
 dependencies {
     implementation(projects.core.common)
+    implementation(projects.feature.navigation.drawer.api)
 
     api(projects.feature.account.api)
 

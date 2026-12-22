@@ -721,6 +721,14 @@ private fun AssistantScreen(
                 Pill("⏰ Rappels", filled = false, onClick = onReminders)
                 Pill("📭 Désabonnement", filled = false, onClick = onUnsubscribe)
             }
+            if (!MailAi.isModelReady) {
+                val context = androidx.compose.ui.platform.LocalContext.current
+                ToolCard(
+                    "✨ L'IA n'est pas installée",
+                    "Touche ici pour l'installer. Sans elle, l'assistant ne répond qu'aux questions simples.",
+                    Modifier.padding(horizontal = 12.dp),
+                ) { AiIntroActivity.openInstall(context) }
+            }
             LazyColumn(
                 state = listState,
                 modifier = Modifier.weight(1f).fillMaxWidth(),

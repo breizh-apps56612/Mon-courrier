@@ -31,8 +31,9 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import app.k9mail.feature.launcher.FeatureLauncherActivity
+import app.k9mail.feature.launcher.FeatureLauncherTarget
 import com.fsck.k9.ui.R
-import com.fsck.k9.ui.base.BaseActivity
 import net.thunderbird.components.ui.bolt.atom.Surface
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
 import net.thunderbird.core.ui.theme.api.FeatureThemeProvider
@@ -47,47 +48,49 @@ import org.koin.android.ext.android.inject
 private val screenHeight = 300.dp
 
 /** The two looks side by side, to choose one: shown once, and again from « Apparence ». */
-class LookFirstActivity : BaseActivity() {
+class LookFirstActivity : FirstRunActivity() {
     private val themeProvider: FeatureThemeProvider by inject()
+
+    override val step get() = FirstRun.Step.LOOK
+
+    private val beforeSetup get() = intent.getBooleanExtra(EXTRA_BEFORE_SETUP, false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setLayout(R.layout.activity_cleanup)
-        title = "Choisis ton thème"
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        title = if (beforeSetup) "Bienvenue ! Choisis ton thème" else "Choisis ton thème"
+        supportActionBar?.setDisplayHomeAsUpEnabled(!beforeSetup)
         supportActionBar?.setHomeActionContentDescription(R.string.mon_courrier_navigation_back)
         findViewById<ComposeView>(R.id.cleanup_compose).setContent {
-            themeProvider.WithTheme { SideBySide(::take) }
+            themeProvider.WithTheme { SideBySide(showClassic = !beforeSetup, onTake = ::take) }
         }
     }
 
     private fun take(look: Look) {
         LookStore.choose(look)
         MailCategoryHub.notifyRulesChanged()
-        finish()
-    }
-
-    override fun onSupportNavigateUp(): Boolean {
-        finish()
-        return true
+        if (beforeSetup) FeatureLauncherActivity.launch(this, FeatureLauncherTarget.Onboarding)
+        done()
     }
 
     companion object {
-        private const val PREFS = "mon_courrier"
-        private const val KEY_SEEN = "look_choix_vu_v1"
+        private const val EXTRA_BEFORE_SETUP = "avant_compte"
 
-        /** Opens the choice if it was never shown. Called when the main screen appears. */
-        fun showOnce(context: Context) {
-            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            if (prefs.getBoolean(KEY_SEEN, false)) return
-            prefs.edit().putBoolean(KEY_SEEN, true).apply()
-            context.startActivity(Intent(context, LookFirstActivity::class.java))
+        /** Opens the choice as the very first screen, before the account is added. False when already answered. */
+        fun openBeforeSetup(context: Context): Boolean {
+            if (FirstRun.isSeen(context, FirstRun.Step.LOOK)) return false
+            context.startActivity(
+                Intent(context, LookFirstActivity::class.java)
+                    .putExtra(EXTRA_BEFORE_SETUP, true)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
+            )
+            return true
         }
     }
 }
 
 @Composable
-private fun SideBySide(onTake: (Look) -> Unit) {
+private fun SideBySide(showClassic: Boolean, onTake: (Look) -> Unit) {
     val ink = BoltTheme.colors.onSurface
     Surface(modifier = Modifier.fillMaxSize(), color = BoltTheme.colors.surface) {
         Column(
@@ -104,15 +107,17 @@ private fun SideBySide(onTake: (Look) -> Unit) {
                     LookColumn(look, Modifier.weight(1f)) { onTake(look) }
                 }
             }
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .clickable(role = Role.Button) { onTake(Look.CLASSIC) }
-                    .heightIn(min = 52.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                LookText("Garder l'aspect d'avant", ink, weight = FontWeight.SemiBold)
+            if (showClassic) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .clickable(role = Role.Button) { onTake(Look.CLASSIC) }
+                        .heightIn(min = 52.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    LookText("Garder l'aspect d'avant", ink, weight = FontWeight.SemiBold)
+                }
             }
         }
     }

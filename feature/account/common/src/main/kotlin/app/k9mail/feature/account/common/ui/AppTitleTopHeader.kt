@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import net.thunderbird.components.ui.bolt.atom.text.TextDisplayMediumAutoResize
 import net.thunderbird.components.ui.bolt.template.ResponsiveWidthContainer
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
+import net.thunderbird.feature.navigation.drawer.api.look.currentLookColors
 import org.jetbrains.compose.resources.painterResource
 
 private const val TITLE_ICON_SIZE_DP = 56
@@ -33,6 +34,8 @@ fun AppTitleTopHeader(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
+    // Mon Courrier : l'en-tête suit le thème choisi.
+    currentLookColors()?.let { return LookTitleHeader(title, it, modifier, content) }
     ResponsiveWidthContainer(
         modifier = Modifier
             .fillMaxWidth()

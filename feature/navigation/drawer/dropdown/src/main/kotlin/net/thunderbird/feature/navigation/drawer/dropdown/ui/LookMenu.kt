@@ -123,6 +123,7 @@ private fun tools(state: State, onEvent: (Event) -> Unit): List<MenuEntry> = bui
     add(MenuEntry("Chercher", LookIcons.Search, onClick = tool("search")))
     add(MenuEntry("Fichiers", LookIcons.Clip, onClick = tool("attachments")))
     add(MenuEntry("Assistant", LookIcons.Spark, onClick = tool("assistant")))
+    add(MenuEntry("L'IA", LookIcons.Spark, onClick = tool("ai")))
     add(MenuEntry("Ménage", LookIcons.Broom) { MailCategoryHub.openCleanup?.invoke() })
     add(MenuEntry("Outils", LookIcons.Clock, onClick = tool("tools")))
     add(

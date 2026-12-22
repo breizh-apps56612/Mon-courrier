@@ -1,7 +1,5 @@
 package com.fsck.k9.ui.messagelist
 
-import android.content.Context
-import android.content.Intent
 import android.os.Bundle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -29,7 +27,6 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import com.fsck.k9.ui.R
-import com.fsck.k9.ui.base.BaseActivity
 import net.thunderbird.components.ui.bolt.atom.Surface
 import net.thunderbird.components.ui.bolt.atom.text.TextBodyLarge
 import net.thunderbird.components.ui.bolt.atom.text.TextHeadlineSmall
@@ -40,8 +37,10 @@ import net.thunderbird.core.ui.theme.api.FeatureThemeProvider
 import org.koin.android.ext.android.inject
 
 /** The guided tour: shown once after the first start (and after this update), and again from « Mes outils ». */
-class TourActivity : BaseActivity() {
+class TourActivity : FirstRunActivity() {
     private val themeProvider: FeatureThemeProvider by inject()
+
+    override val step get() = FirstRun.Step.TOUR
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,31 +48,8 @@ class TourActivity : BaseActivity() {
         title = "Découvrir Mon Courrier"
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.setHomeActionContentDescription(R.string.mon_courrier_navigation_back)
-        markSeen(this)
         findViewById<ComposeView>(R.id.cleanup_compose).setContent {
-            themeProvider.WithTheme { TourScreen(onDone = ::finish) }
-        }
-    }
-
-    override fun onSupportNavigateUp(): Boolean {
-        finish()
-        return true
-    }
-
-    companion object {
-        private const val PREFS = "mon_courrier"
-        private const val KEY_SEEN = "tour_vu_v1"
-
-        private fun markSeen(context: Context) {
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_SEEN, true).apply()
-        }
-
-        /** Opens the tour if it was never shown. Called when the main screen appears. */
-        fun showOnce(context: Context) {
-            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            if (prefs.getBoolean(KEY_SEEN, false)) return
-            markSeen(context)
-            context.startActivity(Intent(context, TourActivity::class.java))
+            themeProvider.WithTheme { TourScreen(onDone = ::done) }
         }
     }
 }
@@ -99,7 +75,7 @@ private val pages = listOf(
         "L'IA, sur ton téléphone",
         "Une IA (Gemma) trie tes mails et répond à tes questions dans l'Assistant. Elle tourne entièrement sur " +
             "ton téléphone, sans Internet et gratuitement. Dans un mail : « Résumer avec l'IA » et « Répondre avec " +
-            "l'IA » (tu relis toujours avant d'envoyer).",
+            "l'IA » (tu relis toujours avant d'envoyer). Pour l'installer ou revoir comment elle marche : Menu > L'IA.",
     ),
     TourPage(
         "🔎",

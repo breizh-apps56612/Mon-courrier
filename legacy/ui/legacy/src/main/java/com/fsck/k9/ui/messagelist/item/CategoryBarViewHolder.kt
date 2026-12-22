@@ -275,6 +275,9 @@ class CategoryBarViewHolder private constructor(
                     showAi(context)
                 }
                 .setNegativeButton("Annuler", null)
+                .setNeutralButton("Comment ça marche") { _, _ ->
+                    context.startActivity(Intent(context, AiIntroActivity::class.java))
+                }
             MailAi.isActive -> dialog
                 .setPositiveButton("OK", null)
                 .setNegativeButton("Désactiver") { _, _ ->

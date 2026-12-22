@@ -705,10 +705,8 @@ open class MessageHomeActivity :
         if (displayMode != DisplayMode.MESSAGE_VIEW) {
             onMessageListDisplayed()
         }
-        // Mon Courrier : le tour de l'appli, une seule fois.
-        com.fsck.k9.ui.messagelist.TourActivity.showOnce(this)
-        // Puis le choix du thème, par-dessus le tour : une seule fois aussi.
-        com.fsck.k9.ui.messagelist.LookFirstActivity.showOnce(this)
+        // Mon Courrier : au premier lancement, le choix du thème, la présentation de l'IA puis le tour.
+        com.fsck.k9.ui.messagelist.FirstRun.next(this)
     }
 
     override fun onUserInteraction() {
@@ -779,6 +777,7 @@ open class MessageHomeActivity :
                 "search" -> com.fsck.k9.ui.messagelist.SmartSearchActivity::class.java
                 "attachments" -> com.fsck.k9.ui.messagelist.AttachmentsActivity::class.java
                 "assistant" -> com.fsck.k9.ui.messagelist.AssistantActivity::class.java
+                "ai" -> com.fsck.k9.ui.messagelist.AiIntroActivity::class.java
                 "look" -> com.fsck.k9.ui.messagelist.LookActivity::class.java
                 else -> com.fsck.k9.ui.messagelist.ToolsActivity::class.java
             }

@@ -8,7 +8,6 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
 import app.k9mail.legacy.message.controller.MessageReference
 import com.fsck.k9.activity.MessageCompose
 import com.fsck.k9.activity.compose.MessageActions
@@ -36,7 +35,7 @@ object QuickReplyDialog {
     fun show(context: Context, reference: MessageReference, sender: String, subject: String, body: String) {
         MailRulesStore(context) // Prépare l'IA.
         if (!MailAi.isModelReady) {
-            Toast.makeText(context, "Télécharge d'abord l'IA depuis la pastille « ✨ IA ».", Toast.LENGTH_LONG).show()
+            AiIntroActivity.openInstall(context)
             return
         }
         MaterialAlertDialogBuilder(context)

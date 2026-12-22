@@ -191,6 +191,11 @@
             />
 
         <activity
+            android:name="com.fsck.k9.ui.messagelist.AiIntroActivity"
+            android:label="L'IA de Mon Courrier"
+            />
+
+        <activity
             android:name="com.fsck.k9.ui.messagelist.TourActivity"
             android:label="Découvrir Mon Courrier"
             />

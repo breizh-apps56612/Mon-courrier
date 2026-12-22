@@ -358,6 +358,16 @@ def configurer_compte():
                 retour()
             time.sleep(2)
             continue
+        if "AiIntroActivity" in act:
+            capture("presentation-ia")
+            for _ in range(2):
+                appuyer("Suivant")
+                time.sleep(1)
+            capture("installation-ia")
+            if not appuyer("Plus tard"):
+                retour()
+            time.sleep(2)
+            continue
         if "TourActivity" in act:
             capture("tour")
             for _ in range(10):

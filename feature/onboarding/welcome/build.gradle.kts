@@ -9,6 +9,7 @@ android {
 
 dependencies {
     implementation(projects.core.common)
+    implementation(projects.feature.navigation.drawer.api)
     implementation(projects.feature.onboarding.migration.api)
 }
 

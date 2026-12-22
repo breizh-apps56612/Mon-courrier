@@ -5,7 +5,6 @@ import android.os.Handler
 import android.os.Looper
 import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
 import com.google.ai.edge.litertlm.Contents
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.SamplerConfig
@@ -21,7 +20,7 @@ object MailSummaryDialog {
     fun show(context: Context, sender: String, subject: String, body: String) {
         MailRulesStore(context) // Prépare l'IA.
         if (!MailAi.isModelReady) {
-            Toast.makeText(context, "Télécharge d'abord l'IA depuis la pastille « ✨ IA ».", Toast.LENGTH_LONG).show()
+            AiIntroActivity.openInstall(context)
             return
         }
         val text = body.replace(Regex("[ \\t]+"), " ").replace(Regex("\\n{3,}"), "\n\n").trim().take(MAX_CHARS)

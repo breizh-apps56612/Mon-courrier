@@ -159,7 +159,7 @@ private fun PhaseCard(state: AiLive.State, now: Long, waiting: Int) {
         }
         AiLive.Phase.PAUSED -> Triple("⏸", "En pause", "Le tri laisse la place à ce que tu fais. Il reprend tout seul.")
         AiLive.Phase.IDLE -> if (!MailAi.isActive) {
-            Triple("💤", "IA désactivée", "Active-la depuis la pastille « ✨ IA ».")
+            Triple("💤", "IA désactivée", "Installe-la ou active-la dans Menu > L'IA.")
         } else if (waiting > 0) {
             Triple("⏳", "Prête à trier", "$waiting mails attendent leur tour.")
         } else {

@@ -118,6 +118,12 @@ def socle_debut():
     ouvrir_appli()
     verifier(PKG in adb("shell", "pidof", PKG) or PKG in adb("shell", "ps", "-A"), "Lancement de l'appli")
     verifier(configurer_compte(), "Compte démo configuré (demo@example.com)")
+    images = sorted(os.listdir(OUT))
+    premiere = next((i for i in images if i.endswith(".png")), "")
+    verifier("choix-theme" in premiere, "Premier lancement : le choix du thème est le tout premier écran", premiere)
+    for nom, quoi in (("choix-theme", "choix du thème"), ("presentation-ia", "présentation de l'IA"),
+                      ("installation-ia", "installation de l'IA"), ("tour", "tour de l'appli")):
+        verifier(any(nom in i for i in images), f"Premier lancement : {quoi} affiché")
     time.sleep(8)  # synchronisation du compte démo
     capture("accueil-un-par-un")
     verifier(present("attend", "Tout est traité"), "Premier lancement : accueil « Un par un »")
@@ -551,6 +557,7 @@ ECRANS = [
     ("assistant", "messagelist.AssistantActivity"),
     ("ia-en-direct", "messagelist.AiLiveActivity"),
     ("menage", "messagelist.CleanupActivity"),
+    ("ia-presentation", "messagelist.AiIntroActivity"),
     ("tour", "messagelist.TourActivity"),
     ("apparence", "messagelist.LookActivity"),
     ("reglages", "settings.SettingsActivity"),

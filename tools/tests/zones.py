@@ -32,8 +32,8 @@ CARTE = [
     (r"^tools/tests/|^tools/banc/|^\.github/workflows/tests\.yml$", TOUTES),  # le banc lui-même : tout revérifier
     (ML + r"(Assistant[^/]*|ActionJournal|InstantAnswers)\.kt$", ["assistant", "ia", "autotest"]),
     (ML + r"(AttachmentSearch|AttachmentFiles|FileTerms|FileText)\.kt$", ["assistant", "outils"]),
-    (ML + r"(MailAi|AiLive[^/]*|ModelDownloadService|MailSummaryDialog|QuickReplyDialog)\.kt$", ["ia", "lecture"]),
-    (ML + r"(SmartSearch|Later|AttachmentsActivity|SettingsBackup|TourActivity|ToolsActivity|SmartNotifications|MonCourrierUi|BancDump)\.kt$",
+    (ML + r"(MailAi|AiIntroActivity|AiLive[^/]*|ModelDownloadService|MailSummaryDialog|QuickReplyDialog)\.kt$", ["ia", "lecture"]),
+    (ML + r"(SmartSearch|Later|AttachmentsActivity|SettingsBackup|TourActivity|FirstRun|ToolsActivity|SmartNotifications|MonCourrierUi|BancDump)\.kt$",
      ["outils"]),
     (ML + r"(MailSorting|SenderSortDialog|DeferredTrash|CleanupActivity|MessageList[^/]*|item/[^/]*)\.(kt|java)$", ["tri"]),
     (r"legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messageview/|res/menu/message_view", ["lecture"]),
