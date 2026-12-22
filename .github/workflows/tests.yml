@@ -92,7 +92,7 @@ jobs:
     needs: zones
     if: needs.zones.outputs.zones != ''
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ needs.zones.outputs.nuit == 'true' && 180 || 60 }}
+    timeout-minutes: ${{ needs.zones.outputs.nuit == 'true' && 180 || 120 }}
     permissions:
       contents: read
       statuses: write   # annonce de l'écran en direct (appli Banc)
