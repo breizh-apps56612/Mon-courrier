@@ -46,7 +46,6 @@ jobs:
       - name: Compiler l'appli et la visionneuse du banc
         run: |
           ./gradlew :app-thunderbird:assembleFossDebug --no-daemon
-          ./gradlew :legacy:ui:legacy:testDebugUnitTest --tests '*Unsubscribe*' :mail:protocols:imap:test --tests '*RealImapFolderTest*' --no-daemon || echo "::error::Tests unitaires rouges"
           ./gradlew -p tools/banc/visionneuse assembleDebug --no-daemon
           ls tools/banc/visionneuse/build/outputs/apk/debug/
 

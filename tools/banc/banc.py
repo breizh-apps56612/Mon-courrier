@@ -450,6 +450,13 @@ def champ_pour(xml, *libelles):
     return min(dessous, key=lambda n: centre(n)[1] - haut, default=None)
 
 
+def fermer_clavier():
+    """Ferme le clavier s'il est ouvert : un balayage qui part de lui écrit des lettres dans le champ."""
+    if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
+        adb("shell", "input", "keyevent", "4")
+        time.sleep(0.8)
+
+
 def remplir(texte, *libelles):
     """Remplace le contenu du champ qui porte ce libellé. Renvoie True si le texte est bien dans le champ."""
     n = champ_pour(ecran(), *libelles)
@@ -463,12 +470,16 @@ def remplir(texte, *libelles):
     time.sleep(1)
     adb("shell", "input", "keyevent", "111")
     time.sleep(0.8)
-    present_ = any(texte in (c.get("text") or "") for c in champs(ecran()))
+    fermer_clavier()
+    # Un mot de passe est affiché en points : on vérifie leur nombre.
+    present_ = any(texte in (c.get("text") or "") or (c.get("password") == "true" and len(c.get("text") or "") == len(texte))
+                   for c in champs(ecran()))
     log(f"[saisie] {libelles[0]} = {texte} {'ok' if present_ else '(non vérifiée)'}")
     return present_
 
 
 def defiler(bas=True):
+    fermer_clavier()
     if bas:
         adb("shell", "input", "swipe", "540", "1700", "540", "700", "400")
     else:
