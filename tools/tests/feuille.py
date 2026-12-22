@@ -304,8 +304,10 @@ def t22():
     capture("2.2-arrivee")
     duree = int(time.time() - debut)
     t22.arrive = arrive
-    ecoute = any(m in notifications() for m in ("coute", "Listening", "Push"))
-    log(f"[feuille] 2.2 notification « à l'écoute » (push) : {'oui' if ecoute else 'non'}")
+    n = notifications()
+    etat = next((m for m in ("En attente de nouveaux courriels", "Waiting for new emails",
+                             "autorisation pour programmer des alarmes", "permission to schedule alarms") if m in n), "aucune")
+    log(f"[feuille] 2.2 notification du push : {etat}")
     if arrive and duree <= 330:
         note("2.2", "OK", f"arrivé en {duree} s sans tirer l'écran")
     elif arrive:
