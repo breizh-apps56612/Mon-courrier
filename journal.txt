@@ -1,0 +1,134 @@
+[banc] zones : ia
+[banc] OK   Installation de l'APK
+[banc] OK   Modèle d'IA copié dans l'appli : 2481831936 octets en 13 s
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[banc] OK   Lancement de l'appli
+[étape 0] activité net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.LookFirstActivity
+[capture] 01-choix-theme | textes : Bienvenue ! Choisis ton thème / Touche celui que tu préfères. Tu pourras en changer quand tu veux dans Menu > Apparence. / Une carte à la fois : tu réponds, tu ranges, et la suivante arrive. / Prendre Un par un / Un casier de couleur par catégorie, avec le nombre de mails non lus. / Prendre Casiers
+[appui] Prendre Un par un
+[étape 1] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[capture] 02-installation-1 | textes : Mon Courrier / Un mail à la fois, et c'est réglé. / Ton courrier, rangé pour toi / Ajoute ton adresse mail : tes messages se rangent tout seuls par catégorie. / Commencer / J'ai une sauvegarde à importer
+[appui] Commencer
+[étape 2] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[saisie] demo@example.com
+[étape 3] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[capture] 03-installation-3 | textes : Mon Courrier / demo@example.com / Adresse courriel / Précédent / Suivant
+[appui] Suivant
+[étape 4] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[saisie] demo
+[appui] Suivant
+[étape 5] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[saisie] Alexis
+[appui] Suivant
+[étape 6] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[appui] Suivant
+[étape 7] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[appui] Suivant
+[étape 8] activité net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.AiIntroActivity
+[capture] 04-presentation-ia | textes : Retour / L'IA de Mon Courrier / Une IA range ton courrier / Mon Courrier a sa propre IA, Gemma. Elle est gratuite et vit dans ton téléphone. / Elle trie / Chaque mail va dans la bonne catégorie, avec un sous-filtre et le nom de l'expéditeur. / Elle résume / Dans un mail, touche « Résumer » : l'essen
+[appui] Suivant
+[appui] Suivant
+[capture] 05-installation-ia | textes : Retour / L'IA de Mon Courrier / L'IA est prête / Elle est déjà sur ton téléphone. Il reste à l'activer. / Retour / Plus tard / Activer l'IA
+[appui] Plus tard
+[étape 9] activité net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.TourActivity
+[capture] 06-tour | textes : Retour / Découvrir Mon Courrier / Bienvenue dans Mon Courrier / Ta boîte mail, triée et rangée pour toi. Ce petit tour te montre tout ce que l'appli sait faire. Tu pourras le revoir quand tu veux depuis « Mes outils », dans le menu à gauche. / Passer / Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[absent] ('Suivant',)
+[appui] Terminer
+[étape 10] activité net.thunderbird.android.debug/com.fsck.k9.activity.MessageHomeActivity
+[banc] OK   Compte démo configuré (demo@example.com)
+[banc] OK   Premier lancement : le choix du thème est le tout premier écran : 01-choix-theme.png
+[banc] OK   Premier lancement : choix du thème affiché
+[banc] OK   Premier lancement : présentation de l'IA affiché
+[banc] OK   Premier lancement : installation de l'IA affiché
+[banc] OK   Premier lancement : tour de l'appli affiché
+[capture] 07-accueil-un-par-un | textes : 14 mails t'attendent / Voir tous mes mails / 27 / Paiements / PayPal, 19 déc. / Reçu de votre paiement à Leboncoin / Vous avez envoyé un paiement de 25,00 EUR. / Répondre / Archiver / Plus tard / Jeter / C'est vu, au suivant / Déjà rangé / Personnes / Maman, Amélie Le Goff, Club de foot de Vannes / 
+[banc] OK   Premier lancement : accueil « Un par un »
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] Apparence
+[appui] Classique
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[banc] OK   Thème Classique choisi pour les tests de la liste
+[capture] 08-liste | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 27 / Pièces jointes 3 / Colis 4 / Banque et factures 6 / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – Vous avez envoyé un paiement de 25,00 EUR. / Ajouter une 
+[banc] OK   Boîte de réception affiche les mails démo : mail « Repas de Noël » visible
+[banc] OK   Pastilles de tri visibles
+[appui] Ouvrir le menu
+[capture] 09-menu | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 27 / Pièces jointes 3 / Colis 4 / Banque et factures 6 / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – Vous avez envoyé un paiement de 25,00 EUR. / Ajouter une 
+[banc] OK   Menu ouvert
+[zone] ia
+[appui] ✨ IA
+[capture] 10-ia-dialogue | textes : Tri par l'IA / Une IA (Gemma, de Google) range tes mails dans les catégories et les sous-filtres. Elle tourne entièrement sur ton téléphone : rien n'est envoyé sur Internet. Elle lit l'expéditeur, l'objet et le début du texte de chaque mail. Tes règles passent toujours avant elle.
+
+État : désactivée
+[appui] Activer
+[banc] OK   IA activée avec le modèle déjà présent
+[banc] OK   IA : tri des mails par Gemma : 51 s
+[capture] 11-liste-apres-tri-ia | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Réseaux sociaux 2 / Promos 3 / Personnes 12 / Règles / ✨ IA activée / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – Vous avez envoyé un paiement de 25,00 EUR. / Ajouter une ét
+[appui] 💬 Assistant
+[appui] 👁 IA en direct
+[capture] 12-ia-en-direct-depuis-assistant | textes : Retour / L'IA en direct / ✅ / Rien à trier pour l'instant / Les mails affichés sont tous rangés. Les nouveaux arriveront ici. / 1. Charger / 2. Lire / 3. Ranger / 26 / Triés par l'IA / 0 / En attente / 5,1 s / Par mail / 100 % des mails vus sont rangés par l'IA · modèle chargé en 4 s sur le processe
+[banc] OK   IA : le tri reprend dans « IA en direct » ouvert depuis l'assistant : 92 s
+[appui] Plus d'options
+[appui] Ranger ce mail ailleurs…
+[appui] Promos
+[appui] Suivant
+[appui] Ranger
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] 🌙 Tri de nuit activé
+[banc] OK   Tri de nuit : le bouton change quand on le touche
+[appui] 🌙 Tri de nuit désactivé
+[banc] OK   IA : tri de nuit pendant la charge : tri de nuit : 8 mails lus, 2 changés, 0 restants (150 s)
+[accueil] pas sur l'écran d'accueil : retour
+[appui] Ouvrir le menu
+[appui] Outils
+[capture] 13-outils-tri-de-nuit | textes : Retour / Mes outils / Ma liste noire (0) / Une alerte à chaque mail. Rien n'est bloqué ni supprimé / Listes publiques d'arnaques / Red Flag Domains : 45 332 domaines, 22 déc. à 19:59
+Phishing.Database : 393 299 domaines, 22 déc. à 19:59 / ✍️ Mes réponses / Mon style d'écriture : imité / Les brouillo
+[accueil] pas sur l'écran d'accueil : retour
+[appui] Repas de Noël
+[appui] Plus d'options
+[appui] ✨ Résumer avec l'IA
+[capture] 14-resume-mail | textes : Résumé par l'IA / On se retrouve le 24 à 19h à la maison pour le repas de Noël. Maman te demande d'apporter le dessert.
+
+À faire : Apporter le dessert. Date limite : 24 décembre.
+Dates : 24 décembre.
+Montants : Aucun.
+
+(écrit sur ton téléphone en 19 s) / Fermer
+[banc] OK   IA : résumé d'un mail : 27 s
+[appui] Fermer
+[appui] Répondre avec l'IA
+[appui] Dire oui, accepter
+[capture] 15-brouillon-mon-style | textes : Brouillon : Dire oui, accepter / ✍️ Dans ton style, d'après 4 mail(s) envoyé(s), dont 2 à Maman.
+
+Hello Maman !
+
+Oui, ça me va super bien. Je t'apporte le dessert.
+
+Bizz
+Alexis / Fermer / Ouvrir dans la réponse
+[banc] OK   IA : brouillon dans le style des mails envoyés : mails envoyés lus : 17 s : "✍️ Dans ton style, d'après 4 mail(s) envoyé(s), dont 2 à Maman.\n\nHello Maman !\n\nOui, ça me va super bien. Je t'apporte le dessert.\n\nBizz\nAlexis"
+[banc] OK   IA : brouillon dans le style des mails envoyés : ses mots repris : 17 s : "✍️ Dans ton style, d'après 4 mail(s) envoyé(s), dont 2 à Maman.\n\nHello Maman !\n\nOui, ça me va super bien. Je t'apporte le dessert.\n\nBizz\nAlexis"
+[banc] OK   IA : brouillon dans le style des mails envoyés : aucun fait repris des anciens mails : 17 s : "✍️ Dans ton style, d'après 4 mail(s) envoyé(s), dont 2 à Maman.\n\nHello Maman !\n\nOui, ça me va super bien. Je t'apporte le dessert.\n\nBizz\nAlexis"
+[appui] Fermer
+[banc] INFO Durée zone ia : 588 s
+[capture] 16-liste-sombre | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 25 / Pièces jointes 3 / Colis 6 / Banque et factures 8 / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – Vous avez envoyé un paiement de 25,00 EUR. / Ajouter une 
+[banc] OK   Thème sombre : liste lisible
+[capture] 17-lecture-sombre | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Photos de la randonnée / Résumer / Qui est-ce ? / Répondre avec l'IA / Amélie Le Goff / jeu. / à moi / Répondre / Autres options / Salut !
+
+Je t'envoie les photos de dimanche dès que possible. On remet ça en janvier ?
+
+Amélie
+[banc] OK   Aucun plantage
+[banc] INFO Durée totale sur l'émulateur : 895 s
