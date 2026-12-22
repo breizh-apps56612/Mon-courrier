@@ -240,7 +240,7 @@ jobs:
           gh label create "$ETIQ" --color B60205 2>/dev/null || true
           NUM=$(gh issue list --label "$ETIQ" --state open --json number --jq '.[0].number')
           if [ "$RESULTAT" = success ]; then
-            [ -n "$NUM" ] && gh issue close "$NUM" --comment "Redevenu vert : $LIEN"
+            if [ -n "$NUM" ]; then gh issue close "$NUM" --comment "Redevenu vert : $LIEN"; fi
           elif [ -n "$NUM" ]; then
             gh issue comment "$NUM" --body "Toujours rouge (commit ${GITHUB_SHA:0:7}) : $LIEN"
           else

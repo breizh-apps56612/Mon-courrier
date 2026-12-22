@@ -175,7 +175,7 @@ jobs:
           NUM=$(gh issue list --label banc --state open --json number --jq '.[0].number')
           { echo "Commit ${GITHUB_SHA:0:7} — $LIEN — captures : branche captures/continu"; echo; cat captures/scenarios/resume.md captures/approfondi/resume.md captures/exploration/resume.md 2>/dev/null; } > corps.md
           if [ "$RESULTAT" = success ]; then
-            [ -n "$NUM" ] && gh issue close "$NUM" --comment "Plus aucun problème vu : $LIEN"
+            if [ -n "$NUM" ]; then gh issue close "$NUM" --comment "Plus aucun problème vu : $LIEN"; fi
           elif [ -n "$NUM" ]; then
             gh issue comment "$NUM" --body-file corps.md
           else
