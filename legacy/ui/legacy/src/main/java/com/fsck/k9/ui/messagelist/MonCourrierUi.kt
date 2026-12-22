@@ -118,7 +118,11 @@ internal object LocalMails {
     fun scanFullText(check: (String) -> Boolean): Set<String> = scanFullTextWithKey { _, text -> check(text) }
 
     /** Same as [scanFullText]; [check] also receives the reference of the mail. */
-    fun scanFullTextWithKey(check: (String, String) -> Boolean): Set<String> {
+    fun scanFullTextWithKey(check: (String, String) -> Boolean): Set<String> =
+        scanRawText { key, text -> check(key, MailRulesStore.normalize(text)) }
+
+    /** Same as [scanFullTextWithKey], with the text as it was written. */
+    fun scanRawText(check: (String, String) -> Boolean): Set<String> {
         val found = mutableSetOf<String>()
         val accounts = runCatching { getKoin().get<LegacyAccountManager>().findAll() }.getOrDefault(emptyList())
         val stores = getKoin().get<LocalStoreProvider>()
@@ -141,7 +145,7 @@ internal object LocalMails {
                                 LegacyFolderIdFactory.of(account.id.value, cursor.getLong(0)),
                                 cursor.getString(1),
                             ).toIdentityString()
-                            if (check(key, MailRulesStore.normalize(text))) found += key
+                            if (check(key, text)) found += key
                         }
                     }
                 }

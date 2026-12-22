@@ -167,6 +167,30 @@ internal fun LookToolCard(
     }
 }
 
+/** « 3 listes que tu ne lis jamais » on the home screens, only when there is something to propose. */
+@Composable
+internal fun LookUnsubscribeCard(colors: LookColors, actions: LookActions, modifier: Modifier = Modifier) {
+    val lists = UnsubscribeProposals.onHome
+    if (lists.isEmpty()) return
+    val isCasiers = LookStore.look == Look.CASIERS
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(lookShape(16.dp))
+            .background(if (isCasiers) colors.fill else colors.card)
+            .let { if (isCasiers) it.border(1.dp, colors.hair) else it }
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        LookText(UnsubscribeProposals.title(lists.size), colors.ink, size = 18, weight = FontWeight.Bold)
+        LookText(UnsubscribeProposals.names(lists), colors.soft, maxLines = 2)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ToolPill("Me désabonner", filled = true, onClick = actions::unsubscribe)
+            ToolPill("Pas maintenant", onClick = actions::hideUnsubscribe)
+        }
+    }
+}
+
 /** The outline of a button that is not filled: with Casiers its background is the same as the one of a card. */
 @Composable
 internal fun Modifier.lookPillBorder(filled: Boolean): Modifier {

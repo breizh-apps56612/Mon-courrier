@@ -170,6 +170,11 @@
             />
 
         <activity
+            android:name="com.fsck.k9.ui.messagelist.UnsubscribeActivity"
+            android:label="Désabonnements"
+            />
+
+        <activity
             android:name="com.fsck.k9.ui.messagelist.LookActivity"
             android:label="Apparence"
             />
@@ -183,6 +188,11 @@
             android:name="com.fsck.k9.ui.messagelist.SmartSearchActivity"
             android:label="Rechercher"
             android:windowSoftInputMode="adjustResize"
+            />
+
+        <activity
+            android:name="com.fsck.k9.ui.messagelist.TodoActivity"
+            android:label="À faire"
             />
 
         <activity

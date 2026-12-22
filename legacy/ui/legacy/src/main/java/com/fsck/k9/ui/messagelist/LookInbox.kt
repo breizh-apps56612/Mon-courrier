@@ -80,8 +80,7 @@ internal class LookInbox(sorted: SortedMails, gone: Set<String>) {
 }
 
 /** Why a mail is in the pile « À traiter ». */
-internal fun LookMail.reason(): String = when {
-    isSuspicious -> ScamStore.LABEL
+internal fun LookMail.reason(): String = if (isSuspicious) ScamStore.LABEL else MailTodo.shortLabel(item) ?: when {
     !isUnread -> "Déjà lu, à ranger"
     sort.category == MailCategory.PEOPLE -> "Quelqu'un t'écrit"
     sort.sub == MailSorter.OTHERS || sort.sub.isBlank() -> sort.category.label

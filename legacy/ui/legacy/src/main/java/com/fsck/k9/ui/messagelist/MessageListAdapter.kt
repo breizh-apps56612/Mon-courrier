@@ -165,6 +165,7 @@ class MessageListAdapter internal constructor(
         val rules = rulesStore.rules()
         val sorts = allMessages.associate { it.item.uniqueId to MailSorter.sort(it.item, rules) }
         sorted = SortedMails(InboxSnapshot.items, sorts)
+        MailTodo.refreshSoon()
         if (MailAi.isActive) {
             // Les mails pas encore vus par l'IA partent en arrière-plan, les plus récents d'abord.
             val unsorted = allMessages.filter { sorts[it.item.uniqueId]?.source == MailSort.Source.KEYWORDS } +

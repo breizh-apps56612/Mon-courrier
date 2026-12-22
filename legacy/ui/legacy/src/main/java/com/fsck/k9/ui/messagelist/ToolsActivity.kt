@@ -188,8 +188,16 @@ class ToolsActivity : BaseActivity() {
                     startActivity(Intent(this@ToolsActivity, AttachmentsActivity::class.java))
                 }
 
+                ToolCard("✅ À faire", "Factures à payer, rendez-vous et réponses attendues, repérés dans tes mails") {
+                    startActivity(Intent(this@ToolsActivity, TodoActivity::class.java))
+                }
+
                 ToolCard("🎨 Apparence", "Thème de l'appli, couleurs, clair ou sombre") {
                     startActivity(Intent(this@ToolsActivity, LookActivity::class.java))
+                }
+
+                ToolCard("📭 Désabonnements", "Les listes que tu ne lis jamais, à quitter en un geste") {
+                    UnsubscribeActivity.open(this@ToolsActivity)
                 }
 
                 ToolHeading("⚠️ Alerte arnaque")

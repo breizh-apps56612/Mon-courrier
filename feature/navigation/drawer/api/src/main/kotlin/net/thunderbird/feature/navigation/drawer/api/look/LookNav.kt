@@ -26,4 +26,7 @@ object LookNav {
     /** Set by the main screen: number of mails waiting in « À supprimer », and the window that lists them. */
     var binCount: Int by mutableStateOf(0)
     var openBin: (() -> Unit)? = null
+
+    /** Number of things to do found in the mails (bills, appointments, answers), shown in the menu. */
+    var todoCount: Int by mutableStateOf(0)
 }

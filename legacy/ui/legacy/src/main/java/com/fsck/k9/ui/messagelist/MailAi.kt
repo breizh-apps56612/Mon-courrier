@@ -353,6 +353,38 @@ object MailAi {
         executor.execute(task)
     }
 
+    /**
+     * Asks the model one question in the background, under the same rules as the sorting: never while the person uses
+     * the phone or waits for the assistant. Returns null when it had to stop: ask again later. Call it only from
+     * [runOnAiThread].
+     */
+    internal fun askInBackground(instructions: String, question: String): String? {
+        if (!isActive || assistantActive || !maySort()) return null
+        yielded = false
+        try {
+            val reply = keepingAwake {
+                loadEngine()?.createConversation(
+                    ConversationConfig(
+                        systemInstruction = Contents.of(instructions),
+                        samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0),
+                    ),
+                )?.use { conversation ->
+                    sortConversation = conversation
+                    // The person may have come back while the model was loading.
+                    if (assistantActive || !maySort()) null else conversation.sendStreaming(question) { }
+                }
+            }
+            return reply.takeUnless { yielded || assistantActive }
+        } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
+            if (yielded || assistantActive) return null
+            throw e
+        } finally {
+            sortConversation = null
+            AiLive.idle(paused = waitingCount > 0)
+            scheduleClose()
+        }
+    }
+
     /** The loaded model, for the assistant. Call it only from [runOnAiThread]. */
     fun engineForAssistant(): Engine? = loadEngine()
 

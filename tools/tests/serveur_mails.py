@@ -203,6 +203,19 @@ def grosse_boite(smtp, nombre):
     return nombre + 3
 
 
+def infolettres(smtp):
+    """Une liste jamais lue, avec le désabonnement officiel par mail : l'appli doit la proposer d'elle-même."""
+    for n in range(1, 5):
+        msg = EmailMessage()
+        msg["From"], msg["To"], msg["Subject"] = "Infolettre Exemple <infos@lettre.example>", A, f"La lettre du jardin n° {n}"
+        msg["Date"] = formatdate(time.time() - (4 + n * 7) * 86400, localtime=True)
+        msg["Message-ID"] = f"<infolettre-{n}@banc.test>"
+        msg["List-Unsubscribe"] = "<mailto:desabonnement@banc.test?subject=stop-jardin>, <https://lettre.example/stop>"
+        msg.set_content("Bonjour,\n\nCe mois-ci, on taille les rosiers.\n\nBonne lecture")
+        smtp.send_message(msg)
+    return 4
+
+
 def main():
     envoyes = 0
     with smtplib.SMTP(HOTE, PORT, timeout=30) as smtp:
@@ -210,6 +223,7 @@ def main():
         # sur le serveur) ; les mails démo et les factures, que les scénarios cherchent, doivent arriver en dernier.
         if GROS:
             envoyes += grosse_boite(smtp, GROS)
+            envoyes += infolettres(smtp)
         for chemin in sorted(glob.glob(os.path.join(RACINE, "backend/demo/src/main/resources/mailbox/inbox/fr-*.eml"))):
             msg = email.message_from_bytes(open(chemin, "rb").read())
             del msg["To"]

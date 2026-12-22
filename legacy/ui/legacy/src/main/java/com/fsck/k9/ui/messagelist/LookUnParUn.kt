@@ -108,6 +108,7 @@ private fun Pile(inbox: LookInbox?, colors: LookColors, actions: LookActions) {
                     Stack(first, todo.size, colors, actions)
                 }
             }
+            LookUnsubscribeCard(colors, actions, Modifier.padding(top = 20.dp))
             if (inbox != null) {
                 LookText(
                     "Déjà rangé",

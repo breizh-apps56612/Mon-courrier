@@ -776,6 +776,7 @@ open class MessageHomeActivity :
             val target = when (tool) {
                 "search" -> com.fsck.k9.ui.messagelist.SmartSearchActivity::class.java
                 "attachments" -> com.fsck.k9.ui.messagelist.AttachmentsActivity::class.java
+                "todo" -> com.fsck.k9.ui.messagelist.TodoActivity::class.java
                 "assistant" -> com.fsck.k9.ui.messagelist.AssistantActivity::class.java
                 "ai" -> com.fsck.k9.ui.messagelist.AiIntroActivity::class.java
                 "look" -> com.fsck.k9.ui.messagelist.LookActivity::class.java

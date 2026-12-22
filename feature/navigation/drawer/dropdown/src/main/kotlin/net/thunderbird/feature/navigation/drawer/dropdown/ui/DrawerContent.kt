@@ -384,6 +384,7 @@ private fun FolderContent(
                 listOf(
                     Triple("search", "🔎", "Chercher"),
                     Triple("attachments", "📎", "Fichiers"),
+                    Triple("todo", "✅", "À faire"),
                     Triple("tools", "🧰", "Outils"),
                 ).forEach { (key, emoji, label) ->
                     Column(

@@ -56,7 +56,6 @@ import org.koin.android.ext.android.inject
 class AssistantActivity : BaseActivity() {
     private val themeProvider: FeatureThemeProvider by inject()
     private val messagingController: MessagingController by inject()
-    private val localStores: com.fsck.k9.mailstore.LocalStoreProvider by inject()
 
     // Commande vocale : la reconnaissance de la parole du téléphone (hors ligne si possible) écrit la question.
     private val voice = registerForActivityResult(
@@ -119,11 +118,9 @@ class AssistantActivity : BaseActivity() {
                     },
                     onJournal = ::showJournal,
                     onReminders = {
-                        Reminders.show(this, InboxSnapshot.items.filter { !DeferredTrash.isHidden(it) })
+                        startActivity(android.content.Intent(this, TodoActivity::class.java))
                     },
-                    onUnsubscribe = {
-                        Unsubscribe.show(this, InboxSnapshot.items.filter { !DeferredTrash.isHidden(it) }, localStores)
-                    },
+                    onUnsubscribe = { UnsubscribeActivity.open(this) },
                     onVoice = ::listen,
                     onDaySummary = ::daySummary,
                     onConfirm = ::confirm,
@@ -757,7 +754,7 @@ private fun AssistantScreen(
                 Pill("＋ Nouvelle", filled = false, onClick = onNew)
                 Pill("👁 IA en direct", filled = false, onClick = onLive)
                 Pill("📜 Journal", filled = false, onClick = onJournal)
-                Pill("⏰ Rappels", filled = false, onClick = onReminders)
+                Pill("✅ À faire", filled = false, onClick = onReminders)
                 Pill("📭 Désabonnement", filled = false, onClick = onUnsubscribe)
             }
             if (!MailAi.isModelReady) {
