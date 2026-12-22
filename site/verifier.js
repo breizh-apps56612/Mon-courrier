@@ -42,6 +42,13 @@ const assert = require('assert');
     await page.click('#next');
     assert.equal(await page.locator('#card h3').innerText(), 'Cherche avec tes mots');
 
+    await page.click('#net');
+    assert.match(await page.locator('#out-away').innerText(), /^Pas de résumé/);
+    assert.match(await page.locator('#out-here').innerText(), /^Résumé prêt/);
+    await page.click('#net');
+    assert.match(await page.locator('#out-away').innerText(), /^Résumé prêt/);
+    await wide();
+
     const info = page.locator('#apk-info');
     await info.scrollIntoViewIfNeeded();
     await page.waitForFunction(() => document.querySelector('#apk-info').textContent.startsWith('Version'), null, { timeout: 25000 });
