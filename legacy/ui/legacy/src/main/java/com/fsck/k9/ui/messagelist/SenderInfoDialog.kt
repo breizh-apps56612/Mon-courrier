@@ -163,6 +163,7 @@ object SenderInfoDialog {
     private fun decode(text: String): String = text
         .replace("&amp;", "&").replace("&#39;", "'").replace("&apos;", "'").replace("&quot;", "\"")
         .replace("&lt;", "<").replace("&gt;", ">").replace("&nbsp;", " ")
+        .replace(Regex("&#[xX]([0-9a-fA-F]+);")) { it.groupValues[1].toIntOrNull(16)?.toChar()?.toString().orEmpty() }
         .replace(Regex("&#(\\d+);")) { it.groupValues[1].toIntOrNull()?.toChar()?.toString().orEmpty() }
 
     private fun get(address: String): String? {
