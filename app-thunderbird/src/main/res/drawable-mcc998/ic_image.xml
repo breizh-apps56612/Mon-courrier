@@ -1,0 +1,24 @@
+<!-- Mon Courrier : icône du thème Casiers, voir LookContextWrapper.kt. -->
+<vector
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:tint="?attr/colorControlNormal"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    >
+    <path
+        android:pathData="M4 4.5h16v15H4z"
+        android:strokeWidth="2.2"
+        android:strokeColor="@android:color/white"
+        android:strokeLineCap="square"
+        android:strokeLineJoin="miter"
+        />
+    <path
+        android:pathData="M4 16l4.5-4.5 4 4 3-3L20 17M15 8.5v0.3"
+        android:strokeWidth="2.2"
+        android:strokeColor="@android:color/white"
+        android:strokeLineCap="square"
+        android:strokeLineJoin="miter"
+        />
+</vector>

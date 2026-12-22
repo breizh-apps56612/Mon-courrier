@@ -27,7 +27,6 @@ import java.util.Date
 import java.util.Locale
 import net.thunderbird.components.ui.bolt.atom.Surface
 import net.thunderbird.components.ui.bolt.atom.text.TextBodySmall
-import net.thunderbird.components.ui.bolt.atom.text.TextTitleMedium
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
 import net.thunderbird.core.ui.theme.api.FeatureThemeProvider
 import net.thunderbird.feature.navigation.drawer.api.MailCategoryHub
@@ -181,7 +180,7 @@ class ToolsActivity : BaseActivity() {
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                TextTitleMedium(text = "Retrouver", color = BoltTheme.colors.onSurface)
+                ToolHeading("Retrouver")
                 ToolCard("🔎 Rechercher avec mes mots", "« la facture Free de novembre », « pdf de 2026 »…") {
                     startActivity(Intent(this@ToolsActivity, SmartSearchActivity::class.java))
                 }
@@ -193,7 +192,7 @@ class ToolsActivity : BaseActivity() {
                     startActivity(Intent(this@ToolsActivity, LookActivity::class.java))
                 }
 
-                TextTitleMedium(text = "⏰ Plus tard", color = BoltTheme.colors.onSurface)
+                ToolHeading("⏰ Plus tard")
                 if (snoozed.isEmpty() && scheduled.isEmpty()) {
                     TextBodySmall(
                         text = "Rien en attente. Dans un mail : menu ⋮ > « Me le rappeler plus tard ». " +
@@ -212,7 +211,7 @@ class ToolsActivity : BaseActivity() {
                     }
                 }
 
-                TextTitleMedium(text = "🔔 Notifications intelligentes", color = BoltTheme.colors.onSurface)
+                ToolHeading("🔔 Notifications intelligentes")
                 TextBodySmall(
                     text = if (enabled) {
                         "Une notification seulement pour les catégories choisies. Les autres mails sont regroupés " +
@@ -251,7 +250,7 @@ class ToolsActivity : BaseActivity() {
                     }
                 }
 
-                TextTitleMedium(text = "💾 Sauvegarde", color = BoltTheme.colors.onSurface)
+                ToolHeading("💾 Sauvegarde")
                 ToolCard("Sauvegarder mes réglages", "Règles, notifications, IA et historique de l'assistant, dans un fichier") {
                     val day = SimpleDateFormat("yyyy-MM-dd", Locale.FRENCH).format(Date())
                     exportLauncher.launch("mon-courrier-reglages-$day.json")
@@ -264,7 +263,7 @@ class ToolsActivity : BaseActivity() {
                     "Ils se sauvegardent à part : Réglages > Exporter les paramètres",
                 ) { SettingsActivity.launch(this@ToolsActivity) }
 
-                TextTitleMedium(text = "🧪 Banc de test", color = BoltTheme.colors.onSurface)
+                ToolHeading("🧪 Banc de test")
                 ToolCard(
                     "Copier ma base pour le banc",
                     "Copie chiffrée de tes comptes et mails, lisible seulement par ton banc de test privé",
@@ -273,7 +272,7 @@ class ToolsActivity : BaseActivity() {
                     bancLauncher.launch("mon-courrier-banc-$day.bin")
                 }
 
-                TextTitleMedium(text = "🧭 Découvrir", color = BoltTheme.colors.onSurface)
+                ToolHeading("🧭 Découvrir")
                 ToolCard("Revoir le tour de l'appli", "Toutes les fonctions de Mon Courrier en 9 pages") {
                     startActivity(Intent(this@ToolsActivity, TourActivity::class.java))
                 }

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,6 +26,7 @@ import net.thunderbird.components.ui.bolt.theme.BoltTheme
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.android.account.SortType
 import net.thunderbird.feature.mail.folder.FolderRole
+import net.thunderbird.feature.navigation.drawer.api.look.currentLookColors
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import org.koin.java.KoinJavaComponent.getKoin
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
@@ -36,22 +36,27 @@ import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 internal fun ToolPill(text: String, filled: Boolean = false, onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(999.dp))
+            .clip(lookShape(999.dp))
             .background(if (filled) BoltTheme.colors.primary else BoltTheme.colors.surfaceContainerHighest)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 9.dp),
     ) {
-        TextLabelLarge(text = text, color = if (filled) BoltTheme.colors.onPrimary else BoltTheme.colors.onSurface)
+        ToolLabel(text = text, color = if (filled) BoltTheme.colors.onPrimary else BoltTheme.colors.onSurface)
     }
 }
 
 /** A rounded card with a title and a text, that can be touched. */
 @Composable
 internal fun ToolCard(title: String, text: String, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
+    val colors = currentLookColors()
+    if (colors != null) {
+        LookToolCard(title, text, colors, modifier, onClick)
+        return
+    }
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(lookShape(16.dp))
             .background(BoltTheme.colors.surfaceContainerLow)
             .let { if (onClick != null) it.clickable(onClick = onClick) else it }
             .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -69,7 +74,7 @@ internal fun MailRow(item: MessageListItem, extra: String = "", onClick: () -> U
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(lookShape(14.dp))
             .background(BoltTheme.colors.surfaceContainerLow)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 10.dp),

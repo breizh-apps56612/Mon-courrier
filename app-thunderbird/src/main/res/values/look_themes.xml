@@ -2,7 +2,7 @@
 <!-- Mon Courrier : couleurs des thèmes Casiers et Un par un pour les écrans en XML. Mêmes valeurs que LookPalettes.kt. -->
 <resources>
 
-    <style name="Theme.Thunderbird.Look.Casiers.Franc.Light" parent="Theme.Thunderbird.Light">
+    <style name="Theme.Thunderbird.Look.Casiers.Franc.Light" parent="Theme.Thunderbird.LookCasiers.Light">
         <item name="colorPrimary">#0F766E</item>
         <item name="colorOnPrimary">#FFFFFF</item>
         <item name="colorPrimaryContainer">#0F766E</item>
@@ -33,9 +33,10 @@
         <item name="android:colorBackground">#FFFFFF</item>
         <item name="colorOnBackground">#10211D</item>
         <item name="colorSurfaceVariant">#EDF2F0</item>
+        <item name="lookRule">#10211D</item>
     </style>
 
-    <style name="Theme.Thunderbird.Look.Casiers.Franc.Dark" parent="Theme.Thunderbird.Dark">
+    <style name="Theme.Thunderbird.Look.Casiers.Franc.Dark" parent="Theme.Thunderbird.LookCasiers.Dark">
         <item name="colorPrimary">#EDF4F1</item>
         <item name="colorOnPrimary">#0F1715</item>
         <item name="colorPrimaryContainer">#EDF4F1</item>
@@ -66,10 +67,20 @@
         <item name="android:colorBackground">#0F1715</item>
         <item name="colorOnBackground">#EDF4F1</item>
         <item name="colorSurfaceVariant">#1B2724</item>
+        <item name="lookRule">#0F1715</item>
     </style>
     <style name="Theme.Thunderbird.Look.Casiers.Franc" parent="Theme.Thunderbird.Look.Casiers.Franc.Light" />
+    <style name="Theme.Thunderbird.Look.Casiers.Franc.Translucent" parent="Theme.Thunderbird.Look.Casiers.Franc">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Translucent</item>
+    </style>
 
-    <style name="Theme.Thunderbird.Look.Casiers.Mer.Light" parent="Theme.Thunderbird.Light">
+    <style name="Theme.Thunderbird.Look.Casiers.Mer.Light" parent="Theme.Thunderbird.LookCasiers.Light">
         <item name="colorPrimary">#0A2530</item>
         <item name="colorOnPrimary">#FFFFFF</item>
         <item name="colorPrimaryContainer">#0A2530</item>
@@ -100,9 +111,10 @@
         <item name="android:colorBackground">#FFFFFF</item>
         <item name="colorOnBackground">#0A2530</item>
         <item name="colorSurfaceVariant">#EAF1F4</item>
+        <item name="lookRule">#0A2530</item>
     </style>
 
-    <style name="Theme.Thunderbird.Look.Casiers.Mer.Dark" parent="Theme.Thunderbird.Dark">
+    <style name="Theme.Thunderbird.Look.Casiers.Mer.Dark" parent="Theme.Thunderbird.LookCasiers.Dark">
         <item name="colorPrimary">#7FD1C7</item>
         <item name="colorOnPrimary">#05302B</item>
         <item name="colorPrimaryContainer">#7FD1C7</item>
@@ -133,10 +145,20 @@
         <item name="android:colorBackground">#0B171C</item>
         <item name="colorOnBackground">#EAF2F5</item>
         <item name="colorSurfaceVariant">#17262C</item>
+        <item name="lookRule">#0B171C</item>
     </style>
     <style name="Theme.Thunderbird.Look.Casiers.Mer" parent="Theme.Thunderbird.Look.Casiers.Mer.Light" />
+    <style name="Theme.Thunderbird.Look.Casiers.Mer.Translucent" parent="Theme.Thunderbird.Look.Casiers.Mer">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Translucent</item>
+    </style>
 
-    <style name="Theme.Thunderbird.Look.Casiers.Epices.Light" parent="Theme.Thunderbird.Light">
+    <style name="Theme.Thunderbird.Look.Casiers.Epices.Light" parent="Theme.Thunderbird.LookCasiers.Light">
         <item name="colorPrimary">#4F6B3A</item>
         <item name="colorOnPrimary">#FFFFFF</item>
         <item name="colorPrimaryContainer">#4F6B3A</item>
@@ -167,9 +189,10 @@
         <item name="android:colorBackground">#FFFFFF</item>
         <item name="colorOnBackground">#2B1712</item>
         <item name="colorSurfaceVariant">#F5F0EE</item>
+        <item name="lookRule">#2B1712</item>
     </style>
 
-    <style name="Theme.Thunderbird.Look.Casiers.Epices.Dark" parent="Theme.Thunderbird.Dark">
+    <style name="Theme.Thunderbird.Look.Casiers.Epices.Dark" parent="Theme.Thunderbird.LookCasiers.Dark">
         <item name="colorPrimary">#F6EEEB</item>
         <item name="colorOnPrimary">#1A100D</item>
         <item name="colorPrimaryContainer">#F6EEEB</item>
@@ -200,10 +223,20 @@
         <item name="android:colorBackground">#1A100D</item>
         <item name="colorOnBackground">#F6EEEB</item>
         <item name="colorSurfaceVariant">#291C18</item>
+        <item name="lookRule">#1A100D</item>
     </style>
     <style name="Theme.Thunderbird.Look.Casiers.Epices" parent="Theme.Thunderbird.Look.Casiers.Epices.Light" />
+    <style name="Theme.Thunderbird.Look.Casiers.Epices.Translucent" parent="Theme.Thunderbird.Look.Casiers.Epices">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Translucent</item>
+    </style>
 
-    <style name="Theme.Thunderbird.Look.Casiers.Craie.Light" parent="Theme.Thunderbird.Light">
+    <style name="Theme.Thunderbird.Look.Casiers.Craie.Light" parent="Theme.Thunderbird.LookCasiers.Light">
         <item name="colorPrimary">#1C1F2A</item>
         <item name="colorOnPrimary">#FFFFFF</item>
         <item name="colorPrimaryContainer">#1C1F2A</item>
@@ -234,9 +267,10 @@
         <item name="android:colorBackground">#FFFFFF</item>
         <item name="colorOnBackground">#1C1F2A</item>
         <item name="colorSurfaceVariant">#F0F1F5</item>
+        <item name="lookRule">#1C1F2A</item>
     </style>
 
-    <style name="Theme.Thunderbird.Look.Casiers.Craie.Dark" parent="Theme.Thunderbird.Dark">
+    <style name="Theme.Thunderbird.Look.Casiers.Craie.Dark" parent="Theme.Thunderbird.LookCasiers.Dark">
         <item name="colorPrimary">#A5DCC6</item>
         <item name="colorOnPrimary">#06301F</item>
         <item name="colorPrimaryContainer">#A5DCC6</item>
@@ -267,10 +301,20 @@
         <item name="android:colorBackground">#14161D</item>
         <item name="colorOnBackground">#F0F1F6</item>
         <item name="colorSurfaceVariant">#20232D</item>
+        <item name="lookRule">#14161D</item>
     </style>
     <style name="Theme.Thunderbird.Look.Casiers.Craie" parent="Theme.Thunderbird.Look.Casiers.Craie.Light" />
+    <style name="Theme.Thunderbird.Look.Casiers.Craie.Translucent" parent="Theme.Thunderbird.Look.Casiers.Craie">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Translucent</item>
+    </style>
 
-    <style name="Theme.Thunderbird.Look.UnParUn.Nuit.Light" parent="Theme.Thunderbird.Light">
+    <style name="Theme.Thunderbird.Look.UnParUn.Nuit.Light" parent="Theme.Thunderbird.LookUnParUn.Light">
         <item name="colorPrimary">#14213D</item>
         <item name="colorOnPrimary">#FFFFFF</item>
         <item name="colorPrimaryContainer">#14213D</item>
@@ -290,7 +334,7 @@
         <item name="colorOnSurfaceVariant">#4A5A73</item>
         <item name="colorSurfaceContainerLowest">#DCE6EE</item>
         <item name="colorSurfaceContainerLow">#FFFFFF</item>
-        <item name="colorSurfaceContainer">#FFFFFF</item>
+        <item name="colorSurfaceContainer">#DCE6EE</item>
         <item name="colorSurfaceContainerHigh">#FFFFFF</item>
         <item name="colorSurfaceContainerHighest">#C3D2DE</item>
         <item name="colorSurfaceInverse">#14213D</item>
@@ -301,9 +345,10 @@
         <item name="android:colorBackground">#DCE6EE</item>
         <item name="colorOnBackground">#14213D</item>
         <item name="colorSurfaceVariant">#C3D2DE</item>
+        <item name="lookRule">#C3D2DE</item>
     </style>
 
-    <style name="Theme.Thunderbird.Look.UnParUn.Nuit.Dark" parent="Theme.Thunderbird.Dark">
+    <style name="Theme.Thunderbird.Look.UnParUn.Nuit.Dark" parent="Theme.Thunderbird.LookUnParUn.Dark">
         <item name="colorPrimary">#FFB020</item>
         <item name="colorOnPrimary">#1F1400</item>
         <item name="colorPrimaryContainer">#FFB020</item>
@@ -323,7 +368,7 @@
         <item name="colorOnSurfaceVariant">#A9B7CC</item>
         <item name="colorSurfaceContainerLowest">#0D1527</item>
         <item name="colorSurfaceContainerLow">#1D2A47</item>
-        <item name="colorSurfaceContainer">#1D2A47</item>
+        <item name="colorSurfaceContainer">#0D1527</item>
         <item name="colorSurfaceContainerHigh">#1D2A47</item>
         <item name="colorSurfaceContainerHighest">#17223B</item>
         <item name="colorSurfaceInverse">#070C18</item>
@@ -334,10 +379,20 @@
         <item name="android:colorBackground">#0D1527</item>
         <item name="colorOnBackground">#F1F4F6</item>
         <item name="colorSurfaceVariant">#17223B</item>
+        <item name="lookRule">#2C3B5C</item>
     </style>
     <style name="Theme.Thunderbird.Look.UnParUn.Nuit" parent="Theme.Thunderbird.Look.UnParUn.Nuit.Light" />
+    <style name="Theme.Thunderbird.Look.UnParUn.Nuit.Translucent" parent="Theme.Thunderbird.Look.UnParUn.Nuit">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Translucent</item>
+    </style>
 
-    <style name="Theme.Thunderbird.Look.UnParUn.Eau.Light" parent="Theme.Thunderbird.Light">
+    <style name="Theme.Thunderbird.Look.UnParUn.Eau.Light" parent="Theme.Thunderbird.LookUnParUn.Light">
         <item name="colorPrimary">#0B4A43</item>
         <item name="colorOnPrimary">#FFFFFF</item>
         <item name="colorPrimaryContainer">#0B4A43</item>
@@ -357,7 +412,7 @@
         <item name="colorOnSurfaceVariant">#3F625C</item>
         <item name="colorSurfaceContainerLowest">#D3E8E3</item>
         <item name="colorSurfaceContainerLow">#FFFFFF</item>
-        <item name="colorSurfaceContainer">#FFFFFF</item>
+        <item name="colorSurfaceContainer">#D3E8E3</item>
         <item name="colorSurfaceContainerHigh">#FFFFFF</item>
         <item name="colorSurfaceContainerHighest">#B7D5CE</item>
         <item name="colorSurfaceInverse">#0B4A43</item>
@@ -368,9 +423,10 @@
         <item name="android:colorBackground">#D3E8E3</item>
         <item name="colorOnBackground">#0B332E</item>
         <item name="colorSurfaceVariant">#B7D5CE</item>
+        <item name="lookRule">#B7D5CE</item>
     </style>
 
-    <style name="Theme.Thunderbird.Look.UnParUn.Eau.Dark" parent="Theme.Thunderbird.Dark">
+    <style name="Theme.Thunderbird.Look.UnParUn.Eau.Dark" parent="Theme.Thunderbird.LookUnParUn.Dark">
         <item name="colorPrimary">#FFC23D</item>
         <item name="colorOnPrimary">#241800</item>
         <item name="colorPrimaryContainer">#FFC23D</item>
@@ -390,7 +446,7 @@
         <item name="colorOnSurfaceVariant">#A3C2BB</item>
         <item name="colorSurfaceContainerLowest">#081C1A</item>
         <item name="colorSurfaceContainerLow">#12332F</item>
-        <item name="colorSurfaceContainer">#12332F</item>
+        <item name="colorSurfaceContainer">#081C1A</item>
         <item name="colorSurfaceContainerHigh">#12332F</item>
         <item name="colorSurfaceContainerHighest">#0E2926</item>
         <item name="colorSurfaceInverse">#041110</item>
@@ -401,10 +457,20 @@
         <item name="android:colorBackground">#081C1A</item>
         <item name="colorOnBackground">#F1F4F6</item>
         <item name="colorSurfaceVariant">#0E2926</item>
+        <item name="lookRule">#21504A</item>
     </style>
     <style name="Theme.Thunderbird.Look.UnParUn.Eau" parent="Theme.Thunderbird.Look.UnParUn.Eau.Light" />
+    <style name="Theme.Thunderbird.Look.UnParUn.Eau.Translucent" parent="Theme.Thunderbird.Look.UnParUn.Eau">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Translucent</item>
+    </style>
 
-    <style name="Theme.Thunderbird.Look.UnParUn.Prune.Light" parent="Theme.Thunderbird.Light">
+    <style name="Theme.Thunderbird.Look.UnParUn.Prune.Light" parent="Theme.Thunderbird.LookUnParUn.Light">
         <item name="colorPrimary">#3C1846</item>
         <item name="colorOnPrimary">#FFFFFF</item>
         <item name="colorPrimaryContainer">#3C1846</item>
@@ -424,7 +490,7 @@
         <item name="colorOnSurfaceVariant">#6A4C72</item>
         <item name="colorSurfaceContainerLowest">#EADFEC</item>
         <item name="colorSurfaceContainerLow">#FFFFFF</item>
-        <item name="colorSurfaceContainer">#FFFFFF</item>
+        <item name="colorSurfaceContainer">#EADFEC</item>
         <item name="colorSurfaceContainerHigh">#FFFFFF</item>
         <item name="colorSurfaceContainerHighest">#D6C4DA</item>
         <item name="colorSurfaceInverse">#3C1846</item>
@@ -435,9 +501,10 @@
         <item name="android:colorBackground">#EADFEC</item>
         <item name="colorOnBackground">#35163D</item>
         <item name="colorSurfaceVariant">#D6C4DA</item>
+        <item name="lookRule">#D6C4DA</item>
     </style>
 
-    <style name="Theme.Thunderbird.Look.UnParUn.Prune.Dark" parent="Theme.Thunderbird.Dark">
+    <style name="Theme.Thunderbird.Look.UnParUn.Prune.Dark" parent="Theme.Thunderbird.LookUnParUn.Dark">
         <item name="colorPrimary">#FF9B6A</item>
         <item name="colorOnPrimary">#2E0F00</item>
         <item name="colorPrimaryContainer">#FF9B6A</item>
@@ -457,7 +524,7 @@
         <item name="colorOnSurfaceVariant">#C8AFCF</item>
         <item name="colorSurfaceContainerLowest">#1A0B1F</item>
         <item name="colorSurfaceContainerLow">#331B3B</item>
-        <item name="colorSurfaceContainer">#331B3B</item>
+        <item name="colorSurfaceContainer">#1A0B1F</item>
         <item name="colorSurfaceContainerHigh">#331B3B</item>
         <item name="colorSurfaceContainerHighest">#291530</item>
         <item name="colorSurfaceInverse">#0F0512</item>
@@ -468,10 +535,20 @@
         <item name="android:colorBackground">#1A0B1F</item>
         <item name="colorOnBackground">#F1F4F6</item>
         <item name="colorSurfaceVariant">#291530</item>
+        <item name="lookRule">#4C2C56</item>
     </style>
     <style name="Theme.Thunderbird.Look.UnParUn.Prune" parent="Theme.Thunderbird.Look.UnParUn.Prune.Light" />
+    <style name="Theme.Thunderbird.Look.UnParUn.Prune.Translucent" parent="Theme.Thunderbird.Look.UnParUn.Prune">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Translucent</item>
+    </style>
 
-    <style name="Theme.Thunderbird.Look.UnParUn.Encre.Light" parent="Theme.Thunderbird.Light">
+    <style name="Theme.Thunderbird.Look.UnParUn.Encre.Light" parent="Theme.Thunderbird.LookUnParUn.Light">
         <item name="colorPrimary">#15181A</item>
         <item name="colorOnPrimary">#FFFFFF</item>
         <item name="colorPrimaryContainer">#15181A</item>
@@ -491,7 +568,7 @@
         <item name="colorOnSurfaceVariant">#51585C</item>
         <item name="colorSurfaceContainerLowest">#E6E8E9</item>
         <item name="colorSurfaceContainerLow">#FFFFFF</item>
-        <item name="colorSurfaceContainer">#FFFFFF</item>
+        <item name="colorSurfaceContainer">#E6E8E9</item>
         <item name="colorSurfaceContainerHigh">#FFFFFF</item>
         <item name="colorSurfaceContainerHighest">#D0D4D6</item>
         <item name="colorSurfaceInverse">#15181A</item>
@@ -502,9 +579,10 @@
         <item name="android:colorBackground">#E6E8E9</item>
         <item name="colorOnBackground">#15181A</item>
         <item name="colorSurfaceVariant">#D0D4D6</item>
+        <item name="lookRule">#D0D4D6</item>
     </style>
 
-    <style name="Theme.Thunderbird.Look.UnParUn.Encre.Dark" parent="Theme.Thunderbird.Dark">
+    <style name="Theme.Thunderbird.Look.UnParUn.Encre.Dark" parent="Theme.Thunderbird.LookUnParUn.Dark">
         <item name="colorPrimary">#D3F04A</item>
         <item name="colorOnPrimary">#171C00</item>
         <item name="colorPrimaryContainer">#D3F04A</item>
@@ -524,7 +602,7 @@
         <item name="colorOnSurfaceVariant">#A9B1B5</item>
         <item name="colorSurfaceContainerLowest">#0C0E0F</item>
         <item name="colorSurfaceContainerLow">#202427</item>
-        <item name="colorSurfaceContainer">#202427</item>
+        <item name="colorSurfaceContainer">#0C0E0F</item>
         <item name="colorSurfaceContainerHigh">#202427</item>
         <item name="colorSurfaceContainerHighest">#191C1E</item>
         <item name="colorSurfaceInverse">#050606</item>
@@ -535,7 +613,17 @@
         <item name="android:colorBackground">#0C0E0F</item>
         <item name="colorOnBackground">#F1F4F6</item>
         <item name="colorSurfaceVariant">#191C1E</item>
+        <item name="lookRule">#33393D</item>
     </style>
     <style name="Theme.Thunderbird.Look.UnParUn.Encre" parent="Theme.Thunderbird.Look.UnParUn.Encre.Light" />
+    <style name="Theme.Thunderbird.Look.UnParUn.Encre.Translucent" parent="Theme.Thunderbird.Look.UnParUn.Encre">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Translucent</item>
+    </style>
 
 </resources>

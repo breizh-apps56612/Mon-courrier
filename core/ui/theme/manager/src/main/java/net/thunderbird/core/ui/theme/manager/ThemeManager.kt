@@ -56,10 +56,10 @@ class ThemeManager(
         get() = getSubThemeResourceId(generalSettings.display.coreSettings.messageComposeTheme)
 
     @get:StyleRes
-    override val dialogThemeResourceId: Int = themeProvider.dialogThemeResourceId
+    override val dialogThemeResourceId: Int get() = themeProvider.dialogThemeResourceId
 
     @get:StyleRes
-    override val translucentDialogThemeResourceId: Int = themeProvider.translucentDialogThemeResourceId
+    override val translucentDialogThemeResourceId: Int get() = themeProvider.translucentDialogThemeResourceId
 
     fun init() {
         generalSettingsManager.getSettingsFlow()

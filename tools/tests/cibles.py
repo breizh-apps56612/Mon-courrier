@@ -14,7 +14,7 @@ import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "banc"))
 from banc import (  # noqa: E402
-    DOSSIER_APPLI, PKG, adb, appuyer, attendre, capture, centre, champ_saisie, chercher, choisir_theme, configurer_compte, defiler, ecran,
+    DOSSIER_APPLI, PKG, activite, adb, appuyer, attendre, capture, centre, champ_saisie, chercher, choisir_theme, configurer_compte, defiler, ecran,
     ecrire_resume, info, ko, log, menu_outil, noeuds, ok, ouvrir_appli, ouvrir_menu, pastille, pastilles_au_debut, plantages, preparer,
     present, retour, saisir, textes, toucher, verifier,
 )
@@ -520,6 +520,7 @@ def zone_themes():
         retour()
         verifier(present("Déjà rangé", "attend"), "Un par un : retour à l'accueil")
     verifier_ecriture("Un par un", "un-par-un")
+    visiter_ecrans("Un par un", "un-par-un")
     if not verifier_theme("Casiers", "casiers"):
         return
     for casier in ("Derniers reçus", "Personnes", "Banque et factures", "Colis", "Réseaux sociaux", "Promos"):
@@ -539,7 +540,65 @@ def zone_themes():
         retour()
         verifier(present("Dernier courrier", "non lus"), "Casiers : retour à l'accueil")
     verifier_ecriture("Casiers", "casiers")
+    visiter_ecrans("Casiers", "casiers")
     choisir_theme("Classique")
+
+
+ECRANS = [
+    ("outils", "messagelist.ToolsActivity"),
+    ("fichiers", "messagelist.AttachmentsActivity"),
+    ("recherche", "messagelist.SmartSearchActivity"),
+    ("assistant", "messagelist.AssistantActivity"),
+    ("ia-en-direct", "messagelist.AiLiveActivity"),
+    ("menage", "messagelist.CleanupActivity"),
+    ("tour", "messagelist.TourActivity"),
+    ("apparence", "messagelist.LookActivity"),
+    ("reglages", "settings.SettingsActivity"),
+    ("reglages-generaux", "settings.general.GeneralSettingsActivity"),
+    ("actions-notifications", "settings.notificationactions.NotificationActionsSettingsActivity"),
+]
+
+
+def visiter_ecrans(nom, court):
+    """Ouvre un par un les écrans de l'appli et garde une image de chacun, pour voir le thème partout."""
+    ouvrir_appli()
+    for image, classe in ECRANS:
+        # Ces écrans ne s'ouvrent pas de l'extérieur : seul l'administrateur de l'émulateur peut le faire.
+        adb("shell", "su", "0", "am", "start", "-n", f"{PKG}/com.fsck.k9.ui.{classe}")
+        time.sleep(4)
+        capture(f"{court}-ecran-{image}")
+        verifier(classe.rsplit(".", 1)[-1] in activite(), f"{nom} : écran {image}")
+        if image == "reglages-generaux" and appuyer("Affichage", "Display"):
+            time.sleep(2)
+            capture(f"{court}-ecran-reglages-affichage")
+            retour()
+            time.sleep(1)
+        if image == "reglages":
+            compte = chercher(ecran(), "@", exact=False)
+            if compte is not None:
+                toucher(compte)
+                time.sleep(3)
+                capture(f"{court}-ecran-reglages-compte")
+                retour()
+                time.sleep(1)
+        retour()
+        time.sleep(1)
+    ouvrir_appli()
+    # Le menu ⋮ et une fenêtre, depuis un mail.
+    if voir_mail("Repas de Noël") is not None and appuyer("Repas de Noël", exact=False):
+        time.sleep(3)
+        if appuyer("More options", "Plus d'options"):
+            time.sleep(1)
+            capture(f"{court}-menu-du-mail")
+            if appuyer("Me le rappeler plus tard", exact=False):
+                time.sleep(1)
+                capture(f"{court}-fenetre")
+                retour()
+            else:
+                retour()
+        retour()
+        time.sleep(1)
+    ouvrir_appli()
 
 
 def verifier_ecriture(nom, court):

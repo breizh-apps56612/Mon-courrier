@@ -26,14 +26,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import com.fsck.k9.ui.R
 import com.fsck.k9.ui.base.BaseActivity
 import net.thunderbird.components.ui.bolt.atom.Surface
 import net.thunderbird.components.ui.bolt.atom.text.TextBodyLarge
-import net.thunderbird.components.ui.bolt.atom.text.TextDisplayMedium
 import net.thunderbird.components.ui.bolt.atom.text.TextHeadlineSmall
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
+import net.thunderbird.feature.navigation.drawer.api.look.Look
+import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 import net.thunderbird.core.ui.theme.api.FeatureThemeProvider
 import org.koin.android.ext.android.inject
 
@@ -148,7 +150,7 @@ private fun TourScreen(onDone: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Spacer(Modifier.height(24.dp))
-                TextDisplayMedium(text = page.emoji)
+                ToolEmoji(page.emoji, big = true)
                 TextHeadlineSmall(text = page.title, color = BoltTheme.colors.onSurface)
                 TextBodyLarge(text = page.text, color = BoltTheme.colors.onSurfaceVariant)
             }
@@ -161,7 +163,7 @@ private fun TourScreen(onDone: () -> Unit) {
                         Modifier
                             .padding(horizontal = 4.dp)
                             .size(if (i == index) 10.dp else 7.dp)
-                            .clip(CircleShape)
+                            .clip(if (LookStore.look == Look.CASIERS) RectangleShape else CircleShape)
                             .background(if (i == index) BoltTheme.colors.primary else BoltTheme.colors.outlineVariant),
                     )
                 }

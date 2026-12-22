@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -784,7 +783,7 @@ private fun Bubble(
         Column(
             modifier = Modifier
                 .widthIn(max = 340.dp)
-                .clip(RoundedCornerShape(18.dp))
+                .clip(lookShape(18.dp))
                 .background(if (entry.fromUser) BoltTheme.colors.primaryContainer else BoltTheme.colors.surfaceContainerHigh)
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -810,7 +809,7 @@ private fun ActionCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(lookShape(14.dp))
             .background(BoltTheme.colors.surface)
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -870,7 +869,7 @@ private fun FoundFiles(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                TextLabelLarge(text = "📎 ${hit.file.name}")
+                ToolLabel(text = "📎 ${hit.file.name}", color = BoltTheme.colors.onSurface)
                 TextBodySmall(
                     text = "${hit.file.mail.displayName} · ${fileDate.format(java.util.Date(hit.file.mail.messageDate))}",
                     color = BoltTheme.colors.onSurfaceVariant,
@@ -913,12 +912,12 @@ private fun doneLabel(kind: ActionKind) = when (kind) {
 private fun Pill(text: String, filled: Boolean, onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(999.dp))
+            .clip(lookShape(999.dp))
             .background(if (filled) BoltTheme.colors.primary else BoltTheme.colors.surfaceContainerHighest)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 9.dp),
     ) {
-        TextLabelLarge(text = text, color = if (filled) BoltTheme.colors.onPrimary else BoltTheme.colors.onSurface)
+        ToolLabel(text = text, color = if (filled) BoltTheme.colors.onPrimary else BoltTheme.colors.onSurface)
     }
 }
 
@@ -936,7 +935,7 @@ private fun LiveReply(streaming: String?, askedAt: Long, mailCount: Int) {
     Column(
         modifier = Modifier
             .widthIn(max = 340.dp)
-            .clip(RoundedCornerShape(18.dp))
+            .clip(lookShape(18.dp))
             .background(BoltTheme.colors.surfaceContainerHigh)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),

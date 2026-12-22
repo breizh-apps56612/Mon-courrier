@@ -38,7 +38,7 @@ CARTE = [
     (ML + r"(MailSorting|SenderSortDialog|DeferredTrash|CleanupActivity|MessageList[^/]*|item/[^/]*)\.(kt|java)$", ["tri"]),
     (r"legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messageview/|res/menu/message_view", ["lecture"]),
     (r"legacy/ui/legacy/src/main/java/com/fsck/k9/activity/MessageCompose", ["lecture", "outils"]),
-    (ML + r"Look[^/]*\.kt$|/look/[^/]*$|LookMenu\.kt$|look_themes\.xml$|LookBoltTheme\.kt$", ["themes"]),
+    (ML + r"Look[^/]*\.kt$|/look/[^/]*$|LookMenu\.kt$|look_[^/]*\.xml$|LookBoltTheme\.kt$|LookContextWrapper\.kt$|/res/drawable-mcc99", ["themes"]),
     (r"^feature/navigation/drawer/", ["socle", "outils", "themes"]),
     (r"^feature/widget/", ["widget"]),
     (r"^legacy/ui/legacy/src/main/res/values[^/]*/strings\.xml$", ["tri", "lecture", "outils"]),

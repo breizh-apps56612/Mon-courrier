@@ -46,7 +46,7 @@ abstract class BaseActivity(
             LocaleContextWrapper(baseContext, locale)
         } ?: baseContext
 
-        super.attachBaseContext(newBaseContext)
+        super.attachBaseContext(LookContextWrapper.wrap(newBaseContext))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
