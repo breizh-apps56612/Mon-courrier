@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -222,12 +223,12 @@ private fun Rack(colors: LookColors, modifier: Modifier = Modifier) {
 private fun Pile(colors: LookColors, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth().background(colors.bg)) {
         Column(
-            modifier = Modifier.weight(1f).fillMaxWidth().padding(8.dp).clip(lookShape(8.dp))
+            modifier = Modifier.weight(1f).fillMaxWidth().padding(8.dp).clip(RoundedCornerShape(8.dp))
                 .background(colors.card).padding(6.dp),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            Box(Modifier.width(22.dp).height(7.dp).clip(lookShape(4.dp)).background(colors.accent))
-            Box(Modifier.fillMaxWidth().height(12.dp).clip(lookShape(4.dp)).background(colors.primary))
+            Box(Modifier.width(22.dp).height(7.dp).clip(RoundedCornerShape(4.dp)).background(colors.accent))
+            Box(Modifier.fillMaxWidth().height(12.dp).clip(RoundedCornerShape(4.dp)).background(colors.primary))
         }
         Box(Modifier.fillMaxWidth().height(14.dp).background(colors.night))
     }
