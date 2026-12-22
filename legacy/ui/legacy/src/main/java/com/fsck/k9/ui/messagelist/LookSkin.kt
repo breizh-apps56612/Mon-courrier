@@ -65,12 +65,8 @@ private val emojiIcons = mapOf(
     "🎫" to "ticket", "📄" to "description", "🖼" to "image", "📦" to "box", "👀" to "eye", "👁" to "eye",
     "✍️" to "edit", "⏸" to "pause", "⏳" to "hourglass", "✅" to "check_circle", "✓" to "check", "👋" to "mail",
     "🏷" to "tag", "✨" to "spark", "🧹" to "broom", "📜" to "log", "📭" to "unsubscribe", "☀️" to "sun",
-<<<<<<< HEAD
-    "🎤" to "mic", "⬇" to "download", "＋" to "add", "🧰" to "settings", "🔒" to "lock", "🌙" to "moon", "🌐" to "open_in_new",
+    "🎤" to "mic", "⬇" to "download", "＋" to "add", "🧰" to "tools", "🔒" to "lock", "🌙" to "moon", "🌐" to "open_in_new",
     "📶" to "sync",
-=======
-    "🎤" to "mic", "⬇" to "download", "＋" to "add", "🧰" to "tools",
->>>>>>> origin/dev
 )
 
 /** The line icon for the emoji at the start of [text], and the rest of the text. */
