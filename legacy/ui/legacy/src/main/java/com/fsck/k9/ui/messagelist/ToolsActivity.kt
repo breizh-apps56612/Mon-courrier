@@ -200,6 +200,10 @@ class ToolsActivity : BaseActivity() {
                     UnsubscribeActivity.open(this@ToolsActivity)
                 }
 
+                ToolCard("🗑 Suppression automatique", AutoDelete.summary(this@ToolsActivity)) {
+                    AutoDeleteActivity.open(this@ToolsActivity)
+                }
+
                 ToolHeading("⚠️ Alerte arnaque")
                 val trusted = ScamStore.entries(ScamStore.Listed.TRUSTED)
                 val blocked = ScamStore.entries(ScamStore.Listed.BLOCKED)

@@ -23,6 +23,8 @@ internal class DemoDataLoader(
         return getResourceAsStream("/mailbox/$folderServerId/$messageServerId.eml").use { inputStream ->
             MimeMessage.parseMimeMessage(inputStream, false, logger).apply {
                 uid = messageServerId
+                // Comme un vrai serveur : la date d'arrivée est celle du mail, pas celle de l'installation.
+                sentDate?.let { internalDate = it }
             }
         }
     }

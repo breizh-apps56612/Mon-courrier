@@ -47,4 +47,5 @@ internal val messageListUiDiModule = module {
     }
     single { SortTypeToastProvider() }
     factory { (parameters: WorkerParameters) -> NightSortWorker(androidContext(), parameters) }
+    factory { (parameters: WorkerParameters) -> AutoDeleteWorker(androidContext(), parameters) }
 }

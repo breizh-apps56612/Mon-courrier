@@ -67,18 +67,18 @@ def configurer():
         act = activite()
         xml = ecran()
         log(f"[compte imap {etape}] {act}")
+        if "launcher/" in act:  # un retour de trop a quitté l'appli : on la relance, comme un humain
+            log("[compte imap] appli quittée : relancée")
+            adb("shell", "monkey", "-p", banc.PKG, "-c", "android.intent.category.LAUNCHER", "1")
+            time.sleep(6)
+            continue
         if ("MessageList" in act or "MessageHome" in act) and chercher(xml, "Get started", "Commencer") is None:
             return True
         # Premier démarrage lent : attendre la préparation de la base, un retour fermerait l'appli.
         if "UpgradeDatabaseActivity" in act:
             time.sleep(4)
             continue
-        if banc.PKG not in act:
-            log("[compte imap] appli fermée : je la rouvre")
-            banc.ouvrir_appli()
-            time.sleep(4)
-            continue
-        if "LookFirstActivity" in act:
+        if "LookFirstActivity" in act or chercher(xml, "Prendre Un par un") is not None:
             if not appuyer("Prendre Un par un"):
                 adb("shell", "input", "keyevent", "4")
             continue

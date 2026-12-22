@@ -728,7 +728,70 @@ def zone_outils():
     else:
         ko("Mes outils", "bouton « Outils » introuvable")
     desabonnements()
+    suppression_auto()
     ouvrir_appli()
+
+
+def suppression_auto():
+    """Désactivée au départ, aperçu sans rien bouger, accord explicite, puis tout remettre et retirer l'accord."""
+    def ouvrir():
+        if not menu_outil("Outils", None):
+            return False
+        for _ in range(4):
+            time.sleep(1.5)
+            if appuyer("Suppression automatique", exact=False):
+                time.sleep(2)
+                return True
+            defiler(True)
+        return False
+
+    if not ouvrir():
+        ko("Suppression automatique", "carte introuvable dans Mes outils")
+        return
+    xml = capture("suppression-auto-depart")
+    verifier(chercher(xml, "Désactivée") is not None and chercher(xml, "Accord donné", exact=False) is None,
+             "Suppression automatique : désactivée au départ, aucun accord")
+    appuyer("Offres et soldes", exact=False)
+    attendre("Donner mon accord", delai=60)
+    xml = capture("suppression-auto-apercu")
+    vus = textes(xml)
+    if not COMPTE_EXISTANT:  # sur le serveur de test, tous les mails viennent d'arriver : aucun n'est ancien
+        verifier(any("friteuse" in t for t in vus), "Suppression automatique : la vieille promo est dans l'aperçu")
+    verifier(not any(m in t for t in vus for m in ("Repas de Noël", "facture", "Soldes d'hiver", "colis")),
+             "Suppression automatique : ni proches, ni factures, ni colis, ni promo récente")
+    if COMPTE_EXISTANT:
+        retour(3)
+        return
+    appuyer("Donner mon accord")
+    time.sleep(1)
+    capture("suppression-auto-accord")
+    verifier(appuyer("Non"), "Suppression automatique : l'accord peut être refusé")
+    appuyer("Donner mon accord")
+    time.sleep(1)
+    verifier(appuyer("Je suis d'accord"), "Suppression automatique : accord donné")
+    time.sleep(3)
+    xml = capture("suppression-auto-active")
+    verifier(chercher(xml, "Accord donné le", exact=False) is not None, "Suppression automatique : accord affiché avec sa date")
+    retour(2)
+    ouvrir_appli()
+    verifier(voir_mail("friteuse") is None, "Suppression automatique : la vieille promo a quitté la liste")
+    liste_en_haut()
+    if not ouvrir():
+        ko("Suppression automatique : retour sur l'écran")
+        return
+    verifier(appuyer("Tout remettre dans ma boîte"), "Suppression automatique : tout remettre")
+    time.sleep(2)
+    appuyer("Offres et soldes", exact=False)
+    attendre("Retirer mon accord", delai=60)
+    xml = capture("suppression-auto-remis")
+    verifier(not any("friteuse" in t for t in textes(xml)), "Suppression automatique : un mail remis n'est plus jamais repris")
+    verifier(appuyer("Retirer mon accord"), "Suppression automatique : accord retiré")
+    time.sleep(2)
+    verifier(present("Désactivée", exact=True), "Suppression automatique : de nouveau désactivée")
+    retour(2)
+    ouvrir_appli()
+    verifier(voir_mail("friteuse") is not None, "Suppression automatique : la promo est revenue dans la liste")
+    liste_en_haut()
 
 
 def desabonnement_recu():

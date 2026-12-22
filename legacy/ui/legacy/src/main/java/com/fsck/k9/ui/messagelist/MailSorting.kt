@@ -368,6 +368,15 @@ object MailSorter {
     fun sortWithoutLessons(sender: String, name: String, subject: String, rules: List<MailRule>, preview: String): MailSort =
         find(sender, name, subject, rules, preview).raw
 
+    /** Where the rules and the words of the mail put it, without the AI nor the corrections. */
+    fun sortWithoutAi(item: MessageListItem, rules: List<MailRule>): MailSort = find(
+        sender = item.displayAddress?.address.orEmpty(),
+        name = item.displayName.toString(),
+        subject = item.subject.orEmpty(),
+        rules = rules,
+        preview = item.previewText,
+    ).base
+
     private fun find(sender: String, name: String, subject: String, rules: List<MailRule>, preview: String): Cached {
         val aiVersion = MailAi.version
         val usesPreview = synchronized(cache) {

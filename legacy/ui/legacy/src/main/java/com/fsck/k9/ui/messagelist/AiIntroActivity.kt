@@ -161,7 +161,7 @@ private fun HowItWorks() {
     )
     ToolCard("👀 Ce qu'elle lit pour trier", "L'expéditeur, l'objet et le début du texte. Tes règles passent toujours avant elle.")
     ToolCard("🌙 Quand elle travaille", "Quand l'écran est éteint, ou quand l'appli est ouverte et que tu n'y touches pas.")
-    ToolCard("🧹 Rien n'est supprimé tout seul", "L'Assistant propose, tu confirmes. Un mail supprimé attend dans « À supprimer ».")
+    ToolCard("🧹 Rien n'est supprimé sans ton accord", "L'Assistant propose, tu confirmes. Un mail supprimé attend dans « À supprimer ».")
     ToolCard(
         "🌐 Une seule exception",
         "Le bouton « Qui est-ce ? » cherche sur Internet, si tu le touches. Seul le nom du site de l'expéditeur " +
