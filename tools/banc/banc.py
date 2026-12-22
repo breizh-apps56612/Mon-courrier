@@ -180,9 +180,13 @@ def retour(fois=1):
 
 
 def activite():
-    sortie = adb("shell", "dumpsys", "activity", "activities")
-    m = re.search(r"(?:mResumedActivity|topResumedActivity)[^\n]*?\s(\S+/\S+)", sortie)
-    return m.group(1) if m else "?"
+    for _ in range(6):  # au lancement de l'appli, Android n'annonce aucun écran actif pendant quelques secondes
+        sortie = adb("shell", "dumpsys", "activity", "activities")
+        m = re.search(r"(?:mResumedActivity|topResumedActivity)[^\n]*?\s(\S+/\S+)", sortie)
+        if m:
+            return m.group(1)
+        time.sleep(1)
+    return "?"
 
 
 # Repère de l'écran d'accueil de l'appli (réglable) : on y revient avant chaque étape.
