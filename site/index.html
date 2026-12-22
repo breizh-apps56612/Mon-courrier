@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr" data-look="casiers">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon Courrier, l’appli mail aux deux visages</title>
+<meta name="description" content="Mon Courrier est une appli de mail pour Android qui trie ton courrier toute seule. Essaie ses deux thèmes, Casiers et Un par un, directement sur cette page.">
+<meta property="og:title" content="Mon Courrier">
+<meta property="og:description" content="Une appli de mail pour Android, deux façons de lire son courrier. Essaie-les sur la page.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta name="theme-color" content="#10211D">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="preload" href="polices/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+
+<header class="top">
+  <a class="brand" href="#contenu"><img src="icone.svg" alt="" width="36" height="36">Mon Courrier</a>
+  <nav aria-label="Sections"><a href="#fonctions">Fonctions</a><a href="#ia">L’IA</a><a href="#installer">Installer</a></nav>
+  <div class="switch" role="group" aria-label="Thème du site et de la démo">
+    <button type="button" data-set-look="casiers">Casiers</button>
+    <button type="button" data-set-look="unparun">Un par un</button>
+  </div>
+</header>
+
+<main id="contenu">
+  <section class="hero" aria-label="Présentation">
+    <div class="say">
+      <h1>Une boîte mail, deux façons de la lire</h1>
+      <p>Mon Courrier est une appli de mail pour Android. Elle trie ton courrier toute seule, et tu choisis comment il s’affiche.</p>
+      <div class="cta"><a class="btn" href="#installer">Installer l’appli</a><a class="btn ghost" href="#fonctions">Voir les fonctions</a></div>
+    </div>
+
+    <div class="picks" role="group" aria-label="Choisir un thème">
+      <button type="button" class="pick" data-set-look="casiers">
+        <svg viewBox="0 0 72 56" aria-hidden="true"><rect width="72" height="24" fill="var(--k1)"/><rect y="27" width="34.500" height="29" fill="var(--k2)"/><rect x="37.500" y="27" width="34.500" height="29" fill="var(--k3)"/></svg>
+        <span><b>Casiers</b><small>Tout voir d’un coup, un bloc de couleur par catégorie.</small></span>
+      </button>
+      <button type="button" class="pick" data-set-look="unparun">
+        <svg viewBox="0 0 72 56" aria-hidden="true"><rect x="16" y="26" width="40" height="30" rx="8" fill="var(--u3)"/><rect x="9" y="18" width="54" height="32" rx="8" fill="var(--u2)"/><rect x="2" y="0" width="68" height="43" rx="9" fill="var(--u1)"/><rect x="10" y="9" width="24" height="8" rx="4" fill="var(--u4)"/></svg>
+        <span><b>Un par un</b><small>Un seul mail à la fois, tu décides, puis le suivant.</small></span>
+      </button>
+    </div>
+
+    <div class="tune">
+      <div class="hues" role="group" aria-label="Couleurs du thème" id="hues"></div>
+      <button type="button" class="mode" id="mode"></button>
+    </div>
+
+    <div class="stage">
+      <div class="phone"><div class="screen" id="demo" role="region" aria-label="Démo de l’appli"></div></div>
+      <p class="note">Démo à toucher, avec des mails inventés.</p>
+    </div>
+  </section>
+
+  <section id="fonctions" class="feats">
+    <h2>Ce que l’appli fait pour toi</h2>
+    <div class="rack" id="rack"></div>
+    <div class="pile" id="pile">
+      <div class="deck"><article class="card" id="card" aria-live="polite"></article></div>
+      <ul class="list" id="list"></ul>
+    </div>
+  </section>
+
+  <section id="ia" class="ia">
+    <div class="ia-head">
+      <h2>L’IA travaille dans ton téléphone</h2>
+      <p>Le tri fin, les résumés et les brouillons sont faits par Gemma, un modèle d’IA que l’appli installe sur l’appareil. Il fonctionne même sans réseau, et il est gratuit.</p>
+    </div>
+    <div class="stay">
+      <h3>Reste dans ton téléphone</h3>
+      <ul><li>Le tri des mails par l’IA</li><li>Les résumés de mails longs</li><li>Les brouillons de réponse</li><li>Tes échanges avec l’Assistant</li></ul>
+    </div>
+    <div class="leave">
+      <h3>Sort seulement si tu touches « Qui est-ce ? »</h3>
+      <p class="domain">boutique-lilas.example</p>
+      <p>Pour te dire qui t’écrit, l’appli cherche le nom de domaine de l’expéditeur sur le web. Ni le contenu du mail ni l’adresse complète ne partent.</p>
+    </div>
+    <p class="fine">Le modèle pèse environ 2,5 Go et se télécharge une seule fois, en Wi-Fi. C’est facultatif : sans lui, l’appli trie avec des mots-clés et tes propres règles.</p>
+  </section>
+
+  <section id="installer" class="get">
+    <div class="get-main">
+      <h2>Installer Mon Courrier</h2>
+      <p>L’appli est en version de test. Elle change souvent, et tout n’a pas encore été vérifié sur de vrais téléphones.</p>
+      <a class="btn" id="apk" href="https://github.com/breizh-apps56612/Mon-courrier/releases">Télécharger pour Android</a>
+      <p class="small" id="apk-info" role="status">Fichier APK d’environ 110 Mo, pour Android 7 ou plus récent. L’IA demande un téléphone récent.</p>
+    </div>
+    <ol>
+      <li><b>Ouvre le fichier téléchargé</b><span>Il vient de GitHub, pas du Play Store. Android te demande donc d’autoriser l’installation.</span></li>
+      <li><b>Ajoute ton adresse mail</b><span>L’appli accepte les messageries IMAP et POP3, plusieurs comptes si tu veux.</span></li>
+      <li><b>Choisis ton thème</b><span>Tu peux en changer quand tu veux dans Menu, puis Apparence.</span></li>
+    </ol>
+  </section>
+</main>
+
+<footer>
+  <p><b>Un projet indépendant.</b> Mon Courrier est une version modifiée de Thunderbird pour Android, un logiciel libre sous licence Apache 2.0. Ce n’est pas un produit de Mozilla ni de Thunderbird, qui ne l’ont ni approuvé ni vérifié. Thunderbird et Mozilla sont des marques de leurs propriétaires.</p>
+  <p class="links"><a href="https://github.com/breizh-apps56612/Mon-courrier">Code source</a><a href="https://github.com/breizh-apps56612/Mon-courrier/blob/dev/LICENSE">Licence Apache 2.0</a><a href="https://github.com/thunderbird/thunderbird-android">Projet d’origine</a><a href="polices/BricolageGrotesque-OFL.txt">Police Bricolage Grotesque</a><a href="polices/SchibstedGrotesk-OFL.txt">Police Schibsted Grotesk</a></p>
+</footer>
+
+<script src="palettes.js"></script>
+<script src="demo.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
