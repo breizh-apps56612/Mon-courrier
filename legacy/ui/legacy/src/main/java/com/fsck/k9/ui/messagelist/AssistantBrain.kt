@@ -11,6 +11,8 @@ import org.json.JSONObject
  * - when it still fails, an answer computed without the AI is given, so the person never gets an empty list.
  */
 internal object AssistantBrain {
+    private const val MAX_ACTIONS = 5
+
     data class Outcome(
         val entry: ChatEntry,
         val actionLines: Int,
@@ -21,10 +23,14 @@ internal object AssistantBrain {
 
     private val wantsActions = Regex(
         "filtr|r[eè]gle|range|ranger|trie|trier|class|supprim|efface|enl[eè]ve|archiv|marque|nettoi|nettoy|" +
-            "m[eé]nage|cherche|trouve|montre|mets |met |d[eé]place",
+            "m[eé]nage|cherche|trouve|montre|mets |met |d[eé]place|aill(e|ent) (dans|vers)",
         RegexOption.IGNORE_CASE,
     )
-    private val wantsFilters = Regex("filtr|r[eè]gle|range|ranger|trie|trier|class|mets |met |d[eé]place", RegexOption.IGNORE_CASE)
+    private val wantsFilters = Regex(
+        "filtr|r[eè]gle|range|ranger|trie|trier|class|mets |met |d[eé]place|aill(e|ent) (dans|vers)",
+        RegexOption.IGNORE_CASE,
+    )
+    private val wantsSearch = Regex("\\b(re)?(cherch|trouv)|\\bmontre", RegexOption.IGNORE_CASE)
     private val wantsCleanup = Regex("supprim|efface|enl[eè]ve|nettoi|nettoy|m[eé]nage", RegexOption.IGNORE_CASE)
 
     /** Sends [question] and returns a checked answer. Runs on the AI thread. */
@@ -52,7 +58,7 @@ internal object AssistantBrain {
             }
         }
         parsed = guard(question, parsed, mails, rules)
-        if (parsed.actions.isNotEmpty() || (!needsActions && parsed.text.isNotBlank())) {
+        if (parsed.settled || parsed.actions.isNotEmpty() || (!needsActions && parsed.text.isNotBlank())) {
             return Outcome(entryOf(parsed), parsed.actionLines, repaired, fallback = false, raw = raw)
         }
         // Toujours rien d'utilisable : réponse calculée sans l'IA, ou invitation claire à reformuler.
@@ -79,6 +85,11 @@ internal object AssistantBrain {
         "\\btout\\b|\\btous\\b|toute la bo|toute ma bo|everything|\\ball\\b",
         RegexOption.IGNORE_CASE,
     )
+    private val cannotReadFiles = Regex(
+        "[^.!?\\n]*\\b(peux|sais|suis|ai|capable|possible)\\b[^.!?\\n]*\\bpas\\b[^.!?\\n]*" +
+            "(pi[eè]ces? jointes?|fichiers? joints?)[^.!?\\n]*[.!?]?",
+        RegexOption.IGNORE_CASE,
+    )
     private val howMany = Regex("combien|how many|nombre de", RegexOption.IGNORE_CASE)
 
     /**
@@ -93,11 +104,15 @@ internal object AssistantBrain {
         val askedArchive = archiveVerb.containsMatchIn(question)
         val askedMark = markVerb.containsMatchIn(question)
         var text = parsed.text
+        var settled = false
+        val wantsSomething = wantsActions.containsMatchIn(question)
         var actions = parsed.actions.filter {
             when (it.kind) {
                 ActionKind.DELETE -> askedDelete
                 ActionKind.ARCHIVE -> askedArchive
                 ActionKind.MARK_READ -> askedMark
+                // « What can you do? » : pas de liste de filtres quand on n'en demande pas.
+                ActionKind.RULE -> wantsSomething
                 else -> true
             }
         }
@@ -105,6 +120,7 @@ internal object AssistantBrain {
             fromQuestion(question, ActionKind.DELETE, mails, rules) == null
         if (massRequest) {
             actions = actions.filter { it.kind != ActionKind.DELETE && it.kind != ActionKind.ARCHIVE }
+            settled = true
             text = "Je ne supprime ni n'archive jamais toute la boîte d'un coup. Dis-moi ce qui doit partir : " +
                 "un expéditeur, une catégorie ou une période. Par exemple : « Supprime les promos lues de plus d'un mois »."
         } else {
@@ -124,12 +140,35 @@ internal object AssistantBrain {
                 }
             }
         }
-        if (wantsFilters.containsMatchIn(question) && !askedDelete && actions.none { it.kind == ActionKind.RULE }) {
+        if (wantsFilters.containsMatchIn(question) && !askedDelete) {
+            // « mets les newsletters dans promos » : si les filtres de l'IA ne parlent pas des newsletters, on les remplace.
             ruleFromQuestion(question, mails)?.let { deduced ->
-                actions = listOf(deduced) + actions
-                if (text.isBlank() || text.endsWith(":")) text = "Je te propose ce filtre :"
+                val keyword = deduced.ruleLine.orEmpty().substringBefore("=").substringAfter(":").trim()
+                val aiCoversIt = actions.any {
+                    it.kind == ActionKind.RULE && MailRulesStore.normalize(it.ruleLine.orEmpty()).contains(keyword)
+                }
+                if (!aiCoversIt) {
+                    actions = listOf(deduced) + actions.filter { it.kind != ActionKind.RULE }
+                    text = "Je te propose ce filtre :"
+                }
             }
         }
+        if (cannotReadFiles.containsMatchIn(text)) {
+            // Le petit modèle le croit parfois, mais c'est faux : l'appli sait fouiller les pièces jointes.
+            text = cannotReadFiles.replace(text, "").trim().ifBlank {
+                "Je sais fouiller les pièces jointes. Écris par exemple : « Cherche juin 2006 dans les pièces jointes »."
+            }
+        }
+        val searchOnly = wantsSearch.containsMatchIn(question) && !askedDelete && !askedArchive && !askedMark &&
+            !wantsFilters.containsMatchIn(question)
+        if (searchOnly && actions.none { it.kind == ActionKind.SEARCH }) {
+            // « trouve les mails de maman » : la recherche est faite même quand l'IA propose autre chose.
+            searchFromQuestion(question, mails, rules)?.let { deduced ->
+                actions = listOf(deduced)
+                text = "Voici le résultat de ma recherche."
+            }
+        }
+        actions = actions.take(MAX_ACTIONS)
         if (howMany.containsMatchIn(question) && !text.contains(Regex("\\d"))) {
             val count = actions.firstOrNull { it.kind == ActionKind.SEARCH }?.mails?.size
                 ?: if (Regex("non lu", RegexOption.IGNORE_CASE).containsMatchIn(question)) {
@@ -139,12 +178,23 @@ internal object AssistantBrain {
                 }
             if (count != null) text = "${text.trimEnd()}\nChiffre exact : $count mail${if (count > 1) "s" else ""}.".trim()
         }
-        return parsed.copy(text = text, actions = actions)
+        return parsed.copy(text = text, actions = actions, settled = settled)
     }
+
+    private fun searchFromQuestion(question: String, mails: List<MessageListItem>, rules: List<MailRule>): ProposedAction? =
+        fromQuestion(question, ActionKind.SEARCH, mails, rules) ?: FileTerms.of(question)?.let { terms ->
+            AssistantActions.fromJson(JSONObject().put("action", "chercher").put("texte", terms.label), mails, rules)
+        }
 
     /** « range amazon dans colis », « mets les newsletters dans promos » : filtre déduit des mots. */
     fun ruleFromQuestion(question: String, mails: List<MessageListItem>): ProposedAction? {
-        val match = Regex("([\\p{L}\\d.&-]{3,})\\s+(?:dans|vers|en)\\s+(?:les\\s+|la\\s+|le\\s+)?([\\p{L}]+)", RegexOption.IGNORE_CASE)
+        // « que les mails de ma banque aillent dans Banque / Relevés » : l'expéditeur est avant le verbe.
+        val going = Regex(
+            "(?:de|du|d['’])\\s*(?:ma |mon |mes |la |le |les |l['’])?([\\p{L}\\d.&-]{3,})\\s+aill(?:e|ent)\\s+(?:dans|vers)\\s+" +
+                "(?:les\\s+|la\\s+|le\\s+)?([\\p{L}]+)(?:\\s*/\\s*([\\p{L}\\d ]+))?",
+            RegexOption.IGNORE_CASE,
+        ).find(question)
+        val match = going ?: Regex("([\\p{L}\\d.&-]{3,})\\s+(?:dans|vers|en)\\s+(?:les\\s+|la\\s+|le\\s+)?([\\p{L}]+)", RegexOption.IGNORE_CASE)
             .find(question) ?: return null
         val target = category(match.groupValues[2]) ?: return null
         val word = MailRulesStore.normalize(match.groupValues[1])
@@ -154,6 +204,7 @@ internal object AssistantBrain {
         }
         val condition = if (isSender || category(word) == null) "de:$word" else "texte:${word.removeSuffix("s")}"
         val json = JSONObject().put("action", "creer_filtre").put("regle", condition).put("categorie", target.label)
+        going?.groupValues?.get(3)?.trim()?.takeIf { it.isNotEmpty() }?.let { json.put("sous_filtre", it) }
         return AssistantActions.fromJson(json, mails, emptyList())
     }
 
@@ -164,7 +215,12 @@ internal object AssistantBrain {
         mails: List<MessageListItem>,
         rules: List<MailRule>,
     ): ProposedAction? {
-        val json = JSONObject().put("action", if (kind == ActionKind.DELETE) "supprimer" else "archiver")
+        val verb = when (kind) {
+            ActionKind.DELETE -> "supprimer"
+            ActionKind.SEARCH -> "chercher"
+            else -> "archiver"
+        }
+        val json = JSONObject().put("action", verb)
         val words = question.split(Regex("[\\s,.;!?']+")).filter { it.length > 2 }
         words.firstNotNullOfOrNull { word -> category(word)?.takeIf { word.length > 3 } }
             ?.let { json.put("categorie", it.label) }
@@ -190,7 +246,14 @@ internal object AssistantBrain {
         return AssistantActions.fromJson(json, mails, rules)
     }
 
-    data class Parsed(val text: String, val actions: List<ProposedAction>, val actionLines: Int, val dangling: Boolean)
+    data class Parsed(
+        val text: String,
+        val actions: List<ProposedAction>,
+        val actionLines: Int,
+        val dangling: Boolean,
+        /** The answer is final even without actions (a refusal, for example). */
+        val settled: Boolean = false,
+    )
 
     fun parse(reply: String, mails: List<MessageListItem>, rules: List<MailRule>): Parsed {
         val cleaned = reply.replace("```json", "").replace("```", "").replace("**", "")

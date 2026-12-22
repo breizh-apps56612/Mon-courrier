@@ -29,6 +29,7 @@ import net.thunderbird.core.android.account.SortType
 import net.thunderbird.feature.mail.folder.FolderRole
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import org.koin.java.KoinJavaComponent.getKoin
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 
 /** A round button, as in the rest of Mon Courrier. */
 @Composable
@@ -108,12 +109,16 @@ internal object LocalMails {
      * Reads the text of every mail kept on the phone (inbox and archives: subject and downloaded body) and gives it,
      * without accents, to [check]. Returns the mails for which [check] said yes, by their reference. Blocking.
      */
-    fun scanFullText(check: (String) -> Boolean): Set<String> {
+    fun scanFullText(check: (String) -> Boolean): Set<String> = scanFullTextWithKey { _, text -> check(text) }
+
+    /** Same as [scanFullText]; [check] also receives the reference of the mail. */
+    fun scanFullTextWithKey(check: (String, String) -> Boolean): Set<String> {
         val found = mutableSetOf<String>()
         val accounts = runCatching { getKoin().get<LegacyAccountManager>().findAll() }.getOrDefault(emptyList())
         val stores = getKoin().get<LocalStoreProvider>()
         for (account in accounts) {
             val folders = listOfNotNull(account.inboxFolderId, account.archiveFolderId)
+                .map { LegacyFolderIdFactory.toLegacyId(it) }
             if (folders.isEmpty()) continue
             runCatching {
                 stores.getInstance(account.id).database.execute(false) { db ->
@@ -125,10 +130,12 @@ internal object LocalMails {
                     ).use { cursor ->
                         while (cursor.moveToNext()) {
                             val text = cursor.getString(2) ?: continue
-                            if (check(MailRulesStore.normalize(text))) {
-                                found += MessageReference(account.id, cursor.getLong(0), cursor.getString(1))
-                                    .toIdentityString()
-                            }
+                            val key = MessageReference(
+                                account.id,
+                                LegacyFolderIdFactory.of(account.id.value, cursor.getLong(0)),
+                                cursor.getString(1),
+                            ).toIdentityString()
+                            if (check(key, MailRulesStore.normalize(text))) found += key
                         }
                     }
                 }

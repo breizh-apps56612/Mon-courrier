@@ -27,7 +27,7 @@ REGLAGES = tomllib.load(open(sys.argv[1], "rb"))
 os.environ.setdefault("BANC_PAQUET", REGLAGES["paquet"])
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import banc  # noqa: E402
-from banc import adb, capture, centre, ecran, log, noeuds, retour, toucher  # noqa: E402
+from banc import adb, capture, centre, ecran, log, noeuds, retour, taper, toucher  # noqa: E402
 
 OUT = sys.argv[2]
 DUREE = float(sys.argv[3]) * 60 if len(sys.argv) > 3 else REGLAGES.get("duree_minutes", 20) * 60
@@ -181,7 +181,7 @@ def un_pas():
         if n.get("class") == "android.widget.EditText":
             texte = random.choice(SAISIES)
             toucher(n)
-            adb("shell", "input", "text", texte.replace(" ", "%s"))
+            taper(texte)
             adb("shell", "input", "keyevent", "66" if random.random() < 0.5 else "111")
             geste(f"saisie « {texte} » dans {nom} ({act.split('/')[-1]})")
         elif n.get("clickable") != "true" and n.get("long-clickable") == "true":

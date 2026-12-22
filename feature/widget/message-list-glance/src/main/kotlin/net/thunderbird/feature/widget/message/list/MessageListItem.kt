@@ -2,6 +2,7 @@ package net.thunderbird.feature.widget.message.list
 
 import app.k9mail.legacy.message.controller.MessageReference
 import com.fsck.k9.ui.messagelist.MailCategory
+import net.thunderbird.feature.mail.message.MessageId
 
 internal data class MessageListItem(
     val displayName: String,
@@ -21,7 +22,7 @@ internal data class MessageListItem(
     val sortMessageDate: Long,
     val sortInternalDate: Long,
     val sortIsStarred: Boolean,
-    val sortDatabaseId: Long,
+    val sortMessageId: MessageId,
 )
 
 /** What the widget shows: the latest mails, and counts over the whole inbox. */
