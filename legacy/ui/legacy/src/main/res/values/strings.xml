@@ -1191,6 +1191,7 @@ You can keep this message and use it as a backup for your secret key. If you wan
     <string name="debug_feature_flags">DEBUG: Feature Flags</string>
     <string name="no_network_message_will_be_sent_later_toast">Offline. Message will be sent once connection is available</string>
     <string name="ai_summary_action">✨ Résumer avec l\'IA</string>
+    <string name="sender_info_action">🔎 Qui est-ce ?</string>
     <string name="ai_reply_action">✨ Répondre avec l\'IA</string>
     <string name="sort_sender_action">Ranger cet expéditeur…</string>
     <string name="snooze_action">⏰ Me le rappeler plus tard…</string>

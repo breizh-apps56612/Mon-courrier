@@ -52,6 +52,12 @@
         />
 
     <item
+        android:id="@+id/sender_info"
+        android:title="@string/sender_info_action"
+        app:showAsAction="never"
+        />
+
+    <item
         android:id="@+id/ai_reply"
         android:title="@string/ai_reply_action"
         app:showAsAction="never"
