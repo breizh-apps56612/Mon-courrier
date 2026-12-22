@@ -319,8 +319,12 @@ object MailSorter {
             base
         } else {
             MailAi.lookup(sender, name, subject)?.let { ai ->
-                val detail = if (ai.category == base.category) base.detail else detailFor(ai.category, sender, name, subject)
-                ai.copy(detail = detail)
+                // Le détail donné par l'IA est le plus précis ; sinon l'expéditeur (ou le genre de notification).
+                when {
+                    ai.detail.isNotBlank() -> ai
+                    ai.category == base.category -> ai.copy(detail = base.detail)
+                    else -> ai.copy(detail = detailFor(ai.category, sender, name, subject))
+                }
             } ?: base
         }
         synchronized(cache) {

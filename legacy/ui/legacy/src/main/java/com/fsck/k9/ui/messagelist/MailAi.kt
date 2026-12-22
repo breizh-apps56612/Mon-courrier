@@ -326,7 +326,8 @@ object MailAi {
             for (mail in mails) {
                 if (pending.size >= MAX_PER_PASS) break
                 val k = key(mail.sender, mail.name, mail.subject)
-                val known = synchronized(results) { results.containsKey(k) }
+                // Un mail rangé avant les sous-sous-filtres repasse une fois pour recevoir son troisième niveau.
+                val known = synchronized(results) { results[k]?.detail?.isNotBlank() == true }
                 if (!known && k !in tried && !pending.containsKey(k)) pending[k] = mail
             }
             if (pending.isEmpty() || running) return
@@ -425,12 +426,36 @@ object MailAi {
         prefs?.edit()?.putString(KEY_LAST_ERROR, message)?.apply()
     }
 
-    private fun encode(sort: MailSort) = "${sort.category.name}|${sort.sub}"
+    private fun encode(sort: MailSort) = "${sort.category.name}|${sort.sub}|${sort.detail}"
 
     private fun decode(value: String): MailSort? {
-        val category = MailCategory.entries.firstOrNull { it.name == value.substringBefore('|') } ?: return null
-        return MailSort(category, value.substringAfter('|', MailSorter.OTHERS), MailSort.Source.AI)
+        val parts = value.split('|')
+        val category = MailCategory.entries.firstOrNull { it.name == parts[0] } ?: return null
+        val detail = parts.getOrNull(2).orEmpty()
+        if (detail.isNotBlank()) rememberDetail(detail)
+        return MailSort(category, parts.getOrNull(1) ?: MailSorter.OTHERS, MailSort.Source.AI, detail)
     }
+
+    /** True when the AI sorted this mail before it gave a third level: it will be read again. */
+    fun needsDetail(sender: String, name: String, subject: String): Boolean {
+        if (!enabled) return false
+        return synchronized(results) { results[key(sender, name, subject)]?.detail?.isBlank() == true }
+    }
+
+    // Les noms du troisième niveau déjà donnés par l'IA : « amazon.fr » et « Amazon » deviennent la même pastille.
+    private val detailNames = LinkedHashMap<String, String>()
+
+    private fun detailKey(value: String): String = MailRulesStore.normalize(value)
+        .replace(Regex("\\.(fr|com|net|org|eu|io)\\b"), "")
+        .replace(Regex("[^a-z0-9]+"), " ").trim()
+
+    private fun rememberDetail(value: String): String = synchronized(detailNames) {
+        val k = detailKey(value)
+        if (k.isBlank()) return value
+        detailNames.getOrPut(k) { value }
+    }
+
+    private fun knownDetails(): List<String> = synchronized(detailNames) { detailNames.values.toList().takeLast(60) }
 
     /** Called when the assistant screen closes: the model is freed after a minute without use. */
     fun scheduleClose() {
@@ -511,6 +536,9 @@ object MailAi {
                 .distinct()
             "- ${category.name} (${category.label}) : ${subs.joinToString(", ")}"
         }
+        val known = knownDetails()
+        val knownLine = if (known.isEmpty()) "" else "Noms déjà utilisés pour le détail (réutilise-les à l'identique) : " +
+            known.joinToString(", ") + "\n"
         return """
             Tu ranges les mails d'une boîte personnelle française. Pour chaque mail, tu reçois l'expéditeur, l'objet et
             le début du texte.
@@ -520,10 +548,20 @@ object MailAi {
             automatiques. PROMO regroupe la publicité, les newsletters et les notifications automatiques.
             Garde de préférence un sous-filtre de la liste. N'en invente un nouveau (deux ou trois mots, par exemple le
             nom d'une enseigne) que si aucun ne convient vraiment. Utilise « Autres » en dernier recours.
+            Ajoute un détail, le niveau le plus précis :
+            - pour une entreprise ou un organisme, son vrai nom, même si le mail vient d'une adresse « noreply » ou
+              d'un prestataire (par exemple « EDF », « Amazon », « Impots.gouv », « Crédit Mutuel ») ;
+            - pour une personne, son prénom ou son lien s'il est clair (« Maman », « Amélie ») ;
+            - pour SOCIAL, le genre de notification : Messages, Invitations, Réactions, Emplois, Événements ou Autres.
+            Le détail fait un à trois mots.
             Réponds uniquement avec une ligne par mail, dans l'ordre, au format exact :
-            numéro|CATÉGORIE|sous-filtre
-            Exemple : 1|BANK|Factures
-        """.trimIndent()
+            numéro|CATÉGORIE|sous-filtre|détail
+            Exemples :
+            1|BANK|Factures|EDF
+            2|PARCELS|En route|Colissimo
+            3|SOCIAL|LinkedIn|Invitations
+            4|PEOPLE|Nouveaux messages|Maman
+        """.trimIndent().let { if (knownLine.isEmpty()) it else it + "\n" + knownLine.trim() }
     }
 
     /** Set by the rules store so the AI knows the sub-filters created by the person. */
@@ -574,11 +612,14 @@ object MailAi {
             if (n !in 0 until count) return@forEach
             val category = MailCategory.entries.firstOrNull { it.name.equals(match.groupValues[2], ignoreCase = true) }
                 ?: return@forEach
-            val sub = match.groupValues[3].replace("|", " ").replace("=", " ").replace("/", " ").trim()
+            val parts = match.groupValues[3].split('|')
+            fun clean(value: String) = value.replace("=", " ").replace("/", " ").trim()
                 .trim('«', '»', '"', '.', ' ')
-                .take(30).ifBlank { MailSorter.OTHERS }
+                .take(30)
                 .replaceFirstChar { it.uppercase() }
-            answers[n] = MailSort(category, sub, MailSort.Source.AI)
+            val sub = clean(parts[0]).ifBlank { MailSorter.OTHERS }
+            val detail = parts.getOrNull(1)?.let { clean(it) }.orEmpty().let { if (it.isBlank()) it else rememberDetail(it) }
+            answers[n] = MailSort(category, sub, MailSort.Source.AI, detail)
         }
         return answers.toList()
     }

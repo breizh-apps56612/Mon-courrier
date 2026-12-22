@@ -317,7 +317,7 @@ private fun SortTag(sort: MailSort) {
             .background(categoryColor(sort.category).copy(alpha = 0.22f))
             .padding(horizontal = 10.dp, vertical = 4.dp),
     ) {
-        TextBodySmall(text = "${sort.category.label} › ${sort.sub}".take(34), maxLines = 1)
+        TextBodySmall(text = ("${sort.category.label} › ${sort.sub}" + if (sort.detail.isBlank()) "" else " › ${sort.detail}").take(48), maxLines = 1)
     }
 }
 
@@ -391,7 +391,8 @@ private fun DecisionRow(decision: AiLive.Decision, now: Long) {
         Column(modifier = Modifier.weight(1f)) {
             TextBodyMedium(text = decision.who.take(40), maxLines = 1)
             TextBodySmall(
-                text = "${decision.sort.category.label} › ${decision.sort.sub} · " +
+                text = "${decision.sort.category.label} › ${decision.sort.sub}" +
+                    (if (decision.sort.detail.isBlank()) "" else " › ${decision.sort.detail}") + " · " +
                     if (ago < 60) "il y a $ago s" else "il y a ${ago / 60} min",
                 color = BoltTheme.colors.onSurfaceVariant,
                 maxLines = 1,
