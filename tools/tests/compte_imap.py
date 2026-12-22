@@ -74,7 +74,7 @@ def configurer():
             continue
         if ("MessageList" in act or "MessageHome" in act) and chercher(xml, "Get started", "Commencer") is None:
             return True
-        if "LookFirstActivity" in act:
+        if "LookFirstActivity" in act or chercher(xml, "Prendre Un par un") is not None:
             if not appuyer("Prendre Un par un"):
                 adb("shell", "input", "keyevent", "4")
             continue
