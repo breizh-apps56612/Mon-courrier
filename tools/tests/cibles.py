@@ -509,6 +509,13 @@ def zone_themes():
         verifier(appuyer("Banque et factures"), "Un par un : catégorie choisie dans la phrase")
         time.sleep(1)
         capture("un-par-un-banque")
+        if appuyer("facture", exact=False):
+            time.sleep(3)
+            capture("un-par-un-lecture")
+            for bouton in ("Résumer", "Qui est-ce ?", "Répondre", "Archiver", "Plus tard", "Jeter"):
+                verifier(present(bouton), f"Un par un, lecture : bouton « {bouton} »")
+            retour()
+            time.sleep(1)
         retour()
         verifier(present("Déjà rangé", "attend"), "Un par un : retour à l'accueil")
     if not verifier_theme("Casiers", "casiers"):
@@ -522,6 +529,8 @@ def zone_themes():
         if appuyer("Repas de Noël", exact=False):
             time.sleep(3)
             capture("casiers-lecture")
+            for bouton in ("Résumer", "Qui est-ce ?", "Répondre", "Archiver", "Plus tard", "Jeter"):
+                verifier(present(bouton), f"Casiers, lecture : bouton « {bouton} »")
             retour()
             time.sleep(1)
             verifier(present("Conversations", "Nouveaux messages", "Personnes"), "Casiers : retour au casier après la lecture")

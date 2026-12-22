@@ -1,10 +1,17 @@
 package com.fsck.k9.ui.messagelist
 
 import android.app.Activity
+import android.content.res.ColorStateList
 import android.content.res.Configuration
+import android.graphics.Typeface
 import android.graphics.drawable.Drawable
+import android.os.Build
+import android.util.TypedValue
+import android.view.Menu
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
+import androidx.appcompat.widget.Toolbar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -31,10 +38,12 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.coordinatorlayout.widget.CoordinatorLayout
+import androidx.core.view.MenuItemCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import app.k9mail.legacy.message.controller.MessageReference
 import com.fsck.k9.controller.MessagingController
 import com.fsck.k9.search.unifiedFolderRole
 import com.fsck.k9.ui.R
@@ -56,6 +65,8 @@ import org.koin.java.KoinJavaComponent.getKoin
 
 private const val NOTICE_MS = 6_000L
 private const val LIGHT_BACKGROUND = 0.5f
+private const val READ_TITLE_SP = 16f
+private const val READ_TITLE_WEIGHT = 650
 
 /** Colours of the strips under the status bar and the navigation bar, so that a screen fills the whole phone. */
 internal data class LookBars(val top: Color, val bottom: Color)
@@ -73,6 +84,14 @@ internal object LookHome {
     // Le fond d'origine de la barre du haut, pour le remettre.
     private var appBar: WeakReference<AppBarLayout>? = null
     private var appBarBackground: Drawable? = null
+    private var titleColors: ColorStateList? = null
+    private var titleSize = 0f
+    private var titleTypeface: Typeface? = null
+    private var overflowIcon: Drawable? = null
+    private var isReadBar = false
+
+    private var adapter: WeakReference<MessageListAdapter>? = null
+    private var actions: WeakReference<LookActions>? = null
 
     /** Called by the message list fragment when its view is ready. */
     fun <T> attach(
@@ -95,6 +114,8 @@ internal object LookHome {
         host = WeakReference(fragment)
         LookNav.openBin = { DeferredTrashDialog.show(activity) }
         val actions = LookActions(activity, fragment, fragment, getKoin().get<MessagingController>())
+        this.adapter = WeakReference(adapter)
+        this.actions = WeakReference(actions)
         val view = ComposeView(root.context).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
             elevation = ABOVE_BUTTONS_DP * resources.displayMetrics.density
@@ -125,7 +146,30 @@ internal object LookHome {
     /** Called by the main screen when it shows the mail list ([visible]) or a mail. */
     fun onListVisible(activity: Activity, visible: Boolean) {
         isListVisible = visible
-        if (!visible) applyBars(activity, null)
+        val palette = LookStore.palette
+        val isSplitView = activity.findViewById<View>(R.id.container) == null
+        if (visible) {
+            if (host?.get()?.isAdded != true || !isShowing()) applyBars(activity, null)
+        } else if (palette == null || isSplitView) {
+            applyBars(activity, null)
+        } else {
+            // Couleurs neutres, le temps que le mail donne sa catégorie.
+            val colors = if (isNight(activity)) palette.dark else palette.light
+            applyReadBars(activity, LookBars(colors.bg, colors.bg), colors.ink, title = "", menu = null)
+        }
+    }
+
+    /** The mail of the inbox behind [reference], if the inbox is loaded. */
+    fun find(reference: MessageReference): LookMail? {
+        if (host?.get()?.isAdded != true) return null
+        val sorted = adapter?.get()?.sorted ?: return null
+        val item = sorted.items.firstOrNull { it.messageReference == reference } ?: return null
+        return sorted.sorts[item.uniqueId]?.let { LookMail(item, it) }
+    }
+
+    /** Puts a mail in « À supprimer », with « Annuler » on the home screen. */
+    fun trash(mail: LookMail) {
+        actions?.get()?.trash(mail)
     }
 
     /** The back gesture: returns to the home screen. False when the home screen is already there. */
@@ -169,6 +213,47 @@ internal object LookHome {
         }
     }
 
+    /** Colours the top bar while a mail is read. [content] is the colour of its title and icons. */
+    fun applyReadBars(activity: Activity, bars: LookBars, content: Color, title: String, menu: Menu?) {
+        if (isListVisible) return
+        applyBars(activity, bars)
+        val toolbar = activity.findViewById<Toolbar>(R.id.toolbar) ?: return
+        val titleView = activity.findViewById<TextView>(R.id.toolbarTitle) ?: return
+        if (!isReadBar) {
+            isReadBar = true
+            titleColors = titleView.textColors
+            titleSize = titleView.textSize
+            titleTypeface = titleView.typeface
+            overflowIcon = toolbar.overflowIcon
+        }
+        val tint = ColorStateList.valueOf(content.toArgb())
+        toolbar.isVisible = true
+        toolbar.navigationIcon = toolbar.navigationIcon?.mutate()?.apply { setTintList(tint) }
+        toolbar.overflowIcon = overflowIcon?.constantState?.newDrawable(activity.resources)?.mutate()?.apply {
+            setTintList(tint)
+        }
+        menu?.children?.forEach { MenuItemCompat.setIconTintList(it, tint) }
+        titleView.text = title
+        titleView.setTextColor(tint)
+        titleView.textSize = READ_TITLE_SP
+        titleView.useLookFont(READ_TITLE_WEIGHT)
+    }
+
+    private fun resetReadBar(activity: Activity) {
+        if (!isReadBar) return
+        isReadBar = false
+        activity.findViewById<Toolbar>(R.id.toolbar)?.overflowIcon = overflowIcon
+        activity.findViewById<TextView>(R.id.toolbarTitle)?.apply {
+            titleColors?.let(::setTextColor)
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, titleSize)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) fontVariationSettings = null
+            typeface = titleTypeface
+        }
+    }
+
+    private fun isNight(activity: Activity) =
+        activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+
     /** Fills the strips behind the status and navigation bars, or puts the normal top bar back ([bars] = `null`). */
     private fun applyBars(activity: Activity, bars: LookBars?) {
         val appBar = activity.findViewById<AppBarLayout>(R.id.app_bar_layout) ?: return
@@ -177,7 +262,10 @@ internal object LookHome {
         if (this.appBar?.get() !== appBar) {
             this.appBar = WeakReference(appBar)
             appBarBackground = appBar.background
+            // Nouvel écran : sa barre du haut est encore celle d'origine.
+            isReadBar = false
         }
+        if (bars == null || isListVisible) resetReadBar(activity)
         val controller = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
         if (bars != null) {
             toolbar.isVisible = false
@@ -186,8 +274,7 @@ internal object LookHome {
             controller.isAppearanceLightStatusBars = bars.top.luminance() > LIGHT_BACKGROUND
             controller.isAppearanceLightNavigationBars = bars.bottom.luminance() > LIGHT_BACKGROUND
         } else {
-            val isNight = activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
-                Configuration.UI_MODE_NIGHT_YES
+            val isNight = isNight(activity)
             toolbar.isVisible = true
             appBar.background = appBarBackground
             container.background = null
