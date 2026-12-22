@@ -42,7 +42,7 @@ const assert = require('assert');
 
     const info = page.locator('#apk-info');
     await info.scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => document.querySelector('#apk-info').textContent.startsWith('Version'));
+    await page.waitForFunction(() => document.querySelector('#apk-info').textContent.startsWith('Version'), null, { timeout: 25000 });
     if (width === 1440) console.log(await info.innerText(), '|', await page.locator('#apk-new').innerText());
     await page.close();
   }));
