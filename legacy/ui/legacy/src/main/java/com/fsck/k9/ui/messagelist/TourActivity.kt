@@ -68,7 +68,7 @@ private val pages = listOf(
         "Le tri automatique",
         "En haut de la liste, les pastilles rangent tes mails : Colis, Banque et factures, Réseaux sociaux, Promos, " +
             "Personnes, avec des sous-filtres. Rien n'est déplacé sur le serveur. Avec « Règles », tu décides " +
-            "toi-même où va un expéditeur, et depuis un mail : menu ⋮ > « Ranger cet expéditeur ».",
+            "toi-même où va un expéditeur, et depuis un mail : menu ⋮ > « Ranger ce mail ailleurs ».",
     ),
     TourPage(
         "✨",

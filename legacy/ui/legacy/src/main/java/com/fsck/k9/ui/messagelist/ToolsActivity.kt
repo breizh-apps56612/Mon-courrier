@@ -250,6 +250,8 @@ class ToolsActivity : BaseActivity() {
                     }
                 }
 
+                LearningSection(onChange = ::refresh)
+
                 ToolHeading("💾 Sauvegarde")
                 ToolCard("Sauvegarder mes réglages", "Règles, notifications, IA et historique de l'assistant, dans un fichier") {
                     val day = SimpleDateFormat("yyyy-MM-dd", Locale.FRENCH).format(Date())

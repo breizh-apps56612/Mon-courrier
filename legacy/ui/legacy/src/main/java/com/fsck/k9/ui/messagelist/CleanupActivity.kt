@@ -119,6 +119,7 @@ class CleanupActivity : BaseActivity() {
                             address = mail.displayAddress?.address.orEmpty(),
                             name = mail.displayName.toString(),
                             subject = mail.subject.orEmpty(),
+                            wholeSender = true,
                         )
                     },
                     onArchive = { list, what -> confirm("Archiver", list, what) { archive(list) } },
