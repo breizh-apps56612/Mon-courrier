@@ -62,6 +62,7 @@ class DropDownDrawer(
         // Mon Courrier : le menu des thèmes Casiers et Un par un prend tout l'écran.
         LookNav.openMenu = { open() }
         LookNav.closeMenu = { close() }
+        drawer.addDrawerListener(LookMenuBars(parent))
         drawer.addOnLayoutChangeListener { _, left, _, right, _, _, _, _, _ -> fitDrawer(right - left) }
 
         drawerContent.setContent {

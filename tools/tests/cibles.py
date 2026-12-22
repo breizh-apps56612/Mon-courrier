@@ -499,9 +499,14 @@ def zone_themes():
         avant = textes(ecran())
         toucher(premiere)
         time.sleep(2)
-        capture("un-par-un-jete")
-        verifier(textes(ecran()) != avant and present("À supprimer"), "Un par un : la carte jetée laisse la place")
-        verifier(appuyer("Annuler"), "Un par un : Annuler proposé")
+        # Le message ne reste que 6 secondes : tout se lit sur la même image.
+        apres = capture("un-par-un-jete")
+        verifier(textes(apres) != avant and chercher(apres, "À supprimer", exact=False) is not None,
+                 "Un par un : la carte jetée laisse la place")
+        annuler = chercher(apres, "Annuler")
+        if annuler is not None:
+            toucher(annuler)
+        verifier(annuler is not None, "Un par un : Annuler proposé")
         time.sleep(2)
         verifier(chercher(ecran(), "Jeter") is not None, "Un par un : la carte est revenue")
     else:
@@ -516,7 +521,7 @@ def zone_themes():
         verifier(appuyer("Banque et factures"), "Un par un : catégorie choisie dans la phrase")
         time.sleep(1)
         capture("un-par-un-banque")
-        if appuyer("facture", exact=False):
+        if appuyer("Votre facture", exact=False):
             time.sleep(3)
             capture("un-par-un-lecture")
             for bouton in ("Résumer", "Qui est-ce ?", "Répondre", "Archiver", "Plus tard", "Jeter"):

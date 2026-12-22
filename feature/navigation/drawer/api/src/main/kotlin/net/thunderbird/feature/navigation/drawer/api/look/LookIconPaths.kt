@@ -330,6 +330,10 @@ internal val lookIconPaths: Map<String, List<String>> = mapOf(
         "M3.5 6.5h17V10a2 2 0 0 0 0 4v3.5h-17V14a2 2 0 0 0 0-4z",
         "M14 7v2M14 11v2M14 15v2",
     ),
+    "tools" to listOf(
+        "M4 9h16v10.5H4z",
+        "M8.5 9V5.5h7V9M4 13.5h16M10 12v3M14 12v3",
+    ),
     "touch_app" to listOf(
         "M9 13V6a1.7 1.7 0 0 1 3.4 0v5l5.6 1.2v4.3L16.5 20.5h-6L6 15.5l1.3-1.2z",
     ),

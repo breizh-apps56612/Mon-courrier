@@ -378,7 +378,7 @@ def configurer_compte():
             continue
         if ("MessageList" in act or "MessageHome" in act) and chercher(xml, "Get started", "Commencer") is None:
             return True
-        if etape in (0, 3):
+        if etape in (0, 1, 3):
             capture(f"installation-{etape}")
         champs = [n for n in noeuds(xml) if n.get("class") == "android.widget.EditText"]
         vide = next((n for n in champs if not (n.get("text") or "").strip() or n.get("text") == n.get("hint")), None)

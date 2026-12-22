@@ -42,6 +42,7 @@ import net.thunderbird.feature.navigation.drawer.api.look.LookNav
 import net.thunderbird.feature.navigation.drawer.api.look.LookPage
 import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 import net.thunderbird.feature.navigation.drawer.api.look.LookText
+import net.thunderbird.feature.navigation.drawer.api.look.lookIcon
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.DisplayAccount
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.DisplayFolder
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.MailDisplayAccount
@@ -125,7 +126,7 @@ private fun tools(state: State, onEvent: (Event) -> Unit): List<MenuEntry> = bui
     add(MenuEntry("Assistant", LookIcons.Spark, onClick = tool("assistant")))
     add(MenuEntry("L'IA", LookIcons.Spark, onClick = tool("ai")))
     add(MenuEntry("Ménage", LookIcons.Broom) { MailCategoryHub.openCleanup?.invoke() })
-    add(MenuEntry("Outils", LookIcons.Clock, onClick = tool("tools")))
+    add(MenuEntry("Outils", lookIcon("tools") ?: LookIcons.Gear, onClick = tool("tools")))
     add(
         MenuEntry("Règles et IA", LookIcons.Rows) {
             LookNav.page = LookPage.FullList
@@ -141,7 +142,7 @@ private fun tools(state: State, onEvent: (Event) -> Unit): List<MenuEntry> = bui
             },
         )
     }
-    add(MenuEntry("Apparence", LookIcons.Moon, onClick = tool("look")))
+    add(MenuEntry("Apparence", lookIcon("palette") ?: LookIcons.Moon, onClick = tool("look")))
     add(MenuEntry("Réglages", LookIcons.Gear) { onEvent(Event.OnSettingsClick) })
 }
 
