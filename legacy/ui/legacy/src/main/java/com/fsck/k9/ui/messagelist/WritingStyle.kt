@@ -9,7 +9,7 @@ import com.fsck.k9.mailstore.LocalStoreProvider
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
-import net.thunderbird.core.common.account.AccountId
+import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import org.koin.java.KoinJavaComponent.getKoin
 
