@@ -1,0 +1,296 @@
+[banc] zones : socle, tri, lecture, ia, assistant, outils, themes, widget, autotest
+[banc] OK   Installation de l'APK
+[banc] OK   Modèle d'IA copié dans l'appli : 2481831936 octets en 19 s
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[banc] OK   Lancement de l'appli
+[étape 0] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[capture] 01-installation-0 | textes : Mon Courrier / Une appli libre de courriel pour Android axée sur la protection des données personnelles et sans publicité. / Commencer / Importer les paramètres de K-9 / Basé sur Thunderbird pour Android, logiciel libre sous licence Apache 2.0.
+[appui] Commencer
+[étape 1] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[saisie] demo@example.com
+[étape 2] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[appui] Suivant
+[étape 3] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[capture] 02-installation-3 | textes : Mon Courrier / La configuration a été trouvée / Configurer automatiquement / demo@example.com / Adresse courriel / Mot de passe / Afficher le mot de passe / Précédent / Suivant
+[saisie] demo
+[appui] Suivant
+[étape 4] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[saisie] Alexis
+[appui] Suivant
+[étape 5] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[appui] Suivant
+[étape 6] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[appui] Suivant
+[étape 7] activité net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.LookFirstActivity
+[capture] 03-choix-theme | textes : Retour / Choisis ton thème / Touche celui que tu préfères. Tu pourras en changer quand tu veux dans Menu > Apparence. / Une carte à la fois : tu réponds, tu ranges, et la suivante arrive. / Prendre Un par un / Un casier de couleur par catégorie, avec le nombre de mails non lus. / Prendre Casiers / G
+[appui] Prendre Un par un
+[étape 8] activité net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.TourActivity
+[capture] 04-tour | textes : Retour / Découvrir Mon Courrier / Bienvenue dans Mon Courrier / Ta boîte mail, triée et rangée pour toi. Ce petit tour te montre tout ce que l'appli sait faire. Tu pourras le revoir quand tu veux depuis « Mes outils », dans le menu à gauche. / Passer / Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[absent] ('Suivant',)
+[appui] Terminer
+[étape 9] activité net.thunderbird.android.debug/com.fsck.k9.activity.MessageHomeActivity
+[banc] OK   Compte démo configuré (demo@example.com)
+[capture] 05-accueil-un-par-un | textes : 11 mails t'attendent / Voir tous mes mails / 24 / Paiements / PayPal, 19 déc. / Reçu de votre paiement à Leboncoin / Vous avez envoyé un paiement de 25,00 EUR. / Répondre / Archiver / Plus tard / Jeter / C'est vu, au suivant / Déjà rangé / Personnes / Maman, Amélie Le Goff, Club de foot de Vannes / 
+[banc] OK   Premier lancement : accueil « Un par un »
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] Apparence
+[appui] Classique
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[banc] OK   Thème Classique choisi pour les tests de la liste
+[capture] 06-liste | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 24 / Pièces jointes 3 / Colis 3 / Banque et factures 5 / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – Vous avez envoyé un paiement de 25,00 EUR. / Ajouter une 
+[banc] OK   Boîte de réception affiche les mails démo : mail « Repas de Noël » visible
+[banc] OK   Pastilles de tri visibles
+[appui] Ouvrir le menu
+[capture] 07-menu | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 24 / Pièces jointes 3 / Colis 3 / Banque et factures 5 / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – Vous avez envoyé un paiement de 25,00 EUR. / Ajouter une 
+[banc] OK   Menu ouvert
+[zone] tri
+[appui] Colis 3
+[capture] 08-puce-colis | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 24 / Pièces jointes 3 / Colis 3 / Banque et factures 5 / Tout « Colis » 3 / En route 1 / Livré ou à retirer 1 / Autres 1 / Jeudi 17 décembre / Sélectionner / Votre colis 6A123456789 arrive demain / 07:12 
+[banc] OK   Pastille « Colis »
+[appui] Colis 3
+[appui] Banque et factures 5
+[capture] 09-puce-banque | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 24 / Pièces jointes 3 / Colis 3 / Banque et factures 5 / Tout « Banque et factures » 5 / Comptes et virements 1 / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – 
+[banc] OK   Pastille « Banque et factures »
+[appui] Banque et factures 5
+[appui] Réseaux sociaux 2
+[capture] 10-puce-réseaux | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Pièces jointes 3 / Colis 3 / Banque et factures 5 / Réseaux sociaux 2 / Tout « Réseaux sociaux » 2 / Facebook 1 / LinkedIn 1 / Jeudi 17 décembre / Sélectionner / Vous avez 3 nouvelles invitations / 11:30 / LinkedIn – Bo
+[banc] OK   Pastille « Réseaux sociaux »
+[appui] Réseaux sociaux 2
+[appui] Promos 3
+[capture] 11-puce-promos | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Banque et factures 5 / Réseaux sociaux 2 / Promos 3 / Personnes 11 / Vendredi 18 décembre / Sélectionner / Soldes d'hiver : jusqu'à -50 % sur le ski / 05:00 / Décathlon – Découvrez nos offres de Noël. Se désinscrire : d
+[banc] OK   Pastille « Promos »
+[appui] Promos 3
+[appui] Personnes 11
+[capture] 12-puce-personnes | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Banque et factures 5 / Réseaux sociaux 2 / Promos 3 / Personnes 11 / Tout « Personnes » 11 / Conversations 1 / Nouveaux messages 10 / Vendredi 18 décembre / Sélectionner / Repas de Noël / 18:45 / Maman – Coucou, On se r
+[banc] OK   Pastille « Personnes »
+[appui] Personnes 11
+[appui] Banque et factures 5
+[capture] 13-sous-filtres-banque | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 24 / Pièces jointes 3 / Colis 3 / Banque et factures 5 / Tout « Banque et factures » 5 / Comptes et virements 1 / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – 
+[banc] OK   Sous-filtres de Banque
+[appui] Banque et factures 5
+[appui] Tout
+[appui] Règles
+[capture] 14-regles | textes : Mes règles de tri / Une règle par ligne : condition = catégorie, condition = catégorie / sous-filtre, ou condition = catégorie / sous-filtre / sous-sous-filtre (créés s'ils n'existent pas).
+• mot : cherché dans l'expéditeur et l'objet
+• de:mot, objet:mot, texte:mot : cherché seulement là
+• mot1 | mo
+[banc] OK   Écran des règles
+[appui] Ouvrir le menu
+[absent] ('ménage',)
+[absent] ('ménage',)
+[absent] ('ménage',)
+[absent] ('ménage',)
+[absent] ('ménage',)
+[capture] 15-menu-sans-mnage | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Personnes 11 / Règles / ✨ IA / 💬 Assistant / 👁 IA en direct / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – Vous avez envoyé un paiement de 25,00 EUR. / Ajouter une étoile / A
+[appui] Faire le ménage dans ma boîte
+[capture] 16-menage | textes : Retour / Ménage de ma boîte / Mails / 24 / Non lus / 24 / + de 3 mois / 8 / Tu peux ranger tout de suite / 8 mails (33 % de ta boîte) / Tout archiver / Colis 3 · 12 % / Banque et factures 5 · 20 % / Réseaux sociaux 2 · 8 % / Propositions / Jamais ouverts depuis 6 mois : 8 / Non lus, tous types confo
+[banc] OK   Écran de ménage
+[banc] INFO Durée zone tri : 155 s
+[zone] lecture
+[capture] 17-lecture-mail | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Repas de Noël / Résumer / Qui est-ce ? / Répondre avec l'IA / Maman / ven. / à moi / Répondre / Autres options
+[banc] OK   Ouvrir un mail
+[appui] Plus d'options
+[capture] 18-lecture-menu | textes : ✨ Résumer avec l'IA / 🔎 Qui est-ce ? / ✨ Répondre avec l'IA / ⏰ Me le rappeler plus tard… / Ranger cet expéditeur… / Reclasser… / Afficher les en-têtes / Exporter en tant que EML / Imprimer / Afficher le courriel non mis en forme / Rédiger
+[banc] OK   Menu d'un mail
+[banc] INFO Durée zone lecture : 34 s
+[zone] ia
+[appui] ✨ IA
+[capture] 19-ia-dialogue | textes : Tri par l'IA / Une IA (Gemma, de Google) range tes mails dans les catégories et les sous-filtres. Elle tourne entièrement sur ton téléphone : rien n'est envoyé sur Internet. Elle lit l'expéditeur, l'objet et le début du texte de chaque mail. Tes règles passent toujours avant elle.
+
+État : désactivée
+[appui] Activer
+[banc] OK   IA activée avec le modèle déjà présent
+[banc] OK   IA : tri des mails par Gemma : 61 s
+[capture] 20-liste-apres-tri-ia | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Personnes 11 / Règles / ✨ IA activée / 💬 Assistant / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – Vous avez envoyé un paiement de 25,00 EUR. / Ajouter une étoile / Ajouter un
+[appui] Repas de Noël
+[appui] Plus d'options
+[appui] ✨ Résumer avec l'IA
+[capture] 21-resume-mail | textes : Résumé par l'IA / On se retrouve le 24 à 19h à la maison pour le repas de Noël. Maman te demande d'apporter le dessert.
+
+À faire : Apporter le dessert. Date limite : 24 décembre.
+Dates : 24 décembre.
+Montants : Aucun.
+
+(écrit sur ton téléphone en 30 s) / Fermer
+[banc] OK   IA : résumé d'un mail : 35 s
+[appui] Fermer
+[banc] INFO Durée zone ia : 133 s
+[zone] assistant
+[appui] 💬 Assistant
+[capture] 22-assistant | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, fouiller les pièces jointes, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. Je te demande toujou
+[banc] OK   Assistant : ouverture
+[appui] Envoyer
+[capture] 23-assistant-pieces-jointes | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, fouiller les pièces jointes, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. Je te demande toujou
+[banc] OK   Assistant : contenu des pièces jointes : PDF et Word trouvés
+[banc] OK   Assistant : pas de fichier sans rapport
+[appui] ＋ Nouvelle
+[appui] Envoyer
+[capture] 24-assistant-pj-avant-relance | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, fouiller les pièces jointes, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. Je te demande toujou
+[appui] Envoyer
+[capture] 25-assistant-pj-relance | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / J'ai fouillé les 4 pièces jointes (nom et contenu). Touche un fichier pour l'ouvrir : / Pièces jointes : 2 fichiers (« juin 2006 ») / 📎 Certificat_scolarite.pdf / Mairie de Kerlouan · 20 nov. 2026 / « …inscrite à l'école é
+[banc] OK   Assistant : reprend la recherche précédente
+[appui] 📎 Certificat_scolarite.pdf
+[appui] Visionneuse du banc
+[appui] Always
+[capture] 26-assistant-pj-ouverte | textes : Visionneuse du banc / Visionneuse du banc
+
+OK type=application/pdf taille=1470 octets signature %PDF
+[appui] ＋ Nouvelle
+[appui] Propose-moi des filtres
+[capture] 27-assistant-filtres | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, fouiller les pièces jointes, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. Je te demande toujou
+[banc] OK   Assistant : propose des filtres : 4 s
+[appui] Envoyer
+[capture] 28-assistant-suppression | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, fouiller les pièces jointes, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. Je te demande toujou
+[appui] Supprimer
+[banc] OK   Assistant : demande de suppression : 45 s
+[appui] 🗑 À supprimer 3
+[capture] 29-corbeille-attente | textes : À supprimer (3) / Cdiscount : Bon plan : la friteuse à -40 %
+mis de côté aujourd'hui / Décathlon : Soldes d'hiver : jusqu'à -50 % sur le ski
+mis de côté aujourd'hui / Fnac : Vente flash : 24 h pour en profiter
+mis de côté aujourd'hui / Restaurer la sélection / Supprimer… / Tout restaurer
+[appui] Tout restaurer
+[capture] 30-corbeille-restauree | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Règles / ✨ IA activée / 💬 Assistant / 👁 IA en direct / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – Vous avez envoyé un paiement de 25,00 EUR. / Ajouter une étoile / Ajouter 
+[banc] OK   Corbeille d'attente : tout restaurer
+[appui] 💬 Assistant
+[appui] 📜 Journal
+[capture] 31-assistant-journal | textes : Journal des actions / 3 mails mis à supprimer
+22 déc., 11:32 · touche pour annuler / Fermer
+[banc] OK   Assistant : journal des actions
+[appui] ＋ Nouvelle
+[appui] Envoyer
+[capture] 32-autotest | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Autotest de l'assistant : 20 questions, 21 mails
+
+[OK] D'autres idées de filtres ? · 71 s
+  actions : RULE: Nouveau filtre : « de:Amazon.fr & objet:commande » vers Colis / Commande | RULE: Nouveau filtre : « de:PayPal & ob
+[banc] OK   Assistant : 20 questions pièges : Résultat : 19/20 réussies.
+[banc] INFO Durée zone assistant : 1865 s
+[zone] outils
+[appui] Ouvrir le menu
+[appui] Chercher
+[capture] 33-recherche-de-novembre | textes : Retour / Rechercher / la facture free de novembre / Écris ce que tu cherches, avec tes mots / J'ai compris : catégorie Banque et factures · en novembre 2026 · expression « facture free »
+1 résultat(s), les plus pertinents en premier / ● Free / 3 déc. 2026 / Votre facture Free Mobile de novembre / Bo
+[banc] OK   Recherche « la facture free de novembre » : 5 texte(s) de résultats, les bons mails y sont
+[capture] 34-recherche-colis | textes : Retour / Rechercher / colis / Écris ce que tu cherches, avec tes mots / J'ai compris : catégorie Colis · mot « colis »
+3 résultat(s), les plus pertinents en premier / ● Colissimo / 17 déc. 2026 / Votre colis 6A123456789 arrive demain / Bonjour, Votre colis sera livré demain entre 9h et 13h. Suivez-l
+[banc] OK   Recherche « colis » : 13 texte(s) de résultats, les bons mails y sont
+[capture] 35-recherche-de-maman | textes : Retour / Rechercher / mails de maman / Écris ce que tu cherches, avec tes mots / J'ai compris : de « maman » en priorité · mot « maman »
+1 résultat(s), les plus pertinents en premier / Maman / 18 déc. 2026 / Repas de Noël / Coucou, On se retrouve le 24 à 19h à la maison. Tu peux apporter le dessert 
+[banc] OK   Recherche « mails de maman » : 5 texte(s) de résultats, les bons mails y sont
+[capture] 36-recherche-la-rando | textes : Retour / Rechercher / photos de la rando / Écris ce que tu cherches, avec tes mots / J'ai compris : expression « photos rando »
+1 résultat(s), les plus pertinents en premier / ● Amélie Le Goff / 17 déc. 2026 / Photos de la randonnée / Salut ! Je t'envoie les photos de dimanche dès que possible. On r
+[banc] OK   Recherche « photos de la rando » : 5 texte(s) de résultats, les bons mails y sont
+[capture] 37-recherche-de-l'ecole | textes : Retour / Rechercher / fete de l'ecole / Écris ce que tu cherches, avec tes mots / J'ai compris : expression « fete ecole »
+1 résultat(s), les plus pertinents en premier / ● École Jules Verne / 11 déc. 2026 / Programme de la fête de fin d'année / Bonjour à toutes et à tous, Voici le programme de la f
+[banc] OK   Recherche « fete de l'ecole » : 5 texte(s) de résultats, les bons mails y sont
+[capture] 38-recherche-paiement-leboncoin | textes : Retour / Rechercher / paiement leboncoin / Écris ce que tu cherches, avec tes mots / J'ai compris : catégorie Banque et factures · expression « paiement leboncoin »
+1 résultat(s), les plus pertinents en premier / ● PayPal / 19 déc. 2026 / Reçu de votre paiement à Leboncoin / Vous avez envoyé un paie
+[banc] OK   Recherche « paiement leboncoin » : 5 texte(s) de résultats, les bons mails y sont
+[capture] 39-recherche-avant-modification | textes : Retour / Rechercher / non lus chronopost / Écris ce que tu cherches, avec tes mots / J'ai compris : non lus · mot « chronopost »
+1 résultat(s), les plus pertinents en premier / ● Chronopost / 11 mars 2026 / Votre colis a été livré / Votre colis a été livré dans votre boîte aux lettres.
+[capture] 40-recherche-modifiee | textes : Retour / Rechercher / non lus / Écris ce que tu cherches, avec tes mots / J'ai compris : non lus
+24 résultat(s), les plus pertinents en premier / ● PayPal / 19 déc. 2026 / Reçu de votre paiement à Leboncoin / Vous avez envoyé un paiement de 25,00 EUR. / ● Décathlon / 18 déc. 2026 / Soldes d'hiver : 
+[banc] OK   Recherche modifiée : résultats affichés depuis le haut : « Reçu de votre paiement à Leboncoin » visible sans remonter
+[appui] Ouvrir le menu
+[appui] Fichiers
+[capture] 41-pieces-jointes | textes : Retour / Pièces jointes / Tout 4 / 🧾 Factures 1 / 🎫 Billets 1 / 📄 PDF 1 / Touche un fichier pour l'ouvrir, ou « Mail » pour voir le mail qui l'a apporté. / 🧾 Facture_Free_novembre_2026.pdf / Free · 3 déc. 2026 · 1 Ko / Mail / 🎫 Billet_TGV_Rennes_Paris.pdf / Free · 3 déc. 2026 · 1 Ko / Mail / 📄 Certi
+[banc] OK   Pièces jointes regroupées
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[capture] 42-piece-jointe-ouverte | textes : Visionneuse du banc / Visionneuse du banc
+
+OK type=application/pdf taille=567 octets signature %PDF
+[banc] OK   Ouvrir le PDF « 🧾 Facture_Free_novembre_2026.pdf » : OK type=application/pdf taille=567 octets signature %PDF
+[appui] Plus d'options
+[appui] ⏰ Me le rappeler plus tard…
+[appui] Dans 3 heures
+mardi 22 décembre à 15h03
+[capture] 43-liste-sans-le-mail | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 23 / Pièces jointes 3 / Colis 5 / Banque et factures 5 / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – Vous avez envoyé un paiement de 25,00 EUR. / Ajouter une 
+[absent] mail « Repas de Noël », même en faisant défiler la liste
+[banc] OK   Me le rappeler plus tard : mail caché
+[appui] Ouvrir le menu
+[appui] Outils
+[capture] 44-outils | textes : Retour / Mes outils / Retrouver / 🔎 Rechercher avec mes mots / « la facture Free de novembre », « pdf de 2026 »… / 📎 Toutes mes pièces jointes / Factures, billets, PDF et photos au même endroit / 🎨 Apparence / Thème de l'appli, couleurs, clair ou sombre / ⏰ Plus tard / 💤 Maman : Repas de Noël / Revi
+[banc] OK   Mes outils
+[appui] 💤 Maman : Repas de Noël
+[appui] Le remettre maintenant
+[banc] OK   Mail reporté remis tout de suite
+[banc] INFO Durée zone outils : 322 s
+[zone] themes
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] 🎨 Apparence
+[appui] Un par un
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[capture] 45-un-par-un-accueil | textes : 11 mails t'attendent / Voir tous mes mails / 24 / Paiements / PayPal, 19 déc. / Reçu de votre paiement à Leboncoin / Vous avez envoyé un paiement de 25,00 EUR. / Répondre / Archiver / Plus tard / Jeter / C'est vu, au suivant / Déjà rangé / Personnes / Maman, Amélie Le Goff, Club de foot de Vannes / 
+[appui] Ouvrir le menu
+[capture] 46-un-par-un-menu | textes : demo@example.com / Changer de compte / Fermer le menu / Réception / 25 / Envoyés / Brouillons / Archives / Indésirables / Corbeille / Chercher / Fichiers / Assistant / Ménage / Outils / Règles et IA / Apparence / Réglages / Autres dossiers / Outbox / Nested / Nested/Nested Level 1 / Nested/Nested Le
+[banc] OK   Un par un : menu plein écran
+[capture] 47-un-par-un-accueil-sombre | textes : 11 mails t'attendent / Voir tous mes mails / 24 / Paiements / PayPal, 19 déc. / Reçu de votre paiement à Leboncoin / Vous avez envoyé un paiement de 25,00 EUR. / Répondre / Archiver / Plus tard / Jeter / C'est vu, au suivant / Déjà rangé / Personnes / Maman, Amélie Le Goff, Club de foot de Vannes / 
+[banc] OK   Un par un : clair puis sombre sans plantage
+[banc] OK   Un par un : accès à la liste complète
+[capture] 48-un-par-un-jete | textes : 10 mails t'attendent / Voir tous mes mails / 23 / Quelqu'un t'écrit / Maman, 18 déc. / Repas de Noël / Coucou, On se retrouve le 24 à 19h à la maison. Tu peux apporter le dessert ? Bisous, Maman / Répondre / Archiver / Plus tard / Jeter / C'est vu, au suivant / Déjà rangé / Personnes / Maman, Amélie
+[banc] ECHEC Un par un : la carte jetée laisse la place
+[absent] ('Annuler',)
+[banc] ECHEC Un par un : Annuler proposé
+[banc] OK   Un par un : la carte est revenue
+[appui] Boîte
+[capture] 49-un-par-un-boite | textes : Montre-moi / tout / Choisir plusieurs mails / Maman / 18 déc. / Repas de Noël / Décathlon / 18 déc. / Soldes d'hiver : jusqu'à -50 % sur le ski / Amélie Le Goff / 17 déc. / Photos de la randonnée / LinkedIn / 17 déc. / Vous avez 3 nouvelles invitations / Colissimo / 17 déc. / Votre colis 6A123456789
+[banc] OK   Un par un : la boîte en une phrase
+[appui] tout
+[capture] 50-un-par-un-choix | textes : Montre-moi / tout / Choisir plusieurs mails / Tout / Choisi / Personnes / Banque et factures / Colis / Réseaux sociaux / Promos / Maman / 18 déc. / Repas de Noël / Décathlon / 18 déc. / Soldes d'hiver : jusqu'à -50 % sur le ski / Amélie Le Goff / 17 déc. / Photos de la randonnée / LinkedIn / 17 déc.
+[appui] Banque et factures
+[banc] OK   Un par un : catégorie choisie dans la phrase
+[capture] 51-un-par-un-banque | textes : Montre-moi / Banque et factures / rayon / tout / Choisir plusieurs mails / Crédit Mutuel de Bretagne / 15 déc. / Votre relevé de compte de novembre est disponible / EDF / 14 déc. / Votre facture d'électricité de décembre : 84,52 € / impots.gouv.fr / 11 déc. / Un nouveau document est disponible dans 
+[appui] Banque et factures
+[capture] 52-un-par-un-lecture | textes : Montre-moi / Banque et factures / rayon / tout / Choisir plusieurs mails / Tout / Personnes / Banque et factures / Choisi / Colis / Réseaux sociaux / Promos / Crédit Mutuel de Bretagne / 15 déc. / Votre relevé de compte de novembre est disponible / EDF / 14 déc. / Votre facture d'électricité de déce
+[banc] ECHEC Un par un, lecture : bouton « Résumer »
+[banc] ECHEC Un par un, lecture : bouton « Qui est-ce ? »
+[banc] ECHEC Un par un, lecture : bouton « Répondre »
+[banc] ECHEC Un par un, lecture : bouton « Archiver »
+[banc] ECHEC Un par un, lecture : bouton « Plus tard »
+[banc] ECHEC Un par un, lecture : bouton « Jeter »
+[banc] ECHEC Un par un : retour à l'accueil
+[absent] ('Écrire',)
+[banc] ECHEC Un par un : écrire un mail : bouton Écrire introuvable
+[capture] 53-un-par-un-ecran-outils | textes : Retour / Mes outils / Retrouver / Rechercher avec mes mots / « la facture Free de novembre », « pdf de 2026 »… / Toutes mes pièces jointes / Factures, billets, PDF et photos au même endroit / Apparence / Thème de l'appli, couleurs, clair ou sombre / Plus tard / Rien en attente. Dans un mail : menu ⋮
+[banc] OK   Un par un : écran outils
+[capture] 54-un-par-un-ecran-fichiers | textes : Retour / Pièces jointes / Tout 4 / Factures 1 / Billets 1 / PDF 1 / Touche un fichier pour l'ouvrir, ou « Mail » pour voir le mail qui l'a apporté. / Facture_Free_novembre_2026.pdf / Free · 3 déc. 2026 · 1 Ko / Mail / Billet_TGV_Rennes_Paris.pdf / Free · 3 déc. 2026 · 1 Ko / Mail / Certificat_scolar
+[banc] OK   Un par un : écran fichiers
+[capture] 55-un-par-un-ecran-recherche | textes : Retour / Rechercher / Écris ce que tu cherches, avec tes mots / Par exemple (touche pour essayer). Je cherche dans les 24 mails gardés sur le téléphone (boîte de réception et archives), sans Internet. / la facture de novembre / colis de la semaine dernière
+[banc] OK   Un par un : écran recherche
+[capture] 56-un-par-un-ecran-assistant | textes : Retour / Assistant / Historique / Nouvelle / IA en direct / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, fouiller les pièces jointes, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. Je te demande toujours de confirmer, e
+[banc] OK   Un par un : écran assistant
+[capture] 57-un-par-un-ecran-ia-en-direct | textes : Retour / L'IA en direct / Lecture de 4 mails / L'IA lit l'expéditeur, l'objet et le début du texte… 2 s / 1. Charger / 2. Lire / 3. Écrire et ranger / 20 / Triés par l'IA / 4 / En attente / 7,6 s / Par mail / 83 % des mails vus sont rangés par l'IA · modèle chargé en 5 s sur le processeur / Mails du
+[banc] OK   Un par un : écran ia-en-direct
+[capture] 58-un-par-un-ecran-menage | textes : Retour / Ménage de ma boîte / Mails / 23 / Non lus / 23 / + de 3 mois / 8 / Tu peux ranger tout de suite / 8 mails (34 % de ta boîte) / Tout archiver / Colis 4 · 17 % / Banque et factures 4 · 17 % / Réseaux sociaux 2 · 8 % / Propositions / Jamais ouverts depuis 6 mois : 8 / Non lus, tous types confo
+[banc] OK   Un par un : écran menage
+[capture] 59-un-par-un-ecran-tour | textes : Retour / Découvrir Mon Courrier / Bienvenue dans Mon Courrier / Ta boîte mail, triée et rangée pour toi. Ce petit tour te montre tout ce que l'appli sait faire. Tu pourras le revoir quand tu veux depuis « Mes outils », dans le menu à gauche. / Passer / Suivant
+[banc] OK   Un par un : écran tour
+[capture] 60-un-par-un-ecran-apparence | textes : Retour / Apparence / Thème de l'appli / Un par un / Une carte à la fois : tu réponds, tu ranges, et la suivante arrive. / Casiers / Un casier de couleur par catégorie, avec le nombre de mails non lus. / Classique / La liste de mails d'avant, avec les pastilles de tri. / Voir les deux thèmes côte à c
+[banc] OK   Un par un : écran apparence
+[capture] 61-un-par-un-ecran-reglages | textes : Remonter / Paramètres / Paramètres du compte / Mon Courrier : notifications, sauvegarde, outils / Paramètres du compte / Apparence : thème et couleurs / Paramètres du compte / Paramètres généraux / Comptes / Paramètres du compte / demo@example.com / demo@example.com / Paramètres du compte / Ajouter 
+[banc] OK   Un par un : écran reglages
+[capture] 62-un-par-un-ecran-reglages-compte | textes : Revenir en haut de la page / Paramètres du compte / demo@example.com / Plus d'options / Paramètres généraux / Lecture du courriel / Synchronisation et notifications / Envoi des courriels / Recherche / Chiffrement de bout en bout
+[capture] 63-un-par-un-ecran-reglages-generaux | textes : Revenir en haut de la page / Paramètres généraux / Chercher / Affichage / Interaction / Notifications / Réseau / Protection des données personnelles / Débogage
+[banc] OK   Un par un : écran reglages-generaux
+[appui] Affichage
+[capture] 64-un-par-un-ecran-reglages-affichage | textes : Revenir en haut de la page / Affichage / Chercher / Général / Langue / Langue par défaut du système / Thème / Utiliser le thème par défaut du système / Thème de courriel fixe / Utiliser un thème d’affichage de courriels fixe / Thème d’affichage des courriels / Utiliser le thème de l’appli / Thème de
+[capture] 65-un-par-un-ecran-actions-notifications | textes : Revenir en haut de la page / Actions de notification / Réorganiser les actions de notification. / Répondre / Apparaît dans la notification. Déplacer Répondre vers le haut / Apparaît dans la notification. Déplacer Répondre vers le bas / Marquer comme lu / Apparaît dans la notification. Déplacer Marqu
+[banc] OK   Un par un : écran actions-notifications
+[appui] Repas de Noël
+[appui] Plus d'options
+[capture] 66-un-par-un-menu-du-mail | textes : ✨ Résumer avec l'IA / 🔎 Qui est-ce ? / ✨ Répondre avec l'IA / ⏰ Me le rappeler plus tard… / Ranger cet expéditeur… / Reclasser… / Afficher les en-têtes / Exporter en tant que EML / Imprimer / Afficher le courriel non mis en forme
+[appui] ⏰ Me le rappeler plus tard…
