@@ -424,6 +424,16 @@ def main():
     adb("install", "-r", "-g", APK, check=True, timeout=300)
     adb("shell", "cmd", "locale", "set-app-locales", PKG, "--locales", "fr-FR")
     adb("shell", "pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS")
+    # Ce banc teste la liste classique (pastilles) : on choisit le thème « Classique » avant le premier lancement.
+    prefs = '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="look">classique</string></map>'
+    local = os.path.join(OUT, "look-prefs.xml")
+    with open(local, "w", encoding="utf-8") as f:
+        f.write(prefs)
+    adb("push", local, "/data/local/tmp/mon_courrier.xml")
+    adb("shell", "chmod", "644", "/data/local/tmp/mon_courrier.xml")
+    adb("shell", f"run-as {PKG} mkdir -p shared_prefs")
+    adb("shell", f"run-as {PKG} cp /data/local/tmp/mon_courrier.xml shared_prefs/mon_courrier.xml")
+    log("[look] " + adb("shell", f"run-as {PKG} cat shared_prefs/mon_courrier.xml")[:200])
     adb("logcat", "-c")
     adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
     time.sleep(8)
