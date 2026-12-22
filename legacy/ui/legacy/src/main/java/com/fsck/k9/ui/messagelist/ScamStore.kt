@@ -2,9 +2,12 @@ package com.fsck.k9.ui.messagelist
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
+import net.thunderbird.feature.navigation.drawer.api.MailCategoryHub
 
 /**
  * The two lists of the person (senders to trust, senders to beware of) and the answers of [ScamCheck] already known.
@@ -32,7 +35,14 @@ internal object ScamStore {
     private val quick = HashMap<String, Boolean>()
 
     /** Read by the lists, which are drawn again when it changes. */
-    private var version by mutableIntStateOf(0)
+    var version by mutableIntStateOf(0)
+        private set
+
+    /** Draws the lists again. The classic list is not in Compose, so it has to be told. */
+    private fun changed() {
+        version++
+        Handler(Looper.getMainLooper()).post { MailCategoryHub.notifyRulesChanged() }
+    }
 
     fun init(context: Context) {
         if (prefs != null) return
@@ -77,7 +87,7 @@ internal object ScamStore {
             ?.putStringSet(KEY_TRUSTED, entries(Listed.TRUSTED).toSet())
             ?.putStringSet(KEY_BLOCKED, entries(Listed.BLOCKED).toSet())
             ?.apply()
-        version++
+        changed()
     }
 
     /** Takes [address] off both lists, whether it was there alone or with its whole domain. */
@@ -94,7 +104,7 @@ internal object ScamStore {
         if (verdict.isSuspicious != quickCheck(mail.address, mail.name, mail.subject, mail.text.take(PREVIEW))) {
             synchronized(seen) { seen[key] = verdict.isSuspicious }
             seenPrefs?.edit()?.putBoolean(key, verdict.isSuspicious)?.apply()
-            version++
+            changed()
         }
         return withLists(mail, verdict)
     }
@@ -150,7 +160,7 @@ internal object ScamStore {
     /** The public lists changed: the answers are looked for again. */
     fun onBaseChanged() {
         synchronized(quick) { quick.clear() }
-        version++
+        changed()
     }
 
     /** Analyses these mails ahead of time, away from the main thread, so that scrolling only reads the answers. */

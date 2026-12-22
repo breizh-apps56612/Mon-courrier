@@ -310,7 +310,10 @@ def zone_lecture():
              "Mail normal : pas d'alerte arnaque")
     retour()
     liste_en_haut()
-    # Faux colis : l'alerte, ses raisons, puis la liste de confiance qui la retire.
+    # Faux colis : l'alerte dans la liste, dans le mail, ses raisons, puis la liste de confiance qui la retire.
+    verifier(voir_mail("Méfiance · Dernier avis") is not None, "Alerte arnaque affichée dans la liste")
+    verifier(voir_mail("Méfiance · Votre colis") is None, "Vrais colis : pas d'alerte dans la liste")
+    liste_en_haut()
     if not ouvrir_mail("paquet bloqué", nom="arnaque-mail"):
         ko("Alerte arnaque", "mail « Dernier avis : paquet bloqué en douane » introuvable")
         return
