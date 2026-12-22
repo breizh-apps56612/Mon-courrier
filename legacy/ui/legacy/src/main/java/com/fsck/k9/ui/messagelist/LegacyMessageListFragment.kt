@@ -932,6 +932,7 @@ class LegacyMessageListFragment :
 
     override fun onResume() {
         super.onResume()
+        MonCourrierApp.onListShown(requireContext())
 
         if (hasConnectivity == null) {
             hasConnectivity = connectivityManager.isNetworkAvailable()
