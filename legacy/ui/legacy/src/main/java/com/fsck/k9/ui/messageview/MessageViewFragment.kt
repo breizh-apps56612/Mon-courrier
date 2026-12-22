@@ -493,6 +493,7 @@ class MessageViewFragment :
             R.id.snooze -> onSnooze()
             R.id.ai_summary -> onAiSummary()
             R.id.ai_reply -> onAiReply()
+            R.id.sender_info -> onSenderInfo()
             R.id.archive, R.id.refile_archive -> onArchive()
             R.id.spam, R.id.refile_spam -> onSpam()
             R.id.move, R.id.refile_move -> onMove()
@@ -986,6 +987,15 @@ class MessageViewFragment :
             sender = sender?.personal ?: sender?.address.orEmpty(),
             subject = current.subject.orEmpty(),
             body = body,
+        )
+    }
+
+    private fun onSenderInfo() {
+        val sender = message?.from?.firstOrNull() ?: return
+        com.fsck.k9.ui.messagelist.SenderInfoDialog.show(
+            context = requireContext(),
+            senderName = sender.personal ?: sender.address.substringBefore('@'),
+            senderAddress = sender.address.orEmpty(),
         )
     }
 
