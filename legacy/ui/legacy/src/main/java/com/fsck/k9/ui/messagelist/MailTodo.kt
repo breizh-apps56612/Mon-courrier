@@ -174,7 +174,7 @@ internal object MailTodo {
 
     fun sourceOf(category: MailCategory, address: String, subject: String, text: String, sent: Long) = TodoSource(
         subject = subject,
-        text = text.take(MAX_TEXT),
+        text = text.cut(MAX_TEXT),
         sent = sent,
         isPerson = category == MailCategory.PEOPLE,
         isAd = category == MailCategory.PROMO || category == MailCategory.SOCIAL,
@@ -433,7 +433,7 @@ internal object MailTodo {
     private fun ask(batch: List<Asked>): String? {
         val day = SimpleDateFormat("EEEE dd/MM/yyyy", Locale.FRENCH)
         val list = batch.mapIndexed { index, mail ->
-            "${index + 1}. Reçu le ${day.format(Date(mail.source.sent))} | De : ${mail.name.take(NAME_CHARS)} | " +
+            "${index + 1}. Reçu le ${day.format(Date(mail.source.sent))} | De : ${mail.name.cut(NAME_CHARS)} | " +
                 "Objet : ${mail.source.subject.cut(SUBJECT_CHARS)} | Texte : ${TodoRules.excerpt(mail.source.text)}"
         }.joinToString("\n\n")
         return MailAi.askInBackground(PROMPT, list)

@@ -28,7 +28,7 @@ internal object InstantAnswers {
                 val category = sorts.groupingBy { it.category }.eachCount().maxByOrNull { it.value }!!.key
                 val sub = sorts.filter { it.category == category && it.sub != MailSorter.OTHERS }
                     .groupingBy { it.sub }.eachCount().maxByOrNull { it.value }?.key
-                    ?: list.first().displayName.toString().take(25)
+                    ?: list.first().displayName.toString().cut(25)
                 AssistantActions.fromJson(
                     JSONObject()
                         .put("action", "creer_filtre")

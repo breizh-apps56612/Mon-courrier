@@ -145,7 +145,7 @@ object SenderInfoDialog {
         val page = URLEncoder.encode(title.replace(' ', '_'), "UTF-8")
         val summary = JSONObject(get("https://fr.wikipedia.org/api/rest_v1/page/summary/$page") ?: return null)
         val extract = summary.optString("extract").trim()
-        return if (extract.isBlank()) null else "« $title » : ${extract.take(900)}"
+        return if (extract.isBlank()) null else "« $title » : ${extract.cut(900)}"
     }
 
     private fun site(domain: String): String? {

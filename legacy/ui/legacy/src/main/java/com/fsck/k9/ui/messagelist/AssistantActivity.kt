@@ -289,8 +289,8 @@ class AssistantActivity : BaseActivity() {
         val list = recent.take(30).joinToString("\n") { mail ->
             val sort = MailSorter.sort(mail, rules)
             val flag = if (mail.isRead) "" else "[non lu] "
-            "- $flag${mail.displayName} : ${mail.subject.orEmpty().take(80)} (${sort.category.label}/${sort.sub}) — " +
-                mail.previewText.replace(Regex("\\s+"), " ").take(80)
+            "- $flag${mail.displayName} : ${mail.subject.orEmpty().cut(80)} (${sort.category.label}/${sort.sub}) — " +
+                mail.previewText.replace(Regex("\\s+"), " ").cut(80)
         }
         val question = if (recent.isEmpty()) {
             "Fais-moi le résumé du jour. Aucun mail n'est arrivé depuis 7 jours : dis-le simplement."

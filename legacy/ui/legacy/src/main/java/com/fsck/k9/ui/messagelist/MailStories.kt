@@ -61,7 +61,7 @@ internal object MailStories {
                 val category = MailSorter.sort(mail, rules).category
                 if (category != MailCategory.PROMO && category != MailCategory.SOCIAL) {
                     found += StoryMail(
-                        reference, mail.displayName.toString(), mail.subject.orEmpty(), text.take(MAX_TEXT),
+                        reference, mail.displayName.toString(), mail.subject.orEmpty(), text.cut(MAX_TEXT),
                         mail.messageDate, category == MailCategory.PEOPLE,
                     )
                 }

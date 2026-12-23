@@ -53,7 +53,7 @@ internal object FileText {
     }
 
     /** One line, one kind of space, no ligatures (« ﬁ »), and never longer than [MAX_CHARS]. */
-    fun clean(text: String): String = Normalizer.normalize(text.take(MAX_CHARS), Normalizer.Form.NFKC)
+    fun clean(text: String): String = Normalizer.normalize(text.cut(MAX_CHARS), Normalizer.Form.NFKC)
         .replace(Regex("[\\s\\p{Z}\\p{Cntrl}]+"), " ")
         .trim()
 

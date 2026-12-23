@@ -36,8 +36,8 @@ internal object AssistantPrompt {
 
         val recent = mails.sortedByDescending { it.messageDate }.take(8).joinToString("\n") { mail ->
             val flag = if (mail.isRead) "" else "[non lu] "
-            val text = mail.previewText.replace(Regex("\\s+"), " ").take(90)
-            "- $flag${mail.displayName} : ${mail.subject.orEmpty().take(80)} — $text"
+            val text = mail.previewText.replace(Regex("\\s+"), " ").cut(90)
+            "- $flag${mail.displayName} : ${mail.subject.orEmpty().cut(80)} — $text"
         }
 
         val categories = MailCategory.entries.joinToString(", ") { it.label }
@@ -64,8 +64,9 @@ internal object AssistantPrompt {
             - "ouvrir" : te donne le texte entier d'un mail trouvé. Exemple : ACTION {"action":"ouvrir","numero":2}
             - "calculer" : fait tout calcul à ta place, sans erreur. Exemple : ACTION {"action":"calculer","operation":"45,90 + 12,50"}
             Tu peux enchaîner : chercher, ouvrir un mail, chercher autre chose, calculer, puis répondre.
-            Pour une demande qui ne parle pas des mails (une idée, une explication, un texte ou un poème à écrire), réponds
-            toi-même, sans aucune ligne ACTION.
+            Tu sais aussi raconter, écrire, expliquer et donner des idées. Pour une demande qui ne parle pas des mails, fais-la
+            aussitôt et en entier, sans aucune ligne ACTION. Ne la refuse jamais et ne ramène pas la discussion aux mails.
+            Exemple, « raconte-moi une histoire » : tu racontes l'histoire tout de suite.
             - "chercher", "marquer_lu", "archiver", "supprimer" : choisissent des mails avec ces champs, tous facultatifs :
               "de" (expéditeur), "objet", "texte", "categorie", "sous_filtre", "non_lus" (true), "lus" (true),
               "jours" (plus vieux que ce nombre de jours).

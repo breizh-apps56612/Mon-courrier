@@ -143,14 +143,14 @@ internal object InsightView {
         val subject = info.subject ?: message.subject.orEmpty()
         val text = info.text?.let { HtmlConverter.htmlToText(it) }.orEmpty()
         val category = LookHome.find(reference)?.sort?.category
-            ?: MailSorter.sort(address, name, subject, MailRulesStore(context).rules(), text.take(PREVIEW)).category
+            ?: MailSorter.sort(address, name, subject, MailRulesStore(context).rules(), text.cut(PREVIEW)).category
         val source = MailTodo.sourceOf(category, address, subject, text, message.sentDate?.time ?: System.currentTimeMillis())
         val mail = Opened(reference, name, address, source, category == MailCategory.PARCELS)
         MailInsight.open(mail.key, name, source)
         view.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         view.setContent {
             // Un mail suspect n'a droit à aucune proposition : seulement l'alerte.
-            if (!ScamStore.isSuspicious(address, name, subject, text.take(PREVIEW))) Tile(context, mail)
+            if (!ScamStore.isSuspicious(address, name, subject, text.cut(PREVIEW))) Tile(context, mail)
         }
     }
 
