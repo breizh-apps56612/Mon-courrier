@@ -35,6 +35,7 @@ import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import app.k9mail.core.ui.legacy.designsystem.atom.icon.Icons
+import com.fsck.k9.ui.messagelist.MorningBrief
 import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 import net.thunderbird.feature.widget.message.list.MessageListItem
 import net.thunderbird.feature.widget.message.list.R
@@ -56,10 +57,11 @@ internal fun MessageListWidgetContent(
     isLoaded: Boolean,
     intents: WidgetIntents,
     picker: BoxPicker = BoxPicker.NONE,
+    brief: MorningBrief.Brief? = null,
 ) {
     // Mon Courrier : le style Mosaïque (choisi par Alexis le 23 déc. 2026) remplace les anciens styles.
     if (USE_MOSAIC) {
-        MosaicWidget(MosaicStyle.DARK, data, isLoaded, intents, picker)
+        MosaicWidget(MosaicStyle.WORD_OF_THE_DAY, data, isLoaded, intents, picker, brief)
         return
     }
     val palette = LookStore.palette
