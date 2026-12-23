@@ -434,6 +434,7 @@ def zone_ia():
     tri_repris_en_direct()
     tri_de_nuit()
     registre_ia()
+    modele_au_travail()
     ouvrir_appli()
     if appuyer("Repas de Noël", exact=False):
         time.sleep(3)
@@ -448,6 +449,31 @@ def zone_ia():
             ko("IA : résumé d'un mail", "bouton « Résumer » absent du mail")
         retour()
     brouillon_dans_mon_style()
+
+
+def modele_au_travail():
+    """Le modèle lit le mail ouvert, imagine des réponses propres à ce mail, puis écrit le bilan du menu."""
+    ouvrir_appli()
+    if not ouvrir_mail("Repas de Noël"):
+        ko("IA : lecture du mail ouvert", "« Repas de Noël » introuvable")
+        return
+    debut = time.time()
+    lu = attendre("L'IA a lu ce mail", delai=400)
+    capture("ia-mail-lu")
+    verifier(lu, "IA : lecture du mail ouvert", f"{int(time.time() - debut)} s")
+    # Les phrases toutes prêtes du secours ne doivent plus servir quand le modèle a lu le mail.
+    verifier(lu and not present("réponse à relire", "avec un mot gentil"), "IA : réponses imaginées pour ce mail")
+    retour()
+    ouvrir_appli()
+    debut = time.time()
+    ecrit = False
+    while not ecrit and time.time() - debut < 600:
+        ecrit = "bilan écrit" in adb("logcat", "-d", "-s", "MonCourrierBilan:I")
+        time.sleep(5)
+    ouvrir_menu()
+    capture("ia-menu-bilan")
+    verifier(ecrit and present("Écrit par l'IA"), "IA : bilan du menu écrit par le modèle", f"{int(time.time() - debut)} s")
+    retour()
 
 
 def brouillon_dans_mon_style():
