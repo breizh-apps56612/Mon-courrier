@@ -11,8 +11,13 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.unit.dp
 import com.fsck.k9.ui.messagelist.AiIntroActivity
 import com.fsck.k9.ui.messagelist.AiLiveActivity
+import com.fsck.k9.ui.messagelist.AiTopTile
 import com.fsck.k9.ui.messagelist.AssistantActivity
 import com.fsck.k9.ui.messagelist.DeferredTrash
 import com.fsck.k9.ui.messagelist.DeferredTrashDialog
@@ -32,6 +37,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
  */
 class CategoryBarViewHolder private constructor(
     root: LinearLayout,
+    private val aiTile: ComposeView,
     private val row: LinearLayout,
     private val subScroll: HorizontalScrollView,
     private val subRow: LinearLayout,
@@ -99,6 +105,7 @@ class CategoryBarViewHolder private constructor(
         if (waiting > 0) {
             chips.add(ChipSpec("🗑 À supprimer $waiting", false, checkable = false) { DeferredTrashDialog.show(context) })
         }
+        aiTile.visibility = if (bar.selected.isAll) View.VISIBLE else View.GONE
         render(row, chips)
         bindSubs(bar)
     }
@@ -394,18 +401,22 @@ class CategoryBarViewHolder private constructor(
             subScroll.visibility = View.GONE
             val (detailScroll, detailRow) = scrollingRow(0, 12)
             detailScroll.visibility = View.GONE
+            val aiTile = ComposeView(context).apply {
+                setContent { AiTopTile(Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp)) }
+            }
             val root = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 layoutParams = ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                 )
+                addView(aiTile)
                 addView(scroll)
                 addView(subScroll)
                 addView(detailScroll)
             }
             return CategoryBarViewHolder(
-                root, row, subScroll, subRow, detailScroll, detailRow, onFilterSelected, onRulesChanged,
+                root, aiTile, row, subScroll, subRow, detailScroll, detailRow, onFilterSelected, onRulesChanged,
             )
         }
     }

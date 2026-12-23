@@ -67,7 +67,7 @@ class TodoActivity : BaseActivity() {
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Note(intro(state))
-                AiHomeTiles(max = Int.MAX_VALUE)
+                AiAllTiles()
                 TodoKind.entries.forEach { kind ->
                     val items = state.items.filter { it.fact.kind == kind }
                     if (items.isNotEmpty()) {

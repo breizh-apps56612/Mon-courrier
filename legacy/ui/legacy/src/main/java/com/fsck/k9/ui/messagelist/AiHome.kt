@@ -33,20 +33,85 @@ import net.thunderbird.feature.navigation.drawer.api.look.LookIcons
 import net.thunderbird.feature.navigation.drawer.api.look.LookText
 import net.thunderbird.feature.navigation.drawer.api.look.lookIcon
 
-/** What the AI noticed by itself, shown on the first screen without being asked. Nothing is drawn when all is well. */
+/** What the AI noticed by itself, the most useful first. Each one draws its own tile. */
 @Composable
-internal fun AiHomeTiles(modifier: Modifier = Modifier, max: Int = MAX_TILES) {
+private fun ideas(): List<@Composable (Context) -> Unit> {
     val pledges = MailPromises.open
-    val plan = if (max == MAX_TILES) currentPlan(pledges) else null
     val stories = MailStories.open
-    if (pledges.isEmpty() && plan == null && stories.isEmpty()) return
+    val plan = currentPlan(pledges)
+    // Une promesse, un voyage, une réponse qui manque : pas deux fois la même chose de suite.
+    val firstPledges = pledges.distinctBy { it.kind }
+    return buildList<@Composable (Context) -> Unit> {
+        plan?.let { found -> add { PlanTile(it, found) } }
+        firstPledges.forEach { pledge -> add { PledgeTile(it, pledge) } }
+        stories.forEach { story -> add { StoryTile(it, story) } }
+        (pledges - firstPledges.toSet()).forEach { pledge -> add { PledgeTile(it, pledge) } }
+    }
+}
+
+/**
+ * The first thing on the home screen, in every look: the best idea of the AI, or where it stands when it has nothing
+ * to say. Never empty, so that the person always sees what the AI is doing.
+ */
+@Composable
+internal fun AiTopTile(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    // Une promesse d'abord, puis une réponse qui manque : pas deux fois la même chose.
-    val shown = (pledges.distinctBy { it.kind } + pledges).distinct().take(if (plan == null) max else max - 1)
+    val first = ideas().firstOrNull()
+    Column(modifier) { if (first != null) first(context) else StatusTile(context) }
+}
+
+/** The ideas after the one of [AiTopTile]. */
+@Composable
+internal fun AiMoreTiles(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val others = ideas().drop(1).take(MAX_MORE)
+    if (others.isEmpty()) return
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) { others.forEach { it(context) } }
+}
+
+@Composable
+private fun StatusTile(context: Context) {
+    val read = MailInsight.readCount
+    val left = MailInsight.left
+    val todo = MailTodo.state
+    val mails = if (read == 1) "1 mail" else "$read mails"
+    val sentence = when {
+        !MailAi.isModelReady -> "L'IA n'est pas installée sur ce téléphone : je ne repère que les demandes écrites clairement."
+        !MailAi.isActive -> "L'IA est coupée : je ne repère que les demandes écrites clairement."
+        read == 0 -> "Je commence à lire tes mails. J'avance quand tu ne touches pas l'écran, et pendant la charge."
+        todo.items.size == 1 -> "J'ai lu $mails. Une seule chose à faire t'attend."
+        todo.items.isNotEmpty() -> "J'ai lu $mails. ${todo.items.size} choses à faire t'attendent."
+        else -> "J'ai lu $mails. Rien ne t'attend, aucune promesse en retard."
+    }
+    AiTile(
+        label = if (MailAi.isActive && left > 0) "L'IA lit ton courrier, encore $left mails" else "L'IA de ton téléphone",
+        sentence = sentence,
+        actions = listOfNotNull(
+            if (MailAi.isModelReady) {
+                null
+            } else {
+                AiAction("Installer", "l'IA, gratuite", LookIcons.Spark, AiTint.reply) { AiIntroActivity.openInstall(context) }
+            },
+            AiAction("À faire", "ce que j'ai repéré", LookIcons.Check, AiTint.day) {
+                context.startActivity(Intent(context, TodoActivity::class.java))
+            },
+            AiAction("Registre", "ce que l'IA a fait", LookIcons.Clock, AiTint.quiet) {
+                AiLiveActivity.open(context, AiTab.REGISTER)
+            },
+        ),
+    )
+}
+
+/** Everything the AI noticed about promises and trips, for the screen « À faire » which already lists the tasks. */
+@Composable
+internal fun AiAllTiles(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val pledges = MailPromises.open
+    val stories = MailStories.open
+    if (pledges.isEmpty() && stories.isEmpty()) return
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        plan?.let { PlanTile(context, it) }
-        stories.take(if (max == MAX_TILES) 1 else max).forEach { StoryTile(context, it) }
-        shown.forEach { PledgeTile(context, it) }
+        stories.forEach { StoryTile(context, it) }
+        pledges.forEach { PledgeTile(context, it) }
     }
 }
 
@@ -173,7 +238,7 @@ private fun PlanTile(context: Context, found: Pair<QuickPlan, List<PlanStep>>) {
         ),
         warning = {
             Column(Modifier.fillMaxWidth().background(AiTint.quiet)) {
-                steps.forEach { step ->
+                steps.take(MAX_ROWS).forEach { step ->
                     Row(
                         Modifier.fillMaxWidth().clickable { step.open(context) }.heightIn(min = 48.dp)
                             .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -244,5 +309,6 @@ private fun write(context: Context, letter: SentLetter, draft: String) {
     context.startActivity(intent)
 }
 
-private const val MAX_TILES = 2
+private const val MAX_MORE = 2
+private const val MAX_ROWS = 3
 private const val MAX_NAME = 30

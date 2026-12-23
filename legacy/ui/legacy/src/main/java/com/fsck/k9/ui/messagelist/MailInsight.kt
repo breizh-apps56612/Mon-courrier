@@ -76,6 +76,13 @@ internal object MailInsight {
         }
     }
 
+    /** Number of mails the AI has read. Can be called while drawing. */
+    val readCount: Int
+        get() {
+            version
+            return prefs?.all?.size ?: 0
+        }
+
     /** Number of mails the AI has yet to read. */
     val left: Int get() = synchronized(waiting) { waiting.size }
 

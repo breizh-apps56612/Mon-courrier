@@ -535,7 +535,12 @@ class MessageListAdapter internal constructor(
 
     private fun MessageListItem.withFormattedDate(): MessageListItem {
         // Le jour est déjà dans le titre au-dessus des mails : on affiche seulement l'heure.
-        return copy(displayMessageDateTime = timeFormat.format(java.util.Date(messageDate)))
+        // La phrase de l'IA remplace les premiers mots du mail dès qu'elle l'a lu.
+        val understood = MailInsight.sentence(messageReference.toIdentityString())?.takeIf { !ScamStore.isSuspicious(this) }
+        return copy(
+            displayMessageDateTime = timeFormat.format(java.util.Date(messageDate)),
+            previewText = understood?.let { "✦ $it" } ?: previewText,
+        )
     }
 
     fun isSelected(item: MessageListItem): Boolean {

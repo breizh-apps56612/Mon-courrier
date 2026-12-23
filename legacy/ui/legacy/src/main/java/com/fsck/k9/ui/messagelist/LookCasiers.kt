@@ -103,8 +103,9 @@ private fun CasiersHome(inbox: LookInbox?, colors: LookColors, actions: LookActi
                         LookIconButton(LookIcons.Menu, "Ouvrir le menu", colors.ink, 28.dp, actions::menu)
                     }
                 }
+                item(key = "ia-premiere") { AiTopTile(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp)) }
                 item(key = "casiers") { Casiers(inbox, colors) }
-                item(key = "ia") { AiHomeTiles(Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp)) }
+                item(key = "ia") { AiMoreTiles(Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp)) }
                 item(key = "desabonnements") {
                     LookUnsubscribeCard(colors, actions, Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp))
                 }
@@ -462,8 +463,10 @@ private fun CasierRow(mail: LookMail, colors: LookColors, actions: LookActions) 
                 LookText(remember(mail) { lookTime(mail.item.messageDate) }, colors.soft, size = 14)
             }
             LookText(mail.shownSubject, colors.ink, weight = weight, maxLines = 2)
-            if (mail.item.previewText.isNotBlank()) {
-                LookText(mail.item.previewText, colors.soft, maxLines = 1)
+            val understood = if (mail.isSuspicious) null else MailInsight.sentence(mail.key)?.let { "✦ $it" }
+            val line = understood ?: mail.item.previewText
+            if (line.isNotBlank()) {
+                LookText(line, colors.soft, maxLines = if (understood == null) 1 else 2)
             }
         }
         Hair(colors)

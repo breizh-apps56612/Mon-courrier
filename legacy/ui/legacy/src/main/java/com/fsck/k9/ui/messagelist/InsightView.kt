@@ -148,7 +148,7 @@ internal object InsightView {
         view.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         view.setContent {
             // Un mail suspect n'a droit à aucune proposition : seulement l'alerte.
-            if (!ScamStore.isSuspicious(address, name, subject, text.take(PREVIEW)) && !source.isAd) Tile(context, mail)
+            if (!ScamStore.isSuspicious(address, name, subject, text.take(PREVIEW))) Tile(context, mail)
         }
     }
 
@@ -163,12 +163,16 @@ internal object InsightView {
         }
         val status = MailInsight.status(mail.key)
         val isEmpty = insight.sentence.isBlank() && insight.moves.isEmpty() && insight.risk == null
+        if (mail.source.isAd) {
+            QuietTile("L'IA a rangé ce mail avec les publicités et réseaux. Rien ne t'attend ici.")
+            return
+        }
         val label = when (status) {
-            MailInsight.Status.READ -> if (isEmpty) return else "L'IA a lu ce mail"
-            MailInsight.Status.NO_AI -> if (isEmpty) return else "Repéré dans ce mail"
+            MailInsight.Status.READ -> if (isEmpty) return QuietTile("L'IA a lu ce mail. Il ne te demande rien.") else "L'IA a lu ce mail"
+            MailInsight.Status.NO_AI -> if (isEmpty) return QuietTile("Rien à faire repéré dans ce mail. L'IA n'est pas active pour le lire en entier.") else "Repéré dans ce mail"
             MailInsight.Status.READING -> "L'IA lit ce mail…"
             MailInsight.Status.WAITING -> "L'IA n'a pas encore lu ce mail, elle s'y met"
-            MailInsight.Status.FAILED -> if (isEmpty) return else "Repéré dans ce mail, l'IA n'a pas pu le lire"
+            MailInsight.Status.FAILED -> if (isEmpty) return QuietTile("L'IA n'a pas pu lire ce mail.") else "Repéré dans ce mail, l'IA n'a pas pu le lire"
         }
         AiTile(
             label = label,
@@ -196,6 +200,11 @@ internal object InsightView {
             LookText("Écrit dans le mail : « ${risk.proof} »", AiTint.soft, size = 14, lineHeight = 1.35f)
         }
     }
+
+    /** One quiet line when there is nothing to do: the person still sees that the mail was looked at. */
+    @Composable
+    private fun QuietTile(text: String) =
+        AiTile(text, "", emptyList(), Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), AiTint.quiet)
 
     @Composable
     private fun NoConsequence() {
