@@ -6,9 +6,12 @@
     { t: 'Tous les fichiers', d: 'Factures, photos et documents reçus, réunis sur un seul écran.', x: 'facture-decembre.pdf', i: 'clip', c: 'PARCELS' },
     { t: 'Plus tard', d: 'Un mail disparaît et revient à l’heure que tu choisis. Tu peux aussi programmer un envoi.', x: 'Demain, 8 h', i: 'clock', c: 'SOCIAL' },
     { t: 'Les notifications utiles', d: 'Personnes, banque et colis tout de suite. Le reste attend le résumé du soir.', x: 'Résumé à 18 h', i: 'bell', c: 'PROMO' },
-    { t: 'Un ménage sans regret', d: 'L’appli propose quoi archiver et ne supprime jamais rien d’elle-même. Ce que tu jettes attend dans « À supprimer », et tu peux tout reprendre tant que tu ne l’as pas vidé.', x: '12 promos déjà lues à archiver ?', i: 'broom', c: 'NIGHT', w: 2 },
+    { t: 'L’IA lit et te dit quoi faire', d: 'Une facture à payer, un rendez-vous, une réponse attendue : l’IA repère ce qui compte et propose les bons boutons sous le mail. Elle note tout ce qu’elle fait dans un registre.', x: 'À payer avant le 5 janvier', i: 'done', c: 'PEOPLE', w: 2 },
+    { t: 'Une alerte contre les arnaques', d: 'Un mail louche est signalé, avec les raisons. L’analyse se fait sur ton téléphone, et l’alerte peut se tromper.', x: 'Méfiance avec ce mail', i: 'spam', c: 'BANK' },
+    { t: 'Moins de publicités', d: 'L’appli repère les listes que tu ne lis jamais. La demande de désabonnement part seulement avec ton accord.', x: '3 listes jamais lues', i: 'close', c: 'SOCIAL' },
+    { t: 'Un ménage sans regret', d: 'L’appli propose quoi archiver et ne supprime rien sans ton accord. Ce que tu jettes attend dans « À supprimer », et tu peux tout reprendre tant que tu ne l’as pas vidé.', x: '12 promos déjà lues à archiver ?', i: 'broom', c: 'NIGHT', w: 2 },
     { t: 'Un assistant qui demande avant d’agir', d: 'Tu lui parles en français. Il trouve un mail, propose une action, et attend ton accord. Tes filtres et tes suppressions s’annulent ensuite d’un geste.', x: '« Montre-moi mes factures de décembre »', i: 'spark', c: 'PARCELS', w: 2 },
-    { t: 'Un widget sur l’écran d’accueil', d: 'Les derniers mails et le compte de chaque catégorie, sans ouvrir l’appli. Il suit le mode clair ou sombre du téléphone.', x: '7 non lus', i: 'inbox', c: 'PEOPLE', w: 2 },
+    { t: 'Un widget sur l’écran d’accueil', d: 'Les derniers mails et le compte de chaque catégorie, sans ouvrir l’appli. Tu peux aussi choisir une mosaïque, ou « Le mot du jour » écrit par l’IA.', x: '7 non lus', i: 'inbox', c: 'PEOPLE', w: 2 },
   ];
   const state = { look: 'casiers', hue: { casiers: 'franc', unparun: 'nuit' }, dark: matchMedia('(prefers-color-scheme: dark)').matches, card: 0 };
   const wanted = new URLSearchParams(location.search).get('theme');
