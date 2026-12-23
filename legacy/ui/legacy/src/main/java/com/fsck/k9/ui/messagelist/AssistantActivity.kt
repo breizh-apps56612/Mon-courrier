@@ -448,14 +448,21 @@ class AssistantActivity : BaseActivity() {
         val modelText = forModel ?: if (aboutMail.isEmpty()) question else "$aboutMail\n\n$question"
         aboutMail = ""
         val soFar = AssistantHistory.recap(historyLines().dropLast(1))
+        val previous = entries.dropLast(1).lastOrNull { !it.fromUser }?.text.orEmpty()
         val earlier = entries.flatMap { entry -> entry.actions.map { it.query } }.filter { it.isNotBlank() }.toSet()
         MailAi.runOnAiThread {
             val started = System.currentTimeMillis()
             fun ask(): ChatEntry {
                 val current = conversation?.takeIf { it.isAlive } ?: newConversation(mails, rules, rulesText)
-                val answer = AssistantBrain.answer(current, question, modelText, mails, rules, mailbox) { text ->
-                    main.post { streaming.value = text }
-                }
+                val answer = AssistantBrain.answer(
+                    current, question, modelText, mails, rules, mailbox, previous,
+                    onSaid = { said ->
+                        main.post {
+                            streaming.value = null
+                            entries.add(ChatEntry(fromUser = false, text = said))
+                        }
+                    },
+                ) { text -> main.post { streaming.value = text } }
                 return widen(withoutStaleSearch(answer.entry, question, earlier))
             }
             val reply = try {

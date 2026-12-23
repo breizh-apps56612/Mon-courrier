@@ -33,7 +33,32 @@ internal object AssistantBrain {
     private val wantsSearch = Regex("\\b(re)?(cherch|trouv)|\\bmontre", RegexOption.IGNORE_CASE)
     private val wantsCleanup = Regex("supprim|efface|enl[eè]ve|nettoi|nettoy|m[eé]nage", RegexOption.IGNORE_CASE)
 
-    /** Sends [question] and returns a checked answer. Runs on the AI thread. */
+    // « Pourquoi… », « explique-moi… » : une discussion, même si la phrase contient « trier » ou « supprimer ».
+    private val justTalking = Regex("^\\s*(pourquoi|comment|explique|raconte|c['’ ]?est quoi|qu['’ ]?est[- ]ce)", RegexOption.IGNORE_CASE)
+    private val agrees = Regex(
+        "^\\s*(oui|ouais|ok|okay|d['’ ]?accord|vas[- ]y|go|volontiers|bien s[uû]r|allez|carr[eé]ment|yes|je veux bien|fais)\\b",
+        RegexOption.IGNORE_CASE,
+    )
+
+    /** « Oui » alone says nothing: what is asked is then the question the assistant had just put. */
+    private fun intentOf(question: String, previous: String): String {
+        if (!agrees.containsMatchIn(question) || question.length > 60) return question
+        val proposed = previous.substringBeforeLast('?', "").split('.', '!', '?', '\n').lastOrNull()?.trim().orEmpty()
+        return if (proposed.isEmpty()) question else "$proposed. $question"
+    }
+
+    /** The text of the AI comes first. The sentence of the app only replaces it when it is empty or says it cannot. */
+    private fun keep(text: String, ours: String) = when {
+        text.isBlank() || refuses.containsMatchIn(text) -> ours
+        text.trimEnd().endsWith(":") -> text
+        else -> "$text\n\n$ours"
+    }
+    private val refuses = Regex("(peux|sais|suis|ai|possible|trouve)\\s+pas\\b|impossible", RegexOption.IGNORE_CASE)
+
+    /**
+     * Sends [question] and returns a checked answer. Runs on the AI thread. [previous] is the last answer shown, and
+     * [onSaid] receives what the AI says before it looks in the mails: it stays on the screen.
+     */
     fun answer(
         conversation: Conversation,
         question: String,
@@ -41,38 +66,45 @@ internal object AssistantBrain {
         mails: List<MessageListItem>,
         rules: List<MailRule>,
         mailbox: AssistantMailFacts.Mailbox,
+        previous: String = "",
+        onSaid: (String) -> Unit = {},
         onText: (String) -> Unit,
     ): Outcome {
+        val intent = intentOf(question, previous)
         val reply = conversation.sendStreaming(modelText, onText)
-        firstTool(question, reply, mailbox)?.let { return answerWith(it, conversation, question, reply, mailbox, onText) }
+        firstTool(question, intent, reply, mailbox)?.let {
+            return answerWith(it, conversation, question, reply, mailbox, onSaid, onText)
+        }
         var parsed = parse(reply, mails, rules)
-        val needsActions = wantsActions.containsMatchIn(question) || parsed.dangling || parsed.actionLines > 0
+        val needsActions = (wantsActions.containsMatchIn(intent) && !justTalking.containsMatchIn(question)) ||
+            parsed.dangling || parsed.actionLines > 0
         var repaired = false
         var raw = reply
         // L'IA demande une précision : c'est une vraie réponse, on ne la force pas à agir.
-        val asksBack = parsed.actionLines == 0 && parsed.text.endsWith("?") && !wantsFilters.containsMatchIn(question)
+        val asksBack = parsed.actionLines == 0 && '?' in parsed.text.takeLast(ENDING) && !wantsFilters.containsMatchIn(intent)
         if (needsActions && parsed.actions.isEmpty() && !asksBack) {
             // Une seconde chance, avec le format rappelé et des exemples concrets.
             repaired = true
-            val again = runCatching { conversation.sendStreaming(repairPrompt(question, mails), onText) }.getOrNull()
+            val again = runCatching { conversation.sendStreaming(repairPrompt(intent, mails), onText) }.getOrNull()
             if (again != null) {
                 raw += "\n--- relance ---\n$again"
                 val second = parse(again, mails, rules)
                 if (second.actions.isNotEmpty()) parsed = second.copy(text = parsed.text.ifBlank { second.text })
             }
         }
-        parsed = guard(question, parsed, mails, rules)
+        parsed = guard(question, parsed, mails, rules, intent)
         if (parsed.settled || parsed.actions.isNotEmpty() || ((!needsActions || asksBack) && parsed.text.isNotBlank())) {
             return Outcome(entryOf(parsed), parsed.actionLines, repaired, fallback = false, raw = raw)
         }
         // Toujours rien d'utilisable : réponse calculée sans l'IA, ou invitation claire à reformuler.
         val fallback = when {
-            wantsFilters.containsMatchIn(question) -> InstantAnswers.filters(mails, rules, minMails = 2)
-            wantsCleanup.containsMatchIn(question) -> InstantAnswers.cleanup(mails, rules)
+            wantsFilters.containsMatchIn(intent) -> InstantAnswers.filters(mails, rules, minMails = 2)
+            wantsCleanup.containsMatchIn(intent) -> InstantAnswers.cleanup(mails, rules)
             else -> null
         }
         val entry = fallback?.let {
-            it.copy(text = "L'IA n'a pas su proposer d'action précise. " + it.text)
+            val said = parsed.text.takeIf { text -> text.isNotBlank() && !parsed.dangling }
+            it.copy(text = (said?.plus("\n\n") ?: "L'IA n'a pas su proposer d'action précise. ") + it.text)
         } ?: ChatEntry(
             fromUser = false,
             text = parsed.text.takeIf { it.isNotBlank() && !parsed.dangling }
@@ -101,8 +133,8 @@ internal object AssistantBrain {
         }
     }
 
-    private fun firstTool(question: String, reply: String, mailbox: AssistantMailFacts.Mailbox): Tool? {
-        if (FileTerms.asksOtherWork(question) || wantsFilters.containsMatchIn(question)) return null
+    private fun firstTool(question: String, intent: String, reply: String, mailbox: AssistantMailFacts.Mailbox): Tool? {
+        if (FileTerms.asksOtherWork(intent) || wantsFilters.containsMatchIn(intent)) return null
         toolIn(reply, question)?.let { return it }
         // L'IA a répondu sans regarder, alors que la question nomme un expéditeur : l'appli regarde pour elle.
         if (split(reply).second.isNotEmpty()) return null
@@ -119,8 +151,10 @@ internal object AssistantBrain {
         question: String,
         firstReply: String,
         mailbox: AssistantMailFacts.Mailbox,
+        onSaid: (String) -> Unit,
         onText: (String) -> Unit,
     ): Outcome {
+        val counts = howMany.containsMatchIn(question)
         var tool: Tool? = first
         var reply = firstReply
         var found: AssistantMailFacts.Found? = null
@@ -130,6 +164,11 @@ internal object AssistantBrain {
         while (steps < MAX_STEPS) {
             val current = tool ?: break
             steps++
+            // Ce que l'IA dit avant de chercher reste affiché. Sauf si elle n'a pas demandé à chercher (l'appli le fait à
+            // sa place : sa réponse est donc fausse) ou si elle annonce un nombre avant d'avoir compté.
+            split(reply).let { (said, asked) ->
+                if (asked.isNotEmpty() && said.isNotBlank() && !(counts && said.any { it.isDigit() })) onSaid(said)
+            }
             onText("")
             val result = when (current) {
                 is Tool.Look -> AssistantMailFacts.find(current.request, question, mailbox).let {
@@ -143,10 +182,18 @@ internal object AssistantBrain {
             reply = conversation.sendStreaming("$result\n\n${nextStep(question, isLast = steps == MAX_STEPS)}", onText)
             tool = toolIn(reply, question)?.takeUnless { it is Tool.Look && it.request in looks }
         }
-        val text = split(reply).first
+        var text = split(reply).first
         val plain = (listOfNotNull(found?.plainAnswer) + results).joinToString("\n").ifBlank { "Je n'ai pas trouvé de réponse." }
-        val isSimpleCount = howMany.containsMatchIn(question) && looks.size == 1 && steps == 1
-        val isWrong = text.isBlank() || text.endsWith(":") || (isSimpleCount && found?.let { hasCount(text, it.count) } == false)
+        val isSimpleCount = counts && looks.size == 1 && steps == 1
+        fun miscounts() = isSimpleCount && found?.let { hasCount(text, it.count) } == false
+        if (text.isNotBlank() && miscounts()) {
+            // L'IA corrige elle-même son chiffre, avec ses mots.
+            onText("")
+            val exact = "Attention, le nombre exact est ${found?.count}. Réécris ta réponse à « $question » avec ce nombre, sans t'excuser."
+            text = split(conversation.sendStreaming(exact, onText)).first
+        }
+        val isWrong = text.isBlank() || miscounts()
+        if (!isWrong && text.endsWith(":")) text = "$text\n$plain"
         return Outcome(
             ChatEntry(fromUser = false, text = if (isWrong) plain else text, actions = listOfNotNull(found?.card)),
             actionLines = split(firstReply).second.size,
@@ -157,9 +204,9 @@ internal object AssistantBrain {
     }
 
     private fun nextStep(question: String, isLast: Boolean) = (if (isLast) "" else MORE_TOOLS) + """
-        |Réponds maintenant à « $question » avec ces résultats, en une à cinq phrases, comme dans une conversation. Donne
-        |les chiffres exacts ci-dessus. Si plusieurs personnes différentes portent ce nom, demande laquelle. Sinon, tu peux
-        |finir par une seule question courte qui propose une suite utile.
+        |Réponds maintenant à « $question » avec ces résultats, comme dans une conversation : explique ce que tu as trouvé,
+        |avec les détails utiles, et développe si la question le mérite. Donne les chiffres exacts ci-dessus. Si plusieurs
+        |personnes différentes portent ce nom, demande laquelle. Sinon, tu peux finir par une question qui propose une suite utile.
     """.trimMargin()
 
     private fun compute(expression: String): String = ExactMath.compute(expression)
@@ -171,8 +218,9 @@ internal object AssistantBrain {
         (count == 1 && Regex("\\bune?\\b|\\bseul", RegexOption.IGNORE_CASE).containsMatchIn(text))
 
     private const val MAX_STEPS = 5
+    private const val ENDING = 200
     private const val MORE_TOOLS =
-        "S'il te manque quelque chose, écris seulement une ligne ACTION : une autre recherche (consulter), un mail à lire en " +
+        "S'il te manque quelque chose, dis en une phrase ce que tu vas faire, puis écris une ligne ACTION : une autre recherche (consulter), un mail à lire en " +
             "entier (ouvrir, avec son numéro) ou un calcul (calculer).\n"
 
     private val deleteVerb = Regex("supprim|efface|enl[eè]ve|vire|jette|poubelle|delete|remove", RegexOption.IGNORE_CASE)
@@ -196,13 +244,19 @@ internal object AssistantBrain {
      * - quand l'action demandée manque, elle est déduite de la question (expéditeur, catégorie, ancienneté) ;
      * - une question « combien » reçoit toujours un chiffre exact.
      */
-    fun guard(question: String, parsed: Parsed, mails: List<MessageListItem>, rules: List<MailRule>): Parsed {
-        val askedDelete = deleteVerb.containsMatchIn(question)
-        val askedArchive = archiveVerb.containsMatchIn(question)
-        val askedMark = markVerb.containsMatchIn(question)
+    fun guard(
+        question: String,
+        parsed: Parsed,
+        mails: List<MessageListItem>,
+        rules: List<MailRule>,
+        intent: String = question,
+    ): Parsed {
+        val askedDelete = deleteVerb.containsMatchIn(intent)
+        val askedArchive = archiveVerb.containsMatchIn(intent)
+        val askedMark = markVerb.containsMatchIn(intent)
         var text = parsed.text
         var settled = false
-        val wantsSomething = wantsActions.containsMatchIn(question)
+        val wantsSomething = wantsActions.containsMatchIn(intent)
         var actions = parsed.actions.filter {
             when (it.kind) {
                 ActionKind.DELETE -> askedDelete
@@ -227,26 +281,26 @@ internal object AssistantBrain {
                 else -> null
             }
             if (wanted != null && actions.none { it.kind == wanted }) {
-                fromQuestion(question, wanted, mails, rules)?.let { deduced ->
+                fromQuestion(intent, wanted, mails, rules)?.let { deduced ->
                     actions = listOf(deduced) + actions.filter { it.kind != ActionKind.RULE }
                     text = if (deduced.mails.isEmpty()) {
                         "Je ne trouve aucun mail qui correspond pour l'instant."
                     } else {
-                        "Voici ce que je propose. Rien ne part tant que tu n'as pas confirmé :"
+                        keep(text, "Voici ce que je propose. Rien ne part tant que tu n'as pas confirmé :")
                     }
                 }
             }
         }
-        if (wantsFilters.containsMatchIn(question) && !askedDelete) {
+        if (wantsFilters.containsMatchIn(intent) && !askedDelete) {
             // « mets les newsletters dans promos » : si les filtres de l'IA ne parlent pas des newsletters, on les remplace.
-            ruleFromQuestion(question, mails)?.let { deduced ->
+            ruleFromQuestion(intent, mails)?.let { deduced ->
                 val keyword = deduced.ruleLine.orEmpty().substringBefore("=").substringAfter(":").trim()
                 val aiCoversIt = actions.any {
                     it.kind == ActionKind.RULE && MailRulesStore.normalize(it.ruleLine.orEmpty()).contains(keyword)
                 }
                 if (!aiCoversIt) {
                     actions = listOf(deduced) + actions.filter { it.kind != ActionKind.RULE }
-                    text = "Je te propose ce filtre :"
+                    text = keep(text, "Je te propose ce filtre :")
                 }
             }
         }
@@ -256,13 +310,13 @@ internal object AssistantBrain {
                 "Je sais fouiller les pièces jointes. Écris par exemple : « Cherche juin 2006 dans les pièces jointes »."
             }
         }
-        val searchOnly = wantsSearch.containsMatchIn(question) && !askedDelete && !askedArchive && !askedMark &&
-            !wantsFilters.containsMatchIn(question)
+        val searchOnly = wantsSearch.containsMatchIn(intent) && !askedDelete && !askedArchive && !askedMark &&
+            !wantsFilters.containsMatchIn(intent)
         if (searchOnly && actions.none { it.kind == ActionKind.SEARCH }) {
             // « trouve les mails de maman » : la recherche est faite même quand l'IA propose autre chose.
-            searchFromQuestion(question, mails, rules)?.let { deduced ->
+            searchFromQuestion(intent, mails, rules)?.let { deduced ->
                 actions = listOf(deduced)
-                text = "Voici le résultat de ma recherche."
+                text = keep(text, "Voici le résultat de ma recherche.")
             }
         }
         actions = actions.take(MAX_ACTIONS)

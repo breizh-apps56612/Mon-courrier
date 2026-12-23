@@ -676,6 +676,7 @@ def conversation_assistant():
         ("Combien j'ai de mail de Maman ?", ("Trouvé : ",), "assistant-mails-de"),
         ("Et de Decathlon ?", ("Trouvé : ",), "assistant-mails-de-suite"),
         ("combien font 45,90 + 12,50 ?", ("58,4",), "assistant-calcul"),
+        ("Raconte moi une histoire de dix phrases sur un facteur", (), "assistant-long"),
     ):
         appuyer("＋ Nouvelle", "Nouvelle") if nom != "assistant-mails-de-suite" else None
         time.sleep(1)
@@ -688,6 +689,10 @@ def conversation_assistant():
         xml = capture(nom)
         absents = [t for t in attendus if chercher(xml, t, exact=False) is None]
         verifier(xml and not absents, f"Assistant : « {phrase} »", f"{int(time.time() - debut)} s")
+        if nom == "assistant-long":
+            # Alexis (23 déc. 2026) : l'écran semblait bridé alors que le modèle développe.
+            plus_long = max((len(n.get("text") or "") for n in noeuds(xml)), default=0)
+            verifier(plus_long > 350, "Assistant : une longue réponse s'affiche en entier", f"{plus_long} caractères")
     appuyer("＋ Nouvelle", "Nouvelle")
 
 
