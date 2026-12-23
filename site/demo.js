@@ -11,6 +11,7 @@ const ICONS = {
   gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M7 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0',
   broom: 'M12 3v8M7 11h10l2 9.500H5zM10 20v-4M14 20v-4', next: 'm9 5.500 6.500 6.500L9 18.500', check: 'm5 12.500 4.500 4.500L19 7.500',
   moon: 'M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z', rows: 'M4 6h2M4 12h2M4 18h2M9.500 6H20M9.500 12H20M9.500 18H20',
+  tools: 'M4 9h16v10.500H4zM8.500 9V5.500h7V9M4 13.500h16M10 12v3M14 12v3', palette: 'M12 3.5a8.5 8.5 0 1 0 0 17c1.5 0 2-1 1.5-2.2-0.6-1.5.3-2.8 2-2.8h2c1.8 0 3-1.2 3-3.2C20.5 7.2 16.7 3.5 12 3.5zM8 11v0.3M11 7.5v0.3M15.5 8.5v0.3',
   bell: 'M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4', grid: 'M4 4h7v7H4zM13.500 4H20v4h-6.500zM13.500 10.500H20V20h-6.500zM4 13.500h7V20H4z',
 };
 const icon = (name, size = 22, label) => `<svg class="i" width="${size}" height="${size}" viewBox="0 0 24 24" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><path d="${ICONS[name]}"/></svg>`;
@@ -117,7 +118,7 @@ const Demo = (() => {
   const menu = () => {
     const n = unread(here());
     const folders = [['inbox', 'Réception', n], ['send', 'Envoyés'], ['draft', 'Brouillons'], ['archive', 'Archives'], ['spam', 'Indésirables'], ['trash', 'Corbeille']];
-    const tools = [['search', 'Chercher'], ['clip', 'Fichiers'], ['spark', 'Assistant'], ['broom', 'Ménage'], ['clock', 'Outils'], ['rows', 'Règles et IA'], ['moon', 'Apparence'], ['gear', 'Réglages']];
+    const tools = [['search', 'Chercher'], ['clip', 'Fichiers'], ['spark', 'Assistant'], ['spark', 'L’IA'], ['broom', 'Ménage'], ['tools', 'Outils'], ['rows', 'Règles et IA'], ['palette', 'Apparence'], ['gear', 'Réglages']];
     return `<div class="scroll menu"><div class="m-top"><h3>Menu</h3>${ib('close', 'Fermer le menu', act('home'), 28)}</div><p class="acc">moi@exemple.fr</p>
       <div class="folders">${folders.map(([i, t, c], k) => `<button ${k ? act('say', `Dans l’appli, le dossier ${t} s’ouvre.`) : act('home')}>${icon(i, 26)}<b>${t}</b>${c ? `<strong>${c}</strong>` : ''}</button>`).join('')}</div>
       <div class="tools">${tools.map(([i, t]) => `<button ${t === 'Apparence' ? act('look') : act('say', `Dans l’appli, ${t} s’ouvre ici.`)}>${icon(i)}${t}</button>`).join('')}</div></div>`;
