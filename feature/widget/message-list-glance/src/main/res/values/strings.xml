@@ -16,4 +16,6 @@
     <string name="message_list_glance_widget_search">Search</string>
     <string name="message_list_glance_widget_files">Files</string>
     <string name="message_list_glance_widget_tools">Tools</string>
+    <string name="message_list_glance_widget_box_title">Which mailbox to show?</string>
+    <string name="message_list_glance_widget_box_all">All inboxes</string>
 </resources>

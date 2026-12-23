@@ -15,4 +15,6 @@
     <string name="message_list_glance_widget_search">Chercher</string>
     <string name="message_list_glance_widget_files">Fichiers</string>
     <string name="message_list_glance_widget_tools">Outils</string>
+    <string name="message_list_glance_widget_box_title">Quelle boîte afficher ?</string>
+    <string name="message_list_glance_widget_box_all">Toutes les boîtes</string>
 </resources>

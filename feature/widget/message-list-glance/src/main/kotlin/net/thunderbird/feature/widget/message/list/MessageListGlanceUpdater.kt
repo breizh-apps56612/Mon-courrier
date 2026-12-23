@@ -50,7 +50,7 @@ class MessageListGlanceUpdater(
                 val widget = MessageListWidget()
                 // No widget on the home screen: nothing to read.
                 val placed = GlanceAppWidgetManager(context).getGlanceIds(MessageListWidget::class.java)
-                if (placed.isNotEmpty() && widget.reload()) widget.updateAll(context)
+                if (placed.isNotEmpty() && widget.reload(context)) widget.updateAll(context)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

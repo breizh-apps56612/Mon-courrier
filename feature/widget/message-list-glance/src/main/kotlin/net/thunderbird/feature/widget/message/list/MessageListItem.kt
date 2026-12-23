@@ -30,6 +30,8 @@ internal data class WidgetMailData(
     val mails: List<MessageListItem>,
     val unreadCount: Int,
     val unreadByCategory: List<Pair<MailCategory, Int>>,
+    // Name of the account when the widget shows one account only; null for every inbox together.
+    val boxName: String? = null,
 ) {
     companion object {
         val EMPTY = WidgetMailData(emptyList(), 0, emptyList())

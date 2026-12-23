@@ -94,7 +94,7 @@ private fun HeroCard(data: WidgetMailData, intents: WidgetIntents) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(GlanceModifier.defaultWeight()) {
-            BrandLine()
+            BrandLine(data.boxName)
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
                     text = data.unreadCount.toString(),
@@ -140,7 +140,7 @@ private fun HeroCard(data: WidgetMailData, intents: WidgetIntents) {
 }
 
 @Composable
-private fun BrandLine() {
+private fun BrandLine(boxName: String?) {
     val context = LocalContext.current
     Row(verticalAlignment = Alignment.CenterVertically) {
         Image(
@@ -151,7 +151,7 @@ private fun BrandLine() {
         )
         Spacer(GlanceModifier.width(5.dp))
         Text(
-            text = context.getString(R.string.message_list_glance_widget_brand),
+            text = boxName ?: context.getString(R.string.message_list_glance_widget_brand),
             style = TextStyle(color = WidgetPalette.onHeroSoft, fontSize = 12.sp, fontWeight = FontWeight.Medium),
             maxLines = 1,
         )
@@ -329,7 +329,7 @@ private fun CompactCounter(data: WidgetMailData, intents: WidgetIntents) {
             .padding(12.dp),
     ) {
         Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Box(GlanceModifier.defaultWeight()) { BrandLine() }
+            Box(GlanceModifier.defaultWeight()) { BrandLine(data.boxName) }
             Box(
                 GlanceModifier
                     .size(32.dp)

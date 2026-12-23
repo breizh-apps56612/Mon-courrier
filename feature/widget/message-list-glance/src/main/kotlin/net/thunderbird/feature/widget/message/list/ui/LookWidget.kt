@@ -354,8 +354,12 @@ private fun IconTap(@DrawableRes icon: Int, label: String, color: ColorProvider,
     }
 }
 
-private fun unreadText(data: WidgetMailData): String = when (data.unreadCount) {
-    0 -> "Tout est lu"
-    1 -> "1 non lu"
-    else -> "${data.unreadCount} non lus"
+private fun unreadText(data: WidgetMailData): String {
+    val count = when (data.unreadCount) {
+        0 -> "Tout est lu"
+        1 -> "1 non lu"
+        else -> "${data.unreadCount} non lus"
+    }
+    // A widget on one account says which one.
+    return data.boxName?.let { "$it · $count" } ?: count
 }
