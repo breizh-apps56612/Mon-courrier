@@ -83,6 +83,13 @@
         android:visibility="gone"
         />
 
+    <!-- Ce que l'IA a compris du mail et ce qu'elle propose, rempli par InsightView. -->
+    <androidx.compose.ui.platform.ComposeView
+        android:id="@+id/ai_insight"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        />
+
     <!-- Actions IA du mail (Résumer, Qui est-ce ?, Répondre), remplies par AiMailActions. -->
     <HorizontalScrollView
         android:id="@+id/ai_mail_actions_scroll"

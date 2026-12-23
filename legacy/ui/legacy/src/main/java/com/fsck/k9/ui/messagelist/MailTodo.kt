@@ -77,10 +77,14 @@ internal object MailTodo {
     @Volatile
     private var labels: Map<Long, String> = emptyMap()
 
+    // Ce que demande chaque mail de la boîte de réception, par référence, sans ce qui est déjà fait.
+    private var openFacts: Map<String, List<TodoFact>> by mutableStateOf(emptyMap())
+
     fun init(context: Context) {
         if (prefs != null) return
         appContext = context.applicationContext
         prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        MailInsight.init(context)
     }
 
     private val scanTask = Runnable { executor.execute { safely { scan() } } }
@@ -153,6 +157,7 @@ internal object MailTodo {
         appContext?.let { context ->
             runCatching { MorningBrief.update(context, open, mails.map { (key, mail) -> mail to sorts.getValue(key) }) }
         }
+        MailInsight.next()
     }
 
     private fun profileOf(category: MailCategory, mail: MessageListItem) = 
@@ -163,15 +168,18 @@ internal object MailTodo {
         return mail.account.identities.any { it.email.equals(address, ignoreCase = true) }
     }
 
+    fun sourceOf(category: MailCategory, address: String, subject: String, text: String, sent: Long) = TodoSource(
+        subject = subject,
+        text = text.take(MAX_TEXT),
+        sent = sent,
+        isPerson = category == MailCategory.PEOPLE,
+        isAd = category == MailCategory.PROMO || category == MailCategory.SOCIAL,
+        isNoReply = noReply.containsMatchIn(address.lowercase()),
+    )
+
     private fun read(key: String, mail: MessageListItem, category: MailCategory, text: String, hasBody: Boolean) {
-        val source = TodoSource(
-            subject = mail.subject.orEmpty(),
-            text = text.take(MAX_TEXT),
-            sent = mail.messageDate,
-            isPerson = category == MailCategory.PEOPLE,
-            isAd = category == MailCategory.PROMO || category == MailCategory.SOCIAL,
-            isNoReply = noReply.containsMatchIn(mail.displayAddress?.address.orEmpty().lowercase()),
-        )
+        val source = sourceOf(category, mail.displayAddress?.address.orEmpty(), mail.subject.orEmpty(), text, mail.messageDate)
+        if (hasBody) MailInsight.offer(mail.messageReference.toIdentityString(), mail.displayName.toString(), source)
         val facts = TodoRules.find(source)
         val mayAsk = facts.isNotEmpty() || (source.isPerson && !source.isNoReply) ||
             (category == MailCategory.BANK && TodoRules.mentionsBill("${source.subject}\n$text"))
@@ -191,7 +199,7 @@ internal object MailTodo {
         if (old.isNotEmpty()) p.edit().apply { old.forEach { remove(it) } }.apply()
     }
 
-    private fun factsOf(key: String): List<TodoFact> =
+    private fun readFacts(key: String): List<TodoFact> =
         prefs?.getString(AI_PREFIX + key, null)?.let(::decode) ?: reads[key]?.facts.orEmpty()
 
     private fun publish(): List<Item> {
@@ -199,8 +207,12 @@ internal object MailTodo {
         val now = System.currentTimeMillis()
         val done = mutableListOf<Pair<Long, Item>>()
         val open = mutableListOf<Item>()
+        val facts = HashMap<String, List<TodoFact>>()
         mails.forEach { (key, mail) ->
-            factsOf(key).forEach { fact ->
+            facts[mail.messageReference.toIdentityString()] = readFacts(key).filter { fact ->
+                !p.contains("$DONE_PREFIX$key:${fact.kind.name}") && !(fact.kind == TodoKind.REPLY && mail.isAnswered)
+            }
+            readFacts(key).forEach { fact ->
                 val isAnswered = fact.kind == TodoKind.REPLY && mail.isAnswered
                 if (isAnswered || !TodoRules.isCurrent(fact, mail.messageDate, now)) return@forEach
                 val itemKey = "$key:${fact.kind.name}"
@@ -216,6 +228,7 @@ internal object MailTodo {
         Log.i(TAG, "${sorted.size} à faire, ${done.size} faits, $waiting à vérifier par l'IA")
         main.post {
             labels = newLabels
+            openFacts = facts
             state = State(sorted, done.sortedByDescending { it.first }.map { it.second }, isScanned = true, waiting)
             LookNav.todoCount = sorted.size
         }
@@ -234,6 +247,22 @@ internal object MailTodo {
             day == null -> fact.kind.label
             fact.kind == TodoKind.PAY -> "À payer avant le $day"
             else -> "${fact.kind.label} le $day"
+        }
+    }
+
+    /** What a mail of the inbox asks for and is not done yet; null when the mail was not looked at. */
+    fun factsOf(reference: String): List<TodoFact>? = openFacts[reference]
+
+    /** « C'est fait », said from the mail itself. */
+    fun setDone(reference: String, kind: TodoKind) {
+        executor.execute {
+            safely {
+                val key = mails.firstOrNull { it.second.messageReference.toIdentityString() == reference }?.first
+                    ?: return@safely
+                prefs?.edit()?.putLong("$DONE_PREFIX$key:${kind.name}", System.currentTimeMillis())?.apply()
+                appContext?.let { removeReminder(it, "$key:${kind.name}") }
+                publish()
+            }
         }
     }
 
@@ -266,6 +295,16 @@ internal object MailTodo {
         prefs?.edit()?.putString(REMINDER_PREFIX + item.key, json.toString())?.apply()
         LaterAlarms.set(context, at, LaterAlarms.pending(context, MonCourrierReceiver.ACTION_TODO, item.key))
         executor.execute { safely { publish() } }
+    }
+
+    /** A reminder for any mail, asked from the mail itself. A second one replaces the first. */
+    fun remindMail(reference: MessageReference, title: String, subject: String, at: Long) {
+        val context = appContext ?: return
+        val key = "mail:${reference.toIdentityString()}"
+        val json = JSONObject().put("at", at).put("ref", reference.toIdentityString()).put("title", title)
+            .put("subject", subject.take(SUBJECT_CHARS))
+        prefs?.edit()?.putString(REMINDER_PREFIX + key, json.toString())?.apply()
+        LaterAlarms.set(context, at, LaterAlarms.pending(context, MonCourrierReceiver.ACTION_TODO, key))
     }
 
     fun cancelReminder(item: Item) {

@@ -209,7 +209,14 @@ private fun Card(mail: LookMail, colors: LookColors, actions: LookActions, modif
                 maxLines = 2,
             )
             LookText(mail.subject, colors.ink, size = SENTENCE, weight = FontWeight.Bold, lineHeight = TITLE, maxLines = 4)
-            if (mail.item.previewText.isNotBlank()) {
+            // Ce que l'IA a compris du mail, sinon ses premiers mots.
+            val understood = if (mail.isSuspicious) null else MailInsight.sentence(mail.key)
+            if (understood != null) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LookIcon(LookIcons.Spark, colors.ink, 20.dp, "L'IA a compris")
+                    LookText(understood, colors.ink, size = 18, lineHeight = 1.4f, maxLines = 5)
+                }
+            } else if (mail.item.previewText.isNotBlank()) {
                 LookText(mail.item.previewText, colors.soft, size = 18, lineHeight = 1.45f, maxLines = 3)
             }
         }

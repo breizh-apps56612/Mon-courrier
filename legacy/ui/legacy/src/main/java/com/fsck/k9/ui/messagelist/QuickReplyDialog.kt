@@ -76,7 +76,8 @@ object QuickReplyDialog {
             .show()
     }
 
-    private fun write(
+    /** Writes the draft of an answer that says [idea]. The model must be ready. */
+    fun write(
         context: Context,
         reference: MessageReference,
         sender: String,
