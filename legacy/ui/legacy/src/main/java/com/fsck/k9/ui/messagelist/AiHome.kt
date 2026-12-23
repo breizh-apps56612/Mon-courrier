@@ -1,6 +1,8 @@
 package com.fsck.k9.ui.messagelist
 
 import android.content.Context
+import android.content.Intent
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,10 +23,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.k9mail.legacy.message.controller.MessageReference
 import com.fsck.k9.activity.MessageCompose
+import com.fsck.k9.activity.MessageHomeActivity
 import com.fsck.k9.activity.compose.MessageActions
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import net.thunderbird.feature.navigation.drawer.api.look.LookIconButton
 import net.thunderbird.feature.navigation.drawer.api.look.LookIcons
 import net.thunderbird.feature.navigation.drawer.api.look.LookText
 import net.thunderbird.feature.navigation.drawer.api.look.lookIcon
@@ -34,13 +38,76 @@ import net.thunderbird.feature.navigation.drawer.api.look.lookIcon
 internal fun AiHomeTiles(modifier: Modifier = Modifier, max: Int = MAX_TILES) {
     val pledges = MailPromises.open
     val plan = if (max == MAX_TILES) currentPlan(pledges) else null
-    if (pledges.isEmpty() && plan == null) return
+    val stories = MailStories.open
+    if (pledges.isEmpty() && plan == null && stories.isEmpty()) return
     val context = LocalContext.current
     // Une promesse d'abord, puis une réponse qui manque : pas deux fois la même chose.
     val shown = (pledges.distinctBy { it.kind } + pledges).distinct().take(if (plan == null) max else max - 1)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         plan?.let { PlanTile(context, it) }
+        stories.take(if (max == MAX_TILES) 1 else max).forEach { StoryTile(context, it) }
         shown.forEach { PledgeTile(context, it) }
+    }
+}
+
+/** The mails of one trip, in order; what is missing stands out. A touch opens the mail, the cross takes it out. */
+@Composable
+private fun StoryTile(context: Context, story: Story) {
+    val first = story.steps.first()
+    AiTile(
+        label = "L'IA a relié ${story.steps.map { it.mail.ref }.distinct().size} mails",
+        sentence = StoryRules.sentence(story),
+        actions = listOf(
+            if (story.missesReturn) {
+                val at = StoryRules.morningAfter(System.currentTimeMillis())
+                AiAction("Rappel", "chercher un billet", LookIcons.Clock, AiTint.warn) {
+                    MessageReference.parse(first.mail.ref)?.let {
+                        MailTodo.remindMail(it, "⏰ Billet de retour à trouver", first.mail.subject, at)
+                        Toast.makeText(context, "Rappel ${LaterPicker.label(at)}, par une notification.", Toast.LENGTH_LONG).show()
+                    }
+                }
+            } else {
+                AiAction("Agenda", "la première étape", lookIcon("ticket"), AiTint.day) {
+                    addToCalendar(context, StoryRules.titleOf(first), first.mail.sender, first.at, first.hasTime)
+                }
+            },
+            AiAction("Partager", "le programme", LookIcons.Send, AiTint.reply) {
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, StoryRules.programme(story))
+                context.startActivity(Intent.createChooser(send, "Partager le programme"))
+            },
+            AiAction("Masquer", "ce fil", LookIcons.Check, AiTint.quiet) { MailStories.hide(story) },
+        ),
+        warning = {
+            Column(Modifier.fillMaxWidth().background(AiTint.quiet)) {
+                story.steps.forEach { step -> StoryRow(context, story, step) }
+                if (story.missesReturn) {
+                    LookText(
+                        "Trajet retour : aucun billet trouvé",
+                        AiTint.text,
+                        Modifier.fillMaxWidth().background(AiTint.warn).padding(horizontal = 16.dp, vertical = 12.dp),
+                        size = 16,
+                        weight = FontWeight.SemiBold,
+                    )
+                }
+            }
+        },
+    )
+}
+
+@Composable
+private fun StoryRow(context: Context, story: Story, step: StoryStep) {
+    Row(
+        Modifier.fillMaxWidth().clickable {
+            MessageReference.parse(step.mail.ref)
+                ?.let { context.startActivity(MessageHomeActivity.actionDisplayMessageIntent(context, it)) }
+        }.padding(start = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
+            LookText(StoryRules.titleOf(step), AiTint.text, size = 16, weight = FontWeight.SemiBold, maxLines = 2)
+            LookText(InsightRules.dateLabel(step.at, step.hasTime), AiTint.soft, size = 13)
+        }
+        LookIconButton(LookIcons.Close, "Sortir ce mail du fil", AiTint.soft, 20.dp) { MailStories.takeOut(story, step) }
     }
 }
 
