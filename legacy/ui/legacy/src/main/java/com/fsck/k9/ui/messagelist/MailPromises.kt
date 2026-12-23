@@ -145,13 +145,25 @@ internal object MailPromises {
         if (isAsking || !MailAi.isActive) return
         isAsking = true
         MailAi.runOnAiThread {
+            val start = System.currentTimeMillis()
             val instructions = if (pledge.kind == Pledge.Kind.PROMISE) IS_PROMISE else IS_QUESTION
             val result = runCatching { MailAi.askInBackground(instructions, "Phrase : « ${pledge.quote} »") }
             val reply = result.getOrNull()?.let { TodoRules.plain(it).trim() }
             isAsking = false
             if (reply != null) {
                 val now = System.currentTimeMillis()
-                p.edit().putLong(CHECKED + pledge.key, if (reply.startsWith("non")) -now else now).apply()
+                val isRight = !reply.startsWith("non")
+                p.edit().putLong(CHECKED + pledge.key, if (isRight) now else -now).apply()
+                if (isRight) {
+                    val name = pledge.letter.name
+                    AiRegister.add(
+                        AiRegister.Kind.PROPOSED,
+                        title = if (pledge.kind == Pledge.Kind.PROMISE) "Promesse faite à $name" else "$name n'a pas répondu",
+                        because = pledge.quote,
+                        ref = pledge.letter.ref,
+                        tookMs = now - start,
+                    )
+                }
                 publish()
                 askNext()
             } else if (result.isSuccess) {

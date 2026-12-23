@@ -157,6 +157,8 @@ internal object MailTodo {
         appContext?.let { context ->
             runCatching { MorningBrief.update(context, open, mails.map { (key, mail) -> mail to sorts.getValue(key) }) }
         }
+        runCatching { MailStories.scan(context, mails.map { it.second.messageReference.toIdentityString() }) }
+            .onFailure { Log.w(TAG, "histoires : ${it.javaClass.simpleName}") }
         runCatching { MailPromises.scan(context) }.onFailure { Log.w(TAG, "promesses : ${it.javaClass.simpleName}") }
         MailInsight.next()
     }
