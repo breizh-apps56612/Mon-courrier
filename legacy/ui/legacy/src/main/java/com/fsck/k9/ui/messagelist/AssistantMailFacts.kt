@@ -17,6 +17,8 @@ internal object AssistantMailFacts {
     private const val MAX_NAMES = 5
     private const val MIN_PREFIX = 4
     private const val MIN_NAME = 3
+    private const val NOT_ABOUT_MAILS = "Si la demande ne parle pas de mails (un poème, une idée, une explication), oublie cette recherche et fais-la."
+    private val address = Regex("[\\w.+-]+@[\\w.-]+")
 
     /** The mails the AI saw last, by number: « ouvre le 2 » still works some questions later. */
     class Memory {
@@ -115,8 +117,20 @@ internal object AssistantMailFacts {
         return Request(from = name.joinToString(" ") { written[it] ?: it }, unread = "non lu" in plain)
     }
 
-    /** Looks for the mails. Blocking. */
+    /**
+     * Looks for the mails. When a person wrote, but nothing with the words the AI gave (« elle voulait quoi ? » gives
+     * « quoi »), the mails of this person are the answer. Blocking.
+     */
     fun find(request: Request, question: String, mailbox: Mailbox): Found {
+        val found = look(request, question, mailbox)
+        if (found.count > 0 || request.from.isEmpty() || words(request.text).isEmpty()) return found
+        val wider = look(request.copy(text = ""), question, mailbox)
+        if (wider.count == 0) return found
+        val note = "Aucun mail de cette personne ne contient « ${request.text} ». Voici donc tous ses mails.\n"
+        return Found(wider.count, note + wider.facts, wider.plainAnswer, wider.card)
+    }
+
+    private fun look(request: Request, question: String, mailbox: Mailbox): Found {
         val all = mailbox.load()
         // Un sujet se cherche aussi dans les mails envoyés ; une personne, dans le sens demandé.
         val bothWays = !request.sent && request.from.isEmpty() && request.text.isNotEmpty()
@@ -163,6 +177,7 @@ internal object AssistantMailFacts {
         mailbox.memory.shown = found.ifEmpty { mentioning }.take(MAX_AMOUNTS)
         mailbox.memory.offered = if (mentions > 0) Request(text = request.from) else null
         val facts = facts(request, what, found, bySender.size, mentions, all.size) +
+            (if (found.isEmpty() && request.from.isEmpty()) "\n$NOT_ABOUT_MAILS" else "") +
             (if (written > 0) "\nLa personne lui a écrit ${mails(written)}." else "") +
             lines(request, found.ifEmpty { mentioning }, mailbox)
         return Found(found.size, facts, answer(what, found, mentions), card)
@@ -233,7 +248,8 @@ internal object AssistantMailFacts {
         found.groupingBy { it.displayName.toString() }.eachCount().toList().sortedByDescending { it.second }
 
     private fun sentBy(from: String, question: String, mails: List<MessageListItem>): List<MessageListItem> {
-        if ('@' in from) return mails.filter { addressOf(it) == from.lowercase() }
+        // « Nom <adresse> » est recopié tel quel du résumé par le modèle.
+        address.find(from)?.let { found -> return mails.filter { addressOf(it) == found.value.lowercase() } }
         val wanted = words(from)
         val asked = tokens(question)
         // Le modèle ajoute parfois un nom de famille : à défaut, seuls les mots de la question comptent.

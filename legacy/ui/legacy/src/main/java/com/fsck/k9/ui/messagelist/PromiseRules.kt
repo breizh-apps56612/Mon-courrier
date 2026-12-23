@@ -59,6 +59,7 @@ internal object PromiseRules {
             "dis (merci|bravo|que|pas)|fais (confiance|de gros|un gros|des|plein)|envoie (des|de gros|plein de|mille) (bisous|bises|baisers|calins)|" +
             "je (te|vous) (appelle|confirme) (que|avoir|ma|mon|la|le|bien)|rappelle que|\\?$",
     )
+    private val offer = Regex("\\bsi (tu|vous|besoin|jamais|ca t|ca v)|\\?\\s*$")
     private val request = Regex(
         "\\b(peux|pourrais|veux)[- ]tu|(pouvez|pourriez|voulez)[- ]vous|j.attends (ta|votre|de tes|de vos)|dans l.attente de|" +
             "merci de (me|nous|bien vouloir)|dis[- ]moi|dites[- ]moi|tiens[- ]moi|tenez[- ]moi",
@@ -93,7 +94,8 @@ internal object PromiseRules {
     }
 
     private fun promiseOf(letter: SentLetter, reading: LetterReading): Pledge? {
-        val quote = reading.promise ?: return null
+        // Une offre (« si tu veux ») ou une question n'engage à rien, même si l'IA y a vu une promesse.
+        val quote = reading.promise?.takeUnless { offer.containsMatchIn(TodoRules.plain(it)) } ?: return null
         val due = reading.day?.takeIf { it >= TodoRules.startOfDay(letter.date) }
             ?: dueOf(TodoRules.plain(quote), letter.date)
             ?: (letter.date + VAGUE_DAYS * TodoRules.DAY_MS)

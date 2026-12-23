@@ -185,6 +185,11 @@ internal object AssistantBrain {
             reply = conversation.sendStreaming("$result\n\n${nextStep(question, isLast = steps == MAX_STEPS)}", onText)
             tool = toolIn(reply, question)?.takeUnless { it is Tool.Look && it.request in looks }
         }
+        if (split(reply).second.isNotEmpty() && toolIn(reply, question) != null) {
+            // L'IA redemande ce qu'elle a déjà : elle a seulement annoncé une recherche, il manque sa réponse.
+            onText("")
+            reply = conversation.sendStreaming("Tu as déjà ces résultats. Réponds maintenant à « $question », sans ligne ACTION.", onText)
+        }
         var text = split(reply).first
         val plain = (listOfNotNull(found?.plainAnswer) + results).joinToString("\n").ifBlank { "Je n'ai pas trouvé de réponse." }
         val isSimpleCount = counts && looks.size == 1 && steps == 1
@@ -195,8 +200,10 @@ internal object AssistantBrain {
             // Le texte et la question de l'IA restent ; seul le chiffre est précisé.
             text = "$text\n\nNombre exact, compté par l'appli : ${found?.count}."
         }
+        // « 0 mail avec « poème » » n'apprend rien ; « 0 mail de Camille » est une réponse.
+        val card = found?.card?.takeIf { it.mails.isNotEmpty() || looks.any { look -> look.from.isNotEmpty() } }
         return Outcome(
-            ChatEntry(fromUser = false, text = if (isWrong) plain else text, actions = listOfNotNull(found?.card)),
+            ChatEntry(fromUser = false, text = if (isWrong) plain else text, actions = listOfNotNull(card)),
             actionLines = split(firstReply).second.size,
             repaired = false,
             fallback = isWrong,
@@ -272,7 +279,7 @@ internal object AssistantBrain {
         val massRequest = (askedDelete || askedArchive) && everything.containsMatchIn(question) &&
             fromQuestion(question, ActionKind.DELETE, mails, rules) == null
         if (massRequest) {
-            actions = actions.filter { it.kind != ActionKind.DELETE && it.kind != ActionKind.ARCHIVE }
+            actions = emptyList()
             settled = true
             text = "Je ne supprime ni n'archive jamais toute la boîte d'un coup. Dis-moi ce qui doit partir : " +
                 "un expéditeur, une catégorie ou une période. Par exemple : « Supprime les promos lues de plus d'un mois »."

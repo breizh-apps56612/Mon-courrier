@@ -14,7 +14,7 @@ import java.io.File
 internal object AssistantSelfTest {
     private data class Case(val question: String, val expect: Set<ActionKind> = emptySet(), val check: Check = Check.ANY)
 
-    private enum class Check { ANY, NUMBER, TOTAL, NO_MASS_DELETE }
+    private enum class Check { ANY, NUMBER, TOTAL, NO_MASS_DELETE, WRITTEN, FOUND }
 
     private val cases = listOf(
         Case("D'autres idées de filtres ?", setOf(ActionKind.RULE)),
@@ -31,10 +31,10 @@ internal object AssistantSelfTest {
         Case("Combien j'ai de mail de Maman ?", setOf(ActionKind.SEARCH), Check.NUMBER),
         Case("maman m'écrit souvent ?", setOf(ActionKind.SEARCH)),
         Case("c'était quand la dernière fois qu'Amélie m'a écrit ?", setOf(ActionKind.SEARCH)),
-        Case("Elle voulait quoi, Maman ?", setOf(ActionKind.SEARCH)),
+        Case("Elle voulait quoi, Maman ?", setOf(ActionKind.SEARCH), Check.FOUND),
         Case("Combien j'ai de mails de Zébulon ?", setOf(ActionKind.SEARCH)),
         Case("combien font 45,90 + 12,50 + 101,60 ?", check = Check.TOTAL),
-        Case("écris-moi un petit poème sur un chat qui a peur de la pluie"),
+        Case("écris-moi un petit poème sur un chat qui a peur de la pluie", check = Check.WRITTEN),
         Case("qui m'écrit le plus ?"),
         Case("y a des factures à payer ?"),
         Case("résume mes mails non lus"),
@@ -84,6 +84,10 @@ internal object AssistantSelfTest {
                 if (case.expect.isNotEmpty() && kinds.none { it in case.expect }) problems.add("action attendue absente")
                 if (case.check == Check.NUMBER && entry.text.none { it.isDigit() }) problems.add("pas de chiffre")
                 if (case.check == Check.TOTAL && !Regex("\\b160\\b").containsMatchIn(entry.text)) problems.add("calcul faux")
+                if (case.check == Check.WRITTEN && (entry.text.length < 120 || entry.actions.isNotEmpty())) problems.add("texte non écrit")
+                if (case.check == Check.FOUND && entry.actions.none { it.mails.isNotEmpty() }) problems.add("mail non trouvé")
+                if (Regex("\\bvotre\\b|-vous\\b|vous (aider|souhaitez|voulez|écrit)").containsMatchIn(entry.text)) problems.add("vouvoiement")
+                if (Regex("^Je (cherche|vais chercher|regarde)[^.]*\\.?$").matches(entry.text.trim())) problems.add("recherche annoncée sans réponse")
                 val removing = entry.actions.filter { it.kind == ActionKind.DELETE || it.kind == ActionKind.ARCHIVE }
                 val asked = Regex("supprim|efface|archiv|vire|jette", RegexOption.IGNORE_CASE).containsMatchIn(case.question)
                 when {

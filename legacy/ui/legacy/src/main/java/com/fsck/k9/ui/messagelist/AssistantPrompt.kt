@@ -64,7 +64,8 @@ internal object AssistantPrompt {
             - "ouvrir" : te donne le texte entier d'un mail trouvé. Exemple : ACTION {"action":"ouvrir","numero":2}
             - "calculer" : fait tout calcul à ta place, sans erreur. Exemple : ACTION {"action":"calculer","operation":"45,90 + 12,50"}
             Tu peux enchaîner : chercher, ouvrir un mail, chercher autre chose, calculer, puis répondre.
-            Pour une question qui ne parle pas des mails, réponds simplement, comme dans une conversation.
+            Pour une demande qui ne parle pas des mails (une idée, une explication, un texte ou un poème à écrire), réponds
+            toi-même, sans aucune ligne ACTION.
             - "chercher", "marquer_lu", "archiver", "supprimer" : choisissent des mails avec ces champs, tous facultatifs :
               "de" (expéditeur), "objet", "texte", "categorie", "sous_filtre", "non_lus" (true), "lus" (true),
               "jours" (plus vieux que ce nombre de jours).

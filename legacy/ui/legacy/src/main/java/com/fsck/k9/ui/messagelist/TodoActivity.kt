@@ -67,7 +67,7 @@ class TodoActivity : BaseActivity() {
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Note(intro(state))
-                AiAllTiles()
+                AiPlanTile()
                 TodoKind.entries.forEach { kind ->
                     val items = state.items.filter { it.fact.kind == kind }
                     if (items.isNotEmpty()) {
@@ -75,6 +75,7 @@ class TodoActivity : BaseActivity() {
                         items.forEach { TodoCard(it) }
                     }
                 }
+                AiAllTiles()
                 if (state.done.isNotEmpty()) {
                     ToolHeading("✓ Déjà fait")
                     state.done.take(DONE_SHOWN).forEach { item ->
