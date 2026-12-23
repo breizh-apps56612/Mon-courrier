@@ -1,0 +1,1 @@
+Run 233 - commit d0e36e0943b179f34358060394b125c3220ba9d3 - zones socle,suppression,tri,lecture,ia,assistant,outils,themes,widget,autotest
