@@ -269,13 +269,12 @@ object MorningBrief {
         val text = reply.trim().trim('"', '«', '»', ' ').replace(Regex("\\s+"), " ")
         val plain = text.replace("**", "")
         if (plain.length !in MIN_TEXT..MAX_TEXT) return null
-        // Un gras mal fermé : on garde le texte sans gras.
-        if (text.split("**").size % 2 == 0) return plain
         if (text.contains('\n') || text.startsWith("-") || text.startsWith("* ")) return null
         val numbers = Regex("\\d+").findAll(text).map { it.value }.toList()
         val known = Regex("\\d+").findAll(facts).map { it.value }.toSet()
         if (numbers.any { it !in known }) return null
-        return text
+        // Un gras mal fermé : on garde le texte sans gras.
+        return if (text.split("**").size % 2 == 0) plain else text
     }
 
     private const val INSTRUCTIONS =
