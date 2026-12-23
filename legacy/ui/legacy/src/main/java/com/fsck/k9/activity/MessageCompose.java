@@ -959,6 +959,32 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
             return;
         }
 
+        if (com.fsck.k9.ui.messagelist.SendCheck.stops(this, messageContentView.getText().toString(),
+                subjectView.getText().toString(), hasFiles(), answeredMessage(),
+                () -> attachmentPresenter.onClickAddAttachment(recipientPresenter),
+                () -> messageContentView.requestFocus(), this::sendAfterForgottenCheck)) {
+            return;
+        }
+
+        sendAfterForgottenCheck();
+    }
+
+    private boolean hasFiles() {
+        return !attachmentPresenter.createAttachmentList().isEmpty() ||
+                !attachmentPresenter.getInlineAttachments().isEmpty();
+    }
+
+    /** The mail being answered, or null when this mail is not an answer or when it could not be read. */
+    private MessageViewInfo answeredMessage() {
+        boolean isReply = action == Action.REPLY || action == Action.REPLY_ALL;
+        if (!isReply || currentMessageViewInfo == null || currentMessageViewInfo.message == null) {
+            return null;
+        }
+        // A new message to someone who never answered: the questions of the mail are the person's own.
+        return account.isAnIdentity(currentMessageViewInfo.message.getFrom()) ? null : currentMessageViewInfo;
+    }
+
+    private void sendAfterForgottenCheck() {
         if (attachmentPresenter.checkOkForSendingOrDraftSaving(WaitingAction.SEND)) {
             return;
         }
