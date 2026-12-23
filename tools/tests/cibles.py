@@ -463,7 +463,14 @@ def modele_au_travail():
     verifier(lu, "IA : lecture du mail ouvert", f"{int(time.time() - debut)} s")
     # Les phrases toutes prêtes du secours ne doivent plus servir quand le modèle a lu le mail.
     verifier(lu and not present("réponse à relire", "avec un mot gentil"), "IA : réponses imaginées pour ce mail")
-    retour()
+    if appuyer("En parler avec l'Assistant"):
+        time.sleep(3)
+        capture("ia-parler-du-mail")
+        verifier(present("Repas de Noël"), "Mail : « En parler » ouvre l'Assistant sur ce mail")
+        ouvrir_appli()
+    else:
+        ko("Mail : « En parler » ouvre l'Assistant sur ce mail", "bouton introuvable")
+        retour()
     ouvrir_appli()
     debut = time.time()
     ecrit = False

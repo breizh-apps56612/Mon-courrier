@@ -73,6 +73,7 @@ internal fun AiTile(
     modifier: Modifier = Modifier,
     tint: Color = AiTint.say,
     warning: (@Composable () -> Unit)? = null,
+    footer: (@Composable () -> Unit)? = null,
 ) {
     Column(
         modifier.fillMaxWidth().clip(lookShape(18.dp)).background(AiTint.line),
@@ -96,6 +97,7 @@ internal fun AiTile(
                 actions.forEach { AiButton(it, Modifier.weight(1f)) }
             }
         }
+        footer?.invoke()
     }
 }
 
@@ -163,16 +165,17 @@ internal object InsightView {
         }
         val status = MailInsight.status(mail.key)
         val isEmpty = insight.sentence.isBlank() && insight.moves.isEmpty() && insight.risk == null
+        val talk: (@Composable () -> Unit)? = if (MailAi.isActive) ({ Talk(context, mail) }) else null
         if (mail.source.isAd) {
-            QuietTile("L'IA a rangé ce mail avec les publicités et réseaux. Rien ne t'attend ici.")
+            QuietTile("L'IA a rangé ce mail avec les publicités et réseaux. Rien ne t'attend ici.", talk)
             return
         }
         val label = when (status) {
-            MailInsight.Status.READ -> if (isEmpty) return QuietTile("L'IA a lu ce mail. Il ne te demande rien.") else "L'IA a lu ce mail"
-            MailInsight.Status.NO_AI -> if (isEmpty) return QuietTile("Rien à faire repéré dans ce mail. L'IA n'est pas active pour le lire en entier.") else "Repéré dans ce mail"
+            MailInsight.Status.READ -> if (isEmpty) return QuietTile("L'IA a lu ce mail. Il ne te demande rien.", talk) else "L'IA a lu ce mail"
+            MailInsight.Status.NO_AI -> if (isEmpty) return QuietTile("Rien à faire repéré dans ce mail. L'IA n'est pas active pour le lire en entier.", talk) else "Repéré dans ce mail"
             MailInsight.Status.READING -> "L'IA lit ce mail…"
             MailInsight.Status.WAITING -> "L'IA n'a pas encore lu ce mail, elle s'y met"
-            MailInsight.Status.FAILED -> if (isEmpty) return QuietTile("L'IA n'a pas pu lire ce mail.") else "Repéré dans ce mail, l'IA n'a pas pu le lire"
+            MailInsight.Status.FAILED -> if (isEmpty) return QuietTile("L'IA n'a pas pu lire ce mail.", talk) else "Repéré dans ce mail, l'IA n'a pas pu le lire"
         }
         AiTile(
             label = label,
@@ -186,6 +189,7 @@ internal object InsightView {
                 insight.nothing -> ({ NoConsequence() })
                 else -> null
             },
+            footer = talk,
         )
     }
 
@@ -203,8 +207,24 @@ internal object InsightView {
 
     /** One quiet line when there is nothing to do: the person still sees that the mail was looked at. */
     @Composable
-    private fun QuietTile(text: String) =
-        AiTile(text, "", emptyList(), Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), AiTint.quiet)
+    private fun QuietTile(text: String, footer: (@Composable () -> Unit)?) = AiTile(
+        text, "", emptyList(), Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), AiTint.quiet, footer = footer,
+    )
+
+    /** Opens the assistant on this mail: the person asks what they want about it. */
+    @Composable
+    private fun Talk(context: Context, mail: Opened) {
+        Row(
+            Modifier.fillMaxWidth().background(AiTint.quiet).clickable { AssistantActivity.open(context, mail.key) }
+                .heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            LookIcon(LookIcons.Spark, AiTint.text, 20.dp)
+            LookText("En parler avec l'Assistant", AiTint.text, Modifier.weight(1f), size = 16, weight = FontWeight.SemiBold)
+            LookIcon(LookIcons.Next, AiTint.soft, 20.dp)
+        }
+    }
 
     @Composable
     private fun NoConsequence() {
