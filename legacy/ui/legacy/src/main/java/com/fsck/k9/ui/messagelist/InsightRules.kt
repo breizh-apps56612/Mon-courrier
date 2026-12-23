@@ -23,8 +23,16 @@ internal data class Move(
 /** What happens when the mail is left aside: [text] in a few words, and the sentence of the mail that proves it. */
 internal data class Risk(val text: String, val proof: String)
 
+/** An answer the AI imagined for one mail: the words of the button, and what the answer would say. */
+internal data class ReplyIdea(val label: String, val idea: String)
+
 /** What the AI understood of one mail. [nothing] is true when it found that leaving the mail aside costs nothing. */
-internal data class AiReading(val sentence: String, val risk: Risk?, val nothing: Boolean)
+internal data class AiReading(
+    val sentence: String,
+    val risk: Risk?,
+    val nothing: Boolean,
+    val replies: List<ReplyIdea> = emptyList(),
+)
 
 /** What is shown under a mail. [sentence] is empty when there is nothing to say yet. */
 internal data class Insight(val sentence: String, val moves: List<Move>, val risk: Risk?, val nothing: Boolean = false)
@@ -39,6 +47,9 @@ internal object InsightRules {
     private const val MAX_SENTENCE = 220
     private const val MIN_PROOF = 15
     private const val MAX_PROOF = 260
+    private const val MAX_MOVES = 3
+    private const val MAX_LABEL = 18
+    private const val MAX_IDEA = 120
     private const val CODE_DAYS = 1
     private const val PICKUP_NEAR = 60
     private const val MORNING_HOURS = 9
@@ -105,7 +116,17 @@ internal object InsightRules {
         val risk = ai?.risk ?: if (ai == null || !ai.nothing) riskOf(source) else null
         // Un code ou une date se lisent mieux dans la phrase des règles, sûre ; l'IA raconte le reste.
         val sentence = ai?.sentence.orEmpty().ifBlank { found?.first.orEmpty() }
-        return Insight(sentence, found?.second.orEmpty(), risk, nothing = ai?.nothing == true && risk == null)
+        return Insight(sentence, withReplies(source, found?.second, ai?.replies.orEmpty()), risk, nothing = ai?.nothing == true && risk == null)
+    }
+
+    /** The answers the AI imagined for this very mail take the place of the ready-made ones. */
+    private fun withReplies(source: TodoSource, moves: List<Move>?, replies: List<ReplyIdea>): List<Move> {
+        val (answers, others) = moves.orEmpty().partition { it.kind == MoveKind.REPLY || it.kind == MoveKind.ASK_REPLY }
+        // Une facture ou un colis n'attend pas de réponse : ses boutons restent.
+        val mayAnswer = !source.isNoReply && !source.isAd && (source.isPerson || moves == null || answers.isNotEmpty())
+        if (replies.isEmpty() || !mayAnswer) return moves.orEmpty()
+        val other = others.take(1)
+        return replies.take(MAX_MOVES - other.size).map { Move(MoveKind.REPLY, it.label, it.idea, it.idea) } + other
     }
 
     private fun parcel(source: TodoSource, own: String, text: String, isParcel: Boolean, now: Long): Pair<String, List<Move>>? {
@@ -264,8 +285,24 @@ internal object InsightRules {
             sentence = summary.take(MAX_SENTENCE).takeIf { isFaithful(it, source) }.orEmpty(),
             risk = kept,
             nothing = isNothing,
+            replies = repliesOf(reply, source),
         )
     }
+
+    /** Reads the lines « REPONSE: button | what the answer says ». One with a number or a day the mail does not hold is left out. */
+    private fun repliesOf(reply: String, source: TodoSource): List<ReplyIdea> = reply.lines()
+        .map { it.replace("*", "").trim() }
+        .filter { Regex("reponse ?\\d? ?:.*").matches(TodoRules.plain(it)) }
+        .mapNotNull { line ->
+            val parts = line.substringAfter(':').split('|').map { it.trim().trim('"', '«', '»', ' ', '\u00a0', '.') }
+            val label = parts.first()
+            val idea = parts.getOrNull(1).orEmpty()
+            ReplyIdea(label, idea.take(MAX_IDEA)).takeIf {
+                label.length in 2..MAX_LABEL && idea.length > 2 && isFaithful("$label $idea", source)
+            }
+        }
+        .distinctBy { TodoRules.plain(it.label) }
+        .take(MAX_MOVES)
 
     /** False when [sentence] holds a number, a month or a day of the week that is not in the mail nor in its dates. */
     fun isFaithful(sentence: String, source: TodoSource): Boolean {

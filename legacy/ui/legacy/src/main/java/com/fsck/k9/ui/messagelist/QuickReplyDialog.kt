@@ -76,7 +76,10 @@ object QuickReplyDialog {
             .show()
     }
 
-    /** Writes the draft of an answer that says [idea]. The model must be ready. */
+    /**
+     * Writes the draft of an answer that says [idea]. The model must be ready. With [isOwnMail], [body] is a mail the
+     * person sent to [sender], and the draft follows it up.
+     */
     fun write(
         context: Context,
         reference: MessageReference,
@@ -85,6 +88,8 @@ object QuickReplyDialog {
         subject: String,
         body: String,
         idea: String,
+        title: String = idea,
+        isOwnMail: Boolean = false,
     ) {
         val text = body.replace(Regex("[ \\t]+"), " ").replace(Regex("\\n{3,}"), "\n\n").trim().take(MAX_CHARS)
         val view = TextView(context).apply {
@@ -97,7 +102,7 @@ object QuickReplyDialog {
         var open = true
         var draft: String? = null
         val dialog = MaterialAlertDialogBuilder(context)
-            .setTitle("Brouillon : $idea")
+            .setTitle("Brouillon : $title")
             .setView(ScrollView(context).apply { addView(view) })
             .setPositiveButton("Ouvrir dans la réponse", null)
             .setNegativeButton("Fermer", null)
@@ -128,12 +133,16 @@ object QuickReplyDialog {
                 val engine = MailAi.engineForAssistant() ?: error("modèle absent")
                 engine.createConversation(
                     ConversationConfig(
-                        systemInstruction = Contents.of(instructions(style, senderAddress, text)),
+                        systemInstruction = Contents.of(instructions(style, senderAddress, text, isOwnMail)),
                         samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0),
                     ),
                 ).use { conversation ->
                     conversation.sendStreaming(
-                        "Ce que je veux répondre : $idea\n\nLe mail reçu :\nDe : $sender\nObjet : $subject\n\n$text",
+                        if (isOwnMail) {
+                            "Ce que je veux écrire : $idea\n\nLe mail que j'ai envoyé :\nÀ : $sender\nObjet : $subject\n\n$text"
+                        } else {
+                            "Ce que je veux répondre : $idea\n\nLe mail reçu :\nDe : $sender\nObjet : $subject\n\n$text"
+                        },
                     ) { partial -> main.post { if (open) view.text = note + partial.trim() + " ▌" } }
                 }
             }
@@ -170,14 +179,24 @@ object QuickReplyDialog {
         return "✍️ Dans ton style, d'après ${style.mails.size} mail(s) envoyé(s)$toSender.\n\n"
     }
 
-    private fun instructions(style: StyleProfile?, address: String, received: String): String =
-        if (style == null || style.isEmpty) "$PROMPT\n$NEUTRAL" else "$PROMPT\n${style.prompt(address, received)}"
+    private fun instructions(style: StyleProfile?, address: String, received: String, isOwnMail: Boolean): String {
+        val prompt = if (isOwnMail) FOLLOW_UP else PROMPT
+        return if (style == null || style.isEmpty) "$prompt\n$NEUTRAL" else "$prompt\n${style.prompt(address, received)}"
+    }
 
     private val PROMPT = """
         Tu écris en français le brouillon d'une réponse à un mail, pour la personne qui l'a reçu.
         Suis son idée. Garde le tutoiement ou le vouvoiement du mail reçu, sois bref et naturel.
         Écris seulement le texte de la réponse, sans objet ni markdown.
         N'invente aucun fait, aucune date, aucun chiffre qui ne soit ni dans le mail ni dans l'idée.
+    """.trimIndent()
+
+    private val FOLLOW_UP = """
+        Tu écris en français le brouillon d'un nouveau message, pour une personne qui revient sur un mail qu'elle a
+        elle-même envoyé. Tu écris à sa place, à la même personne, en disant « je ».
+        Suis son idée et parle du vrai sujet du mail. Garde le tutoiement ou le vouvoiement du mail, sois bref et naturel.
+        Écris seulement le texte du message, sans objet ni markdown.
+        N'invente aucun fait, aucune excuse précise, aucune date, aucun chiffre.
     """.trimIndent()
 
     private const val NEUTRAL = "Garde le ton du mail reçu. Mets la formule de politesse, sans signature."
