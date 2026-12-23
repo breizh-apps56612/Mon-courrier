@@ -11,7 +11,6 @@ import android.widget.TextView
 import app.k9mail.legacy.message.controller.MessageReference
 import com.fsck.k9.activity.MessageCompose
 import com.fsck.k9.activity.compose.MessageActions
-import com.google.ai.edge.litertlm.Contents
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.SamplerConfig
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -133,7 +132,7 @@ object QuickReplyDialog {
                 val engine = MailAi.engineForAssistant() ?: error("modèle absent")
                 engine.createConversation(
                     ConversationConfig(
-                        systemInstruction = Contents.of(instructions(style, senderAddress, text, isOwnMail)),
+                        systemInstruction = contentsForModel(instructions(style, senderAddress, text, isOwnMail)),
                         samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0),
                     ),
                 ).use { conversation ->

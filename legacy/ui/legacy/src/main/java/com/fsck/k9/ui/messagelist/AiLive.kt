@@ -92,7 +92,7 @@ internal fun Conversation.sendStreaming(text: String, onText: (String) -> Unit):
     var failure: Throwable? = null
     var lastShown = 0L
     sendMessageStream(
-        text,
+        text.forModel(),
         object : MessageCallback {
             override fun onMessage(message: Message) {
                 val chunk = message.toString()

@@ -16,7 +16,6 @@ import androidx.lifecycle.lifecycleScope
 import com.fsck.k9.mail.Message
 import com.fsck.k9.mailstore.MessageViewInfo
 import com.fsck.k9.message.html.HtmlConverter
-import com.google.ai.edge.litertlm.Contents
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.SamplerConfig
 import com.google.android.material.button.MaterialButton
@@ -215,7 +214,7 @@ internal object ScamView {
                 val engine = MailAi.engineForAssistant() ?: error("modèle absent")
                 engine.createConversation(
                     ConversationConfig(
-                        systemInstruction = Contents.of(PROMPT),
+                        systemInstruction = contentsForModel(PROMPT),
                         samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0),
                     ),
                 ).use { it.sendStreaming(question) { partial -> main.post { say(partial.trim() + " ▌") } } }

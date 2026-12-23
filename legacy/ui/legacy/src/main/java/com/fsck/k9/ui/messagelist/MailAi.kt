@@ -15,7 +15,6 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.core.content.ContextCompat
 import com.google.ai.edge.litertlm.Backend
-import com.google.ai.edge.litertlm.Contents
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
@@ -370,12 +369,34 @@ object MailAi {
         assistantConversation = null
     }
 
-    /** Opens the conversation of the assistant, after closing the one of another screen. Call it from [runOnAiThread]. */
-    internal fun openAssistantConversation(config: ConversationConfig): com.google.ai.edge.litertlm.Conversation {
+    /**
+     * Opens the conversation of the assistant, after closing the one of another screen. Call it from [runOnAiThread].
+     * If the app stopped during an earlier opening: first without the mails (the config receives true), then on the
+     * processor, then not at all, so that the screen always opens.
+     */
+    internal fun openAssistantConversation(config: (Boolean) -> ConversationConfig): com.google.ai.edge.litertlm.Conversation {
         closeAssistantConversation()
-        val model = loadEngine() ?: error("Le modèle n'est pas sur le téléphone")
-        return model.createConversation(config).also { assistantConversation = it }
+        val p = prefs
+        // Le compte des arrêts pendant l'ouverture repart de zéro à chaque nouvelle version de l'appli.
+        val install = appContext?.let { runCatching { it.packageManager.getPackageInfo(it.packageName, 0).lastUpdateTime }.getOrNull() } ?: 0L
+        val crashes = if (p?.getLong(KEY_OPENING_INSTALL, 0L) == install) p.getInt(KEY_OPENING_CRASHES, 0) else 0
+        check(crashes < 3) { "L'IA a arrêté l'appli plusieurs fois, l'Assistant l'a mise de côté. Regarde le Registre" }
+        // Noté avant, effacé après : si le moteur arrête l'appli ici, la prochaine ouverture sera plus prudente.
+        p?.edit()?.putLong(KEY_OPENING_INSTALL, install)?.putInt(KEY_OPENING_CRASHES, crashes + 1)?.commit()
+        try {
+            if (crashes >= 2 && backendName != "CPU") {
+                closeEngine()
+                p?.edit()?.putBoolean(KEY_GPU_BROKEN, true)?.commit()
+            }
+            val model = loadEngine() ?: error("Le modèle n'est pas sur le téléphone")
+            return model.createConversation(config(crashes >= 1)).also { assistantConversation = it }
+        } finally {
+            p?.edit()?.putInt(KEY_OPENING_CRASHES, crashes)?.commit()
+        }
     }
+
+    private const val KEY_OPENING_CRASHES = "assistant_ouverture_arrets"
+    private const val KEY_OPENING_INSTALL = "assistant_ouverture_version"
 
     /** Runs [task] on the thread of the AI, where the model may be used. */
     fun runOnAiThread(task: () -> Unit) {
@@ -394,7 +415,7 @@ object MailAi {
             val reply = keepingAwake {
                 loadEngine()?.createConversation(
                     ConversationConfig(
-                        systemInstruction = Contents.of(instructions),
+                        systemInstruction = contentsForModel(instructions),
                         samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0),
                     ),
                 )?.use { conversation ->
@@ -829,7 +850,7 @@ object MailAi {
         // Une conversation neuve par lot : le modèle ne garde rien d'un lot à l'autre.
         val reply = model.createConversation(
             ConversationConfig(
-                systemInstruction = Contents.of(instructions),
+                systemInstruction = contentsForModel(instructions),
                 samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0),
             ),
         ).use { conversation ->

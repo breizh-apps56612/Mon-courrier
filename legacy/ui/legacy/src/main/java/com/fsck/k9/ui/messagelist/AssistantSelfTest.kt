@@ -1,7 +1,6 @@
 package com.fsck.k9.ui.messagelist
 
 import android.content.Context
-import com.google.ai.edge.litertlm.Contents
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.SamplerConfig
 import java.io.File
@@ -67,7 +66,7 @@ internal object AssistantSelfTest {
             val outcome = runCatching {
                 engine.createConversation(
                     ConversationConfig(
-                        systemInstruction = Contents.of(system),
+                        systemInstruction = contentsForModel(system),
                         samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0),
                     ),
                 ).use { conversation ->

@@ -33,7 +33,6 @@ import androidx.compose.ui.unit.dp
 import com.fsck.k9.controller.MessagingController
 import com.fsck.k9.ui.R
 import com.fsck.k9.ui.base.BaseActivity
-import com.google.ai.edge.litertlm.Contents
 import com.google.ai.edge.litertlm.Conversation
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.SamplerConfig
@@ -675,15 +674,15 @@ class AssistantActivity : BaseActivity() {
     }
 
     private fun newConversation(mails: List<MessageListItem>, rules: List<MailRule>, rulesText: String): Conversation {
-        val created = MailAi.openAssistantConversation(
+        val created = MailAi.openAssistantConversation { withoutMails ->
             ConversationConfig(
-                systemInstruction = Contents.of(
-                    AssistantPrompt.build(mails, rules, rulesText) +
+                systemInstruction = contentsForModel(
+                    AssistantPrompt.build(if (withoutMails) emptyList() else mails, rules, rulesText) +
                         if (recap.isBlank()) "" else "\n\nDébut de cette discussion, à reprendre :\n$recap",
                 ),
                 samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0),
-            ),
-        )
+            )
+        }
         conversation = created
         return created
     }

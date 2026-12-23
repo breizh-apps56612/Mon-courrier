@@ -17,7 +17,9 @@ internal object AppStops {
     private const val FILE = "mon_courrier_dernier_plantage.txt"
     private const val MAX_STOPS = 5
     private const val MAX_FRAMES = 8
-    private const val MAX_TRACE = 400_000
+    private const val MAX_TRACE = 6_000_000
+    private const val MAX_ABORT = 220
+    private const val MAX_NATIVE_FRAMES = 14
     private const val FOREGROUND = ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
 
     private fun file(context: Context) = File(context.noBackupFilesDir, FILE)
@@ -65,16 +67,65 @@ internal object AppStops {
         }
     }
 
-    /** The names of the libraries and functions of the trace, which is a binary file. */
+    /** The reason of the abort, then the calls of the thread that stopped the app (Android's tombstone.proto). */
     @RequiresApi(Build.VERSION_CODES.R)
     private fun nativeFrames(stop: ApplicationExitInfo): List<String> = runCatching {
         val bytes = stop.traceInputStream?.use { it.readNBytesCompat(MAX_TRACE) } ?: return@runCatching emptyList<String>()
-        val text = String(bytes, Charsets.ISO_8859_1)
-        val signal = Regex("SIG[A-Z]{3,5}").find(text)?.value
-        val names = Regex("[A-Za-z0-9_.+-]+\\.so|(?:litert|nativeC|nativeD|nativeS)[A-Za-z0-9_:]{4,60}").findAll(text)
-            .map { it.value }.distinct().take(MAX_FRAMES).toList()
-        listOfNotNull(signal) + names
-    }.getOrDefault(emptyList())
+        val stone = fields(bytes)
+        val guilty = stone.firstOrNull { it.number == 6 }?.value ?: 0L
+        val signal = stone.firstOrNull { it.number == 10 }?.let { fields(it.bytes).firstOrNull { f -> f.number == 2 }?.text() }
+        val abort = stone.firstOrNull { it.number == 14 }?.text()?.take(MAX_ABORT)
+        val thread = stone.filter { it.number == 16 }.map { fields(it.bytes) }
+            .firstOrNull { entry -> entry.firstOrNull { it.number == 1 }?.value == guilty }
+            ?.firstOrNull { it.number == 2 }?.let { fields(it.bytes) }.orEmpty()
+        val name = thread.firstOrNull { it.number == 2 }?.text()
+        val calls = thread.filter { it.number == 4 }.take(MAX_NATIVE_FRAMES).map { frame ->
+            val parts = fields(frame.bytes)
+            val file = parts.firstOrNull { it.number == 6 }?.text().orEmpty().substringAfterLast('/')
+            val call = parts.firstOrNull { it.number == 4 }?.text().orEmpty().take(70)
+            val at = java.lang.Long.toHexString(parts.firstOrNull { it.number == 1 }?.value ?: 0L)
+            "$file $at $call".trim()
+        }
+        listOfNotNull(signal, abort?.let { "Raison : $it" }, name?.let { "Fil : $it" }) + calls
+    }.getOrElse { listOf("Rapport illisible : ${it.javaClass.simpleName}") }
+
+    private class Field(val number: Int, val value: Long, val bytes: ByteArray) {
+        fun text() = String(bytes, Charsets.UTF_8)
+    }
+
+    /** Reads one level of a protobuf message. Stops at the first thing it does not know, or where the file was cut. */
+    private fun fields(bytes: ByteArray): List<Field> {
+        val out = mutableListOf<Field>()
+        var at = 0
+        fun varint(): Long {
+            var result = 0L
+            var shift = 0
+            while (at < bytes.size && shift < 64) {
+                val b = bytes[at++].toInt()
+                result = result or ((b and 0x7F).toLong() shl shift)
+                if (b and 0x80 == 0) break
+                shift += 7
+            }
+            return result
+        }
+        while (at < bytes.size) {
+            val tag = varint()
+            val number = (tag ushr 3).toInt()
+            when ((tag and 7).toInt()) {
+                0 -> out.add(Field(number, varint(), ByteArray(0)))
+                1 -> at += 8
+                2 -> {
+                    val size = varint()
+                    if (size < 0 || size > bytes.size - at) return out
+                    out.add(Field(number, 0L, bytes.copyOfRange(at, at + size.toInt())))
+                    at += size.toInt()
+                }
+                5 -> at += 4
+                else -> return out
+            }
+        }
+        return out
+    }
 
     private fun java.io.InputStream.readNBytesCompat(max: Int): ByteArray {
         val out = java.io.ByteArrayOutputStream()
