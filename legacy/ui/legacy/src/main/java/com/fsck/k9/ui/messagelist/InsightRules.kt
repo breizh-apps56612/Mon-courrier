@@ -190,11 +190,9 @@ internal object InsightRules {
 
     private fun answer(source: TodoSource, facts: List<TodoFact>, now: Long): Pair<String, List<Move>>? {
         val fact = facts.firstOrNull { it.kind == TodoKind.REPLY } ?: return null
-        val question = TodoRules.plain(fact.what)
-        val isYesNo = yesNo.containsMatchIn(question) && !openQuestion.containsMatchIn(question)
         val remind = TodoRules.suggestReminder(fact, now)
             ?.let { Move(MoveKind.REMIND, "Rappel", reminderLabel(it), at = it) }
-        val moves = if (isYesNo) {
+        val moves = if (isYesNo(fact.what)) {
             listOfNotNull(
                 Move(MoveKind.REPLY, "Dire oui", "réponse à relire", "Dire oui, accepter"),
                 Move(MoveKind.REPLY, "Dire non", "avec un mot gentil", "Refuser poliment"),
@@ -211,6 +209,9 @@ internal object InsightRules {
         val sentence = if (asked.endsWith("?")) "On te demande : « $asked »" else "On attend ta réponse."
         return sentence to moves
     }
+
+    /** True when « oui » or « non » is enough to answer. */
+    fun isYesNo(asked: String): Boolean = TodoRules.plain(asked).let { yesNo.containsMatchIn(it) && !openQuestion.containsMatchIn(it) }
 
     private fun addressIn(own: String, text: String): String? = address.find(text)
         ?.let { own.substring(it.range).replace(Regex("\\s+"), " ").trim() }
