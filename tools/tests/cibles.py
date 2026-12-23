@@ -521,7 +521,8 @@ def ouvrir_assistant():
 
 
 def assistant_pendant_lecture():
-    """Plantage vu par Alexis (23 déc. 2026) : ouvrir l'assistant interrompt l'IA qui lit les mails en arrière-plan."""
+    """Plantage vu par Alexis (23 déc. 2026) à l'ouverture de l'assistant. Le mail de démo fr-21 a un emoji pile à
+    l'endroit où l'appli coupe l'objet et le texte : une moitié d'emoji donnée au moteur de l'IA arrête l'appli."""
     nom = "Assistant ouvert 12 fois pendant que l'IA lit"
     ouvrir_appli()
     bouton = chercher(ecran(), "✨ Assistant")
