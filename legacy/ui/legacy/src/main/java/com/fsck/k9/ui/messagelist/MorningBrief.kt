@@ -141,7 +141,7 @@ object MorningBrief {
                 Kind.REPLY,
                 mail,
                 "$name attend une réponse (objet : « ${shortSubject(mail)} »)",
-                "$name attend ta réponse.",
+                "$name attend **ta réponse**.",
                 Action(Kind.REPLY, "Répondre", "à $name", ref),
             )
 
@@ -150,13 +150,13 @@ object MorningBrief {
                 val words = buildString {
                     append(name)
                     append(" : ")
-                    append(if (amount.isNotEmpty()) "$amount à payer" else "facture à payer")
-                    if (due != null) append(" avant le $due")
+                    append(if (amount.isNotEmpty()) "**$amount** à payer" else "facture à payer")
+                    if (due != null) append(" avant le **$due**")
                 }
                 Fact(
                     Kind.PAY,
                     mail,
-                    words,
+                    words.replace("**", ""),
                     "$words.",
                     Action(Kind.PAY, "Payer", listOf(name, amount).filter { it.isNotEmpty() }.joinToString(" · "), ref),
                 )
@@ -170,7 +170,7 @@ object MorningBrief {
                     Kind.MEETING,
                     mail,
                     words,
-                    "Rendez-vous${time?.let { " $it" }.orEmpty()} avec $name.",
+                    "Rendez-vous${time?.let { " **$it**" }.orEmpty()} avec $name.",
                     Action(Kind.MEETING, "Rendez-vous", time?.removePrefix("le ") ?: name, ref),
                 )
             }
@@ -183,7 +183,7 @@ object MorningBrief {
             Kind.PARCEL,
             mail,
             "Colis annoncé par $name (objet : « ${shortSubject(mail)} »)",
-            "Un colis est annoncé par $name.",
+            "Un **colis** est annoncé par $name.",
             Action(Kind.PARCEL, "Suivre", "le colis $name", mail.messageReference.toIdentityString()),
         )
     }
@@ -267,8 +267,11 @@ object MorningBrief {
     /** The text of the AI, or null when it is too short, too long, or holds a number that is not in the facts. */
     internal fun clean(reply: String, facts: String): String? {
         val text = reply.trim().trim('"', '«', '»', ' ').replace(Regex("\\s+"), " ")
-        if (text.length !in MIN_TEXT..MAX_TEXT) return null
-        if (text.contains('\n') || text.startsWith("-") || text.startsWith("*")) return null
+        val plain = text.replace("**", "")
+        if (plain.length !in MIN_TEXT..MAX_TEXT) return null
+        // Un gras mal fermé : on garde le texte sans gras.
+        if (text.split("**").size % 2 == 0) return plain
+        if (text.contains('\n') || text.startsWith("-") || text.startsWith("* ")) return null
         val numbers = Regex("\\d+").findAll(text).map { it.value }.toList()
         val known = Regex("\\d+").findAll(facts).map { it.value }.toSet()
         if (numbers.any { it !in known }) return null
@@ -280,5 +283,7 @@ object MorningBrief {
             "À partir de la liste de faits, écris 2 ou 3 phrases courtes, naturelles et chaleureuses, " +
             "300 caractères au plus. Commence par le plus important. Cite seulement les faits de la liste : " +
             "n'invente aucun nom, aucune date, aucun montant, aucun chiffre. Pas de liste, pas de titre, " +
-            "pas d'emoji, pas de guillemets autour du texte. Réponds seulement par le texte."
+            "pas d'emoji, pas de guillemets autour du texte. Mets entre ** les 2 à 4 mots les plus importants " +
+            "(un jour, une échéance, un montant), par exemple : ton colis arrive **demain**. " +
+            "Réponds seulement par le texte."
 }
