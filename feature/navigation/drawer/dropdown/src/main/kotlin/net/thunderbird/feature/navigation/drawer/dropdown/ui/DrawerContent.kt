@@ -401,6 +401,19 @@ private fun FolderContent(
                     }
                 }
             }
+            Row(
+                modifier = Modifier
+                    .padding(start = 12.dp, end = 12.dp, top = 8.dp)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(BoltTheme.colors.surfaceContainerHighest)
+                    .clickable { MailCategoryHub.openTool?.invoke("register") }
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                TextLabelLarge(text = "📜")
+                TextLabelLarge(text = "Registre", color = BoltTheme.colors.onSurface)
+            }
             TextLabelLarge(
                 text = "Dossiers",
                 color = BoltTheme.colors.onSurfaceVariant,

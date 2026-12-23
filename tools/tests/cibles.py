@@ -436,8 +436,8 @@ def zone_ia():
     registre_ia()
     ouvrir_appli()
     if appuyer("Repas de Noël", exact=False):
-        appuyer("More options", "Plus d'options")
-        if appuyer("✨ Résumer avec l'IA", exact=False):
+        time.sleep(3)
+        if appuyer("Résumer", "✨ Résumer"):
             debut = time.time()
             fini = attendre("écrit sur ton téléphone", "pas réussi", delai=600)
             xml = capture("resume-mail")
@@ -445,8 +445,7 @@ def zone_ia():
                      f"{int(time.time() - debut)} s")
             appuyer("Fermer")
         else:
-            ko("IA : résumé d'un mail", "entrée « Résumer avec l'IA » absente")
-            retour()
+            ko("IA : résumé d'un mail", "bouton « Résumer » absent du mail")
         retour()
     brouillon_dans_mon_style()
 
@@ -1132,6 +1131,7 @@ def verifier_theme(nom, court):
     ouvrir_menu()
     capture(f"{court}-menu")
     verifier(present("Réception") and present("Réglages"), f"{nom} : menu plein écran")
+    verifier(present("Registre"), f"{nom} : registre de l'IA dans le menu")
     retour()
     adb("shell", "cmd", "uimode", "night", "yes")
     time.sleep(4)
