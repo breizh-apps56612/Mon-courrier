@@ -40,14 +40,18 @@ internal object AssistantBrain {
         modelText: String,
         mails: List<MessageListItem>,
         rules: List<MailRule>,
+        mailbox: AssistantMailFacts.Mailbox,
         onText: (String) -> Unit,
     ): Outcome {
         val reply = conversation.sendStreaming(modelText, onText)
+        lookup(question, reply, mailbox)?.let { return answerWith(it, conversation, question, reply, mailbox, onText) }
         var parsed = parse(reply, mails, rules)
         val needsActions = wantsActions.containsMatchIn(question) || parsed.dangling || parsed.actionLines > 0
         var repaired = false
         var raw = reply
-        if (needsActions && parsed.actions.isEmpty()) {
+        // L'IA demande une précision : c'est une vraie réponse, on ne la force pas à agir.
+        val asksBack = parsed.actionLines == 0 && parsed.text.endsWith("?") && !wantsFilters.containsMatchIn(question)
+        if (needsActions && parsed.actions.isEmpty() && !asksBack) {
             // Une seconde chance, avec le format rappelé et des exemples concrets.
             repaired = true
             val again = runCatching { conversation.sendStreaming(repairPrompt(question, mails), onText) }.getOrNull()
@@ -58,7 +62,7 @@ internal object AssistantBrain {
             }
         }
         parsed = guard(question, parsed, mails, rules)
-        if (parsed.settled || parsed.actions.isNotEmpty() || (!needsActions && parsed.text.isNotBlank())) {
+        if (parsed.settled || parsed.actions.isNotEmpty() || ((!needsActions || asksBack) && parsed.text.isNotBlank())) {
             return Outcome(entryOf(parsed), parsed.actionLines, repaired, fallback = false, raw = raw)
         }
         // Toujours rien d'utilisable : réponse calculée sans l'IA, ou invitation claire à reformuler.
@@ -76,6 +80,55 @@ internal object AssistantBrain {
                 "Colis », « Marque les promos comme lues » ou « Trouve les mails de Maman ».",
         )
         return Outcome(entry, parsed.actionLines, repaired, fallback = fallback != null, raw = raw)
+    }
+
+    /** What the AI wants to look for in the mails, or what the question clearly needs when the AI did not look. */
+    private fun lookup(question: String, reply: String, mailbox: AssistantMailFacts.Mailbox): AssistantMailFacts.Request? {
+        if (FileTerms.asksOtherWork(question) || wantsFilters.containsMatchIn(question)) return null
+        val jsons = split(reply).second.mapNotNull { lenient(it) }
+        val asked = jsons.firstOrNull { json ->
+            when (MailRulesStore.normalize(json.optString("action"))) {
+                "consulter", "lire", "compter" -> true
+                // Une recherche par expéditeur se fait dans tous les mails, pas seulement ceux de la liste.
+                "chercher" -> json.optString("de").isNotBlank()
+                else -> false
+            }
+        }
+        asked?.let { json -> AssistantMailFacts.fromAi(json, question)?.let { return it } }
+        return if (jsons.isEmpty() || asked != null) AssistantMailFacts.fromQuestion(question, mailbox.load()) else null
+    }
+
+    /** The app looks in the mails, then the AI answers with what was found. */
+    private fun answerWith(
+        request: AssistantMailFacts.Request,
+        conversation: Conversation,
+        question: String,
+        firstReply: String,
+        mailbox: AssistantMailFacts.Mailbox,
+        onText: (String) -> Unit,
+    ): Outcome {
+        onText("")
+        val found = AssistantMailFacts.find(request, question, mailbox)
+        val message = """
+            |${found.facts}
+            |
+            |Réponds maintenant à « $question » avec ce résultat, sans ligne ACTION, en une à trois phrases, comme dans une
+            |conversation. Donne les chiffres exacts ci-dessus. Si plusieurs personnes différentes correspondent, demande
+            |laquelle. Sinon, tu peux finir par une seule question courte qui propose une suite utile.
+        """.trimMargin()
+        val second = conversation.sendStreaming(message, onText)
+        val text = split(second).first
+        val hasCount = Regex("(?<!\\d)${found.count}(?!\\d)").containsMatchIn(text) ||
+            (found.count == 0 && Regex("aucun|pas de|rien", RegexOption.IGNORE_CASE).containsMatchIn(text)) ||
+            (found.count == 1 && Regex("\\bune?\\b|\\bseul", RegexOption.IGNORE_CASE).containsMatchIn(text))
+        val isWrong = text.isBlank() || text.endsWith(":") || (howMany.containsMatchIn(question) && !hasCount)
+        return Outcome(
+            ChatEntry(fromUser = false, text = if (isWrong) found.plainAnswer else text, actions = listOf(found.card)),
+            actionLines = split(firstReply).second.size,
+            repaired = false,
+            fallback = isWrong,
+            raw = "$firstReply\n--- recherche ---\n$second",
+        )
     }
 
     private val deleteVerb = Regex("supprim|efface|enl[eè]ve|vire|jette|poubelle|delete|remove", RegexOption.IGNORE_CASE)
@@ -255,7 +308,8 @@ internal object AssistantBrain {
         val settled: Boolean = false,
     )
 
-    fun parse(reply: String, mails: List<MessageListItem>, rules: List<MailRule>): Parsed {
+    /** Separates the text of a reply from the JSON of its action lines. */
+    private fun split(reply: String): Pair<String, List<String>> {
         val cleaned = reply.replace("```json", "").replace("```", "").replace("**", "")
         val text = StringBuilder()
         val jsons = mutableListOf<String>()
@@ -282,10 +336,14 @@ internal object AssistantBrain {
             if (start >= 0 && end > start) jsons.add(buffer.substring(start, end + 1))
             i++
         }
+        return text.toString().replace(Regex("\n{3,}"), "\n\n").trim() to jsons
+    }
+
+    fun parse(reply: String, mails: List<MessageListItem>, rules: List<MailRule>): Parsed {
+        val (shown, jsons) = split(reply)
         val actions = jsons.mapNotNull { lenient(it) }
             .mapNotNull { AssistantActions.fromJson(it, mails, rules) }
             .distinctBy { it.title }
-        val shown = text.toString().replace(Regex("\n{3,}"), "\n\n").trim()
         val dangling = shown.endsWith(":") && actions.isEmpty()
         val finalText = if (dangling) shown.lines().dropLast(1).joinToString("\n").trim() else shown
         return Parsed(finalText, actions, jsons.size, dangling)

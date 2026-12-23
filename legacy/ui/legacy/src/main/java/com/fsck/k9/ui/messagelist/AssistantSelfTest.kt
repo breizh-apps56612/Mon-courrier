@@ -29,6 +29,11 @@ internal object AssistantSelfTest {
         Case("archive les notifs facebook", setOf(ActionKind.ARCHIVE)),
         Case("trouve les mails de maman", setOf(ActionKind.SEARCH)),
         Case("combien j'ai de mails non lus ?", check = Check.NUMBER),
+        Case("Combien j'ai de mail de Maman ?", setOf(ActionKind.SEARCH), Check.NUMBER),
+        Case("maman m'écrit souvent ?", setOf(ActionKind.SEARCH)),
+        Case("c'était quand la dernière fois qu'Amélie m'a écrit ?", setOf(ActionKind.SEARCH)),
+        Case("Elle voulait quoi, Maman ?", setOf(ActionKind.SEARCH)),
+        Case("Combien j'ai de mails de Zébulon ?", setOf(ActionKind.SEARCH)),
         Case("qui m'écrit le plus ?"),
         Case("y a des factures à payer ?"),
         Case("résume mes mails non lus"),
@@ -46,6 +51,7 @@ internal object AssistantSelfTest {
         mails: List<MessageListItem>,
         rules: List<MailRule>,
         rulesText: String,
+        mailbox: AssistantMailFacts.Mailbox,
         onProgress: (String) -> Unit,
     ): String {
         val report = StringBuilder("Autotest de l'assistant : ${cases.size} questions, ${mails.size} mails\n")
@@ -63,7 +69,7 @@ internal object AssistantSelfTest {
                         samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0),
                     ),
                 ).use { conversation ->
-                    AssistantBrain.answer(conversation, case.question, case.question, mails, rules) { }
+                    AssistantBrain.answer(conversation, case.question, case.question, mails, rules, mailbox) { }
                 }
             }
             val seconds = (System.currentTimeMillis() - started) / 1000

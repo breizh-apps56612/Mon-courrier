@@ -10,7 +10,7 @@ internal object InstantAnswers {
     const val FILTERS = "Propose-moi des filtres"
     const val CLEANUP = "Quels mails puis-je supprimer ?"
 
-    private val webmail = setOf(
+    val webmail = setOf(
         "gmail.com", "googlemail.com", "outlook.com", "outlook.fr", "hotmail.com", "hotmail.fr", "live.com", "live.fr",
         "yahoo.com", "yahoo.fr", "laposte.net", "orange.fr", "wanadoo.fr", "free.fr", "sfr.fr", "neuf.fr",
         "icloud.com", "me.com", "proton.me", "protonmail.com", "gmx.com", "gmx.fr", "bbox.fr",
