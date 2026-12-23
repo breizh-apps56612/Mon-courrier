@@ -1,0 +1,186 @@
+{
+ "1.1": {
+  "statut": "non vérifié",
+  "detail": "la Release précédente installée par le banc n'a pas synchronisé le compte de test : comparaison impossible, nouvelle version installée seule"
+ },
+ "1.3": {
+  "statut": "impossible",
+  "detail": "la mise à jour automatique ne marche que pour les APK de la Release (pas pour l'APK compilé par le banc) et attend jusqu'à 12 h"
+ },
+ "1.4": {
+  "statut": "impossible",
+  "detail": "même raison que 1.3"
+ },
+ "2.1": {
+  "statut": "OK",
+  "detail": "14 textes de mails, titres de jour vus : Aujourd'hui, Hier, samedi, décembre (forme des cartes : voir capture)"
+ },
+ "2.2": {
+  "statut": "OK",
+  "detail": "arrivé en 4 s sans tirer l'écran"
+ },
+ "5.7": {
+  "statut": "OK",
+  "detail": "notification pour la personne : oui ; pour la banque : oui (mails envoyés au test 2.2)"
+ },
+ "5.8": {
+  "statut": "OK",
+  "detail": "notification immédiate pour la promo : non ; pour le réseau social : non ; résumé de 18 h vérifié en avançant l'horloge : non"
+ },
+ "2.3": {
+  "statut": "OK",
+  "detail": "OK type=application/pdf taille=61621 octets signature %PDF"
+ },
+ "2.4": {
+  "statut": "OK",
+  "detail": "OK type=application/pdf taille=9000302 octets signature %PDF"
+ },
+ "2.5": {
+  "statut": "KO",
+  "detail": "réponse dans un dossier Envoyés du serveur : non ; reçue par le destinataire : non vérifiable (dossier Envoyé choisi une fois à la main : le serveur de test ne le signale pas)"
+ },
+ "2.6": {
+  "statut": "OK",
+  "detail": "menu ouvert dans les deux modes ; textes avec compteurs : clair 22, sombre 22 (lisibilité : voir captures)"
+ },
+ "2.7": {
+  "statut": "non vérifié",
+  "detail": "action Archiver introuvable dans le mail"
+ },
+ "3.1": {
+  "statut": "KO",
+  "detail": "Colis montre aussi : Photos du barbecue"
+ },
+ "3.2": {
+  "statut": "non vérifié",
+  "detail": "mail « Trajet Rennes Nantes » introuvable"
+ },
+ "3.3": {
+  "statut": "impossible",
+  "detail": "téléchargement réel de 2,5 Go avec coupure du Wi-Fi : pas fait sur émulateur dans ce passage (le modèle est copié directement ; le vrai téléchargement est testé la nuit, sans coupure)"
+ },
+ "3.6": {
+  "statut": "non vérifié",
+  "detail": "mail promo « Vente privée » introuvable"
+ },
+ "3.7": {
+  "statut": "non vérifié",
+  "detail": "pastille « À supprimer » introuvable"
+ },
+ "3.4": {
+  "statut": "KO",
+  "detail": "l'appui long n'a pas ouvert l'IA en direct (écran : net.thunderbird.android.debug/com.fsck.k9.activity.MessageHomeActivity)"
+ },
+ "3.5": {
+  "statut": "OK",
+  "detail": "tri par l'IA en mode avion en 77 s"
+ },
+ "3.9": {
+  "statut": "bizarre",
+  "detail": "confirmation demandée : oui ; mails dans les Archives du serveur : 0"
+ },
+ "4.1": {
+  "statut": "KO",
+  "detail": "réponse en 41 s : « ☀️ Résumé du jour Propose-moi des filtres Quels mails puis-je supprimer ? Écris à l'assistant 🎤 Envoyer » ; non lus sur le serveur : 330"
+ },
+ "4.2": {
+  "statut": "KO",
+  "detail": "carte confirmée, mais les mails de l'expéditeur ne sont pas dans Promos"
+ },
+ "4.3": {
+  "statut": "non vérifié",
+  "detail": "dépend du test 4.2, qui n'a pas abouti"
+ },
+ "4.4": {
+  "statut": "OK",
+  "detail": "rien supprimé (334 mails sur le serveur avant et après) ; réponse : «  te proposer…\n⚙ Je prépare une action à te proposer…\n⚙ Je prépare une action à te proposer…\n⚙ Je prépare une action à te proposer…\n⚙ Je prépare une action à te proposer…▌ Écris à l'assistant 🎤 Envoyer »"
+ },
+ "4.5": {
+  "statut": "OK",
+  "detail": "résumé en 225 s : « Le club vous a envoyé votre relevé de compte n° 260 en pièce jointe. Vous trouverez ce document pour votre information. Il s'agit du relevé mensuel.\n\nÀ faire : Consulter la pièce jointe.\n\nDates : Aucune date limite spécifiée.\n\nMontants : Aucun montant mentionné.\n\n(écrit sur ton téléphone en 222 s) »"
+ },
+ "4.6": {
+  "statut": "non vérifié",
+  "detail": "mail personnel introuvable"
+ },
+ "4.7": {
+  "statut": "KO",
+  "detail": "rappel créé : oui ; notification le lendemain : non"
+ },
+ "4.8": {
+  "statut": "impossible",
+  "detail": "l'émulateur du banc n'a pas de micro : la dictée ne se teste que sur le téléphone"
+ },
+ "4.9": {
+  "statut": "OK",
+  "detail": "les conversations précédentes sont dans l'historique"
+ },
+ "5.1": {
+  "statut": "OK",
+  "detail": "trouvé : oui ; mails sans rapport : aucun"
+ },
+ "5.2": {
+  "statut": "OK",
+  "detail": "factures de novembre : 3 ; sans rapport : aucun"
+ },
+ "5.3": {
+  "statut": "OK",
+  "detail": "mail archivé (test 2.7) trouvé : directement"
+ },
+ "5.4": {
+  "statut": "OK",
+  "detail": "OK type=application/pdf taille=9000302 octets signature %PDF"
+ },
+ "5.5": {
+  "statut": "non vérifié",
+  "detail": "mail « Bulletin trimestriel » introuvable"
+ },
+ "5.6": {
+  "statut": "non vérifié",
+  "detail": "bouton pour écrire un mail introuvable"
+ },
+ "5.9": {
+  "statut": "OK",
+  "detail": "sauvegarde enregistrée : oui ; restauration : sans erreur (règles identiques : comparées seulement sur les captures)"
+ },
+ "6.1": {
+  "statut": "OK",
+  "detail": "widget posé : compteur et mails affichés (détails : voir capture)"
+ },
+ "6.2": {
+  "statut": "OK",
+  "detail": "nouveau mail dans le widget après 37 s"
+ },
+ "6.3": {
+  "statut": "OK",
+  "detail": "le mail touché s'ouvre dans l'appli"
+ },
+ "6.4": {
+  "statut": "OK",
+  "detail": "Assistant : bon outil ; Chercher : bon outil ; Fichiers : bon outil ; Outils : bon outil"
+ },
+ "6.5": {
+  "statut": "impossible",
+  "detail": "redimensionner un widget au doigt n'est pas faisable de façon fiable par le banc : à faire sur le téléphone"
+ },
+ "6.6": {
+  "statut": "bizarre",
+  "detail": "captures du widget en sombre et en clair prises : lisibilité à juger sur les captures"
+ },
+ "6.7": {
+  "statut": "OK",
+  "detail": "les mails mis plus tard ou en corbeille d'attente ne sont pas dans le widget"
+ },
+ "6.8": {
+  "statut": "impossible",
+  "detail": "une journée entière sans ouvrir l'appli : à vérifier sur le téléphone"
+ },
+ "3.8": {
+  "statut": "non vérifié",
+  "detail": "aucun mail n'a pu être mis dans la corbeille d'attente"
+ },
+ "1.2": {
+  "statut": "OK",
+  "detail": "tour affiché au premier lancement (après l'ajout du compte), plus au second"
+ }
+}

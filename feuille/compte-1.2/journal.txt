@@ -1,0 +1,66 @@
+[compte imap 0] net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.LookFirstActivity
+[appui] Prendre Un par un
+[compte imap 1] net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[appui] Get started
+[compte imap 2] net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[compte imap] saisie testeur@banc.test
+[compte imap 3] net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[appui] Next
+[compte imap 4] net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[capture] 01-compte-imap-4 | textes : Mon Courrier / Configuration not found / Configure manually / testeur@banc.test / Email address / Back / Next
+[appui] Next
+[compte imap 5] net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[capture] 02-serveur-entrant | textes : IMAP / Protocol / .banc.test / Server / SSL/TLS / Security / 993 / Port / Normal password / Authentication / testeur@banc.test / Username / Password / Show password / None / Client certificate / Auto-detect IMAP namespace / IMAP path prefix / Use compression / Incoming server settings / Back / Next
+[saisie] Server = 10.0.2.2 ok
+[appui] None
+[saisie] Port = 3143 ok
+[saisie] Username = testeur ok
+[saisie] Password = banc ok
+[capture] 03-serveur-rempli | textes : IMAP / 10.0.2.2 / Server / None / Security / 3143 / Port / Normal password / Authentication / testeur / Username / •••• / Password / Show password / None / Client certificate / Auto-detect IMAP namespace / IMAP path prefix / Use compression / Send client information / Incoming server settings / Back
+[appui] Next
+[compte imap 6] net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[capture] 04-serveur-sortant | textes : .banc.test / Server* / SSL/TLS / Security / 465 / Port* / Normal password / Authentication / testeur@banc.test / Username* / •••• / Password* / Show password / None / Client certificate / Outgoing server settings / Back / Next
+[saisie] Server = 10.0.2.2 ok
+[appui] None
+[saisie] Port = 3025 ok
+[appui] None
+[capture] 05-serveur-rempli | textes : 10.0.2.2 / Server* / None / Security / 3025 / Port* / None / Authentication / None / Client certificate / Outgoing server settings / Back / Next
+[appui] Next
+[compte imap 7] net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[appui] Next
+[compte imap 8] net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[capture] 06-compte-imap-8 | textes : Mon Courrier / Display options / testeur@banc.test / Account name / Your name* / Email signature / Back / Next
+[compte imap] saisie Testeur
+[compte imap 9] net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[compte imap] saisie Testeur
+[compte imap 10] net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[appui] Next
+[compte imap 11] net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[appui] Next
+[compte imap 12] net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[capture] 07-compte-imap-12 | textes : Mon Courrier / Improve the experience / Contacts / Allow access to be able to provide contact suggestions and to display contact names and photos. / Notifications / Turn on notifications so you don't miss any emails. / Next
+[appui] Next
+[compte imap 13] net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.AiIntroActivity
+[appui] Suivant
+[appui] Suivant
+[appui] Plus tard
+[compte imap 14] net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.TourActivity
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[absent] ('Next', 'Suivant')
+[appui] Terminer
+[compte imap 15] net.thunderbird.android.debug/com.fsck.k9.activity.MessageHomeActivity
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] Apparence
+[appui] Classique
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour

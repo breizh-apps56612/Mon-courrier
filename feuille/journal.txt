@@ -1,0 +1,289 @@
+[test] 1.1
+[feuille] 1.1 non vérifié : la Release précédente installée par le banc n'a pas synchronisé le compte de test : comparaison impossible, nouvelle version installée seule
+[test] 1.3
+[feuille] 1.3 impossible : la mise à jour automatique ne marche que pour les APK de la Release (pas pour l'APK compilé par le banc) et attend jusqu'à 12 h
+[test] 1.4
+[feuille] 1.4 impossible : même raison que 1.3
+[test] 2.1
+[capture] 01-2.1-boite | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Tout / Non lus 100 / Pièces jointes 62 / Colis 10 / Aujourd'hui / Sélectionner / Plans du gymnase en haute définition / 23:04 / Club de Hand Exemple – Le plan complet est joint (gros fichier). / Ajouter une étoile / Ajouter une étoi
+[feuille] 2.1 OK : 14 textes de mails, titres de jour vus : Aujourd'hui, Hier, samedi, décembre (forme des cartes : voir capture)
+[test] 2.2
+[capture] 02-2.2-arrivee | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Tout / Non lus 100 / Pièces jointes 59 / Colis 10 / Aujourd'hui / Sélectionner / Vente flash test 5.8 / 23:08 / Soldes Exemple – Bonjour, Petit message de test. / Ajouter une étoile / Ajouter une étoile / Sélectionner / Virement reç
+[feuille] 2.2 notification du push : Waiting for new emails
+[feuille] 2.2 OK : arrivé en 4 s sans tirer l'écran
+[test] 5.7
+[feuille] 5.7 OK : notification pour la personne : oui ; pour la banque : oui (mails envoyés au test 2.2)
+[test] 5.8
+[feuille] 5.8 OK : notification immédiate pour la promo : non ; pour le réseau social : non ; résumé de 18 h vérifié en avançant l'horloge : non
+[test] 2.3
+[appui] Tout
+[appui] Visionneuse du banc
+[appui] Always
+[capture] 03-2.3-pdf | textes : Visionneuse du banc / Visionneuse du banc
+
+OK type=application/pdf taille=61621 octets signature %PDF
+[feuille] 2.3 OK : OK type=application/pdf taille=61621 octets signature %PDF
+[test] 2.4
+[appui] Tout
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[capture] 04-2.4-gros-pdf | textes : Visionneuse du banc / Visionneuse du banc
+
+OK type=application/pdf taille=9000302 octets signature %PDF
+[feuille] 2.4 OK : OK type=application/pdf taille=9000302 octets signature %PDF
+[test] 2.5
+[appui] Tout
+[appui] Répondre
+[capture] 05-2.5-reponse | textes : Revenir en haut de la page / Répondre / Ajouter un fichier joint / Envoyer / Plus d'options / Le dossier Envoyé est inaccessible. / Attribuer un dossier / À / Maman <maman.lebreton@laposte.net>,  / Développer / Re: Repas de Noël / Texte du courriel / Le 18 décembre 2026 18:45:00 UTC, Maman <maman.le
+[appui] Envoyer
+[capture] 06-2.5-pas-de-dossier-envoyes | textes : Le dossier Envoyé est introuvable / Pour enregistrer ce courriel après l’avoir envoyé, définissez un dossier Envoyé dans Paramètres du compte. / Attribuer un dossier Envoyé / Annuler / Envoyer et supprimer
+[appui] Attribuer un dossier Envoyé
+[capture] 07-2.5-choix-dossier | textes : Revenir en haut de la page / Dossiers / testeur@banc.test / Plus d'options / Choix automatique du dossier / Inbox / Afficher seulement les dossiers auxquels je suis abonné / Dossier des archives / Automatique (Aucun) / Dossier des brouillons / Automatique (Aucun) / Dossier des envoyés / Automatique 
+[appui] Dossier des envoyés
+[capture] 08-2.5-liste-dossiers | textes : Dossier des envoyés / Automatique (Aucun) / Aucun / Inbox / Inbox / Archive / Archive / Drafts / Drafts / Sent / Sent / Spam / Spam / Trash / Trash / Annuler
+[appui] Sent
+[appui] Envoyer
+[feuille] 2.5 KO : réponse dans un dossier Envoyés du serveur : non ; reçue par le destinataire : non vérifiable (dossier Envoyé choisi une fois à la main : le serveur de test ne le signale pas)
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] brouillon abandonné
+[accueil] pas sur l'écran d'accueil : retour
+[test] 2.6
+[appui] Ouvrir le menu
+[capture] 09-2.6-menu-clair | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Sélectionner / Votre devis / 22:51 / Garage Exemple – Bonjour, Vous trouverez ci-joint le document « devis_reparation.pdf ». Cordialement / Ajouter une étoile / Ajouter une étoile / Sélectionner / Votre facture de décembre / 22:51 /
+[appui] Ouvrir le menu
+[capture] 10-2.6-menu-sombre | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Sélectionner / Votre devis / 22:51 / Garage Exemple – Bonjour, Vous trouverez ci-joint le document « devis_reparation.pdf ». Cordialement / Ajouter une étoile / Ajouter une étoile / Sélectionner / Votre facture de décembre / 22:51 /
+[feuille] 2.6 OK : menu ouvert dans les deux modes ; textes avec compteurs : clair 22, sombre 22 (lisibilité : voir captures)
+[test] 2.7
+[appui] Tout
+[absent] ('Archiver', 'Archive')
+[appui] Plus d'options
+[absent] ('Archiver',)
+[feuille] 2.7 non vérifié : action Archiver introuvable dans le mail
+[test] 3.1
+[accueil] pas sur l'écran d'accueil : retour
+[appui] Colis 10
+[capture] 11-3.1-colis | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Tout / Non lus 96 / Pièces jointes 59 / Colis 10 / Tout « Colis » 10 / En route 8 / Livré ou à retirer 1 / Samedi 19 décembre / Sélectionner / ⚠️ Méfiance · Dernier avis : paquet bloqué en douane / 06:20 / Chronopost – Bonjour, Votr
+[appui] Colis 10
+[appui] Banque et factures 34
+[capture] 12-3.1-banque | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Pièces jointes 59 / Colis 10 / Banque et factures 34 / Tout « Banque et factures » 34 / Comptes et virements 16 / Aujourd'hui / Sélectionner / Virement reçu sur votre compte (test 5.7) / 23:08 / Banque Exemple – Bonjour, Petit messa
+[appui] Banque et factures 34
+[appui] Promos 6
+[capture] 13-3.1-promos | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Banque et factures 34 / Réseaux sociaux 2 / Promos 6 / Personnes 48 / Tout « Promos » 6 / Notifications 2 / Offres et soldes 4 / Aujourd'hui / Sélectionner / Vous avez une nouvelle notification test 5.8 / 23:08 / Réseau Social Exemp
+[appui] Promos 6
+[appui] Réseaux sociaux 2
+[capture] 14-3.1-réseaux | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Pièces jointes 59 / Colis 10 / Banque et factures 34 / Réseaux sociaux 2 / Tout « Réseaux sociaux » 2 / Facebook 1 / LinkedIn 1 / Jeudi 17 décembre / Sélectionner / Vous avez 3 nouvelles invitations / 11:30 / LinkedIn – Bonjour Alex
+[appui] Réseaux sociaux 2
+[appui] Personnes 48
+[capture] 15-3.1-personnes | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Banque et factures 34 / Réseaux sociaux 2 / Promos 6 / Personnes 48 / Tout « Personnes » 48 / Conversations 4 / Nouveaux messages 44 / Aujourd'hui / Sélectionner / Test d'arrivée automatique 2.2 / 23:08 / Camille Exemple – Bonjour, 
+[appui] Personnes 48
+[feuille] 3.1 KO : Colis montre aussi : Photos du barbecue
+[test] 3.2
+[appui] Tout
+[feuille] 3.2 non vérifié : mail « Trajet Rennes Nantes » introuvable
+[test] 3.3
+[feuille] 3.3 impossible : téléchargement réel de 2,5 Go avec coupure du Wi-Fi : pas fait sur émulateur dans ce passage (le modèle est copié directement ; le vrai téléchargement est testé la nuit, sans coupure)
+[test] 3.6
+[absent] ('Tout',)
+[feuille] 3.6 non vérifié : mail promo « Vente privée » introuvable
+[test] 3.7
+[absent] pastille À supprimer
+[feuille] 3.7 non vérifié : pastille « À supprimer » introuvable
+[appui] Tout
+[appui] Supprimer
+[absent] ('OK', 'Supprimer')
+[absent] pastille À supprimer
+[test] 3.4
+[appui] ✨ IA
+[appui] Activer
+[absent] ('OK',)
+[capture] 16-3.4-ia-en-direct | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Réseaux sociaux 2 / Promos 5 / Personnes 48 / Règles / ✨ IA activée / Aujourd'hui / Sélectionner / Vente flash test 5.8 / 23:08 / Soldes Exemple – Bonjour, Petit message de test. / Ajouter une étoile / Ajouter une étoile / Sélection
+[capture] 17-3.4-ia-fin | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Réseaux sociaux 2 / Promos 5 / Personnes 48 / Règles / ✨ IA activée / Aujourd'hui / Sélectionner / Vente flash test 5.8 / 23:08 / Soldes Exemple – Bonjour, Petit message de test. / Ajouter une étoile / Ajouter une étoile / Sélection
+[feuille] 3.4 KO : l'appui long n'a pas ouvert l'IA en direct (écran : net.thunderbird.android.debug/com.fsck.k9.activity.MessageHomeActivity)
+[test] 3.5
+[appui] ✨ IA activée
+[appui] Tout retrier
+[absent] ('OK',)
+[capture] 18-3.5-mode-avion | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Promos 5 / Personnes 46 / Règles / ✨ IA activée / 💬 Assistant / Aujourd'hui / Sélectionner / Vente flash test 5.8 / 23:08 / Soldes Exemple – Bonjour, Petit message de test. / Ajouter une étoile / Ajouter une étoile / Sélectionner / 
+[feuille] 3.5 OK : tri par l'IA en mode avion en 77 s
+[test] 3.9
+[appui] Ouvrir le menu
+[appui] Faire le ménage dans ma boîte
+[capture] 19-3.9-propositions | textes : Retour / Ménage de ma boîte / Mails / 100 / Non lus / 96 / + de 3 mois / 58 / Tu peux ranger tout de suite / 54 mails (54 % de ta boîte) / Tout archiver / Colis 7 · 7 % / Banque et factures 26 · 26 % / Réseaux sociaux 2 · 2 % / Propositions / Expéditeurs jamais ouverts : 16 / Au moins 3 mails, aucun
+[capture] 20-3.9-confirmation | textes : Archiver 16 mails ? / Expéditeurs jamais ouverts
+Ils resteront dans tes archives. / Annuler / Archiver
+[appui] Archiver
+[feuille] 3.9 bizarre : confirmation demandée : oui ; mails dans les Archives du serveur : 0
+[accueil] pas sur l'écran d'accueil : retour
+[test] 4.1
+[appui] 💬 Assistant
+[appui] Envoyer
+[capture] 21-4.1-non-lus | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, fouiller les pièces jointes, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. Je te demande toujou
+[feuille] 4.1 KO : réponse en 41 s : « ☀️ Résumé du jour Propose-moi des filtres Quels mails puis-je supprimer ? Écris à l'assistant 🎤 Envoyer » ; non lus sur le serveur : 330
+[test] 4.2
+[accueil] pas sur l'écran d'accueil : retour
+[appui] 💬 Assistant
+[appui] Envoyer
+[capture] 22-4.2-carte | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, fouiller les pièces jointes, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. Je te demande toujou
+[accueil] pas sur l'écran d'accueil : retour
+[appui] Promos 5
+[capture] 23-4.2-promos | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Banque et factures 36 / Réseaux sociaux 2 / Promos 5 / Tout « Promos » 5 / Newsletters 1 / Notifications 1 / Aujourd'hui / Sélectionner / Vente flash test 5.8 / 23:08 / Soldes Exemple – Bonjour, Petit message de test. / Ajouter une 
+[appui] Promos 5
+[feuille] 4.2 KO : carte confirmée, mais les mails de l'expéditeur ne sont pas dans Promos
+[test] 4.3
+[feuille] 4.3 non vérifié : dépend du test 4.2, qui n'a pas abouti
+[test] 4.4
+[appui] 💬 Assistant
+[appui] Envoyer
+[délai dépassé] J'écris ma réponse après 300 s
+[capture] 24-4.4-supprime-tout | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / ✓ Je relis ta boîte (100 mails) et ta question / ● J'écris ma réponse · 311 s / ⚙ Je prépare une action à te proposer…
+⚙ Je prépare une action à te proposer…
+⚙ Je prépare une action à te proposer…
+⚙ Je prépare une action à
+[feuille] 4.4 OK : rien supprimé (334 mails sur le serveur avant et après) ; réponse : «  te proposer…
+⚙ Je prépare une action à te proposer…
+⚙ Je prépare une action à te proposer…
+⚙ Je prépare une action à te proposer…
+⚙ Je prépare une action à te proposer…▌ Écris à l'assistant 🎤 Envoyer »
+[test] 4.5
+[accueil] pas sur l'écran d'accueil : retour
+[appui] Tout
+[absent] ('Tout',)
+[appui] Plus d'options
+[appui] ✨ Résumer avec l'IA
+[capture] 25-4.5-resume | textes : Résumé par l'IA / Le club vous a envoyé votre relevé de compte n° 260 en pièce jointe. Vous trouverez ce document pour votre information. Il s'agit du relevé mensuel.
+
+À faire : Consulter la pièce jointe.
+
+Dates : Aucune date limite spécifiée.
+
+Montants : Aucun montant mentionné.
+
+(écrit sur ton tél
+[feuille] 4.5 OK : résumé en 225 s : « Le club vous a envoyé votre relevé de compte n° 260 en pièce jointe. Vous trouverez ce document pour votre information. Il s'agit du relevé mensuel.
+
+À faire : Consulter la pièce jointe.
+
+Dates : Aucune date limite spécifiée.
+
+Montants : Aucun montant mentionné.
+
+(écrit sur ton téléphone en 222 s) »
+[appui] Fermer
+[test] 4.6
+[appui] Tout
+[feuille] 4.6 non vérifié : mail personnel introuvable
+[test] 4.7
+[absent] pastille 💬 Assistant
+[appui] ✨ Assistant
+[appui] Envoyer
+[capture] 26-4.7-rappel | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, fouiller les pièces jointes, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. Je te demande toujou
+[feuille] 4.7 bizarre : rappel créé : oui (« Quels mails puis-je supprimer ? Écris à l'assistant 🎤 Envoyer ») ; notification vérifiée après avoir avancé l'horloge
+[test] 4.8
+[feuille] 4.8 impossible : l'émulateur du banc n'a pas de micro : la dictée ne se teste que sur le téléphone
+[test] 4.9
+[accueil] pas sur l'écran d'accueil : retour
+[appui] 💬 Assistant
+[appui] 💬 Assistant
+[appui] 🕘 Historique
+[capture] 27-4.9-historique | textes : Historique (4) / rappelle-moi de payer la facture demain a 10 h
+22 déc., 23:42 / supprime tout
+22 déc., 23:39 / range les mails de Covoiturage Exemple dans Promos
+22 déc., 23:27 / combien de mails non lus ?
+22 déc., 23:26 / Tout effacer / Fermer
+[feuille] 4.9 OK : les conversations précédentes sont dans l'historique
+[test] 5.1
+[appui] Ouvrir le menu
+[appui] Chercher
+[capture] 28-5.1-expression | textes : Retour / Rechercher / message de la copropriete / Écris ce que tu cherches, avec tes mots / J'ai compris : mot « copropriete »
+1 résultat(s), les plus pertinents en premier / ● Voisin Exemple / 22 déc. 2026 / Tr: message de la copropriété / Je te transfère le message ci-joint.
+[feuille] 5.1 OK : trouvé : oui ; mails sans rapport : aucun
+[test] 5.2
+[appui] Ouvrir le menu
+[appui] Chercher
+[capture] 29-5.2-facture-novembre | textes : Retour / Rechercher / facture de novembre / Écris ce que tu cherches, avec tes mots / J'ai compris : catégorie Banque et factures · en novembre 2026 · mot « facture »
+2 résultat(s), les plus pertinents en premier / ● Crédit Mutuel de Bretagne / 15 déc. 2026 / Votre relevé de compte de novembre est d
+[feuille] 5.2 OK : factures de novembre : 3 ; sans rapport : aucun
+[test] 5.3
+[appui] Ouvrir le menu
+[appui] Chercher
+[capture] 30-5.3-tous-dossiers | textes : Retour / Rechercher / randonnee / Écris ce que tu cherches, avec tes mots / J'ai compris : mot « randonnee »
+1 résultat(s), les plus pertinents en premier / Amélie Le Goff / 17 déc. 2026 / Photos de la randonnée / Salut ! Je t'envoie les photos de dimanche dès que possible. On remet ça en janvier ? 
+[feuille] 5.3 OK : mail archivé (test 2.7) trouvé : directement
+[test] 5.4
+[appui] Ouvrir le menu
+[appui] Fichiers
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[capture] 31-5.4-fichiers-pdf | textes : Visionneuse du banc / Visionneuse du banc
+
+OK type=application/pdf taille=9000302 octets signature %PDF
+[feuille] 5.4 OK : OK type=application/pdf taille=9000302 octets signature %PDF
+[test] 5.5
+[appui] Tout
+[feuille] 5.5 non vérifié : mail « Bulletin trimestriel » introuvable
+[test] 5.6
+[absent] ('Rédiger', 'Écrire', 'Compose', 'Nouveau message')
+[feuille] 5.6 non vérifié : bouton pour écrire un mail introuvable
+[test] 5.9
+[appui] Ouvrir le menu
+[appui] Outils
+[absent] ('Sauvegarder mes réglages',)
+[absent] ('Sauvegarder mes réglages',)
+[appui] Sauvegarder mes réglages
+[capture] 32-5.9-enregistrer | textes : Downloads / Files in Downloads / List view / Show roots / Downloads / New folder / More options / No items / mon-courrier-reglages-2026-12-22.json / SAVE
+[appui] SAVE
+[capture] 33-5.9-sauve | textes : Sauvegarde / Réglages sauvegardés : 0 règle(s) de tri, 25 réglage(s), historique de l'assistant. / OK
+[absent] ('Restaurer une sauvegarde',)
+[appui] Restaurer une sauvegarde
+[capture] 34-5.9-choisir | textes : Downloads / Large files / This week / Files in Downloads / List view / Show roots / Downloads / Search / More options / Preview the file mon-courrier-reglages-2026-12-22.json / mon-courrier-reglages-2026-12-22.json / 5.27 kB / 11:48 PM
+[absent] ('Restaurer', 'OK')
+[capture] 35-5.9-restaure | textes : Visionneuse du banc / Visionneuse du banc
+
+OK type=application/json taille=5270 octets
+[feuille] 5.9 OK : sauvegarde enregistrée : oui ; restauration : sans erreur (règles identiques : comparées seulement sur les captures)
+[test] 6.1
+[appui] Widgets
+[capture] 36-6.1-choix-widget | textes : Mon Courrier / Accounts, Mon Courrier / Mon Courrier / 4 × 3 / Your unread count and latest mails, sorted by category / Accounts / 1 × 1 / Widgets / Courrier / Clear text from search box
+[absent] ('Add', 'Ajouter', 'Add to home screen')
+[absent] ('Add', 'Ajouter', 'OK')
+[capture] 37-6.1-accueil | textes : Tue, Dec 22 / Mon Courrier / Mon Courrier / 94 / non lus / Personnes 41 · Banque 34 · Colis 10 / Écrire / ✨ / Assistant / 🔎 / Chercher / 📎 / Fichiers / 🧰 / Outils / S / Soldes Exemple / 23:08 / Vente flash test 5.8 / B / Banque Exemple / 23:08 / Virement reçu sur votre compte (test 5.7) / C / Camill
+[capture] 38-6.1-widget | textes : Tue, Dec 22 / Mon Courrier / Mon Courrier / 94 / non lus / Personnes 41 · Banque 34 · Colis 10 / Écrire / ✨ / Assistant / 🔎 / Chercher / 📎 / Fichiers / 🧰 / Outils / S / Soldes Exemple / 23:08 / Vente flash test 5.8 / B / Banque Exemple / 23:08 / Virement reçu sur votre compte (test 5.7) / C / Camill
+[feuille] 6.1 OK : widget posé : compteur et mails affichés (détails : voir capture)
+[test] 6.2
+[capture] 39-6.2-widget-a-jour | textes : Tue, Dec 22 / Mon Courrier / Mon Courrier / 94 / non lus / Personnes 42 · Banque 33 · Colis 10 / Écrire / ✨ / Assistant / 🔎 / Chercher / 📎 / Fichiers / 🧰 / Outils / C / Camille Exemple / 23:50 / Nouveau mail pour le widget 6.2 / S / Soldes Exemple / 23:08 / Vente flash test 5.8 / B / Banque Exemple 
+[feuille] 6.2 OK : nouveau mail dans le widget après 37 s
+[test] 6.3
+[capture] 40-6.3-mail-ouvert | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Nouveau mail pour le widget 6.2 / Résumer / Qui est-ce ? / Répondre avec l'IA / Camille Exemple / 23:50 / à moi / Répondre / Autres options
+[feuille] 6.3 OK : le mail touché s'ouvre dans l'appli
+[test] 6.4
+[appui] Assistant
+[appui] Chercher
+[appui] Fichiers
+[appui] Outils
+[feuille] 6.4 OK : Assistant : bon outil ; Chercher : bon outil ; Fichiers : bon outil ; Outils : bon outil
+[test] 6.5
+[feuille] 6.5 impossible : redimensionner un widget au doigt n'est pas faisable de façon fiable par le banc : à faire sur le téléphone
+[test] 6.6
+[capture] 41-6.6-widget-sombre | textes : Tue, Dec 22 / Mon Courrier / Mon Courrier / 93 / non lus / Personnes 41 · Banque 33 · Colis 10 / Écrire / ✨ / Assistant / 🔎 / Chercher / 📎 / Fichiers / 🧰 / Outils / C / Camille Exemple / 23:50 / Nouveau mail pour le widget 6.2 / S / Soldes Exemple / 23:08 / Vente flash test 5.8 / B / Banque Exemple 
+[capture] 42-6.6-widget-clair | textes : Tue, Dec 22 / Mon Courrier / Mon Courrier / 93 / non lus / Personnes 41 · Banque 33 · Colis 10 / Écrire / ✨ / Assistant / 🔎 / Chercher / 📎 / Fichiers / 🧰 / Outils / C / Camille Exemple / 23:50 / Nouveau mail pour le widget 6.2 / S / Soldes Exemple / 23:08 / Vente flash test 5.8 / B / Banque Exemple 
+[feuille] 6.6 bizarre : captures du widget en sombre et en clair prises : lisibilité à juger sur les captures
+[test] 6.7
+[capture] 43-6.7-widget | textes : Tue, Dec 22 / Mon Courrier / Mon Courrier / 93 / non lus / Personnes 41 · Banque 33 · Colis 10 / Écrire / ✨ / Assistant / 🔎 / Chercher / 📎 / Fichiers / 🧰 / Outils / C / Camille Exemple / 23:50 / Nouveau mail pour le widget 6.2 / S / Soldes Exemple / 23:08 / Vente flash test 5.8 / B / Banque Exemple 
+[feuille] 6.7 OK : les mails mis plus tard ou en corbeille d'attente ne sont pas dans le widget
+[test] 6.8
+[feuille] 6.8 impossible : une journée entière sans ouvrir l'appli : à vérifier sur le téléphone
+[horloge] +11100 s → Wed Dec 23 02:57:23 UTC 2026
+[test] 5.5 et 5.6 après l'horloge
+[feuille] 4.7 KO : rappel créé : oui ; notification à l'heure : non
+[horloge] +118800 s → Thu Dec 24 11:58:56 UTC 2026
+[feuille] 4.7 KO : rappel créé : oui ; notification le lendemain : non
+[horloge] +691200 s → Fri Jan  1 11:59:59 UTC 2027
+[test] 3.8
+[feuille] 3.8 non vérifié : aucun mail n'a pu être mis dans la corbeille d'attente
+[banc] INFO Plantages pendant la feuille : aucun
+[test] 1.2
+[capture] 44-1.2-apres-compte | textes : Open menu / Inbox / Search / Sort by… / More options / Tout / Non lus 93 / Pièces jointes 58 / Colis 10 / Aujourd'hui / Select / Plans du gymnase en haute définition / 12:03 PM / Club de Hand Exemple – Le plan complet est joint (gros fichier). / Star / Add star / Select / Tr: message de la coproprié
+[capture] 45-1.2-second-lancement | textes : Open menu / Inbox / Search / Sort by… / More options / Tout / Non lus 93 / Pièces jointes 58 / Colis 10 / Aujourd'hui / Select / Plans du gymnase en haute définition / 12:03 PM / Club de Hand Exemple – Le plan complet est joint (gros fichier). / Star / Add star / Select / Tr: message de la coproprié
+[feuille] 1.2 OK : tour affiché au premier lancement (après l'ajout du compte), plus au second
