@@ -60,6 +60,7 @@ class WidgetBoxActivity : Activity(), KoinComponent {
 
     private fun choose(appWidgetId: Int, box: String) {
         WidgetBoxStore.set(this, appWidgetId, box)
+        MessageListWidget.showBox(this, appWidgetId, box)
         setResult(RESULT_OK, resultIntent(appWidgetId))
         val context = applicationContext
         scope.launch {

@@ -72,17 +72,42 @@ private class WidgetColors(private val palette: LookPalette) {
 
 /** The widget in the looks Casiers and Un par un, for three sizes: small, medium and large. */
 @Composable
-internal fun LookWidget(palette: LookPalette, data: WidgetMailData, isLoaded: Boolean, intents: WidgetIntents) {
+internal fun LookWidget(
+    palette: LookPalette,
+    data: WidgetMailData,
+    isLoaded: Boolean,
+    intents: WidgetIntents,
+    picker: BoxPicker = BoxPicker.NONE,
+) {
     val colors = WidgetColors(palette)
+    if (picker.isOpen) {
+        BoxMenu(
+            picker,
+            BoxMenuColors(
+                background = colors.of { it.bg },
+                text = colors.of { it.ink },
+                soft = colors.of { it.soft },
+                tiles = categoryOrder.map { colors.back(it) to colors.text(it) },
+                selectedFrame = colors.of { it.ink },
+            ),
+        )
+        return
+    }
     if (palette.look == Look.CASIERS) {
-        CasiersWidget(colors, data, isLoaded, intents)
+        CasiersWidget(colors, data, isLoaded, intents, picker)
     } else {
-        UnParUnWidget(colors, data, isLoaded, intents)
+        UnParUnWidget(colors, data, isLoaded, intents, picker)
     }
 }
 
 @Composable
-private fun CasiersWidget(colors: WidgetColors, data: WidgetMailData, isLoaded: Boolean, intents: WidgetIntents) {
+private fun CasiersWidget(
+    colors: WidgetColors,
+    data: WidgetMailData,
+    isLoaded: Boolean,
+    intents: WidgetIntents,
+    picker: BoxPicker,
+) {
     val size = LocalSize.current
     val counts = data.unreadByCategory.toMap()
     val open = GlanceModifier.clickable(actionStartActivity(intents.openApp))
@@ -123,7 +148,10 @@ private fun CasiersWidget(colors: WidgetColors, data: WidgetMailData, isLoaded: 
                         .padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Label(unreadText(data), colors.of { it.ink }, open.defaultWeight(), 22, bold = true)
+                    Column(GlanceModifier.defaultWeight()) {
+                        if (picker.isEnabled) BoxButton(picker, colors.of { it.soft }, size = 13)
+                        Label(unreadText(data), colors.of { it.ink }, open, 22, bold = true)
+                    }
                     IconTap(R.drawable.widget_look_spark, "Assistant", colors.of { it.ink }, intents.assistant)
                     IconTap(R.drawable.widget_look_search, "Chercher", colors.of { it.ink }, intents.search)
                     IconTap(R.drawable.widget_look_pen, "Écrire", colors.of { it.ink }, intents.compose)
@@ -189,7 +217,13 @@ private fun CasierRow(item: MessageListItem, colors: WidgetColors, intents: Widg
 }
 
 @Composable
-private fun UnParUnWidget(colors: WidgetColors, data: WidgetMailData, isLoaded: Boolean, intents: WidgetIntents) {
+private fun UnParUnWidget(
+    colors: WidgetColors,
+    data: WidgetMailData,
+    isLoaded: Boolean,
+    intents: WidgetIntents,
+    picker: BoxPicker,
+) {
     val size = LocalSize.current
     val open = GlanceModifier.clickable(actionStartActivity(intents.openApp))
     // Le premier mail non lu, écrit par quelqu'un si possible : c'est la carte du dessus.
@@ -206,7 +240,10 @@ private fun UnParUnWidget(colors: WidgetColors, data: WidgetMailData, isLoaded: 
     ) {
         if (isLarge) {
             Row(GlanceModifier.fillMaxWidth().padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Label(unreadText(data), colors.of { it.ink }, open.defaultWeight(), 22, bold = true)
+                Column(GlanceModifier.defaultWeight()) {
+                        if (picker.isEnabled) BoxButton(picker, colors.of { it.soft }, size = 13)
+                        Label(unreadText(data), colors.of { it.ink }, open, 22, bold = true)
+                    }
                 IconTap(R.drawable.widget_look_spark, "Assistant", colors.of { it.ink }, intents.assistant)
                 IconTap(R.drawable.widget_look_search, "Chercher", colors.of { it.ink }, intents.search)
                 Box(GlanceModifier.cornerRadius(16.dp).background(colors.of { it.accent })) {
@@ -360,6 +397,5 @@ private fun unreadText(data: WidgetMailData): String {
         1 -> "1 non lu"
         else -> "${data.unreadCount} non lus"
     }
-    // A widget on one account says which one.
-    return data.boxName?.let { "$it · $count" } ?: count
+    return count
 }

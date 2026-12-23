@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.SystemClock
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.glance.GlanceId
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
@@ -29,6 +30,8 @@ import net.thunderbird.feature.navigation.drawer.api.look.LookPalette
 import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import net.thunderbird.feature.search.legacy.SearchAccount.Companion.createUnifiedInboxSearch
+import net.thunderbird.feature.widget.message.list.ui.BoxChoice
+import net.thunderbird.feature.widget.message.list.ui.BoxPicker
 import net.thunderbird.feature.widget.message.list.ui.MessageListWidgetContent
 import net.thunderbird.feature.widget.message.list.ui.WidgetIntents
 import org.koin.core.component.KoinComponent
@@ -63,27 +66,78 @@ internal class MessageListWidget : GlanceAppWidget(), KoinComponent {
         // When each mailbox was last read.
         private val loadedAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
 
+        // Which box each widget shows, and which widgets have their list of boxes open (key: appWidgetId).
+        private val boxOf = MutableStateFlow<Map<Int, String>>(emptyMap())
+        private val menuOpen = MutableStateFlow<Set<Int>>(emptySet())
+
+        /** Opens or closes the list of boxes of a widget. Returns true when it is now open. */
+        internal fun toggleMenu(context: Context, appWidgetId: Int): Boolean {
+            boxOf.update { it + (appWidgetId to WidgetBoxStore.get(context, appWidgetId)) }
+            var opened = false
+            menuOpen.update { open ->
+                opened = appWidgetId !in open
+                if (opened) open + appWidgetId else open - appWidgetId
+            }
+            return opened
+        }
+
+        /** Shows [box] on a widget and closes its list of boxes. */
+        internal fun showBox(context: Context, appWidgetId: Int, box: String) {
+            boxOf.update { it + (appWidgetId to box) }
+            menuOpen.update { it - appWidgetId }
+        }
+
         private const val FRESH_MS = 5_000L
         private const val MESSAGE_COUNT = 25
     }
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
-        val box = WidgetBoxStore.get(context, appWidgetId)
+        val startBox = WidgetBoxStore.get(context, appWidgetId)
+        boxOf.update { it + (appWidgetId to startBox) }
         // Just read by the updater: no need to read the whole inbox a second time.
-        val readAt = loadedAt[box]
-        if (readAt == null || SystemClock.elapsedRealtime() - readAt > FRESH_MS) reloadBox(box)
-        val intents = createIntents(context, box)
+        val readAt = loadedAt[startBox]
+        if (readAt == null || SystemClock.elapsedRealtime() - readAt > FRESH_MS) reloadBox(startBox)
 
         provideContent {
             val all by shown.collectAsState()
+            val boxes by boxOf.collectAsState()
+            val open by menuOpen.collectAsState()
+            val box = boxes[appWidgetId] ?: startBox
+            val intents = remember(box) { createIntents(context, box) }
+            val picker = boxPicker(context, box, appWidgetId in open, all)
 
             MessageListWidgetContent(
                 data = all[box] ?: WidgetMailData.EMPTY,
                 isLoaded = all.containsKey(box),
                 intents = intents,
+                picker = picker,
             )
         }
+    }
+
+    /** The mailbox picker: every inbox together, then each address, with their unread counts once read. */
+    private fun boxPicker(context: Context, box: String, isOpen: Boolean, all: Map<String, WidgetMailData>): BoxPicker {
+        val accounts = runCatching { accountManager.findAll() }.getOrDefault(emptyList())
+        val choices = listOf(
+            BoxChoice(
+                WidgetBoxStore.ALL,
+                context.getString(R.string.message_list_glance_widget_box_all),
+                all[WidgetBoxStore.ALL]?.unreadCount,
+            ),
+        ) + accounts.map { account ->
+            val key = account.id.toString()
+            BoxChoice(key, account.email, all[key]?.unreadCount)
+        }
+        val label = choices.firstOrNull { it.key == box }?.label ?: choices.first().label
+        return BoxPicker(current = box, label = label, choices = choices, isOpen = isOpen)
+    }
+
+    /** Reads every box, for the unread counts of the open list of boxes. */
+    internal suspend fun reloadAllBoxes() {
+        val keys = listOf(WidgetBoxStore.ALL) +
+            runCatching { accountManager.findAll() }.getOrDefault(emptyList()).map { it.id.toString() }
+        keys.forEach { reloadBox(it) }
     }
 
     /**

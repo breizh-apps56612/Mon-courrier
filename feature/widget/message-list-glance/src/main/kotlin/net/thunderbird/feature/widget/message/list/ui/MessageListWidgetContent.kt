@@ -33,6 +33,7 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
+import androidx.glance.unit.ColorProvider
 import app.k9mail.core.ui.legacy.designsystem.atom.icon.Icons
 import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 import net.thunderbird.feature.widget.message.list.MessageListItem
@@ -42,6 +43,7 @@ import net.thunderbird.feature.widget.message.list.WidgetMailData
 private val COMPACT_WIDTH = 200.dp
 private val COMPACT_HEIGHT = 150.dp
 private const val SUMMARY_CATEGORIES = 3
+private const val USE_MOSAIC = true
 
 /**
  * Mon Courrier widget: a colored "counter" card on top (unread count, what they are about, Write button),
@@ -53,10 +55,37 @@ internal fun MessageListWidgetContent(
     data: WidgetMailData,
     isLoaded: Boolean,
     intents: WidgetIntents,
+    picker: BoxPicker = BoxPicker.NONE,
 ) {
+    // Mon Courrier : le style Mosaïque (choisi par Alexis le 23 déc. 2026) remplace les anciens styles.
+    if (USE_MOSAIC) {
+        MosaicWidget(MosaicStyle.DARK, data, isLoaded, intents, picker)
+        return
+    }
     val palette = LookStore.palette
     if (palette != null) {
-        LookWidget(palette, data, isLoaded, intents)
+        LookWidget(palette, data, isLoaded, intents, picker)
+        return
+    }
+    if (picker.isOpen) {
+        BoxMenu(
+            picker,
+            BoxMenuColors(
+                background = ColorProvider(R.color.widget_bg),
+                text = WidgetPalette.textPrimary,
+                soft = WidgetPalette.textSecondary,
+                tiles = listOf(
+                    ColorProvider(R.color.widget_avatar_people) to WidgetPalette.white,
+                    ColorProvider(R.color.widget_avatar_bank) to WidgetPalette.white,
+                    ColorProvider(R.color.widget_avatar_parcels) to WidgetPalette.white,
+                    ColorProvider(R.color.widget_avatar_social) to WidgetPalette.white,
+                ),
+                selectedFrame = WidgetPalette.textPrimary,
+                tileRadius = 16,
+                gap = 6,
+            ),
+            cornerRadius = 26,
+        )
         return
     }
     val size = LocalSize.current
@@ -73,7 +102,7 @@ internal fun MessageListWidgetContent(
         if (compact) {
             CompactCounter(data, intents)
         } else {
-            HeroCard(data, intents)
+            HeroCard(data, intents, picker)
             Spacer(GlanceModifier.height(6.dp))
             Shortcuts(intents)
             MailList(data, isLoaded, intents)
@@ -82,7 +111,7 @@ internal fun MessageListWidgetContent(
 }
 
 @Composable
-private fun HeroCard(data: WidgetMailData, intents: WidgetIntents) {
+private fun HeroCard(data: WidgetMailData, intents: WidgetIntents, picker: BoxPicker) {
     val context = LocalContext.current
     Row(
         GlanceModifier
@@ -94,7 +123,7 @@ private fun HeroCard(data: WidgetMailData, intents: WidgetIntents) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(GlanceModifier.defaultWeight()) {
-            BrandLine(data.boxName)
+            if (picker.isEnabled) BoxButton(picker, WidgetPalette.onHero, size = 13) else BrandLine(data.boxName)
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
                     text = data.unreadCount.toString(),
