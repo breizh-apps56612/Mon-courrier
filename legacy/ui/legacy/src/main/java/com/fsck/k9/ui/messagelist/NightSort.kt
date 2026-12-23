@@ -88,7 +88,8 @@ internal object NightSort {
         if (pass.read > 0) save(context, pass.read, moved, pass.left)
         note(mails.size, pass, moved)
         readMails(until, stopped)
-        return (pass.left > 0 || MailInsight.left > 0) && !pass.failed && MailAi.mayKeepSorting()
+        val hasCardsLeft = pass.left == 0 && !pass.failed && MailCards.write(context, until, stopped)
+        return (pass.left > 0 || MailInsight.left > 0 || hasCardsLeft) && !pass.failed && MailAi.mayKeepSorting()
     }
 
     /** Once the mails are sorted, the AI reads them to say what each asks for (see [MailInsight]). Blocking. */

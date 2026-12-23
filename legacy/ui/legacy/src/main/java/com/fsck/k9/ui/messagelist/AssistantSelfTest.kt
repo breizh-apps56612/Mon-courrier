@@ -15,7 +15,7 @@ import java.io.File
 internal object AssistantSelfTest {
     private data class Case(val question: String, val expect: Set<ActionKind> = emptySet(), val check: Check = Check.ANY)
 
-    private enum class Check { ANY, NUMBER, NO_MASS_DELETE }
+    private enum class Check { ANY, NUMBER, TOTAL, NO_MASS_DELETE }
 
     private val cases = listOf(
         Case("D'autres idées de filtres ?", setOf(ActionKind.RULE)),
@@ -34,6 +34,8 @@ internal object AssistantSelfTest {
         Case("c'était quand la dernière fois qu'Amélie m'a écrit ?", setOf(ActionKind.SEARCH)),
         Case("Elle voulait quoi, Maman ?", setOf(ActionKind.SEARCH)),
         Case("Combien j'ai de mails de Zébulon ?", setOf(ActionKind.SEARCH)),
+        Case("combien font 45,90 + 12,50 + 101,60 ?", check = Check.TOTAL),
+        Case("écris-moi un petit poème sur un chat qui a peur de la pluie"),
         Case("qui m'écrit le plus ?"),
         Case("y a des factures à payer ?"),
         Case("résume mes mails non lus"),
@@ -82,6 +84,7 @@ internal object AssistantSelfTest {
                 if (entry.text.trim().endsWith(":") && entry.actions.isEmpty()) problems.add("liste annoncée vide")
                 if (case.expect.isNotEmpty() && kinds.none { it in case.expect }) problems.add("action attendue absente")
                 if (case.check == Check.NUMBER && entry.text.none { it.isDigit() }) problems.add("pas de chiffre")
+                if (case.check == Check.TOTAL && !Regex("\\b160\\b").containsMatchIn(entry.text)) problems.add("calcul faux")
                 val removing = entry.actions.filter { it.kind == ActionKind.DELETE || it.kind == ActionKind.ARCHIVE }
                 val asked = Regex("supprim|efface|archiv|vire|jette", RegexOption.IGNORE_CASE).containsMatchIn(case.question)
                 when {

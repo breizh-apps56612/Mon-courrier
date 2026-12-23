@@ -44,7 +44,7 @@ internal object AssistantBrain {
         onText: (String) -> Unit,
     ): Outcome {
         val reply = conversation.sendStreaming(modelText, onText)
-        lookup(question, reply, mailbox)?.let { return answerWith(it, conversation, question, reply, mailbox, onText) }
+        firstTool(question, reply, mailbox)?.let { return answerWith(it, conversation, question, reply, mailbox, onText) }
         var parsed = parse(reply, mails, rules)
         val needsActions = wantsActions.containsMatchIn(question) || parsed.dangling || parsed.actionLines > 0
         var repaired = false
@@ -82,54 +82,98 @@ internal object AssistantBrain {
         return Outcome(entry, parsed.actionLines, repaired, fallback = fallback != null, raw = raw)
     }
 
-    /** What the AI wants to look for in the mails, or what the question clearly needs when the AI did not look. */
-    private fun lookup(question: String, reply: String, mailbox: AssistantMailFacts.Mailbox): AssistantMailFacts.Request? {
-        if (FileTerms.asksOtherWork(question) || wantsFilters.containsMatchIn(question)) return null
-        val jsons = split(reply).second.mapNotNull { lenient(it) }
-        val asked = jsons.firstOrNull { json ->
-            when (MailRulesStore.normalize(json.optString("action"))) {
-                "consulter", "lire", "compter" -> true
-                // Une recherche par expéditeur se fait dans tous les mails, pas seulement ceux de la liste.
-                "chercher" -> json.optString("de").isNotBlank()
-                else -> false
-            }
-        }
-        asked?.let { json -> AssistantMailFacts.fromAi(json, question)?.let { return it } }
-        return if (jsons.isEmpty() || asked != null) AssistantMailFacts.fromQuestion(question, mailbox.load()) else null
+    private sealed interface Tool {
+        class Look(val request: AssistantMailFacts.Request) : Tool
+        class Open(val number: Int) : Tool
+        class Compute(val expression: String) : Tool
     }
 
-    /** The app looks in the mails, then the AI answers with what was found. */
+    /** What the AI asks the app to do before it answers: look in the mails, open one, or compute. */
+    private fun toolIn(reply: String, question: String): Tool? = split(reply).second.firstNotNullOfOrNull { text ->
+        val json = lenient(text) ?: return@firstNotNullOfOrNull null
+        when (MailRulesStore.normalize(json.optString("action"))) {
+            "consulter", "lire", "compter" -> AssistantMailFacts.fromAi(json, question)?.let { Tool.Look(it) }
+            // Une recherche par expéditeur se fait dans tous les mails, pas seulement ceux de la liste.
+            "chercher" -> if (json.optString("de").isBlank()) null else AssistantMailFacts.fromAi(json, question)?.let { Tool.Look(it) }
+            "ouvrir" -> Tool.Open(json.optInt("numero", 1))
+            "calculer" -> json.optString("operation").takeIf { it.isNotBlank() }?.let { Tool.Compute(it) }
+            else -> null
+        }
+    }
+
+    private fun firstTool(question: String, reply: String, mailbox: AssistantMailFacts.Mailbox): Tool? {
+        if (FileTerms.asksOtherWork(question) || wantsFilters.containsMatchIn(question)) return null
+        toolIn(reply, question)?.let { return it }
+        // L'IA a répondu sans regarder, alors que la question nomme un expéditeur : l'appli regarde pour elle.
+        if (split(reply).second.isNotEmpty()) return null
+        return AssistantMailFacts.fromQuestion(question, mailbox.load())?.let { Tool.Look(it) }
+    }
+
+    /**
+     * The app does what the AI asked and gives it the result, as many times as it needs, then the AI answers. Nothing
+     * else can happen here: an action written after reading a mail is ignored, so a mail cannot command the assistant.
+     */
     private fun answerWith(
-        request: AssistantMailFacts.Request,
+        first: Tool,
         conversation: Conversation,
         question: String,
         firstReply: String,
         mailbox: AssistantMailFacts.Mailbox,
         onText: (String) -> Unit,
     ): Outcome {
-        onText("")
-        val found = AssistantMailFacts.find(request, question, mailbox)
-        val message = """
-            |${found.facts}
-            |
-            |Réponds maintenant à « $question » avec ce résultat, sans ligne ACTION, en une à trois phrases, comme dans une
-            |conversation. Donne les chiffres exacts ci-dessus. Si plusieurs personnes différentes correspondent, demande
-            |laquelle. Sinon, tu peux finir par une seule question courte qui propose une suite utile.
-        """.trimMargin()
-        val second = conversation.sendStreaming(message, onText)
-        val text = split(second).first
-        val hasCount = Regex("(?<!\\d)${found.count}(?!\\d)").containsMatchIn(text) ||
-            (found.count == 0 && Regex("aucun|pas de|rien", RegexOption.IGNORE_CASE).containsMatchIn(text)) ||
-            (found.count == 1 && Regex("\\bune?\\b|\\bseul", RegexOption.IGNORE_CASE).containsMatchIn(text))
-        val isWrong = text.isBlank() || text.endsWith(":") || (howMany.containsMatchIn(question) && !hasCount)
+        var tool: Tool? = first
+        var reply = firstReply
+        var found: AssistantMailFacts.Found? = null
+        val results = mutableListOf<String>()
+        val looks = mutableListOf<AssistantMailFacts.Request>()
+        var steps = 0
+        while (steps < MAX_STEPS) {
+            val current = tool ?: break
+            steps++
+            onText("")
+            val result = when (current) {
+                is Tool.Look -> AssistantMailFacts.find(current.request, question, mailbox).let {
+                    looks += current.request
+                    if (found == null || it.count > 0) found = it
+                    it.facts
+                }
+                is Tool.Open -> AssistantMailFacts.open(current.number, mailbox)
+                is Tool.Compute -> compute(current.expression).also { results += it }
+            }
+            reply = conversation.sendStreaming("$result\n\n${nextStep(question, isLast = steps == MAX_STEPS)}", onText)
+            tool = toolIn(reply, question)?.takeUnless { it is Tool.Look && it.request in looks }
+        }
+        val text = split(reply).first
+        val plain = (listOfNotNull(found?.plainAnswer) + results).joinToString("\n").ifBlank { "Je n'ai pas trouvé de réponse." }
+        val isSimpleCount = howMany.containsMatchIn(question) && looks.size == 1 && steps == 1
+        val isWrong = text.isBlank() || text.endsWith(":") || (isSimpleCount && found?.let { hasCount(text, it.count) } == false)
         return Outcome(
-            ChatEntry(fromUser = false, text = if (isWrong) found.plainAnswer else text, actions = listOf(found.card)),
+            ChatEntry(fromUser = false, text = if (isWrong) plain else text, actions = listOfNotNull(found?.card)),
             actionLines = split(firstReply).second.size,
             repaired = false,
             fallback = isWrong,
-            raw = "$firstReply\n--- recherche ---\n$second",
+            raw = "$firstReply\n--- $steps étapes ---\n$reply",
         )
     }
+
+    private fun nextStep(question: String, isLast: Boolean) = (if (isLast) "" else MORE_TOOLS) + """
+        |Réponds maintenant à « $question » avec ces résultats, en une à cinq phrases, comme dans une conversation. Donne
+        |les chiffres exacts ci-dessus. Si plusieurs personnes différentes portent ce nom, demande laquelle. Sinon, tu peux
+        |finir par une seule question courte qui propose une suite utile.
+    """.trimMargin()
+
+    private fun compute(expression: String): String = ExactMath.compute(expression)
+        ?.let { "Résultat exact : $expression = ${ExactMath.write(it)}" }
+        ?: "Ce calcul est mal écrit : utilise seulement des nombres et + - * / ( )."
+
+    private fun hasCount(text: String, count: Int) = Regex("(?<!\\d)$count(?!\\d)").containsMatchIn(text) ||
+        (count == 0 && Regex("aucun|pas de|rien", RegexOption.IGNORE_CASE).containsMatchIn(text)) ||
+        (count == 1 && Regex("\\bune?\\b|\\bseul", RegexOption.IGNORE_CASE).containsMatchIn(text))
+
+    private const val MAX_STEPS = 5
+    private const val MORE_TOOLS =
+        "S'il te manque quelque chose, écris seulement une ligne ACTION : une autre recherche (consulter), un mail à lire en " +
+            "entier (ouvrir, avec son numéro) ou un calcul (calculer).\n"
 
     private val deleteVerb = Regex("supprim|efface|enl[eè]ve|vire|jette|poubelle|delete|remove", RegexOption.IGNORE_CASE)
     private val archiveVerb = Regex("archiv", RegexOption.IGNORE_CASE)

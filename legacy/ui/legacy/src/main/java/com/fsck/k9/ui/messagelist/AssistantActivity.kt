@@ -81,6 +81,10 @@ class AssistantActivity : BaseActivity() {
     // Recherche dans les pièces jointes : l'assistant a demandé quoi chercher, la prochaine phrase est la réponse.
     private var awaitingFileTerms = false
 
+    // Les derniers mails montrés à l'IA, et le texte du mail dont on parle quand l'assistant est ouvert depuis un mail.
+    private var memory = AssistantMailFacts.Memory()
+    private var aboutMail = ""
+
     @Volatile
     private var stopped = false
     private val attachments by lazy { AttachmentFiles(this) }
@@ -100,6 +104,7 @@ class AssistantActivity : BaseActivity() {
 
         if (entries.isEmpty()) entries.add(greeting())
         warmUp()
+        intent.getStringExtra(EXTRA_MAIL)?.let { if (savedInstanceState == null) talkAbout(it) }
 
         findViewById<ComposeView>(R.id.cleanup_compose).setContent {
             themeProvider.WithTheme {
@@ -144,6 +149,35 @@ class AssistantActivity : BaseActivity() {
         }
     }
 
+    /** Opens the conversation on one mail: the AI receives its whole text with the first question. */
+    private fun talkAbout(reference: String) {
+        busy.value = true
+        askedAt.value = System.currentTimeMillis()
+        mailCount.value = 1
+        Thread {
+            val mail = runCatching {
+                LocalMails.loadEverywhere().firstOrNull { it.messageReference.toIdentityString() == reference }
+            }.getOrNull()
+            val mailbox = wholeMailbox(emptyList())
+            val text = mail?.let { runCatching { AssistantMailFacts.whole(it, mailbox) }.getOrNull() }.orEmpty()
+            main.post {
+                if (stopped) return@post
+                busy.value = false
+                if (mail == null || text.isEmpty()) return@post
+                memory.shown = listOf(mail)
+                aboutMail = "La personne parle de ce mail (numéro 1), sauf si elle dit autre chose.\n$text"
+                entries.clear()
+                entries.add(
+                    ChatEntry(
+                        fromUser = false,
+                        text = "On parle du mail de ${mail.displayName}, « ${mail.subject.orEmpty().take(80)} ». " +
+                            "Que veux-tu savoir ?",
+                    ),
+                )
+            }
+        }.start()
+    }
+
     private fun greeting() = ChatEntry(
         fromUser = false,
         text = "Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des " +
@@ -179,6 +213,8 @@ class AssistantActivity : BaseActivity() {
         historyId = System.currentTimeMillis()
         recap = ""
         awaitingFileTerms = false
+        memory = AssistantMailFacts.Memory()
+        aboutMail = ""
         resetConversation()
         entries.clear()
         entries.add(greeting())
@@ -224,6 +260,8 @@ class AssistantActivity : BaseActivity() {
         saveHistory()
         historyId = saved.id
         recap = AssistantHistory.recap(saved.lines)
+        memory = AssistantMailFacts.Memory()
+        aboutMail = ""
         resetConversation()
         entries.clear()
         saved.lines.forEach { entries.add(ChatEntry(fromUser = it.fromUser, text = it.text)) }
@@ -409,13 +447,15 @@ class AssistantActivity : BaseActivity() {
         val rules = MailRulesStore(this).rules()
         val rulesText = MailRulesStore(this).text
         val mailbox = wholeMailbox(rules)
+        val modelText = forModel ?: if (aboutMail.isEmpty()) question else "$aboutMail\n\n$question"
+        aboutMail = ""
         val soFar = AssistantHistory.recap(historyLines().dropLast(1))
         val earlier = entries.flatMap { entry -> entry.actions.map { it.query } }.filter { it.isNotBlank() }.toSet()
         MailAi.runOnAiThread {
             val started = System.currentTimeMillis()
             fun ask(): ChatEntry {
                 val current = conversation ?: newConversation(mails, rules, rulesText)
-                val answer = AssistantBrain.answer(current, question, forModel ?: question, mails, rules, mailbox) { text ->
+                val answer = AssistantBrain.answer(current, question, modelText, mails, rules, mailbox) { text ->
                     main.post { streaming.value = text }
                 }
                 return widen(withoutStaleSearch(answer.entry, question, earlier))
@@ -471,14 +511,19 @@ class AssistantActivity : BaseActivity() {
 
     /** Every mail kept on the phone, for the questions the summary given to the AI does not answer. */
     private fun wholeMailbox(rules: List<MailRule>): AssistantMailFacts.Mailbox {
-        val all by lazy { LocalMails.load() }
+        val all by lazy { LocalMails.loadEverywhere() }
         return AssistantMailFacts.Mailbox(
             load = { all },
             categoryOf = { MailSorter.sort(it, rules).category },
             holding = { words ->
                 val wanted = words.map { Regex("(^|[^\\p{L}\\p{N}])" + Regex.escape(it)) }
-                LocalMails.scanFullText { text -> wanted.all { it.containsMatchIn(text) } }
+                LocalMails.scanEverywhere { text -> wanted.all { it.containsMatchIn(text) } }
             },
+            texts = LocalMails::fullTexts,
+            isSent = { it.folderId == it.account.sentFolderId },
+            isSuspicious = ScamStore::isSuspicious,
+            cardOf = { MailCards.get(applicationContext, it) },
+            memory = memory,
         )
     }
 
@@ -715,9 +760,15 @@ class AssistantActivity : BaseActivity() {
         }
     }
 
-    private companion object {
-        const val DAY_MS = 24L * 60 * 60 * 1000
-        const val LEAVE_AI_MS = 30_000L
+    companion object {
+        private const val DAY_MS = 24L * 60 * 60 * 1000
+        private const val LEAVE_AI_MS = 30_000L
+        private const val EXTRA_MAIL = "mail"
+
+        /** Opens the assistant to talk about one mail, given by its reference. */
+        fun open(context: android.content.Context, reference: String) = context.startActivity(
+            android.content.Intent(context, AssistantActivity::class.java).putExtra(EXTRA_MAIL, reference),
+        )
     }
 }
 
@@ -1033,6 +1084,8 @@ private fun LiveReply(streaming: String?, askedAt: Long, mailCount: Int) {
                 when {
                     !line.contains("ACTION") -> line
                     line.contains("consulter") -> "🔎 Je cherche dans tes mails…"
+                    line.contains("ouvrir") -> "📖 Je lis le mail en entier…"
+                    line.contains("calculer") -> "🧮 Je calcule…"
                     else -> "⚙ Je prépare une action à te proposer…"
                 }
             }.trim()
