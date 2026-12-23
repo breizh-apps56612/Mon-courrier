@@ -88,6 +88,14 @@ class AssistantMailFactsTest : RobolectricTest() {
     }
 
     @Test
+    fun `useless words and a copied address do not hide the mails`() {
+        val found = find("""{"de":"Camille","texte":"quoi"}""", "Elle voulait quoi, Camille ?", holding = emptySet())
+        assertThat(found.count).isEqualTo(3)
+        assertThat(found.facts).contains("Voici donc tous ses mails")
+        assertThat(find("""{"de":"Alex Petit <a.petit@example.org>"}""").count).isEqualTo(1)
+    }
+
+    @Test
     fun `numbers written in letters are read`() {
         assertThat(listOf(0, 17, 21, 26, 71, 80, 92).map { FrenchNumbers.write(it) })
             .isEqualTo(listOf("zero", "dix-sept", "vingt-et-un", "vingt-six", "soixante-et-onze", "quatre-vingts", "quatre-vingt-douze"))
@@ -101,10 +109,10 @@ class AssistantMailFactsTest : RobolectricTest() {
 
     private fun fromQuestion(question: String) = AssistantMailFacts.fromQuestion(question, mailbox)?.from
 
-    private fun find(json: String, question: String = "") = AssistantMailFacts.find(
+    private fun find(json: String, question: String = "", holding: Set<String> = setOf(mailbox.last().messageReference.toIdentityString())) = AssistantMailFacts.find(
         checkNotNull(AssistantMailFacts.fromAi(JSONObject(json), question)),
         question,
-        AssistantMailFacts.Mailbox({ mailbox }, { MailCategory.PEOPLE }, { setOf(mailbox.last().messageReference.toIdentityString()) }),
+        AssistantMailFacts.Mailbox({ mailbox }, { MailCategory.PEOPLE }, { holding }),
     )
 
     private fun mail(name: String, address: String, daysAgo: Int, isRead: Boolean = true) = MessageListItem(
