@@ -421,6 +421,7 @@ def ia_activee():
 def zone_ia():
     if not ia_activee():
         return
+    assistant_pendant_lecture()
     debut = time.time()
     while time.time() - debut < 900:
         if "réponses" in adb("logcat", "-d", "-s", "MonCourrierIA:I"):
@@ -511,11 +512,49 @@ def brouillon_dans_mon_style():
     retour()
 
 
+def ouvrir_assistant():
+    """Bouton flottant de la boîte, sinon entrée du menu ; vérifie que l'écran s'ouvre vraiment."""
+    if not appuyer("✨ Assistant") and not menu_outil("Assistant"):
+        return False
+    time.sleep(3)
+    return "AssistantActivity" in activite()
+
+
+def assistant_pendant_lecture():
+    """Plantage vu par Alexis (23 déc. 2026) : ouvrir l'assistant interrompt l'IA qui lit les mails en arrière-plan."""
+    nom = "Assistant ouvert 12 fois pendant que l'IA lit"
+    ouvrir_appli()
+    bouton = chercher(ecran(), "✨ Assistant")
+    if bouton is None:
+        ko(nom, "bouton « ✨ Assistant » introuvable")
+        return
+    depart = adb("shell", "pidof", PKG).strip()
+    for essai in range(12):
+        time.sleep(5 + essai % 4 * 1.7)  # l'IA reprend sa lecture après 5 s sans toucher l'écran
+        toucher(bouton)
+        time.sleep(0.5 + essai % 3)
+        if adb("shell", "pidof", PKG).strip() != depart:
+            capture("assistant-plante")
+            ko(nom, f"l'appli s'est arrêtée à l'ouverture {essai + 1}")
+            ouvrir_appli()
+            return
+        if "AssistantActivity" not in activite():
+            capture("assistant-pas-ouvert")
+            ko(nom, f"l'écran ne s'est pas ouvert à l'essai {essai + 1}")
+            ouvrir_appli()
+            return
+        retour()
+        if "AssistantActivity" in activite():  # le premier retour peut seulement fermer le clavier
+            retour()
+    lu = "réponses" in adb("logcat", "-d", "-s", "MonCourrierIA:I")
+    ok(nom, "même processus du début à la fin" + ("" if lu else " (lecture encore en cours)"))
+
+
 def tri_repris_en_direct():
     """« IA en direct » ouvert depuis l'assistant : le tri doit reprendre (il restait « En pause » sans fin)."""
     nom = "IA : le tri reprend dans « IA en direct » ouvert depuis l'assistant"
     ouvrir_appli()
-    if not pastille("💬 Assistant") or not appuyer("👁 IA en direct"):
+    if not ouvrir_assistant() or not appuyer("👁 IA en direct", "IA en direct"):
         ko(nom, "écran introuvable")
         return
     # Relevé dès l'ouverture : sans mail en attente, l'essai ne prouve rien et le dit.
@@ -610,7 +649,7 @@ def zone_pieces_jointes_assistant():
     absents = [f for f in ("Certificat_scolarite.pdf", "Attestation.docx") if chercher(xml, f, exact=False) is None]
     verifier(xml and not absents, "Assistant : contenu des pièces jointes", f"manque : {', '.join(absents)}" if absents else "PDF et Word trouvés")
     verifier(xml and chercher(xml, "Billet_TGV", exact=False) is None, "Assistant : pas de fichier sans rapport")
-    appuyer("＋ Nouvelle")
+    appuyer("＋ Nouvelle", "Nouvelle")
     time.sleep(1)
     demander("Cherche juin 2006 dans les pieces jointes", "assistant-pj-avant-relance")
     xml = demander("comment ca tu peux pas fouiller en piece jointe", "assistant-pj-relance")
@@ -625,8 +664,8 @@ def zone_pieces_jointes_assistant():
         retour()
     if chercher(ecran(), "Écris à l'assistant", exact=False) is None:
         ouvrir_appli()
-        pastille("💬 Assistant")
-    appuyer("＋ Nouvelle")
+        ouvrir_assistant()
+    appuyer("＋ Nouvelle", "Nouvelle")
 
 
 def conversation_assistant():
@@ -637,7 +676,7 @@ def conversation_assistant():
         ("Et de Decathlon ?", ("Trouvé : ",), "assistant-mails-de-suite"),
         ("combien font 45,90 + 12,50 ?", ("58,4",), "assistant-calcul"),
     ):
-        appuyer("＋ Nouvelle") if nom != "assistant-mails-de-suite" else None
+        appuyer("＋ Nouvelle", "Nouvelle") if nom != "assistant-mails-de-suite" else None
         time.sleep(1)
         if not (saisir(phrase) and appuyer("Envoyer")):
             ko(f"Assistant : « {phrase} »", "impossible d'écrire à l'assistant")
@@ -648,13 +687,13 @@ def conversation_assistant():
         xml = capture(nom)
         absents = [t for t in attendus if chercher(xml, t, exact=False) is None]
         verifier(xml and not absents, f"Assistant : « {phrase} »", f"{int(time.time() - debut)} s")
-    appuyer("＋ Nouvelle")
+    appuyer("＋ Nouvelle", "Nouvelle")
 
 
 def zone_assistant():
     ouvrir_appli()
-    if not pastille("💬 Assistant"):
-        ko("Assistant : ouverture", "pastille 💬 Assistant introuvable")
+    if not ouvrir_assistant():
+        ko("Assistant : ouverture", "bouton « ✨ Assistant » introuvable")
         return
     time.sleep(2)
     capture("assistant")
@@ -682,14 +721,14 @@ def zone_assistant():
                 verifier(appuyer("Tout restaurer", nom="corbeille-restauree"), "Corbeille d'attente : tout restaurer")
             else:
                 ko("Corbeille d'attente", "pastille « À supprimer » absente après la suppression")
-            pastille("💬 Assistant")
+            ouvrir_assistant()
         else:
             info("Assistant : demande de suppression", "pas de bouton Supprimer proposé")
-    if appuyer("📜 Journal", nom="assistant-journal"):
+    if appuyer("📜 Journal", "Journal", nom="assistant-journal"):
         ok("Assistant : journal des actions")
         retour()
     if NUIT or "autotest" in ZONES:
-        appuyer("＋ Nouvelle")
+        appuyer("＋ Nouvelle", "Nouvelle")
         autotest()
     retour()
 

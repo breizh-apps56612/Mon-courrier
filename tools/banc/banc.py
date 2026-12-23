@@ -276,13 +276,15 @@ def pastilles_au_debut():
 
 def ouvrir_menu():
     """Ouvre le menu de gauche ; s'il ne s'ouvre pas (appli occupée par une synchro), réessaie, puis glisse du bord."""
+    # Les tuiles de l'IA occupent le haut du menu : seul « Fermer le menu » est sûr d'être visible. Un second appui par
+    # erreur toucherait un dossier et tous les essais suivants se feraient dans une boîte vide.
     for essai in range(3):
         if essai < 2:
             appuyer("Ouvrir le menu", "Open menu", "Revenir en haut de la page", exact=False)
         else:
             adb("shell", "input", "swipe", "5", "1000", "800", "1000", "300")
         time.sleep(2)
-        if chercher(ecran(), "Réglages", "Settings", "Synchroniser", "Chercher", "Outils", exact=False) is not None:
+        if chercher(ecran(), "Fermer le menu", "Réglages", "Settings", "Synchroniser", "Chercher", "Outils", exact=False) is not None:
             return True
     return False
 
@@ -430,7 +432,8 @@ def plantages():
     brut = adb("logcat", "-d", "-b", "crash") + adb("logcat", "-d", "AndroidRuntime:E", "*:S")
     with open(os.path.join(OUT, "plantages.txt"), "w", encoding="utf-8") as f:
         f.write(brut)
-    return [l for l in brut.splitlines() if PKG in l and ("FATAL" in l or "Process:" in l)]
+    # « >>> paquet <<< » : plantage du moteur de l'IA (code natif), qui n'écrit ni « FATAL » ni « Process: ».
+    return [l for l in brut.splitlines() if PKG in l and ("FATAL" in l or "Process:" in l or ">>>" in l)]
 
 
 def premier_plan():
