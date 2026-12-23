@@ -12,11 +12,13 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.provideContent
+import app.k9mail.legacy.message.controller.MessageReference
 import com.fsck.k9.CoreResourceProvider
 import com.fsck.k9.activity.MessageCompose
 import com.fsck.k9.activity.MessageHomeActivity
 import com.fsck.k9.activity.MessageHomeActivity.Companion.intentDisplaySearch
 import com.fsck.k9.activity.compose.MessageActions
+import com.fsck.k9.ui.messagelist.MorningBrief
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -57,6 +59,9 @@ internal class MessageListWidget : GlanceAppWidget(), KoinComponent {
 
     companion object {
         // What each mailbox shows (key: WidgetBoxStore value). A widget on screen follows its box on its own.
+        // Le mot du jour, written by the app (see MorningBrief); the same for every widget.
+        private val brief = MutableStateFlow<MorningBrief.Brief?>(null)
+
         private val shown = MutableStateFlow<Map<String, WidgetMailData>>(emptyMap())
 
         // The colours the widget was last drawn with: choosing another theme draws it again.
@@ -98,11 +103,14 @@ internal class MessageListWidget : GlanceAppWidget(), KoinComponent {
         // Just read by the updater: no need to read the whole inbox a second time.
         val readAt = loadedAt[startBox]
         if (readAt == null || SystemClock.elapsedRealtime() - readAt > FRESH_MS) reloadBox(startBox)
+        if (brief.value == null) brief.value = MorningBrief.read(context)
+        MorningBrief.prepare(context)
 
         provideContent {
             val all by shown.collectAsState()
             val boxes by boxOf.collectAsState()
             val open by menuOpen.collectAsState()
+            val word by brief.collectAsState()
             val box = boxes[appWidgetId] ?: startBox
             val intents = remember(box) { createIntents(context, box) }
             val picker = boxPicker(context, box, appWidgetId in open, all)
@@ -112,6 +120,7 @@ internal class MessageListWidget : GlanceAppWidget(), KoinComponent {
                 isLoaded = all.containsKey(box),
                 intents = intents,
                 picker = picker,
+                brief = word,
             )
         }
     }
@@ -151,6 +160,12 @@ internal class MessageListWidget : GlanceAppWidget(), KoinComponent {
             .toSet()
         val palette = LookStore.palette
         var changed = palette != shownPalette
+        val newBrief = MorningBrief.read(context)
+        if (newBrief != brief.value) {
+            brief.value = newBrief
+            changed = true
+        }
+        MorningBrief.prepare(context)
         boxes.forEach { box -> if (reloadBox(box)) changed = true }
         shownPalette = palette
         return changed
@@ -228,6 +243,16 @@ internal class MessageListWidget : GlanceAppWidget(), KoinComponent {
             tools = tool(MessageHomeActivity.WIDGET_TOOL_TOOLS),
             compose = compose,
             reply = { item -> MessageActions.getActionReplyIntent(context, item.messageReference) },
+            openReference = { identity ->
+                MessageReference.parse(identity)?.let { reference ->
+                    MessageHomeActivity.actionDisplayMessageIntent(context, reference).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                }
+            },
+            replyReference = { identity ->
+                MessageReference.parse(identity)?.let { MessageActions.getActionReplyIntent(context, it) }
+            },
             openMessage = { item ->
                 MessageHomeActivity.actionDisplayMessageIntent(context, item.messageReference).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

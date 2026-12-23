@@ -36,12 +36,17 @@ import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.fsck.k9.ui.messagelist.MailCategory
+import com.fsck.k9.ui.messagelist.MorningBrief
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 import net.thunderbird.feature.widget.message.list.MessageListItem
 import net.thunderbird.feature.widget.message.list.R
 import net.thunderbird.feature.widget.message.list.WidgetMailData
 
 /** The variants of the Mosaïque style, as shown to Alexis on the design canvas. */
-internal enum class MosaicStyle { DARK, LIGHT, ONE_COLOUR, HEADLINE }
+internal enum class MosaicStyle { DARK, LIGHT, ONE_COLOUR, HEADLINE, WORD_OF_THE_DAY }
 
 /** Colours of one variant. */
 private class MosaicColors(
@@ -95,7 +100,7 @@ private fun colorsOf(style: MosaicStyle): MosaicColors = when (style) {
         selectedFrame = Color(0xFFFFFFFF),
     )
 
-    MosaicStyle.DARK, MosaicStyle.HEADLINE -> MosaicColors(
+    MosaicStyle.DARK, MosaicStyle.HEADLINE, MosaicStyle.WORD_OF_THE_DAY -> MosaicColors(
         background = Color(0xFF111827),
         ink = Color(0xFFFFFFFF),
         soft = Color(0xFFD1D5DB),
@@ -132,6 +137,7 @@ internal fun MosaicWidget(
     isLoaded: Boolean,
     intents: WidgetIntents,
     picker: BoxPicker,
+    brief: MorningBrief.Brief? = null,
 ) {
     val colors = colorsOf(style)
     if (picker.isOpen) {
@@ -148,6 +154,10 @@ internal fun MosaicWidget(
             cornerRadius = 18,
             header = { Header(colors, intents, picker, data) },
         )
+        return
+    }
+    if (style == MosaicStyle.WORD_OF_THE_DAY) {
+        WordOfTheDay(colors, data, intents, picker, brief)
         return
     }
     val size = LocalSize.current
@@ -427,4 +437,156 @@ private fun unreadLabel(count: Int): String = when (count) {
 private fun initialOf(name: String): String {
     val letter = name.firstOrNull { it.isLetterOrDigit() } ?: return "?"
     return letter.uppercaseChar().toString()
+}
+
+private val WITH_ACTIONS = 300.dp
+private val briefTeal = ColorProvider(Color(0xFF0F766E))
+private val briefPink = ColorProvider(Color(0xFFBE185D))
+private val captionInk = ColorProvider(Color(0xFFF3F4F6))
+
+private fun colorOf(kind: MorningBrief.Kind): ColorProvider = ColorProvider(
+    when (kind) {
+        MorningBrief.Kind.REPLY -> Color(0xFF6D28D9)
+        MorningBrief.Kind.PAY -> Color(0xFFB45309)
+        MorningBrief.Kind.PARCEL -> Color(0xFF1D4ED8)
+        MorningBrief.Kind.MEETING -> Color(0xFF0E7490)
+    },
+)
+
+@DrawableRes
+private fun iconOf(kind: MorningBrief.Kind): Int = when (kind) {
+    MorningBrief.Kind.REPLY -> R.drawable.widget_look_reply
+    MorningBrief.Kind.PAY -> R.drawable.widget_look_euro
+    MorningBrief.Kind.PARCEL -> R.drawable.widget_look_box
+    MorningBrief.Kind.MEETING -> R.drawable.widget_look_clock
+}
+
+/** « ✦ TON COURRIER CE MATIN · 9:05 », or the day when the brief was written before today. */
+private fun captionOf(brief: MorningBrief.Brief?): String {
+    if (brief == null) return "✦ LE MOT DU JOUR"
+    val made = Calendar.getInstance().apply { timeInMillis = brief.madeAt }
+    val today = Calendar.getInstance()
+    val time = SimpleDateFormat("H:mm", Locale.FRENCH).format(Date(brief.madeAt))
+    val isToday = made.get(Calendar.YEAR) == today.get(Calendar.YEAR) &&
+        made.get(Calendar.DAY_OF_YEAR) == today.get(Calendar.DAY_OF_YEAR)
+    if (!isToday) {
+        return "✦ TON COURRIER · " + SimpleDateFormat("d MMM", Locale.FRENCH).format(Date(brief.madeAt)).uppercase() +
+            " · $time"
+    }
+    val moment = when (made.get(Calendar.HOUR_OF_DAY)) {
+        in 0..11 -> "CE MATIN"
+        in 12..17 -> "CET APRÈS-MIDI"
+        else -> "CE SOIR"
+    }
+    return "✦ TON COURRIER $moment · $time"
+}
+
+/**
+ * Le mot du jour (design F chosen by Alexis): what matters in the mail in two or three sentences written by the AI of
+ * the phone, the three useful actions under it, and a band for the adverts put aside.
+ */
+@Composable
+private fun WordOfTheDay(
+    colors: MosaicColors,
+    data: WidgetMailData,
+    intents: WidgetIntents,
+    picker: BoxPicker,
+    brief: MorningBrief.Brief?,
+) {
+    val size = LocalSize.current
+    val open = actionStartActivity(intents.openApp)
+    Column(
+        GlanceModifier
+            .fillMaxSize()
+            .appWidgetBackground()
+            .cornerRadius(18.dp)
+            .background(colors.of(colors.background)),
+    ) {
+        if (size.height >= SHORT && size.width >= NARROW) Header(colors, intents, picker, data)
+        Column(GlanceModifier.fillMaxWidth().defaultWeight().padding(GAP)) {
+            Column(
+                GlanceModifier
+                    .fillMaxWidth()
+                    .defaultWeight()
+                    .background(briefTeal)
+                    .clickable(open)
+                    .padding(10.dp),
+            ) {
+                Text(
+                    text = captionOf(brief),
+                    style = TextStyle(color = captionInk, fontSize = 11.sp, fontWeight = FontWeight.Bold),
+                    maxLines = 1,
+                )
+                Spacer(GlanceModifier.defaultWeight())
+                Text(
+                    text = brief?.text ?: "Le mot du jour se prépare. Ouvre Mon Courrier une fois pour le lancer.",
+                    style = TextStyle(color = white, fontSize = 17.sp, fontWeight = FontWeight.Medium),
+                    maxLines = 7,
+                )
+            }
+            val actions = brief?.actions.orEmpty()
+            if (size.height >= WITH_ACTIONS && actions.isNotEmpty()) {
+                Spacer(GlanceModifier.height(GAP))
+                Row(GlanceModifier.fillMaxWidth().height(84.dp)) {
+                    actions.forEachIndexed { index, action ->
+                        if (index > 0) Spacer(GlanceModifier.width(GAP))
+                        val intent = if (action.kind == MorningBrief.Kind.REPLY) {
+                            intents.replyReference(action.reference)
+                        } else {
+                            intents.openReference(action.reference)
+                        }
+                        Column(
+                            GlanceModifier
+                                .defaultWeight()
+                                .fillMaxHeight()
+                                .background(colorOf(action.kind))
+                                .clickable(if (intent != null) actionStartActivity(intent) else open)
+                                .padding(8.dp),
+                        ) {
+                            Image(
+                                ImageProvider(iconOf(action.kind)),
+                                action.title,
+                                GlanceModifier.size(20.dp),
+                                colorFilter = ColorFilter.tint(white),
+                            )
+                            Spacer(GlanceModifier.defaultWeight())
+                            TileText(action.title, 13, bold = true)
+                            Text(
+                                text = action.detail,
+                                style = TextStyle(color = captionInk, fontSize = 11.sp),
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
+            }
+            Spacer(GlanceModifier.height(GAP))
+            val promos = brief?.promos ?: 0
+            Row(
+                GlanceModifier
+                    .fillMaxWidth()
+                    .height(46.dp)
+                    .background(briefPink)
+                    .clickable(open)
+                    .padding(horizontal = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = when {
+                        promos == 1 -> "1 promo rangée sans toi"
+                        promos > 1 -> "$promos promos rangées sans toi"
+                        else -> unreadLabel(data.unreadCount)
+                    },
+                    modifier = GlanceModifier.defaultWeight(),
+                    style = TextStyle(color = white, fontSize = 13.sp, fontWeight = FontWeight.Bold),
+                    maxLines = 1,
+                )
+                Text(
+                    text = "VOIR",
+                    style = TextStyle(color = captionInk, fontSize = 11.sp, fontWeight = FontWeight.Bold),
+                    maxLines = 1,
+                )
+            }
+        }
+    }
 }

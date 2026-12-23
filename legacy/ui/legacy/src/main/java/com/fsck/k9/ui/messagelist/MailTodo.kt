@@ -148,7 +148,11 @@ internal object MailTodo {
         reads.keys.retainAll(known)
         forgetOldAnswers(known, now)
         askAi(now)
-        publish()
+        val open = publish()
+        // Le mot du jour du widget se réécrit avec ce qui vient d'être trouvé.
+        appContext?.let { context ->
+            runCatching { MorningBrief.update(context, open, mails.map { (key, mail) -> mail to sorts.getValue(key) }) }
+        }
     }
 
     private fun profileOf(category: MailCategory, mail: MessageListItem) = 
@@ -190,8 +194,8 @@ internal object MailTodo {
     private fun factsOf(key: String): List<TodoFact> =
         prefs?.getString(AI_PREFIX + key, null)?.let(::decode) ?: reads[key]?.facts.orEmpty()
 
-    private fun publish() {
-        val p = prefs ?: return
+    private fun publish(): List<Item> {
+        val p = prefs ?: return emptyList()
         val now = System.currentTimeMillis()
         val done = mutableListOf<Pair<Long, Item>>()
         val open = mutableListOf<Item>()
@@ -215,6 +219,7 @@ internal object MailTodo {
             state = State(sorted, done.sortedByDescending { it.first }.map { it.second }, isScanned = true, waiting)
             LookNav.todoCount = sorted.size
         }
+        return sorted
     }
 
     /** « À payer avant le 5 janv. », for the card of the mail on the home screen, or null. */

@@ -13,4 +13,7 @@ internal class WidgetIntents(
     val search: Intent,
     val attachments: Intent,
     val tools: Intent,
+    /** Opens or answers a mail known by its identity string (Le mot du jour), or null when it is unknown. */
+    val openReference: (String) -> Intent? = { null },
+    val replyReference: (String) -> Intent? = { null },
 )
