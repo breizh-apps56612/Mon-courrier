@@ -160,7 +160,8 @@ private fun HowItWorks() {
         "L'IA lit et réfléchit sur ton téléphone, même sans Internet. Tes mails ne lui sont pas envoyés ailleurs.",
     )
     ToolCard("👀 Ce qu'elle lit pour trier", "L'expéditeur, l'objet et le début du texte. Tes règles passent toujours avant elle.")
-    ToolCard("🌙 Quand elle travaille", "Quand l'écran est éteint, ou quand l'appli est ouverte et que tu n'y touches pas.")
+    ToolCard("🌙 Quand elle travaille", "Surtout pendant la charge, écran éteint, et aussi quand l'appli est ouverte sans que tu y touches. " +
+        "Tout est noté dans Menu > Registre.")
     ToolCard("🧹 Rien n'est supprimé sans ton accord", "L'Assistant propose, tu confirmes. Un mail supprimé attend dans « À supprimer ».")
     ToolCard(
         "🌐 Une seule exception",

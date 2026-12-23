@@ -66,6 +66,10 @@ internal object NightSort {
     fun run(context: Context, stopped: () -> Boolean): Boolean {
         val rules = MailRulesStore(context).rules() // Prépare aussi l'IA et les corrections.
         if (!isEnabled(context) || !MailAi.isActive || !MailAi.mayKeepSorting()) {
+            val reason = MailAi.pauseReason()
+            if (MailAi.isActive && reason != null) {
+                AiRegister.add(AiRegister.Kind.PAUSED, "Tri pendant la charge reporté : $reason", quietMs = SAME_NIGHT_MS)
+            }
             Log.i("MonCourrierIA", "tri de nuit reporté : IA active ${MailAi.isActive}, téléphone libre ${MailAi.mayKeepSorting()}")
             return false
         }
@@ -82,6 +86,7 @@ internal object NightSort {
         }
         Log.i("MonCourrierIA", "tri de nuit : ${pass.read} mails lus, $moved changés, ${pass.left} restants")
         if (pass.read > 0) save(context, pass.read, moved, pass.left)
+        note(mails.size, pass, moved)
         readMails(until, stopped)
         return (pass.left > 0 || MailInsight.left > 0) && !pass.failed && MailAi.mayKeepSorting()
     }
@@ -95,6 +100,24 @@ internal object NightSort {
             Thread.sleep(READ_CHECK_MS)
         }
         MailInsight.forgetOld()
+    }
+
+    /** Writes the pass in the register, also when there was nothing to read: the person sees that the AI looked. */
+    private fun note(known: Int, pass: MailAi.Pass, moved: Int) {
+        if (pass.read == 0 && pass.left == 0) {
+            AiRegister.add(
+                AiRegister.Kind.INFO,
+                "Passage pendant la charge : rien de nouveau à lire",
+                listOf("$known mails gardés sur le téléphone, déjà vus par l'IA"),
+                quietMs = SAME_NIGHT_MS,
+            )
+            return
+        }
+        AiRegister.add(
+            AiRegister.Kind.INFO,
+            "Passage pendant la charge : ${pass.read} mails lus",
+            listOf("$moved changés de place", "${pass.left} à lire la prochaine fois"),
+        )
     }
 
     /** The slices of one night are added up. */

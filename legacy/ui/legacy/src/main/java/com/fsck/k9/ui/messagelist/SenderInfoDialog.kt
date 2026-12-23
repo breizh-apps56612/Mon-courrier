@@ -65,6 +65,13 @@ object SenderInfoDialog {
         view.text = "● Je cherche « $domain » sur Wikipédia et sur son site…\n\n$sent"
         network.execute {
             val cached = SenderInfoCache.get(context, domain)
+            if (cached == null) {
+                AiRegister.add(
+                    AiRegister.Kind.ASKED,
+                    "« Qui est-ce ? » : « $domain » cherché sur Internet",
+                    listOf("Seul ce nom de domaine a été envoyé, à Wikipédia et au site $domain"),
+                )
+            }
             val sources = cached ?: lookUp(domain).also { SenderInfoCache.put(context, domain, it) }
             if (!open) return@execute
             if (sources.isBlank()) {

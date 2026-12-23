@@ -116,6 +116,7 @@ object QuickReplyDialog {
         val asker = Any()
         MailAi.takeOver(asker) // Le tri attend : le brouillon passe avant.
         MailAi.runOnAiThread {
+            val started = System.currentTimeMillis()
             // Relu à chaque brouillon : le style suit les derniers mails envoyés.
             val style = if (WritingStyle.isEnabled(context)) {
                 runCatching { WritingStyle.load(reference.accountId) }.getOrNull()
@@ -137,6 +138,11 @@ object QuickReplyDialog {
                 }
             }
             MailAi.giveBack(asker)
+            AiRegister.add(
+                if (reply.isSuccess) AiRegister.Kind.ASKED else AiRegister.Kind.ERROR,
+                (if (reply.isSuccess) "Brouillon écrit : " else "Brouillon raté : ") + "$sender, « ${subject.take(80)} »",
+                tookMs = System.currentTimeMillis() - started,
+            )
             MailAi.scheduleClose()
             main.post {
                 if (!open) return@post

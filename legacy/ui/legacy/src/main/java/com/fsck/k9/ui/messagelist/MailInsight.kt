@@ -136,9 +136,10 @@ internal object MailInsight {
             val (reference, mail) = synchronized(waiting) { choose()?.toPair() } ?: (null to null)
             var result: Result<String?> = Result.success(null)
             if (reference != null && mail != null) {
+                val started = System.currentTimeMillis()
                 main.post { reading = reference }
                 result = runCatching { MailAi.askInBackground(PROMPT, question(mail)) }
-                result.getOrNull()?.let { save(reference, mail, it) }
+                result.getOrNull()?.let { save(reference, mail, it, System.currentTimeMillis() - started) }
                 if (result.isFailure) {
                     synchronized(waiting) {
                         failed += reference
@@ -165,13 +166,24 @@ internal object MailInsight {
             "Objet : ${mail.source.subject.take(SUBJECT_CHARS)}\n\n${mail.source.text}"
     }
 
-    private fun save(reference: String, mail: Waiting, reply: String) {
+    private fun save(reference: String, mail: Waiting, reply: String, tookMs: Long) {
         // Une réponse illisible compte comme une lecture sans phrase : le mail ne revient pas en boucle.
         val answer = InsightRules.parse(reply, mail.source) ?: AiReading("", null, nothing = false)
         val json = JSONObject().put("at", System.currentTimeMillis()).put("s", answer.sentence).put("n", answer.nothing)
         answer.risk?.let { json.put("r", it.text).put("p", it.proof) }
         prefs?.edit()?.putString(reference, json.toString())?.apply()
         synchronized(waiting) { waiting.remove(reference) }
+        AiRegister.add(
+            kind = if (answer.risk != null) AiRegister.Kind.PROPOSED else AiRegister.Kind.READ,
+            title = "Mail lu : ${mail.name.take(NAME_CHARS)}, « ${mail.source.subject.take(SUBJECT_CHARS)} »",
+            lines = listOfNotNull(
+                answer.sentence.ifBlank { "L'IA n'a pas su dire l'essentiel de ce mail." },
+                answer.risk?.let { "Si tu ne fais rien : ${it.text}" },
+            ),
+            because = answer.risk?.proof.orEmpty(),
+            ref = reference,
+            tookMs = tookMs,
+        )
         // Journal sans données personnelles.
         Log.i(TAG, "mail lu, phrase ${answer.sentence.isNotBlank()}, conséquence ${answer.risk != null}, reste $left")
     }

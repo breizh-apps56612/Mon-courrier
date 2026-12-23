@@ -192,6 +192,10 @@ class ToolsActivity : BaseActivity() {
                     startActivity(Intent(this@ToolsActivity, TodoActivity::class.java))
                 }
 
+                ToolCard("📜 Registre de l'IA", "Quand elle travaille, ce qu'elle lit, comprend et propose, et pourquoi elle s'arrête") {
+                    AiLiveActivity.open(this@ToolsActivity, AiTab.REGISTER)
+                }
+
                 ToolCard("🎨 Apparence", "Thème de l'appli, couleurs, clair ou sombre") {
                     startActivity(Intent(this@ToolsActivity, LookActivity::class.java))
                 }

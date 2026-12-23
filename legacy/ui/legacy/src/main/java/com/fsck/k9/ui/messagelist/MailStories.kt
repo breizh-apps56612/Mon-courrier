@@ -8,6 +8,7 @@ import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import java.util.concurrent.Executors
 
 /**
  * « Le fil de l'histoire »: gathers by itself the mails of one trip (see [StoryRules]). The AI then checks each mail
@@ -26,10 +27,13 @@ internal object MailStories {
     private const val RETRY_MS = 9_000L
 
     private val main = Handler(Looper.getMainLooper())
+    private val executor = Executors.newSingleThreadExecutor()
     private var prefs: SharedPreferences? = null
 
-    // Utilisés seulement sur le fil de « À faire ».
+    // Utilisé seulement sur le fil de « À faire ».
     private var seen = 0
+
+    @Volatile
     private var mails: List<StoryMail> = emptyList()
 
     @Volatile
@@ -75,6 +79,7 @@ internal object MailStories {
     private fun apartKey(story: Story, step: StoryStep) = "$APART${story.key}|${step.mail.ref}"
 
     /** Builds the trips again without the mails taken out by the person or by the AI. */
+    @Synchronized
     private fun gather() {
         val p = prefs ?: return
         val now = System.currentTimeMillis()
@@ -98,13 +103,13 @@ internal object MailStories {
     /** The person takes a mail out of the story. */
     fun takeOut(story: Story, step: StoryStep) {
         prefs?.edit()?.putLong(apartKey(story, step), System.currentTimeMillis())?.apply()
-        gather()
+        executor.execute { gather() }
     }
 
     /** « Masquer »: this story is not shown again. */
     fun hide(story: Story) {
         prefs?.edit()?.putLong(HIDDEN + story.key, System.currentTimeMillis())?.apply()
-        gather()
+        executor.execute { gather() }
     }
 
     private val retry = Runnable { askNext() }

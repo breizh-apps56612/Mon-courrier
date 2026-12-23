@@ -85,6 +85,7 @@ object MailAi {
                 }
             }
             prefs = p
+            AiRegister.init(context)
             watchScreen(context.applicationContext)
         }
     }
@@ -284,6 +285,7 @@ object MailAi {
     var enabled: Boolean
         get() = prefs?.getBoolean(KEY_ENABLED, false) == true
         set(value) {
+            if (value != enabled) AiRegister.add(AiRegister.Kind.INFO, if (value) "IA activée" else "IA désactivée")
             prefs?.edit()?.putBoolean(KEY_ENABLED, value)?.apply()
             bump()
         }
@@ -415,6 +417,40 @@ object MailAi {
     // Mails déjà relus par le tri de nuit pour une correction, même sans réponse : ils ne reviennent pas en boucle.
     private val reread = HashSet<String>()
 
+    /** Why the AI does not work in the background right now, in words for the person, or null when it may. */
+    fun pauseReason(): String? = when {
+        !isModelReady -> "l'IA n'est pas installée"
+        !enabled -> "l'IA est désactivée"
+        assistantActive -> "elle répond d'abord à ta demande"
+        !maySort() -> "tu utilises le téléphone"
+        !mayKeepSorting() -> "le téléphone chauffe"
+        else -> null
+    }
+
+    private fun notePause() {
+        val reason = if (assistantActive) "elle répond d'abord à ta demande" else "tu utilises le téléphone"
+        AiRegister.add(AiRegister.Kind.PAUSED, "Tri en pause : $reason", quietMs = PAUSE_QUIET_MS)
+    }
+
+    private const val PAUSE_QUIET_MS = 30 * 60_000L
+
+    /** Writes in the register the mails of a batch, each with the place the AI gave it. */
+    private fun noteSorted(batch: List<Pair<String, MailForAi>>, answers: List<MailSort?>, tookMs: Long) {
+        val lines = batch.mapIndexedNotNull { index, (_, mail) ->
+            val sort = answers.getOrNull(index) ?: return@mapIndexedNotNull null
+            val place = listOf(sort.category.label, sort.sub, sort.detail).filter { it.isNotBlank() }.joinToString(" › ")
+            "${mail.name.ifBlank { mail.sender }.take(40)} : ${mail.subject.take(80)}\n→ $place"
+        }
+        if (lines.isEmpty()) return
+        AiRegister.add(
+            AiRegister.Kind.READ,
+            AiRegisterView.sortedTitle(lines.size),
+            lines,
+            tookMs = tookMs,
+            sorted = lines.size,
+        )
+    }
+
     /** True when nobody uses the phone (see [maySort]) and it is not getting hot. */
     fun mayKeepSorting(): Boolean {
         if (!maySort()) return false
@@ -486,6 +522,7 @@ object MailAi {
                     if (!maySort()) {
                         running = false
                         AiLive.idle(paused = true)
+                        notePause()
                         scheduleClose()
                         retryLater()
                         return
@@ -510,7 +547,8 @@ object MailAi {
                     if (!assistantActive && !yielded) throw e
                     // Interrompu : les réponses déjà écrites sont gardées, les autres mails restent à trier. Sans
                     // cela, un lot coupé à chaque toucher recommencerait toujours du début.
-                    keepWritten(batch)
+                    keepWritten(batch, System.currentTimeMillis() - started)
+                    notePause()
                     synchronized(pending) { running = false }
                     AiLive.idle(paused = true)
                     if (!assistantActive) {
@@ -542,6 +580,7 @@ object MailAi {
                     return
                 }
                 save(batch, answers)
+                noteSorted(batch, answers, System.currentTimeMillis() - started)
                 bump()
             }
         } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
@@ -570,12 +609,13 @@ object MailAi {
     }
 
     /** Keeps the finished lines of a batch that was stopped. The last line may be cut short: it is left out. */
-    private fun keepWritten(batch: List<Pair<String, MailForAi>>) {
+    private fun keepWritten(batch: List<Pair<String, MailForAi>>, tookMs: Long) {
         val answers = parse(written.substringBeforeLast('\n', ""), batch.size)
         val count = answers.count { it != null }
         if (count == 0) return
         AiLive.batchDone(answers)
         save(batch, answers)
+        noteSorted(batch, answers, tookMs)
         val nothingLeft = synchronized(pending) {
             batch.forEachIndexed { index, (k, _) ->
                 if (answers[index] != null) {
@@ -595,6 +635,7 @@ object MailAi {
     }
 
     private fun setError(message: String) {
+        if (message.isNotBlank()) AiRegister.add(AiRegister.Kind.ERROR, message, quietMs = PAUSE_QUIET_MS)
         prefs?.edit()?.putString(KEY_LAST_ERROR, message)?.apply()
     }
 

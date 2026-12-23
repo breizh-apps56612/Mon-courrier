@@ -36,7 +36,7 @@ object BancDump {
     private const val PUBLIC_KEY = "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAv2+BtJgqCa1ncDcwyGsSBMVwi4PS+63Ud5gGNWQi19RS8V6AESUsNfMZ6wWM9/4pGl8n7f+yjbLrQaojD4uQpdvp2eLx0fgY6FoqxSFW659mU/ZSUzPPch6EB/sNE/WBRIttxuaP/YZOimJ5f7ftYuTghol/OsLOrCJZ9mdlguCt4Qu5JqbLDI4ZUKLaWgdLtEyvIueLFCarSGgjPmVlaSwUik2BVxhfQ0O7TDxZ1TRT3y8eaqPM7TYFidlOEVoNQeRiGnKJkMepTxm8S0BGvLKIipxJeCdzrII5jKrw4X5Zpfu6NNE9qIiiOJvwvzA8OvrpI71dBE24ZMVohxTVNIIahuI27Z+TbsH2sKndosmG5Z9jOlCIWp/q4H7lsCs6ji2D0s6WYreQ36tBnx05Y06xw1O9M0yDU6IQVv5DXBeUNRQ3jjytpDrIQa8uYGZcTEaqqcKl0LIVEHKXBSKsuBloMK3N7RG7s0zgG2Eg57ZjtvWyk/Y0f2zMrSvZL6otAgMBAAE="
 
     private val folders = listOf("databases", "shared_prefs", "files", "no_backup")
-    private val skipped = setOf("mon_courrier_programmes")
+    private val skipped = setOf("mon_courrier_programmes", "mon_courrier_registre")
     private const val MAX_FILE = 20L * 1024 * 1024
     private val mailStore = Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}.*")
 
