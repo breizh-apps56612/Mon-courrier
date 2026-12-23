@@ -17,7 +17,9 @@ boutons_interdits = [
 # Ce qu'un humain lirait comme une erreur.
 motifs_erreur = [
   "impossible d", "\\berreur\\b", "\\berror\\b", "\\béchec\\b", "\\bfailed\\b", "n'a pas pu", "a cessé",
-  "ne répond pas", "isn't responding", "keeps stopping", "unable to", "introuvable", "exception",
+  "ne répond pas", "isn't responding", "keeps stopping", "unable to", "introuvable",
+  # Erreur technique (« NullPointerException », « une exception… »), sans attraper « remises exceptionnelles » dans un mail.
+  "\\wexception\\b", "\\bexception\\s*:", "\\b(une|an|unhandled) exception\\b",
   "something went wrong", "une erreur",
 ]
 
