@@ -74,6 +74,7 @@ internal class MessageListWidget : GlanceAppWidget(), KoinComponent {
         // Which box each widget shows, and which widgets have their list of boxes open (key: appWidgetId).
         private val boxOf = MutableStateFlow<Map<Int, String>>(emptyMap())
         private val menuOpen = MutableStateFlow<Set<Int>>(emptySet())
+        private val modeOf = MutableStateFlow<Map<Int, WidgetMode>>(emptyMap())
 
         /** Opens or closes the list of boxes of a widget. Returns true when it is now open. */
         internal fun toggleMenu(context: Context, appWidgetId: Int): Boolean {
@@ -84,6 +85,12 @@ internal class MessageListWidget : GlanceAppWidget(), KoinComponent {
                 if (opened) open + appWidgetId else open - appWidgetId
             }
             return opened
+        }
+
+        /** Shows another look on a widget and closes its list of boxes. */
+        internal fun showMode(appWidgetId: Int, mode: WidgetMode) {
+            modeOf.update { it + (appWidgetId to mode) }
+            menuOpen.update { it - appWidgetId }
         }
 
         /** Shows [box] on a widget and closes its list of boxes. */
@@ -100,6 +107,8 @@ internal class MessageListWidget : GlanceAppWidget(), KoinComponent {
         val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
         val startBox = WidgetBoxStore.get(context, appWidgetId)
         boxOf.update { it + (appWidgetId to startBox) }
+        val startMode = WidgetBoxStore.mode(context, appWidgetId)
+        modeOf.update { it + (appWidgetId to startMode) }
         // Just read by the updater: no need to read the whole inbox a second time.
         val readAt = loadedAt[startBox]
         if (readAt == null || SystemClock.elapsedRealtime() - readAt > FRESH_MS) reloadBox(startBox)
@@ -111,9 +120,10 @@ internal class MessageListWidget : GlanceAppWidget(), KoinComponent {
             val boxes by boxOf.collectAsState()
             val open by menuOpen.collectAsState()
             val word by brief.collectAsState()
+            val modes by modeOf.collectAsState()
             val box = boxes[appWidgetId] ?: startBox
             val intents = remember(box) { createIntents(context, box) }
-            val picker = boxPicker(context, box, appWidgetId in open, all)
+            val picker = boxPicker(context, box, appWidgetId in open, all).copy(mode = modes[appWidgetId] ?: startMode)
 
             MessageListWidgetContent(
                 data = all[box] ?: WidgetMailData.EMPTY,
