@@ -1,0 +1,117 @@
+package com.fsck.k9.ui.messagelist
+
+import assertk.assertThat
+import assertk.assertions.contains
+import assertk.assertions.isEqualTo
+import assertk.assertions.isNull
+import com.fsck.k9.mail.Address
+import net.thunderbird.core.android.testing.RobolectricTest
+import net.thunderbird.feature.mail.folder.FolderIdFactory
+import net.thunderbird.feature.mail.message.MessageIdFactory
+import org.json.JSONObject
+import org.junit.Test
+import org.mockito.kotlin.mock
+
+private const val DAY = 86_400_000L
+
+class AssistantMailFactsTest : RobolectricTest() {
+    private val now = System.currentTimeMillis()
+    private val mailbox = List(3) { mail("Camille Durand", "camille.durand@orange.fr", it, isRead = it > 0) } +
+        mail("Orange", "facture@info.orange.fr", 40) +
+        mail("Jean-Pierre Noël", "jpnoel@example.org", 2) +
+        mail("La Banque Postale", "avis@labanquepostale.example", 3) +
+        mail("Alex Petit", "a.petit@example.org", 5) +
+        mail("Alex Roux", "a.roux@example.org", 6)
+
+    @Test
+    fun `the request of the AI is looked for in every mail`() {
+        assertThat(find("""{"action":"consulter","de":"camille"}""").count).isEqualTo(3)
+        assertThat(find("""{"de":"Camille Durand","categorie":"Personnes"}""").count).isEqualTo(3)
+        assertThat(find("""{"de":"camille","non_lus":true}""", "combien de non lus de Camille ?").count).isEqualTo(1)
+        assertThat(find("""{"de":"camille","non_lus":true}""", "combien de mails de Camille ?").count).isEqualTo(3)
+        assertThat(find("""{"de":"Jean-Pierre Noel"}""").count).isEqualTo(1)
+        assertThat(find("""{"de":"camille","periode":"aujourd'hui"}""").count).isEqualTo(1)
+        assertThat(find("""{"texte":"vacances"}""").count).isEqualTo(1)
+    }
+
+    @Test
+    fun `a last name added by the AI does not hide the sender`() {
+        assertThat(find("""{"de":"Camille Martin"}""", "des nouvelles de Camille ?").count).isEqualTo(3)
+    }
+
+    @Test
+    fun `a mail provider is not everybody who has an address there`() {
+        assertThat(find("""{"de":"Orange"}""").count).isEqualTo(1)
+    }
+
+    @Test
+    fun `several people with the same name are told to the AI`() {
+        assertThat(find("""{"de":"Alex"}""").facts).contains("Expéditeurs différents : Alex Petit (1), Alex Roux (1)")
+    }
+
+    @Test
+    fun `an unknown sender gives zero and the mails that name it`() {
+        val found = find("""{"de":"Solène"}""")
+
+        assertThat(found.count).isEqualTo(0)
+        assertThat(found.facts).contains("le nom est dans le texte de 1 mail")
+    }
+
+    @Test
+    fun `a question about a sender is recognised when the AI did not look`() {
+        assertThat(fromQuestion("Combien j'ai de mail de Camille ?")).isEqualTo("Camille")
+        assertThat(fromQuestion("combien de mails de camille")).isEqualTo("camille")
+        assertThat(fromQuestion("Que me veut Camille Durand ?")).isEqualTo("Camille Durand")
+        assertThat(fromQuestion("Combien j'ai de mail de Solène ?")).isEqualTo("Solène")
+        assertThat(fromQuestion("Combien de mails de la banque postale ?")).isEqualTo("banque")
+    }
+
+    @Test
+    fun `other questions are left to the AI`() {
+        listOf(
+            "Combien de mails par jour ?",
+            "Combien de mails j'ai envoyé à Camille ?",
+            "combien de mails non lus ?",
+            "Écris un poème sur un chat",
+            "asdfgh",
+            "?",
+        ).forEach { assertThat(fromQuestion(it), it).isNull() }
+    }
+
+    @Test
+    fun `a request without anything precise is refused`() {
+        assertThat(AssistantMailFacts.fromAi(JSONObject("""{"action":"consulter","de":"tous"}"""), "alors ?")).isNull()
+    }
+
+    private fun fromQuestion(question: String) = AssistantMailFacts.fromQuestion(question, mailbox)?.from
+
+    private fun find(json: String, question: String = "") = AssistantMailFacts.find(
+        checkNotNull(AssistantMailFacts.fromAi(JSONObject(json), question)),
+        question,
+        AssistantMailFacts.Mailbox({ mailbox }, { MailCategory.PEOPLE }, { setOf(mailbox.last().messageReference.toIdentityString()) }),
+    )
+
+    private fun mail(name: String, address: String, daysAgo: Int, isRead: Boolean = true) = MessageListItem(
+        account = mock(),
+        subject = "irrelevant",
+        threadCount = 0,
+        messageDate = now - daysAgo * DAY,
+        internalDate = 0,
+        displayName = name,
+        displayAddress = Address(address),
+        displayMessageDateTime = "",
+        previewText = "",
+        isMessageEncrypted = false,
+        isRead = isRead,
+        isStarred = false,
+        isAnswered = false,
+        isForwarded = false,
+        hasAttachments = false,
+        uniqueId = daysAgo.toLong(),
+        folderId = FolderIdFactory.create(),
+        messageUid = "$address-$daysAgo",
+        messageId = MessageIdFactory.create(),
+        threadRoot = 0,
+        contactColor = 0,
+    )
+}

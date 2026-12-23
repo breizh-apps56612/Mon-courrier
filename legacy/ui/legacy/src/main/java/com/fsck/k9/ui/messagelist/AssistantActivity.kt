@@ -408,14 +408,28 @@ class AssistantActivity : BaseActivity() {
         mailCount.value = mails.size
         val rules = MailRulesStore(this).rules()
         val rulesText = MailRulesStore(this).text
+        val mailbox = wholeMailbox(rules)
+        val soFar = AssistantHistory.recap(historyLines().dropLast(1))
         val earlier = entries.flatMap { entry -> entry.actions.map { it.query } }.filter { it.isNotBlank() }.toSet()
         MailAi.runOnAiThread {
             val started = System.currentTimeMillis()
-            val reply = try {
+            fun ask(): ChatEntry {
                 val current = conversation ?: newConversation(mails, rules, rulesText)
-                AssistantBrain.answer(current, question, forModel ?: question, mails, rules) { text ->
+                val answer = AssistantBrain.answer(current, question, forModel ?: question, mails, rules, mailbox) { text ->
                     main.post { streaming.value = text }
-                }.entry.let { widen(withoutStaleSearch(it, question, earlier)) }
+                }
+                return widen(withoutStaleSearch(answer.entry, question, earlier))
+            }
+            val reply = try {
+                val isGoingOn = conversation != null
+                runCatching { ask() }.getOrElse { problem ->
+                    if (!isGoingOn || stopped) throw problem
+                    // Discussion trop longue pour le modèle : elle continue avec un rappel de ce qui a été dit.
+                    runCatching { conversation?.close() }
+                    conversation = null
+                    recap = soFar
+                    ask()
+                }
             } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
                 // Conversation trop longue ou modèle indisponible : on repart d'une conversation neuve.
                 runCatching { conversation?.close() }
@@ -453,6 +467,19 @@ class AssistantActivity : BaseActivity() {
                 saveHistory()
             }
         }
+    }
+
+    /** Every mail kept on the phone, for the questions the summary given to the AI does not answer. */
+    private fun wholeMailbox(rules: List<MailRule>): AssistantMailFacts.Mailbox {
+        val all by lazy { LocalMails.load() }
+        return AssistantMailFacts.Mailbox(
+            load = { all },
+            categoryOf = { MailSorter.sort(it, rules).category },
+            holding = { words ->
+                val wanted = words.map { Regex("(^|[^\\p{L}\\p{N}])" + Regex.escape(it)) }
+                LocalMails.scanFullText { text -> wanted.all { it.containsMatchIn(text) } }
+            },
+        )
     }
 
     /** A question about the attachments: answered by the app itself, without waiting for the AI. */
@@ -590,9 +617,10 @@ class AssistantActivity : BaseActivity() {
         val rules = store.rules()
         val rulesText = store.text
         val app = applicationContext
+        val mailbox = wholeMailbox(rules)
         MailAi.runOnAiThread {
             val report = runCatching {
-                AssistantSelfTest.run(app, mails, rules, rulesText) { step -> main.post { streaming.value = step } }
+                AssistantSelfTest.run(app, mails, rules, rulesText, mailbox) { step -> main.post { streaming.value = step } }
             }.getOrElse { "Autotest arrêté : ${it.javaClass.simpleName}" }
             main.post {
                 busy.value = false
@@ -1002,7 +1030,11 @@ private fun LiveReply(streaming: String?, askedAt: Long, mailCount: Int) {
         )
         if (!reading) {
             val shown = streaming.orEmpty().lines().joinToString("\n") { line ->
-                if (line.contains("ACTION")) "⚙ Je prépare une action à te proposer…" else line
+                when {
+                    !line.contains("ACTION") -> line
+                    line.contains("consulter") -> "🔎 Je cherche dans tes mails…"
+                    else -> "⚙ Je prépare une action à te proposer…"
+                }
             }.trim()
             TextBodyMedium(text = "$shown▌", color = BoltTheme.colors.onSurface)
         } else if (seconds > 3) {
