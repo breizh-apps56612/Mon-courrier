@@ -976,7 +976,12 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
 
     /** The mail being answered, or null when this mail is not an answer or when it could not be read. */
     private MessageViewInfo answeredMessage() {
-        return action == Action.REPLY || action == Action.REPLY_ALL ? currentMessageViewInfo : null;
+        boolean isReply = action == Action.REPLY || action == Action.REPLY_ALL;
+        if (!isReply || currentMessageViewInfo == null || currentMessageViewInfo.message == null) {
+            return null;
+        }
+        // A new message to someone who never answered: the questions of the mail are the person's own.
+        return account.isAnIdentity(currentMessageViewInfo.message.getFrom()) ? null : currentMessageViewInfo;
     }
 
     private void sendAfterForgottenCheck() {
