@@ -522,6 +522,7 @@ class AssistantActivity : BaseActivity() {
             texts = LocalMails::fullTexts,
             isSent = { it.folderId == it.account.sentFolderId },
             isSuspicious = ScamStore::isSuspicious,
+            cardOf = { MailCards.get(applicationContext, it) },
             memory = memory,
         )
     }

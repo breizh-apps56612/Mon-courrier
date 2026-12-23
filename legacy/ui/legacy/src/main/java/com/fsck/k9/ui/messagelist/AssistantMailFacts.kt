@@ -35,6 +35,7 @@ internal object AssistantMailFacts {
         val texts: (Set<String>) -> Map<String, String> = { emptyMap() },
         val isSent: (MessageListItem) -> Boolean = { false },
         val isSuspicious: (MessageListItem) -> Boolean = { false },
+        val cardOf: (MessageListItem) -> MailCard? = { null },
         val memory: Memory = Memory(),
     )
 
@@ -125,7 +126,8 @@ internal object AssistantMailFacts {
                 (period.start == null || mail.messageDate >= period.start) &&
                 (period.end == null || mail.messageDate < period.end) &&
                 (request.category == null || mailbox.categoryOf(mail) == request.category) &&
-                (words.isEmpty() || mail.messageReference.toIdentityString() in holding || holds(mail, words))
+                (words.isEmpty() || mail.messageReference.toIdentityString() in holding || holds(mail, words) ||
+                    mailbox.cardOf(mail)?.holds(words) == true)
         }.sortedByDescending { it.messageDate }
 
         val what = buildString {
@@ -168,10 +170,12 @@ internal object AssistantMailFacts {
         listed.forEachIndexed { index, mail ->
             append("\n${index + 1}. ${day(mail.messageDate)}, ${mail.displayName} : ${mail.subject.orEmpty().take(80)}")
             if (request.amounts) {
-                val sums = MailFacts.amounts(texts[mail.messageReference.toIdentityString()] ?: mail.previewText).take(3)
+                val text = "${mail.subject.orEmpty()}\n${texts[mail.messageReference.toIdentityString()] ?: mail.previewText}"
+                val sums = MailFacts.amounts(text).take(3)
                 append(" — montants : ${sums.joinToString(" ; ").ifEmpty { "aucun" }}")
             } else {
-                append(" — ${mail.previewText.replace(Regex("\\s+"), " ").take(150)}")
+                val card = mailbox.cardOf(mail)?.sentence.orEmpty()
+                append(" — ${card.ifEmpty { mail.previewText.replace(Regex("\\s+"), " ").take(150) }}")
             }
             if (mailbox.isSuspicious(mail)) append(" [arnaque possible : ne crois pas ce mail]")
         }

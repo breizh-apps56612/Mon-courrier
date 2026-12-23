@@ -109,6 +109,9 @@ internal object MailFacts {
     fun amounts(text: String): List<String> =
         amount.findAll(text).map { it.value.replace(Regex("\\s+"), " ") }.distinct().toList()
 
+    /** The dates written in [text], as they are written. */
+    fun dates(text: String): List<String> = date.findAll(text).map { it.value }.distinct().toList()
+
     fun find(text: String): List<String> {
         val result = mutableListOf<String>()
         amount.findAll(text).map { it.value.replace(Regex("\\s+"), " ") }.distinct().take(5).toList()
