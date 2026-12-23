@@ -12,6 +12,7 @@ import os
 import re
 import sys
 import time
+import tomllib
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "banc"))
 from banc import (  # noqa: E402
@@ -141,6 +142,23 @@ def socle_debut():
         retour()
     else:
         ko("Menu ouvert", "bouton « Ouvrir le menu » introuvable")
+
+
+def verifier_motifs_erreur():
+    """L'explorateur du banc continu doit reconnaître une vraie erreur sans prendre le texte d'un mail pour une erreur."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "mon-courrier.toml"), "rb") as f:
+        reglages = tomllib.load(f)
+
+    def signale(texte):
+        return (any(re.search(m, texte, re.I) for m in reglages["motifs_erreur"])
+                and not any(re.search(m, texte, re.I) for m in reglages["textes_toleres"]))
+
+    fausses = [t for t in ("Profitez de nos remises exceptionnelles, désinscription en bas.",
+                           "Ouverture exceptionnelle dimanche", "Tous les jours à l'exception du lundi") if signale(t)]
+    manquees = [t for t in ("java.lang.NullPointerException", "Exception: connexion perdue", "Une exception s'est produite",
+                            "Impossible d'ouvrir la pièce jointe", "Échec de l'envoi") if not signale(t)]
+    verifier(not fausses and not manquees, "Banc continu : vraies erreurs reconnues, texte des mails ignoré",
+             f"à tort : {fausses} ; manquées : {manquees}" if fausses or manquees else "")
 
 
 def socle_fin():
@@ -1099,6 +1117,7 @@ def main():
     log(f"[banc] zones : {', '.join(ZONES) or 'aucune'}{' (veille de nuit)' if NUIT else ''}")
     debut = time.time()
     try:
+        verifier_motifs_erreur()
         socle_debut()
         for zone in [z for z in ZONES_TESTS if z in ZONES]:
             log(f"[zone] {zone}")
