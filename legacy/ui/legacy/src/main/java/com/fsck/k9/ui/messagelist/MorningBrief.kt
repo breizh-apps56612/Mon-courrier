@@ -265,7 +265,7 @@ object MorningBrief {
             AiRegister.add(
                 AiRegister.Kind.PROPOSED,
                 "Mot du jour écrit pour le widget",
-                listOf(text) + facts.lines().map { it.removePrefix("- ") },
+                listOf(text.replace("**", "")) + facts.lines().map { it.removePrefix("- ") },
                 tookMs = System.currentTimeMillis() - started,
             )
             val p = prefs(context)
