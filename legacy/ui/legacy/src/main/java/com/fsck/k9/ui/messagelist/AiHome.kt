@@ -1,6 +1,7 @@
 package com.fsck.k9.ui.messagelist
 
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -30,6 +31,7 @@ import java.util.Date
 import java.util.Locale
 import net.thunderbird.feature.navigation.drawer.api.look.LookIconButton
 import net.thunderbird.feature.navigation.drawer.api.look.LookIcons
+import net.thunderbird.feature.navigation.drawer.api.look.LookNav
 import net.thunderbird.feature.navigation.drawer.api.look.LookText
 import net.thunderbird.feature.navigation.drawer.api.look.lookIcon
 
@@ -39,48 +41,52 @@ private fun ideas(): List<@Composable (Context) -> Unit> {
     val pledges = MailPromises.open
     val stories = MailStories.open
     val plan = currentPlan(pledges)
-    // Une promesse, un voyage, une réponse qui manque : pas deux fois la même chose de suite.
-    val firstPledges = pledges.distinctBy { it.kind }
     return buildList<@Composable (Context) -> Unit> {
         plan?.let { found -> add { PlanTile(it, found) } }
-        firstPledges.forEach { pledge -> add { PledgeTile(it, pledge) } }
         stories.forEach { story -> add { StoryTile(it, story) } }
-        (pledges - firstPledges.toSet()).forEach { pledge -> add { PledgeTile(it, pledge) } }
+        pledges.forEach { pledge -> add { PledgeTile(it, pledge) } }
     }
 }
 
 /**
- * The first thing on the home screen, in every look: the best idea of the AI, or where it stands when it has nothing
- * to say. Never empty, so that the person always sees what the AI is doing.
+ * The AI in the menu, in every look: where it stands, then its best idea if there is room for it. The other ideas are
+ * in « À faire ».
  */
 @Composable
-internal fun AiTopTile(modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val first = ideas().firstOrNull()
-    Column(modifier) { if (first != null) first(context) else StatusTile(context) }
-}
-
-/** The ideas after the one of [AiTopTile]. */
-@Composable
-internal fun AiMoreTiles(modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val others = ideas().drop(1).take(MAX_MORE)
-    if (others.isEmpty()) return
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) { others.forEach { it(context) } }
+internal fun AiMenuTiles(isShort: Boolean) {
+    val activity = LocalContext.current
+    // Le menu couvre l'écran : il se ferme dès qu'une tuile ouvre autre chose.
+    val context = remember(activity) {
+        object : ContextWrapper(activity) {
+            override fun startActivity(intent: Intent) {
+                LookNav.closeMenu?.invoke()
+                super.startActivity(intent)
+            }
+        }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        StatusTile(context)
+        if (!isShort) ideas().firstOrNull()?.invoke(context)
+    }
 }
 
 @Composable
 private fun StatusTile(context: Context) {
     val read = MailInsight.readCount
     val left = MailInsight.left
-    val todo = MailTodo.state
+    val waiting = MailTodo.state.items.size + MailPromises.open.size + MailStories.open.size
     val mails = if (read == 1) "1 mail" else "$read mails"
+    val found = when (waiting) {
+        0 -> "ce que j'ai repéré"
+        1 -> "1 chose repérée"
+        else -> "$waiting choses repérées"
+    }
     val sentence = when {
         !MailAi.isModelReady -> "L'IA n'est pas installée sur ce téléphone : je ne repère que les demandes écrites clairement."
         !MailAi.isActive -> "L'IA est coupée : je ne repère que les demandes écrites clairement."
         read == 0 -> "Je commence à lire tes mails. J'avance quand tu ne touches pas l'écran, et pendant la charge."
-        todo.items.size == 1 -> "J'ai lu $mails. Une seule chose à faire t'attend."
-        todo.items.isNotEmpty() -> "J'ai lu $mails. ${todo.items.size} choses à faire t'attendent."
+        waiting == 1 -> "J'ai lu $mails. Une seule chose t'attend."
+        waiting > 1 -> "J'ai lu $mails. $waiting choses t'attendent."
         else -> "J'ai lu $mails. Rien ne t'attend, aucune promesse en retard."
     }
     AiTile(
@@ -92,7 +98,7 @@ private fun StatusTile(context: Context) {
             } else {
                 AiAction("Installer", "l'IA, gratuite", LookIcons.Spark, AiTint.reply) { AiIntroActivity.openInstall(context) }
             },
-            AiAction("À faire", "ce que j'ai repéré", LookIcons.Check, AiTint.day) {
+            AiAction("À faire", found, LookIcons.Check, AiTint.day) {
                 context.startActivity(Intent(context, TodoActivity::class.java))
             },
             AiAction("Registre", "ce que l'IA a fait", LookIcons.Clock, AiTint.quiet) {
@@ -102,17 +108,13 @@ private fun StatusTile(context: Context) {
     )
 }
 
-/** Everything the AI noticed about promises and trips, for the screen « À faire » which already lists the tasks. */
+/** Every idea of the AI, for the screen « À faire » which already lists the tasks. */
 @Composable
 internal fun AiAllTiles(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val pledges = MailPromises.open
-    val stories = MailStories.open
-    if (pledges.isEmpty() && stories.isEmpty()) return
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        stories.forEach { StoryTile(context, it) }
-        pledges.forEach { PledgeTile(context, it) }
-    }
+    val all = ideas()
+    if (all.isEmpty()) return
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) { all.forEach { it(context) } }
 }
 
 /** The mails of one trip, in order; what is missing stands out. A touch opens the mail, the cross takes it out. */
@@ -309,6 +311,5 @@ private fun write(context: Context, letter: SentLetter, draft: String) {
     context.startActivity(intent)
 }
 
-private const val MAX_MORE = 2
 private const val MAX_ROWS = 3
 private const val MAX_NAME = 30

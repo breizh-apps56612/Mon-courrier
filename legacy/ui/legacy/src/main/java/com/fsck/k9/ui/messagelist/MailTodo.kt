@@ -14,7 +14,6 @@ import java.util.Date
 import java.util.Locale
 import java.util.concurrent.Executors
 import net.thunderbird.feature.mail.folder.FolderRole
-import net.thunderbird.feature.navigation.drawer.api.look.LookNav
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -233,7 +232,6 @@ internal object MailTodo {
             labels = newLabels
             openFacts = facts
             state = State(sorted, done.sortedByDescending { it.first }.map { it.second }, isScanned = true, waiting)
-            LookNav.todoCount = sorted.size
         }
         return sorted
     }

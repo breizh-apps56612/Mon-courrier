@@ -776,17 +776,16 @@ open class MessageHomeActivity :
             val target = when (tool) {
                 "search" -> com.fsck.k9.ui.messagelist.SmartSearchActivity::class.java
                 "attachments" -> com.fsck.k9.ui.messagelist.AttachmentsActivity::class.java
-                "todo" -> com.fsck.k9.ui.messagelist.TodoActivity::class.java
                 "assistant" -> com.fsck.k9.ui.messagelist.AssistantActivity::class.java
                 "ai" -> com.fsck.k9.ui.messagelist.AiIntroActivity::class.java
-                "register" -> com.fsck.k9.ui.messagelist.AiLiveActivity::class.java
                 "look" -> com.fsck.k9.ui.messagelist.LookActivity::class.java
                 else -> com.fsck.k9.ui.messagelist.ToolsActivity::class.java
             }
-            val intent = android.content.Intent(this, target)
-            if (tool == "register") intent.putExtra(com.fsck.k9.ui.messagelist.AiLiveActivity.EXTRA_REGISTER, true)
-            startActivity(intent)
+            startActivity(android.content.Intent(this, target))
             navigationDrawer?.close()
+        }
+        net.thunderbird.feature.navigation.drawer.api.look.LookNav.aiTile = { isShort ->
+            com.fsck.k9.ui.messagelist.AiMenuTiles(isShort)
         }
         navigationDrawer = DropDownDrawer(
             parent = this,

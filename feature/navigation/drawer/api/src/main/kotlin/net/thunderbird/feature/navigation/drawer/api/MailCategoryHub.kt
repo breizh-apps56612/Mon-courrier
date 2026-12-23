@@ -32,7 +32,7 @@ object MailCategoryHub {
     /** Set by the main screen: opens the statistics and clean-up screen. */
     var openCleanup: (() -> Unit)? = null
 
-    /** Set by the main screen: opens a tool of Mon Courrier ("search", "attachments", "todo" or "tools"). */
+    /** Set by the main screen: opens a tool of Mon Courrier ("search", "attachments" or "tools"). */
     var openTool: ((String) -> Unit)? = null
 
     private val listeners = mutableListOf<(String?) -> Unit>()

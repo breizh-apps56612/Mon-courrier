@@ -89,7 +89,6 @@ private fun Pile(inbox: LookInbox?, colors: LookColors, actions: LookActions) {
                 .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 20.dp),
         ) {
             val first = todo.firstOrNull()
-            AiTopTile(Modifier.padding(bottom = 20.dp))
             when {
                 inbox == null -> Title("Chargement…", colors)
                 first == null -> {
@@ -109,7 +108,6 @@ private fun Pile(inbox: LookInbox?, colors: LookColors, actions: LookActions) {
                     Stack(first, todo.size, colors, actions)
                 }
             }
-            AiMoreTiles(Modifier.padding(top = 20.dp))
             LookUnsubscribeCard(colors, actions, Modifier.padding(top = 20.dp))
             if (inbox != null) {
                 LookText(

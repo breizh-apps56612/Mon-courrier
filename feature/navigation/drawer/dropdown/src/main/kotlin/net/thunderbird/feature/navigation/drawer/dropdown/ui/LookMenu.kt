@@ -121,12 +121,10 @@ private fun otherFolders(folders: List<DisplayFolder>, main: List<FolderEntry>):
 
 private fun tools(state: State, onEvent: (Event) -> Unit): List<MenuEntry> = buildList {
     fun tool(key: String): () -> Unit = { MailCategoryHub.openTool?.invoke(key) }
-    add(MenuEntry("À faire", lookIcon("check_circle") ?: LookIcons.Check, LookNav.todoCount, tool("todo")))
     add(MenuEntry("Chercher", LookIcons.Search, onClick = tool("search")))
     add(MenuEntry("Fichiers", LookIcons.Clip, onClick = tool("attachments")))
     add(MenuEntry("Assistant", LookIcons.Spark, onClick = tool("assistant")))
     add(MenuEntry("L'IA", LookIcons.Spark, onClick = tool("ai")))
-    add(MenuEntry("Registre", lookIcon("log") ?: LookIcons.Rows, onClick = tool("register")))
     add(MenuEntry("Ménage", LookIcons.Broom) { MailCategoryHub.openCleanup?.invoke() })
     add(MenuEntry("Outils", lookIcon("tools") ?: LookIcons.Gear, onClick = tool("tools")))
     add(
@@ -173,6 +171,7 @@ private fun CasiersMenu(
         LookIconButton(LookIcons.Close, "Fermer le menu", colors.ink, 28.dp) { LookNav.closeMenu?.invoke() }
     }
     Accounts(state, onEvent, colors.ink, colors.soft, colors.hair, colors.ink, 20)
+    Box(Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 16.dp)) { LookNav.aiTile?.invoke(false) }
     val inboxPair = colors.category("PARCELS")
     Column(
         modifier = Modifier.fillMaxWidth().background(colors.rule).padding(vertical = rule),
@@ -207,7 +206,6 @@ private fun CasiersMenu(
         }
     }
     Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
-        // Deux par ligne : tous les outils, jusqu'à « Réglages », se voient sans faire défiler.
         tools.chunked(2).forEach { pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 pair.forEach { tool ->
@@ -265,7 +263,7 @@ private fun UnParUnMenu(
         LookIconButton(LookIcons.Close, "Fermer le menu", colors.onNight, 28.dp) { LookNav.closeMenu?.invoke() }
     }
     Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 28.dp)) {
-        Spacer(Modifier.height(12.dp))
+        Box(Modifier.padding(top = 4.dp, bottom = 16.dp)) { LookNav.aiTile?.invoke(false) }
         main.forEach { entry ->
             val color = if (entry.isInbox) colors.accent else colors.onNight
             Row(

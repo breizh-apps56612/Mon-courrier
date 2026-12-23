@@ -36,6 +36,7 @@ import net.thunderbird.components.ui.bolt.atom.text.TextTitleMedium
 import net.thunderbird.feature.mail.folder.FolderRole
 import net.thunderbird.feature.mail.folder.FolderType
 import net.thunderbird.feature.navigation.drawer.api.MailCategoryHub
+import net.thunderbird.feature.navigation.drawer.api.look.LookNav
 import net.thunderbird.feature.navigation.drawer.api.look.currentLookColors
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.DisplayFolder
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.DisplayTreeFolder
@@ -384,7 +385,6 @@ private fun FolderContent(
                 listOf(
                     Triple("search", "🔎", "Chercher"),
                     Triple("attachments", "📎", "Fichiers"),
-                    Triple("todo", "✅", "À faire"),
                     Triple("tools", "🧰", "Outils"),
                 ).forEach { (key, emoji, label) ->
                     Column(
@@ -401,19 +401,8 @@ private fun FolderContent(
                     }
                 }
             }
-            Row(
-                modifier = Modifier
-                    .padding(start = 12.dp, end = 12.dp, top = 8.dp)
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(BoltTheme.colors.surfaceContainerHighest)
-                    .clickable { MailCategoryHub.openTool?.invoke("register") }
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                TextLabelLarge(text = "📜")
-                TextLabelLarge(text = "Registre", color = BoltTheme.colors.onSurface)
-            }
+            // Une seule tuile ici : la liste des dossiers garde sa place en dessous.
+            Box(Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp)) { LookNav.aiTile?.invoke(true) }
             TextLabelLarge(
                 text = "Dossiers",
                 color = BoltTheme.colors.onSurfaceVariant,

@@ -1,5 +1,6 @@
 package net.thunderbird.feature.navigation.drawer.api.look
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -27,6 +28,9 @@ object LookNav {
     var binCount: Int by mutableStateOf(0)
     var openBin: (() -> Unit)? = null
 
-    /** Number of things to do found in the mails (bills, appointments, answers), shown in the menu. */
-    var todoCount: Int by mutableStateOf(0)
+    /**
+     * Set by the main screen: what the AI is doing, with the ways to « À faire » and « Registre », drawn in the menu.
+     * With `true`, only that tile; otherwise its best idea follows.
+     */
+    var aiTile: (@Composable (isShort: Boolean) -> Unit)? = null
 }
