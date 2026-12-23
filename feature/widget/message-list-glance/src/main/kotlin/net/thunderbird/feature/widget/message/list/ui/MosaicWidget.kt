@@ -1,5 +1,10 @@
 package net.thunderbird.feature.widget.message.list.ui
 
+import android.graphics.Typeface
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.StyleSpan
+import android.widget.RemoteViews
 import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -9,9 +14,11 @@ import androidx.glance.ColorFilter
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
 import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.Action
 import androidx.glance.action.clickable
+import androidx.glance.appwidget.AndroidRemoteViews
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
@@ -518,10 +525,13 @@ private fun WordOfTheDay(
                     maxLines = 1,
                 )
                 Spacer(GlanceModifier.defaultWeight())
-                Text(
-                    text = brief?.text ?: "Le mot du jour se prépare. Ouvre Mon Courrier une fois pour le lancer.",
-                    style = TextStyle(color = white, fontSize = 17.sp, fontWeight = FontWeight.Medium),
-                    maxLines = 7,
+                val context = LocalContext.current
+                val words = brief?.text ?: "Le mot du jour se prépare. Ouvre Mon Courrier une fois pour le lancer."
+                AndroidRemoteViews(
+                    RemoteViews(context.packageName, R.layout.widget_brief_text).apply {
+                        setTextViewText(R.id.widget_brief_text, boldWords(words))
+                    },
+                    GlanceModifier.fillMaxWidth(),
                 )
             }
             val actions = brief?.actions.orEmpty()
@@ -589,4 +599,17 @@ private fun WordOfTheDay(
             }
         }
     }
+}
+
+/** « Ton colis arrive **demain**. » : the words between ** are drawn in bold, the marks are removed. */
+private fun boldWords(text: String): CharSequence {
+    val out = SpannableStringBuilder()
+    text.split("**").forEachIndexed { index, part ->
+        val start = out.length
+        out.append(part)
+        if (index % 2 == 1 && part.isNotEmpty()) {
+            out.setSpan(StyleSpan(Typeface.BOLD), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+    }
+    return out
 }

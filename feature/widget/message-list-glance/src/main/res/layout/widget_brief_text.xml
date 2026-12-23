@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Le mot du jour: a plain TextView, so some words of the sentence can be in bold (Glance's Text cannot). -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_brief_text"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:ellipsize="end"
+    android:fontFamily="sans-serif"
+    android:lineSpacingMultiplier="1.15"
+    android:maxLines="7"
+    android:textColor="#FFFFFFFF"
+    android:textSize="17sp"
+    />
