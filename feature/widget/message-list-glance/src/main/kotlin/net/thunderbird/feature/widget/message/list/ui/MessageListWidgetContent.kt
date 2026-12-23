@@ -179,6 +179,29 @@ private fun HeroCard(data: WidgetMailData, intents: WidgetIntents, picker: BoxPi
     }
 }
 
+@Composable
+private fun BrandLine(boxName: String?) {
+    val context = LocalContext.current
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Image(
+            ImageProvider(Icons.Outlined.Mail),
+            null,
+            GlanceModifier.size(14.dp),
+            colorFilter = ColorFilter.tint(WidgetPalette.onHeroSoft),
+        )
+        Spacer(GlanceModifier.width(5.dp))
+        Text(
+            text = boxName ?: context.getString(R.string.message_list_glance_widget_brand),
+            style = TextStyle(color = WidgetPalette.onHeroSoft, fontSize = 12.sp, fontWeight = FontWeight.Medium),
+            maxLines = 1,
+        )
+        Spacer(GlanceModifier.width(5.dp))
+        Box(
+            GlanceModifier.size(6.dp).background(ImageProvider(R.drawable.widget_dot)).cornerRadius(3.dp),
+        ) {}
+    }
+}
+
 /** The tools of Mon Courrier, one tap away: Assistant, Chercher, Fichiers, Outils. */
 @Composable
 private fun Shortcuts(intents: WidgetIntents) {
