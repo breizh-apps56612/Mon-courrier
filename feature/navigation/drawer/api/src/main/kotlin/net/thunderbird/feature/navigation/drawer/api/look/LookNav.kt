@@ -24,13 +24,15 @@ object LookNav {
     var openMenu: (() -> Unit)? = null
     var closeMenu: (() -> Unit)? = null
 
+    /** Grows each time the menu is closed, so that it opens again from its top. */
+    var menuClosings: Int by mutableStateOf(0)
+
     /** Set by the main screen: number of mails waiting in « À supprimer », and the window that lists them. */
     var binCount: Int by mutableStateOf(0)
     var openBin: (() -> Unit)? = null
 
     /**
      * Set by the main screen: what the AI is doing, with the ways to « À faire » and « Registre », drawn in the menu.
-     * With `true`, only that tile; otherwise its best idea follows.
      */
-    var aiTile: (@Composable (isShort: Boolean) -> Unit)? = null
+    var aiTile: (@Composable () -> Unit)? = null
 }

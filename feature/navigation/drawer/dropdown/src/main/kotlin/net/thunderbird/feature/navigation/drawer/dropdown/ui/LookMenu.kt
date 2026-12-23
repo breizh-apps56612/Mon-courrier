@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -75,6 +76,8 @@ internal fun LookMenu(state: State, onEvent: (Event) -> Unit, colors: LookColors
     }
     val tools = tools(state, onEvent)
     val isCasiers = LookStore.look == Look.CASIERS
+    val scroll = rememberScrollState()
+    LaunchedEffect(LookNav.menuClosings) { scroll.scrollTo(0) }
 
     Column(
         modifier = modifier
@@ -82,7 +85,7 @@ internal fun LookMenu(state: State, onEvent: (Event) -> Unit, colors: LookColors
             .testTag("DrawerContent")
             .background(if (isCasiers) colors.bg else colors.night)
             .windowInsetsPadding(WindowInsets.safeDrawing)
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(scroll),
     ) {
         if (isCasiers) {
             CasiersMenu(state, onEvent, colors, main, others, tools, openFolder)
@@ -171,7 +174,7 @@ private fun CasiersMenu(
         LookIconButton(LookIcons.Close, "Fermer le menu", colors.ink, 28.dp) { LookNav.closeMenu?.invoke() }
     }
     Accounts(state, onEvent, colors.ink, colors.soft, colors.hair, colors.ink, 20)
-    Box(Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 16.dp)) { LookNav.aiTile?.invoke(false) }
+    Box(Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 16.dp)) { LookNav.aiTile?.invoke() }
     val inboxPair = colors.category("PARCELS")
     Column(
         modifier = Modifier.fillMaxWidth().background(colors.rule).padding(vertical = rule),
@@ -263,7 +266,7 @@ private fun UnParUnMenu(
         LookIconButton(LookIcons.Close, "Fermer le menu", colors.onNight, 28.dp) { LookNav.closeMenu?.invoke() }
     }
     Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 28.dp)) {
-        Box(Modifier.padding(top = 4.dp, bottom = 16.dp)) { LookNav.aiTile?.invoke(false) }
+        Box(Modifier.padding(top = 4.dp, bottom = 16.dp)) { LookNav.aiTile?.invoke() }
         main.forEach { entry ->
             val color = if (entry.isInbox) colors.accent else colors.onNight
             Row(

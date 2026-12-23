@@ -401,8 +401,7 @@ private fun FolderContent(
                     }
                 }
             }
-            // Une seule tuile ici : la liste des dossiers garde sa place en dessous.
-            Box(Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp)) { LookNav.aiTile?.invoke(true) }
+            Box(Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp)) { LookNav.aiTile?.invoke() }
             TextLabelLarge(
                 text = "Dossiers",
                 color = BoltTheme.colors.onSurfaceVariant,

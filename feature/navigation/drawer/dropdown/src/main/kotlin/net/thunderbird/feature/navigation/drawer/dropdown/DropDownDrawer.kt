@@ -1,5 +1,6 @@
 package net.thunderbird.feature.navigation.drawer.dropdown
 
+import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.Stable
@@ -63,6 +64,13 @@ class DropDownDrawer(
         LookNav.openMenu = { open() }
         LookNav.closeMenu = { close() }
         drawer.addDrawerListener(LookMenuBars(parent))
+        drawer.addDrawerListener(
+            object : DrawerLayout.SimpleDrawerListener() {
+                override fun onDrawerClosed(drawerView: View) {
+                    LookNav.menuClosings++
+                }
+            },
+        )
         drawer.addOnLayoutChangeListener { _, left, _, right, _, _, _, _, _ -> fitDrawer(right - left) }
 
         drawerContent.setContent {

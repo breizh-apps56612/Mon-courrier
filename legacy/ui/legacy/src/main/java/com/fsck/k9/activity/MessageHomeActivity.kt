@@ -784,8 +784,8 @@ open class MessageHomeActivity :
             startActivity(android.content.Intent(this, target))
             navigationDrawer?.close()
         }
-        net.thunderbird.feature.navigation.drawer.api.look.LookNav.aiTile = { isShort ->
-            com.fsck.k9.ui.messagelist.AiMenuTiles(isShort)
+        net.thunderbird.feature.navigation.drawer.api.look.LookNav.aiTile = {
+            com.fsck.k9.ui.messagelist.AiMenuTile()
         }
         navigationDrawer = DropDownDrawer(
             parent = this,

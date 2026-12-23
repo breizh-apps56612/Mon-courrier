@@ -49,11 +49,10 @@ private fun ideas(): List<@Composable (Context) -> Unit> {
 }
 
 /**
- * The AI in the menu, in every look: where it stands, then its best idea if there is room for it. The other ideas are
- * in « À faire ».
+ * The AI in the menu, in every look: what it wrote, or where it stands. Its ideas are in « À faire ».
  */
 @Composable
-internal fun AiMenuTiles(isShort: Boolean) {
+internal fun AiMenuTile() {
     val activity = LocalContext.current
     // Le menu couvre l'écran : il se ferme dès qu'une tuile ouvre autre chose.
     val context = remember(activity) {
@@ -64,10 +63,7 @@ internal fun AiMenuTiles(isShort: Boolean) {
             }
         }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        StatusTile(context)
-        if (!isShort) ideas().firstOrNull()?.invoke(context)
-    }
+    StatusTile(context)
 }
 
 @Composable
