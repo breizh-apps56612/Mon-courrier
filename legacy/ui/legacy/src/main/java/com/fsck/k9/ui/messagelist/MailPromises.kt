@@ -56,7 +56,7 @@ internal object MailPromises {
         val received = accounts.flatMap { account -> runCatching { receivedLetters(account, mine, now) }.getOrDefault(emptyList()) }
         found = PromiseRules.find(sent, received, now)
         val limit = now - KEEP_DAYS * TodoRules.DAY_MS
-        val old = p.all.filter { (key, value) -> !key.startsWith(LATER) && (value as? Long ?: 0L) in 1 until limit }.keys
+        val old = p.all.filter { (key, value) -> !key.startsWith(LATER) && kotlin.math.abs(value as? Long ?: 0L) in 1 until limit }.keys
         if (old.isNotEmpty()) p.edit().apply { old.forEach { remove(it) } }.apply()
         Log.i(TAG, "${sent.size} mails envoyés lus, ${found.size} promesses ou réponses attendues")
         publish()

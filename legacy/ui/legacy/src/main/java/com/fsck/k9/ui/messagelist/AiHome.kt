@@ -1,11 +1,23 @@
 package com.fsck.k9.ui.messagelist
 
 import android.content.Context
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.k9mail.legacy.message.controller.MessageReference
 import com.fsck.k9.activity.MessageCompose
@@ -14,19 +26,100 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import net.thunderbird.feature.navigation.drawer.api.look.LookIcons
+import net.thunderbird.feature.navigation.drawer.api.look.LookText
 import net.thunderbird.feature.navigation.drawer.api.look.lookIcon
 
 /** What the AI noticed by itself, shown on the first screen without being asked. Nothing is drawn when all is well. */
 @Composable
 internal fun AiHomeTiles(modifier: Modifier = Modifier, max: Int = MAX_TILES) {
     val pledges = MailPromises.open
-    if (pledges.isEmpty()) return
+    val plan = if (max == MAX_TILES) currentPlan(pledges) else null
+    if (pledges.isEmpty() && plan == null) return
     val context = LocalContext.current
     // Une promesse d'abord, puis une réponse qui manque : pas deux fois la même chose.
-    val shown = (pledges.distinctBy { it.kind } + pledges).distinct().take(max)
+    val shown = (pledges.distinctBy { it.kind } + pledges).distinct().take(if (plan == null) max else max - 1)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        plan?.let { PlanTile(context, it) }
         shown.forEach { PledgeTile(context, it) }
     }
+}
+
+/** What each task of the plan does when it is opened, settled or put off. */
+private class PlanStep(val task: QuickTask, val open: (Context) -> Unit, val close: () -> Unit)
+
+/** « Passer » : ces tâches ne reviennent qu'au prochain lancement de l'appli. */
+private var skipped by mutableStateOf(emptySet<String>())
+
+@Composable
+private fun currentPlan(pledges: List<Pledge>): Pair<QuickPlan, List<PlanStep>>? {
+    val items = MailTodo.state.items
+    val wasSkipped = skipped
+    return remember(items, pledges, wasSkipped) {
+        val now = System.currentTimeMillis()
+        val steps = (items.mapNotNull(::stepOf) + pledges.map(::stepOf)).filter { it.task.key !in wasSkipped }
+        TimeRules.plan(steps.map { it.task }, TimeRules.minutesAt(now), now)
+            ?.let { plan -> plan to plan.tasks.map { task -> steps.first { it.task.key == task.key } } }
+    }
+}
+
+private fun stepOf(item: MailTodo.Item): PlanStep? {
+    val name = item.mail.displayName.toString().take(MAX_NAME)
+    val fact = item.fact
+    // Un rendez-vous ne se règle pas maintenant, et un rappel posé dit déjà quand s'en occuper.
+    val (title, minutes) = when {
+        item.reminder != null || fact.kind == TodoKind.MEETING -> return null
+        fact.kind == TodoKind.PAY -> listOf("Payer", fact.amount, "à $name").filter { it.isNotBlank() }.joinToString(" ") to 3
+        else -> "Répondre à $name" to TimeRules.replyMinutes(fact.what)
+    }
+    return PlanStep(
+        QuickTask(item.key, title, minutes, fact.due),
+        open = { openMail(it, item.mail) },
+        close = { MailTodo.setDone(item, isDone = true) },
+    )
+}
+
+private fun stepOf(pledge: Pledge): PlanStep {
+    val name = pledge.letter.name.take(MAX_NAME)
+    val isPromise = pledge.kind == Pledge.Kind.PROMISE
+    return PlanStep(
+        QuickTask(pledge.key, if (isPromise) "Tenir ta promesse à $name" else "Relancer $name", if (isPromise) 5 else 1, null),
+        open = { write(it, pledge.letter, if (isPromise) "" else reminder(pledge.letter)) },
+        close = { MailPromises.close(pledge) },
+    )
+}
+
+@Composable
+private fun PlanTile(context: Context, found: Pair<QuickPlan, List<PlanStep>>) {
+    val (plan, steps) = found
+    val first = steps.first()
+    AiTile(
+        label = "Si tu as ${plan.minutes} minutes",
+        sentence = if (plan.isAll) {
+            "De quoi tout régler : ${plan.tasks.size} choses, et il ne restera rien en attente."
+        } else {
+            "Tu peux régler ${plan.tasks.size} choses tout de suite."
+        },
+        actions = listOf(
+            AiAction("Commencer", "par la première", LookIcons.Next, AiTint.reply) { first.open(context) },
+            AiAction("C'est réglé", "passer à la suite", LookIcons.Check, AiTint.day, first.close),
+            AiAction("Passer", "pas celle-là", LookIcons.Clock, AiTint.quiet) { skipped = skipped + first.task.key },
+        ),
+        warning = {
+            Column(Modifier.fillMaxWidth().background(AiTint.quiet)) {
+                steps.forEach { step ->
+                    Row(
+                        Modifier.fillMaxWidth().clickable { step.open(context) }.heightIn(min = 48.dp)
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        LookText(step.task.title, AiTint.text, Modifier.weight(1f), size = 16, weight = FontWeight.SemiBold, maxLines = 2)
+                        LookText("environ ${step.task.minutes} min", AiTint.soft, size = 13)
+                    }
+                }
+            }
+        },
+    )
 }
 
 @Composable
