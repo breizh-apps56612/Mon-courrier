@@ -1054,6 +1054,9 @@ class MessageViewFragment :
         if (isOutbox || folder == account.sentFolderId || folder == account.draftsFolderId) return
         val alert = messageTopView.findViewById<android.widget.TextView?>(R.id.scam_alert) ?: return
         com.fsck.k9.ui.messagelist.ScamView.bind(viewLifecycleOwner, alert, current, info)
+        messageTopView.findViewById<ComposeView?>(R.id.ai_insight)?.let {
+            com.fsck.k9.ui.messagelist.InsightView.bind(it, messageReference, current, info)
+        }
     }
 
     private fun onScamCheck() {

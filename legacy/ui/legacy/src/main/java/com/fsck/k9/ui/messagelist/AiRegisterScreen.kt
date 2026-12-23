@@ -291,7 +291,7 @@ internal fun AiHowScreen() {
             NightSort.setEnabled(context, !night)
             version++
         }
-        ToolCard("💤 Écran éteint, sans charge", "Elle finit seulement les mails qui attendaient déjà leur tour.")
+        ToolCard("💤 Écran éteint, sans charge", "Elle avance un peu : les mails qui attendaient déjà leur tour et ceux du jour.")
         ToolCard(
             "👀 Quand l'appli est ouverte",
             "Elle avance dès que tu ne touches plus l'écran depuis 5 secondes, par petits lots de mails.",
@@ -305,7 +305,10 @@ internal fun AiHowScreen() {
         ToolCard("⚠️ Si le téléphone chauffe", "Le travail pendant la charge s'arrête et attend le passage suivant.")
         ToolHeading("Ce qu'elle lit")
         ToolCard("🏷 Pour trier", "L'expéditeur, l'objet et les 300 premiers caractères de chaque mail.")
-        ToolCard("✅ Pour « À faire »", "Un extrait des mails qui semblent demander quelque chose.")
+        ToolCard(
+            "✨ Pour comprendre et proposer",
+            "Un extrait du texte de chaque mail récent, sauf les publicités et les réseaux sociaux.",
+        )
         ToolCard(
             "🔒 Tout reste sur ton téléphone",
             "Seul « Qui est-ce ? » cherche sur Internet, si tu le touches, avec le seul nom de domaine de l'expéditeur.",

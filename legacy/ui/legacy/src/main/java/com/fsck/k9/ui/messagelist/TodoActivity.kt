@@ -1,9 +1,6 @@
 package com.fsck.k9.ui.messagelist
 
-import android.content.ActivityNotFoundException
-import android.content.Intent
 import android.os.Bundle
-import android.provider.CalendarContract
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,7 +19,6 @@ import com.fsck.k9.ui.base.BaseActivity
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import java.util.TimeZone
 import kotlin.math.roundToInt
 import net.thunderbird.components.ui.bolt.atom.Surface
 import net.thunderbird.components.ui.bolt.atom.text.TextBodySmall
@@ -138,7 +134,15 @@ class TodoActivity : BaseActivity() {
                 }
             }
             ToolPill("✓ C'est fait") { MailTodo.setDone(item, isDone = true) }
-            if (fact.due != null) ToolPill("Agenda") { addToCalendar(item, fact.due) }
+            if (fact.due != null) ToolPill("Agenda") {
+                addToCalendar(
+                    this@TodoActivity,
+                    "${fact.kind.label} : ${item.mail.subject.orEmpty()}",
+                    item.mail.displayName.toString(),
+                    fact.due,
+                    fact.hasTime,
+                )
+            }
         }
     }
 
@@ -170,29 +174,8 @@ class TodoActivity : BaseActivity() {
         return if (fact.kind == TodoKind.PAY) "Avant le $date ($left)" else "Le $date ($left)"
     }
 
-    private fun addToCalendar(item: MailTodo.Item, due: Long) {
-        val fact = item.fact
-        // Une journée entière s'écrit à minuit, heure universelle : sinon l'agenda la pose la veille.
-        val start = if (fact.hasTime) due else due + TimeZone.getDefault().getOffset(due)
-        val end = start + if (fact.hasTime) HOUR_MS else TodoRules.DAY_MS
-        val intent = Intent(Intent.ACTION_INSERT)
-            .setData(CalendarContract.Events.CONTENT_URI)
-            .putExtra(CalendarContract.Events.TITLE, "${fact.kind.label} : ${item.mail.subject.orEmpty().take(TITLE_CHARS)}")
-            .putExtra(CalendarContract.Events.DESCRIPTION, "Mail de ${item.mail.displayName}")
-            .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, start)
-            .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, end)
-            .putExtra(CalendarContract.EXTRA_EVENT_ALL_DAY, !fact.hasTime)
-        try {
-            startActivity(intent)
-        } catch (@Suppress("SwallowedException") e: ActivityNotFoundException) {
-            Toast.makeText(this, "Aucune application d'agenda trouvée.", Toast.LENGTH_LONG).show()
-        }
-    }
-
     private companion object {
         const val FAR_DAYS = 300
         const val DONE_SHOWN = 5
-        const val TITLE_CHARS = 80
-        const val HOUR_MS = 3_600_000L
     }
 }

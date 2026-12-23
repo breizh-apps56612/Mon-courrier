@@ -26,6 +26,8 @@ internal object NightSort {
     private const val SAME_NIGHT_MS = 3 * 3_600_000L
     private const val START_DELAY_MIN = 2L
     private const val PERIOD_MIN = 60L
+    private const val READ_START_MS = 5_000L
+    private const val READ_CHECK_MS = 1_000L
 
     // Le système arrête une tâche de fond au bout de 10 minutes : le tri avance par tranches.
     private const val SLICE_MS = 8 * 60_000L
@@ -85,7 +87,19 @@ internal object NightSort {
         Log.i("MonCourrierIA", "tri de nuit : ${pass.read} mails lus, $moved changés, ${pass.left} restants")
         if (pass.read > 0) save(context, pass.read, moved, pass.left)
         note(mails.size, pass, moved)
-        return pass.left > 0 && !pass.failed && MailAi.mayKeepSorting()
+        readMails(until, stopped)
+        return (pass.left > 0 || MailInsight.left > 0) && !pass.failed && MailAi.mayKeepSorting()
+    }
+
+    /** Once the mails are sorted, the AI reads them to say what each asks for (see [MailInsight]). Blocking. */
+    private fun readMails(until: Long, stopped: () -> Boolean) {
+        MailTodo.refreshNow()
+        Thread.sleep(READ_START_MS)
+        MailInsight.next()
+        while (MailInsight.left > 0 && !stopped() && System.currentTimeMillis() < until && MailAi.mayKeepSorting()) {
+            Thread.sleep(READ_CHECK_MS)
+        }
+        MailInsight.forgetOld()
     }
 
     /** Writes the pass in the register, also when there was nothing to read: the person sees that the AI looked. */

@@ -348,6 +348,9 @@ def zone_lecture():
         return
     xml = ecran()
     verifier(chercher(xml, "Repas", "Noël", exact=False) is not None, "Ouvrir un mail")
+    # Ce que l'IA propose doit être là dès l'ouverture, sans rien demander.
+    verifier(chercher(xml, "Repéré dans ce mail", "L'IA a lu ce mail", "L'IA lit ce mail", "L'IA n'a pas encore lu", exact=False)
+             is not None, "Mail ouvert : la tuile de l'IA s'affiche d'elle-même")
     if appuyer("More options", "Plus d'options", nom="lecture-menu"):
         verifier(present("Me le rappeler plus tard", "Résumer", "Transférer", "Forward"), "Menu d'un mail")
         retour()
