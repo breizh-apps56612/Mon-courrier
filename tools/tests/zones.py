@@ -34,6 +34,7 @@ CARTE = [
     (ML + r"(AttachmentSearch|AttachmentFiles|FileTerms|FileText)\.kt$", ["assistant", "outils"]),
     (ML + r"(MailAi|AiIntroActivity|AiLive[^/]*|ModelDownloadService|MailSummaryDialog|QuickReplyDialog|WritingStyle|StyleProfile)\.kt$", ["ia", "lecture"]),
     (ML + r"(MailInsight|InsightRules|InsightView|SendRules|SendCheck)\.kt$", ["lecture", "ia"]),
+    (ML + r"(MailPromises|PromiseRules|AiHome)\.kt$", ["outils", "themes"]),
     (ML + r"AutoDelete[^/]*\.kt$", ["suppression"]),
     (ML + r"DeferredTrash\.kt$", ["suppression", "tri"]),
     (ML + r"(MailLessons|NightSort)\.kt$", ["tri", "ia"]),

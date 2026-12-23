@@ -104,6 +104,7 @@ private fun CasiersHome(inbox: LookInbox?, colors: LookColors, actions: LookActi
                     }
                 }
                 item(key = "casiers") { Casiers(inbox, colors) }
+                item(key = "ia") { AiHomeTiles(Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp)) }
                 item(key = "desabonnements") {
                     LookUnsubscribeCard(colors, actions, Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp))
                 }
