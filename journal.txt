@@ -1,0 +1,419 @@
+[banc] zones : socle, suppression, tri, lecture, ia, assistant, outils, themes, widget, autotest
+[banc] OK   Banc continu : vraies erreurs reconnues, texte des mails ignoré
+[banc] OK   Installation de l'APK
+[banc] OK   Modèle d'IA copié dans l'appli : 2481831936 octets en 13 s
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[banc] OK   Lancement de l'appli
+[étape 0] activité net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.LookFirstActivity
+[capture] 01-choix-theme | textes : Bienvenue ! Choisis ton thème / Touche celui que tu préfères. Tu pourras en changer quand tu veux dans Menu > Apparence. / Une carte à la fois : tu réponds, tu ranges, et la suivante arrive. / Prendre Un par un / Un casier de couleur par catégorie, avec le nombre de mails non lus. / Prendre Casiers
+[appui] Prendre Un par un
+[étape 1] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[capture] 02-installation-1 | textes : Mon Courrier / Un mail à la fois, et c'est réglé. / Ton courrier, rangé pour toi / Ajoute ton adresse mail : tes messages se rangent tout seuls par catégorie. / Commencer / J'ai une sauvegarde à importer
+[appui] Commencer
+[étape 2] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[saisie] demo@example.com
+[étape 3] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[capture] 03-installation-3 | textes : Mon Courrier / demo@example.com / Adresse courriel / Précédent / Suivant
+[appui] Suivant
+[étape 4] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[saisie] demo
+[appui] Suivant
+[étape 5] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[saisie] Alexis
+[appui] Suivant
+[étape 6] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[appui] Suivant
+[étape 7] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[appui] Suivant
+[étape 8] activité net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.AiIntroActivity
+[capture] 04-presentation-ia | textes : Retour / L'IA de Mon Courrier / Une IA range ton courrier / Mon Courrier a sa propre IA, Gemma. Elle est gratuite et vit dans ton téléphone. / Elle trie / Chaque mail va dans la bonne catégorie, avec un sous-filtre et le nom de l'expéditeur. / Elle résume / Dans un mail, touche « Résumer » : l'essen
+[appui] Suivant
+[appui] Suivant
+[capture] 05-installation-ia | textes : Retour / L'IA de Mon Courrier / L'IA est prête / Elle est déjà sur ton téléphone. Il reste à l'activer. / Retour / Plus tard / Activer l'IA
+[appui] Plus tard
+[étape 9] activité net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.TourActivity
+[capture] 06-tour | textes : Retour / Découvrir Mon Courrier / Bienvenue dans Mon Courrier / Ta boîte mail, triée et rangée pour toi. Ce petit tour te montre tout ce que l'appli sait faire. Tu pourras le revoir quand tu veux depuis « Mes outils », dans le menu à gauche. / Passer / Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[absent] ('Suivant',)
+[appui] Terminer
+[étape 10] activité net.thunderbird.android.debug/com.fsck.k9.activity.MessageHomeActivity
+[appui] Commencer
+[étape 11] activité net.thunderbird.android.debug/com.fsck.k9.activity.MessageHomeActivity
+[banc] OK   Compte démo configuré (demo@example.com)
+[banc] OK   Premier lancement : le choix du thème est le tout premier écran : 01-choix-theme.png
+[banc] OK   Premier lancement : choix du thème affiché
+[banc] OK   Premier lancement : présentation de l'IA affiché
+[banc] OK   Premier lancement : installation de l'IA affiché
+[banc] OK   Premier lancement : tour de l'appli affiché
+[capture] 07-accueil-un-par-un | textes : Retour / Personnes › Nouveaux messages › Maman / Marquer comme non lu / Rédiger / Plus d'options / Repas de Noël / Repéré dans ce mail / C'est prévu jeudi 24 décembre à 19 h. On attend ta réponse. / Dire oui / réponse à relire / Dire non / avec un mot gentil / Agenda / jeudi 24 décembre à 19 h / Rés
+[banc] OK   Premier lancement : accueil « Un par un »
+[accueil] pas sur l'écran d'accueil : retour
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] Apparence
+[appui] Classique
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[banc] OK   Thème Classique choisi pour les tests de la liste
+[capture] 08-liste | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Si tu as 3 minutes / Tu peux régler 3 choses tout de suite. / Répondre à Maman / environ 1 min / Répondre à Amélie Le Goff / environ 1 min / Relancer Mairie / environ 1 min / Commencer / par la première / C'est réglé / 
+[banc] OK   Boîte de réception affiche les mails démo : mail « Repas de Noël » visible
+[banc] OK   Pastilles de tri visibles
+[appui] Ouvrir le menu
+[capture] 09-menu | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Si tu as 3 minutes / Tu peux régler 3 choses tout de suite. / Répondre à Maman / environ 1 min / Répondre à Amélie Le Goff / environ 1 min / Relancer Mairie / environ 1 min / Commencer / par la première / C'est réglé / 
+[banc] OK   Menu ouvert
+[zone] suppression
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] 🗑 Suppression automatique
+[capture] 10-suppression-auto-depart | textes : Retour / Suppression automatique / Désactivée / Touche un type de mails pour voir ce qui partirait. Je n'y touche que si tu donnes ton accord, type par type. Les mails vont dans « À supprimer », et c'est toi qui la vides. / Offres et soldes / Promotions, ventes flash, codes de réduction.
+Pas d'accor
+[banc] OK   Suppression automatique : désactivée au départ, aucun accord
+[appui] Offres et soldes
+[capture] 11-suppression-auto-apercu | textes : Retour / Suppression automatique / Offres et soldes / Voici ce qui partirait. Rien n'a bougé. Ton accord se donne en bas de la liste. / Plus de 30 jours / Plus de 90 jours / Plus de 180 jours / 1 mail : / ● Cdiscount / 4 mai 2026 / Bon plan : la friteuse à -40 % / Un bon plan à ne pas manquer. / Don
+[banc] OK   Suppression automatique : la vieille promo est dans l'aperçu
+[banc] OK   Suppression automatique : ni proches, ni factures, ni colis, ni promo récente
+[appui] Donner mon accord
+[capture] 12-suppression-auto-accord | textes : Donner ton accord ? / Tu autorises Mon Courrier à mettre dans « À supprimer », une fois par jour, les mails « Offres et soldes » de plus de 30 jours.
+
+Tout de suite : 1 mail de la liste.
+
+Compte : demo@example.com.
+
+Rien n'est effacé pour de bon : c'est toi qui vides « À supprimer ». Tu peux retirer
+[appui] Non
+[banc] OK   Suppression automatique : l'accord peut être refusé
+[appui] Donner mon accord
+[appui] Je suis d'accord
+[banc] OK   Suppression automatique : accord donné
+[capture] 13-suppression-auto-active | textes : Retour / Suppression automatique / Active, avec ton accord / Touche un type de mails pour voir ce qui partirait. Je n'y touche que si tu donnes ton accord, type par type. Les mails vont dans « À supprimer », et c'est toi qui la vides. / ✓ Offres et soldes / Promotions, ventes flash, codes de réducti
+[banc] OK   Suppression automatique : accord affiché avec sa date
+[absent] mail « friteuse », même en faisant défiler la liste
+[banc] OK   Suppression automatique : la vieille promo a quitté la liste
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] 🗑 Suppression automatique
+[appui] Tout remettre dans ma boîte
+[banc] OK   Suppression automatique : tout remettre
+[appui] ✓ Offres et soldes
+[capture] 14-suppression-auto-remis | textes : Retour / Suppression automatique / Offres et soldes / Accord donné le 23 décembre, pour les mails de plus de 30 jours. Change la durée pour donner un autre accord. / Plus de 30 jours / Plus de 90 jours / Plus de 180 jours / Aucun mail ne partirait aujourd'hui. / Protégés, ils restent : 1 que tu as d
+[banc] OK   Suppression automatique : un mail remis n'est plus jamais repris
+[appui] Retirer mon accord
+[banc] OK   Suppression automatique : accord retiré
+[banc] OK   Suppression automatique : de nouveau désactivée
+[banc] OK   Suppression automatique : la promo est revenue dans la liste
+[banc] INFO Durée zone suppression : 236 s
+[zone] tri
+[absent] pastille Colis
+[banc] ECHEC Pastille « Colis » : introuvable
+[absent] pastille Banque et factures
+[banc] ECHEC Pastille « Banque et factures » : introuvable
+[absent] pastille Réseaux sociaux
+[banc] ECHEC Pastille « Réseaux sociaux » : introuvable
+[absent] pastille Promos
+[banc] ECHEC Pastille « Promos » : introuvable
+[absent] pastille Personnes
+[banc] ECHEC Pastille « Personnes » : introuvable
+[absent] pastille Banque et factures
+[appui] Tu peux régler 3 choses tout de suite.
+[absent] pastille Règles
+[appui] Ouvrir le menu
+[absent] ('ménage',)
+[absent] ('ménage',)
+[absent] ('ménage',)
+[absent] ('ménage',)
+[absent] ('ménage',)
+[capture] 15-menu-sans-mnage | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Si tu as 3 minutes / Tu peux régler 3 choses tout de suite. / Répondre à Maman / environ 1 min / Répondre à Amélie Le Goff / environ 1 min / Relancer Mairie / environ 1 min / Commencer / par la première / C'est réglé / 
+[appui] Faire le ménage dans ma boîte
+[capture] 16-menage | textes : Retour / Ménage de ma boîte / Mails / 27 / Non lus / 26 / + de 3 mois / 8 / Tu peux ranger tout de suite / 8 mails (29 % de ta boîte) / Tout archiver / Colis 4 · 14 % / Banque et factures 6 · 22 % / Réseaux sociaux 2 · 7 % / Propositions / Jamais ouverts depuis 6 mois : 8 / Non lus, tous types confo
+[banc] OK   Écran de ménage
+[absent] pastille Colis
+[banc] INFO Correction du tri : mail déjà dans Colis ou pastille introuvable : essai sans valeur
+[banc] INFO Durée zone tri : 334 s
+[zone] lecture
+[capture] 17-lecture-mail | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Repas de Noël / Repéré dans ce mail / C'est prévu jeudi 24 décembre à 19 h. On attend ta réponse. / Dire oui / réponse à relire / Dire non / avec un mot gentil / Agenda / jeudi 24 décembre à 19 h / Résumer / Qui est-ce ? / Répondre avec l'
+[banc] OK   Ouvrir un mail
+[banc] OK   Mail ouvert : la tuile de l'IA s'affiche d'elle-même
+[appui] Plus d'options
+[capture] 18-lecture-menu | textes : ✨ Résumer avec l'IA / 🔎 Qui est-ce ? / ⚠️ Est-ce une arnaque ? / ✨ Répondre avec l'IA / ⏰ Me le rappeler plus tard… / Ranger ce mail ailleurs… / Reclasser… / Afficher les en-têtes / Exporter en tant que EML / Imprimer / Afficher le courriel non mis en forme / Rédiger
+[banc] OK   Menu d'un mail
+[banc] OK   Mail normal : pas d'alerte arnaque
+[banc] OK   Alerte arnaque affichée dans la liste
+[absent] mail « Méfiance · Votre colis », même en faisant défiler la liste
+[banc] OK   Vrais colis : pas d'alerte dans la liste
+[appui] Ouvrir le menu
+[appui] À faire
+[capture] 19-a-faire-sans-arnaque | textes : Retour / À faire / Repéré dans ta boîte de réception. Touche une ligne pour ouvrir le mail.
+L'IA n'est pas active : seules les demandes écrites clairement sont repérées. / On te doit une réponse / Mairie ne t'a pas répondu depuis 21 jours : « Pouvez-vous me dire quels papiers apporter pour refaire m
+[banc] OK   À faire : le mail suspect est écarté
+[capture] 20-arnaque-mail | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Dernier avis : paquet bloqué en douane / ⚠️ Ce mail ressemble beaucoup à une arnaque
+Un lien mène à une suite de chiffres (192.0.2.10) au lieu d'un vrai nom de site.
+Touche pour savoir pourquoi et quoi faire. / Résumer / Qui est-ce ? / Rép
+[banc] OK   Alerte arnaque affichée dans le mail
+[appui] ⚠️ Ce mail ressemble beaucoup à une arnaque
+Un lien mène à une suite de chiffres (192.0.2.10) au lieu d'un vrai nom de site.
+Touche pour savoir pourquoi et quoi faire.
+[capture] 21-arnaque-raisons | textes : ⚠️ Ce mail ressemble beaucoup à une arnaque / Envoyé par : info@suivi-express.example
+
+Pourquoi :
+• Un lien mène à une suite de chiffres (192.0.2.10) au lieu d'un vrai nom de site.
+• Il se présente comme Chronopost, mais l'adresse finit par « suivi-express.example », qui n'est pas une adresse connue
+[banc] OK   Alerte arnaque : la raison est expliquée
+[appui] C'est normal, lui faire confiance
+[capture] 22-arnaque-confiance | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Dernier avis : paquet bloqué en douane / Repéré dans ce mail / 1,99 € à payer. / Rappel / jeudi 24 à 9 h / C'est payé / ne plus en parler / Résumer / Qui est-ce ? / Répondre avec l'IA / Chronopost / sam. / à moi / Répondre / Autres options
+[banc] OK   Liste de confiance : l'alerte disparaît
+[appui] Ouvrir le menu
+[appui] Outils
+[capture] 23-outils-arnaques | textes : Retour / Mes outils / Retrouver / 🔎 Rechercher avec mes mots / « la facture Free de novembre », « pdf de 2026 »… / 📎 Toutes mes pièces jointes / Factures, billets, PDF et photos au même endroit / ✅ À faire / Factures à payer, rendez-vous et réponses attendues, repérés dans tes mails / 📜 Registre de 
+[appui] Mettre à jour maintenant
+[capture] 24-arnaques-listes | textes : Retour / Mes outils / 🎨 Apparence / Thème de l'appli, couleurs, clair ou sombre / 📭 Désabonnements / Les listes que tu ne lis jamais, à quitter en un geste / 🗑 Suppression automatique / Désactivée. Rien ne part sans ton accord, type de mails par type de mails / ⚠️ Alerte arnaque / Ma liste de confia
+[banc] OK   Listes publiques d'arnaques téléchargées
+[banc] INFO Durée zone lecture : 237 s
+[zone] ia
+[absent] pastille ✨ IA
+[banc] ECHEC IA : pastille ✨ IA : introuvable
+[banc] INFO Durée zone ia : 47 s
+[zone] assistant
+[absent] pastille 💬 Assistant
+[banc] ECHEC Assistant : ouverture : pastille 💬 Assistant introuvable
+[banc] INFO Durée zone assistant : 40 s
+[zone] outils
+[appui] Ouvrir le menu
+[appui] À faire
+[capture] 25-a-faire | textes : Retour / À faire / Repéré dans ta boîte de réception. Touche une ligne pour ouvrir le mail.
+L'IA n'est pas active : seules les demandes écrites clairement sont repérées. / On te doit une réponse / Mairie ne t'a pas répondu depuis 21 jours : « Pouvez-vous me dire quels papiers apporter pour refaire m
+[banc] OK   À faire : facture et rendez-vous repérés
+[appui] ⏰ Me le rappeler mar. 12 sept. 2028 à 9h00
+[capture] 26-a-faire-rappel | textes : Retour / À faire / Repéré dans ta boîte de réception. Touche une ligne pour ouvrir le mail.
+L'IA n'est pas active : seules les demandes écrites clairement sont repérées. / On te doit une réponse / Mairie ne t'a pas répondu depuis 21 jours : « Pouvez-vous me dire quels papiers apporter pour refaire m
+[banc] OK   À faire : rappel posé
+[appui] 🔔 Rappel mar. 12 sept. 2028 à 9h00
+[appui] ✓ C'est fait
+[banc] OK   À faire : « C'est fait » retire la facture
+[capture] 27-a-faire-deja-fait | textes : Retour / À faire / Le jeudi 24 décembre à 19h00 (demain)
+Repas de Noël / ⏰ Me le rappeler mer. 23 déc. à 18h00 / Autre moment / ✓ C'est fait / Agenda / Cabinet dentaire des Halles / Le jeudi 21 septembre 2028 à 14h30 (dans 638 jours)
+Rappel de votre rendez-vous / ⏰ Me le rappeler mer. 20 sept. 2028 
+[appui] Touche pour le remettre à faire
+[banc] OK   À faire : remettre ce qui est fait
+[appui] Ouvrir le menu
+[appui] Chercher
+[capture] 28-recherche-de-novembre | textes : Retour / Rechercher / la facture free de novembre / Écris ce que tu cherches, avec tes mots / J'ai compris : catégorie Banque et factures · en novembre 2026 · expression « facture free »
+1 résultat(s), les plus pertinents en premier / ● Free / 3 déc. 2026 / Votre facture Free Mobile de novembre / Bo
+[banc] OK   Recherche « la facture free de novembre » : 5 texte(s) de résultats, les bons mails y sont
+[capture] 29-recherche-colis | textes : Retour / Rechercher / colis / Écris ce que tu cherches, avec tes mots / J'ai compris : catégorie Colis · mot « colis »
+4 résultat(s), les plus pertinents en premier / Chronopost / 19 déc. 2026 / Dernier avis : paquet bloqué en douane / Bonjour, Votre colis est en attente. Merci de régler les frais d
+[banc] OK   Recherche « colis » : 17 texte(s) de résultats, les bons mails y sont
+[capture] 30-recherche-de-maman | textes : Retour / Rechercher / mails de maman / Écris ce que tu cherches, avec tes mots / J'ai compris : de « maman » en priorité · mot « maman »
+1 résultat(s), les plus pertinents en premier / Maman / 18 déc. 2026 / Repas de Noël / Coucou, On se retrouve le 24 à 19h à la maison. Tu peux apporter le dessert 
+[banc] OK   Recherche « mails de maman » : 5 texte(s) de résultats, les bons mails y sont
+[capture] 31-recherche-la-rando | textes : Retour / Rechercher / photos de la rando / Écris ce que tu cherches, avec tes mots / J'ai compris : expression « photos rando »
+1 résultat(s), les plus pertinents en premier / ● Amélie Le Goff / 17 déc. 2026 / Photos de la randonnée / Salut ! Je t'envoie les photos de dimanche dès que possible. On r
+[banc] OK   Recherche « photos de la rando » : 5 texte(s) de résultats, les bons mails y sont
+[capture] 32-recherche-de-l'ecole | textes : Retour / Rechercher / fete de l'ecole / Écris ce que tu cherches, avec tes mots / J'ai compris : expression « fete ecole »
+1 résultat(s), les plus pertinents en premier / ● École Jules Verne / 11 déc. 2026 / Programme de la fête de fin d'année / Bonjour à toutes et à tous, Voici le programme de la f
+[banc] OK   Recherche « fete de l'ecole » : 5 texte(s) de résultats, les bons mails y sont
+[capture] 33-recherche-paiement-leboncoin | textes : Retour / Rechercher / paiement leboncoin / Écris ce que tu cherches, avec tes mots / J'ai compris : catégorie Banque et factures · expression « paiement leboncoin »
+1 résultat(s), les plus pertinents en premier / ● PayPal / 19 déc. 2026 / Reçu de votre paiement à Leboncoin / Vous avez envoyé un paie
+[banc] OK   Recherche « paiement leboncoin » : 5 texte(s) de résultats, les bons mails y sont
+[capture] 34-recherche-avant-modification | textes : Retour / Rechercher / non lus chronopost / Écris ce que tu cherches, avec tes mots / J'ai compris : non lus · mot « chronopost »
+1 résultat(s), les plus pertinents en premier / ● Chronopost / 11 mars 2026 / Votre colis a été livré / Votre colis a été livré dans votre boîte aux lettres.
+[capture] 35-recherche-modifiee | textes : Retour / Rechercher / non lus / Écris ce que tu cherches, avec tes mots / J'ai compris : non lus
+26 résultat(s), les plus pertinents en premier / ● PayPal / 19 déc. 2026 / Reçu de votre paiement à Leboncoin / Vous avez envoyé un paiement de 25,00 EUR. / ● Décathlon / 18 déc. 2026 / Soldes d'hiver : 
+[banc] OK   Recherche modifiée : résultats affichés depuis le haut : « Reçu de votre paiement à Leboncoin » visible sans remonter
+[appui] Ouvrir le menu
+[appui] Fichiers
+[capture] 36-pieces-jointes | textes : Retour / Pièces jointes / Tout 4 / 🧾 Factures 1 / 🎫 Billets 1 / 📄 PDF 1 / Touche un fichier pour l'ouvrir, ou « Mail » pour voir le mail qui l'a apporté. / 🧾 Facture_Free_novembre_2026.pdf / Free · 3 déc. 2026 · 1 Ko / Mail / 🎫 Billet_TGV_Rennes_Paris.pdf / Free · 3 déc. 2026 · 1 Ko / Mail / 📄 Certi
+[banc] OK   Pièces jointes regroupées
+[appui] Visionneuse du banc
+[appui] Always
+[capture] 37-piece-jointe-ouverte | textes : Visionneuse du banc / Visionneuse du banc
+
+OK type=application/pdf taille=567 octets signature %PDF
+[banc] OK   Ouvrir le PDF « 🧾 Facture_Free_novembre_2026.pdf » : OK type=application/pdf taille=567 octets signature %PDF
+[appui] Plus d'options
+[appui] ⏰ Me le rappeler plus tard…
+[appui] Dans 3 heures
+mercredi 23 décembre à 18h05
+[capture] 38-liste-sans-le-mail | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Si tu as 5 minutes / Tu peux régler 3 choses tout de suite. / Répondre à Amélie Le Goff / environ 1 min / Relancer Mairie / environ 1 min / Payer 186,40 € à Garage du Port / environ 3 min / Commencer / par la première /
+[absent] mail « Repas de Noël », même en faisant défiler la liste
+[banc] OK   Me le rappeler plus tard : mail caché
+[appui] Ouvrir le menu
+[appui] Outils
+[capture] 39-outils | textes : Retour / Mes outils / Retrouver / 🔎 Rechercher avec mes mots / « la facture Free de novembre », « pdf de 2026 »… / 📎 Toutes mes pièces jointes / Factures, billets, PDF et photos au même endroit / ✅ À faire / Factures à payer, rendez-vous et réponses attendues, repérés dans tes mails / 📜 Registre de 
+[banc] OK   Mes outils
+[appui] 💤 Maman : Repas de Noël
+[appui] Le remettre maintenant
+[banc] OK   Mail reporté remis tout de suite
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] 📭 Désabonnements
+[capture] 40-desabonnements | textes : Retour / Désabonnements / Aucune liste à quitter / Je propose les expéditeurs dont tu laisses au moins 8 mails sur 10 fermés et qui ont un désabonnement officiel. Jamais ta banque, tes factures ni tes colis. Rien ne part sans ton accord.
+[banc] OK   Désabonnements : rien de proposé sans raison
+[banc] INFO Durée zone outils : 406 s
+[zone] themes
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] 🎨 Apparence
+[appui] Un par un
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[capture] 41-un-par-un-accueil | textes : Si tu as 3 minutes / Tu peux régler 3 choses tout de suite. / Répondre à Maman / environ 1 min / Répondre à Amélie Le Goff / environ 1 min / Relancer Mairie / environ 1 min / Commencer / par la première / C'est réglé / passer à la suite / Passer / pas celle-là / 13 mails t'attendent / Voir tous mes 
+[appui] Ouvrir le menu
+[capture] 42-un-par-un-menu | textes : demo@example.com / Changer de compte / Fermer le menu / Réception / 27 / Envoyés / Brouillons / Archives / Indésirables / Corbeille / À faire 6 / Chercher / Fichiers / Assistant / L'IA / Registre / Ménage / Outils / Règles et IA / Apparence / Réglages / Autres dossiers / Outbox / Nested / Si tu as 3
+[banc] OK   Un par un : menu plein écran
+[capture] 43-un-par-un-accueil-sombre | textes : Si tu as 3 minutes / Tu peux régler 3 choses tout de suite. / Répondre à Maman / environ 1 min / Répondre à Amélie Le Goff / environ 1 min / Relancer Mairie / environ 1 min / Commencer / par la première / C'est réglé / passer à la suite / Passer / pas celle-là / 13 mails t'attendent / Voir tous mes 
+[banc] OK   Un par un : clair puis sombre sans plantage
+[banc] OK   Un par un : accès à la liste complète
+[banc] ECHEC Un par un : carte du dessus : bouton Jeter introuvable
+[appui] Boîte
+[capture] 44-un-par-un-boite | textes : Montre-moi / tout / Choisir plusieurs mails / PayPal / 19 déc. / Reçu de votre paiement à Leboncoin / Chronopost / 19 déc. / Dernier avis : paquet bloqué en douane / Maman / 18 déc. / Repas de Noël / Décathlon / 18 déc. / Soldes d'hiver : jusqu'à -50 % sur le ski / Amélie Le Goff / 17 déc. / Photos 
+[banc] OK   Un par un : la boîte en une phrase
+[appui] tout
+[capture] 45-un-par-un-choix | textes : Montre-moi / tout / Choisir plusieurs mails / Tout / Choisi / Personnes / Banque et factures / Colis / Réseaux sociaux / Promos / PayPal / 19 déc. / Reçu de votre paiement à Leboncoin / Chronopost / 19 déc. / Dernier avis : paquet bloqué en douane / Maman / 18 déc. / Repas de Noël / Décathlon / 18 d
+[appui] Banque et factures
+[banc] OK   Un par un : catégorie choisie dans la phrase
+[capture] 46-un-par-un-banque | textes : Montre-moi / Banque et factures / rayon / tout / Choisir plusieurs mails / PayPal / 19 déc. / Reçu de votre paiement à Leboncoin / Crédit Mutuel de Bretagne / 15 déc. / Votre relevé de compte de novembre est disponible / EDF / 14 déc. / Votre facture d'électricité de décembre : 84,52 € / impots.gouv
+[appui] Votre facture d'électricité de décembre : 84,52 €
+[capture] 47-un-par-un-lecture | textes : Retour / Banque et factures › Factures › EDF / Marquer comme non lu / Rédiger / Plus d'options / Votre facture d'électricité de décembre : 84,52 € / Rien à faire repéré dans ce mail. L'IA n'est pas active pour le lire en entier. / Résumer / Qui est-ce ? / Répondre avec l'IA / EDF / 14 déc. / à moi /
+[banc] OK   Un par un, lecture : bouton « Résumer »
+[banc] OK   Un par un, lecture : bouton « Qui est-ce ? »
+[banc] OK   Un par un, lecture : bouton « Répondre »
+[banc] OK   Un par un, lecture : bouton « Archiver »
+[banc] OK   Un par un, lecture : bouton « Plus tard »
+[banc] OK   Un par un, lecture : bouton « Jeter »
+[banc] OK   Un par un : retour à l'accueil
+[appui] Écrire
+[capture] 48-un-par-un-ecriture | textes : Revenir en haut de la page / Rédiger / Ajouter un fichier joint / Plus d'options / De / demo@example.com / Développer / À / Développer / Objet / Texte du courriel / Envoyer / Envoyer plus tard
+[banc] OK   Un par un, écriture : bouton Envoyer en bas
+[banc] OK   Un par un, écriture : bouton Plus tard en bas
+[capture] 49-un-par-un-ecran-outils | textes : Retour / Mes outils / Retrouver / Rechercher avec mes mots / « la facture Free de novembre », « pdf de 2026 »… / Toutes mes pièces jointes / Factures, billets, PDF et photos au même endroit / À faire / Factures à payer, rendez-vous et réponses attendues, repérés dans tes mails / Registre de l'IA / Q
+[banc] OK   Un par un : écran outils
+[capture] 50-un-par-un-ecran-fichiers | textes : Retour / Pièces jointes / Tout 4 / Factures 1 / Billets 1 / PDF 1 / Touche un fichier pour l'ouvrir, ou « Mail » pour voir le mail qui l'a apporté. / Facture_Free_novembre_2026.pdf / Free · 3 déc. 2026 · 1 Ko / Mail / Billet_TGV_Rennes_Paris.pdf / Free · 3 déc. 2026 · 1 Ko / Mail / Certificat_scolar
+[banc] OK   Un par un : écran fichiers
+[capture] 51-un-par-un-ecran-a-faire | textes : Retour / À faire / Repéré dans ta boîte de réception. Touche une ligne pour ouvrir le mail.
+L'IA n'est pas active : seules les demandes écrites clairement sont repérées. / On te doit une réponse / Mairie ne t'a pas répondu depuis 21 jours : « Pouvez-vous me dire quels papiers apporter pour refaire m
+[banc] OK   Un par un : écran a-faire
+[capture] 52-un-par-un-ecran-recherche | textes : Retour / Rechercher / Écris ce que tu cherches, avec tes mots / Par exemple (touche pour essayer). Je cherche dans les 28 mails gardés sur le téléphone (boîte de réception et archives), sans Internet. / la facture de novembre / colis de la semaine dernière
+[banc] OK   Un par un : écran recherche
+[capture] 53-un-par-un-ecran-assistant | textes : Retour / Assistant / Historique / Nouvelle / IA en direct / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, fouiller les pièces jointes, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. Je te demande toujours de confirmer, e
+[banc] OK   Un par un : écran assistant
+[capture] 54-un-par-un-ecran-ia-en-direct | textes : Retour / Ce que fait l'IA / En direct / Registre / Comment ça marche / Chargement du modèle en mémoire / Environ 1 Go à charger, quelques secondes. / 1. Charger / 2. Lire / 3. Ranger / 0 / Triés par l'IA / 0 / En attente / – / Par mail / Tout se passe sur ton téléphone : rien n'est envoyé sur Intern
+[banc] OK   Un par un : écran ia-en-direct
+[capture] 55-un-par-un-ecran-menage | textes : Retour / Ménage de ma boîte / Mails / 27 / Non lus / 25 / + de 3 mois / 8 / Tu peux ranger tout de suite / 8 mails (29 % de ta boîte) / Tout archiver / Colis 4 · 14 % / Banque et factures 6 · 22 % / Réseaux sociaux 2 · 7 % / Propositions / Jamais ouverts depuis 6 mois : 8 / Non lus, tous types confo
+[banc] OK   Un par un : écran menage
+[capture] 56-un-par-un-ecran-ia-presentation | textes : Retour / L'IA de Mon Courrier / Une IA range ton courrier / Mon Courrier a sa propre IA, Gemma. Elle est gratuite et vit dans ton téléphone. / Elle trie / Chaque mail va dans la bonne catégorie, avec un sous-filtre et le nom de l'expéditeur. / Elle résume / Dans un mail, touche « Résumer » : l'essen
+[banc] OK   Un par un : écran ia-presentation
+[capture] 57-un-par-un-ecran-tour | textes : Retour / Découvrir Mon Courrier / Bienvenue dans Mon Courrier / Ta boîte mail, triée et rangée pour toi. Ce petit tour te montre tout ce que l'appli sait faire. Tu pourras le revoir quand tu veux depuis « Mes outils », dans le menu à gauche. / Passer / Suivant
+[banc] OK   Un par un : écran tour
+[capture] 58-un-par-un-ecran-apparence | textes : Retour / Apparence / Thème de l'appli / Un par un / Une carte à la fois : tu réponds, tu ranges, et la suivante arrive. / Casiers / Un casier de couleur par catégorie, avec le nombre de mails non lus. / Classique / La liste de mails d'avant, avec les pastilles de tri. / Voir les deux thèmes côte à c
+[banc] OK   Un par un : écran apparence
+[capture] 59-un-par-un-ecran-reglages | textes : Remonter / Paramètres / Paramètres du compte / Mon Courrier : notifications, sauvegarde, outils / Paramètres du compte / Apparence : thème et couleurs / Paramètres du compte / Paramètres généraux / Comptes / Paramètres du compte / demo@example.com / demo@example.com / Paramètres du compte / Ajouter 
+[banc] OK   Un par un : écran reglages
+[capture] 60-un-par-un-ecran-reglages-compte | textes : Revenir en haut de la page / Paramètres du compte / demo@example.com / Plus d'options / Paramètres généraux / Lecture du courriel / Synchronisation et notifications / Envoi des courriels / Recherche / Chiffrement de bout en bout
+[capture] 61-un-par-un-ecran-reglages-generaux | textes : Revenir en haut de la page / Paramètres généraux / Chercher / Affichage / Interaction / Notifications / Réseau / Protection des données personnelles / Débogage
+[banc] OK   Un par un : écran reglages-generaux
+[appui] Affichage
+[capture] 62-un-par-un-ecran-reglages-affichage | textes : Revenir en haut de la page / Affichage / Chercher / Général / Langue / Langue par défaut du système / Thème / Utiliser le thème par défaut du système / Thème de courriel fixe / Utiliser un thème d’affichage de courriels fixe / Thème d’affichage des courriels / Utiliser le thème de l’appli / Thème de
+[capture] 63-un-par-un-ecran-actions-notifications | textes : Revenir en haut de la page / Actions de notification / Réorganiser les actions de notification. / Répondre / Apparaît dans la notification. Déplacer Répondre vers le haut / Apparaît dans la notification. Déplacer Répondre vers le bas / Marquer comme lu / Apparaît dans la notification. Déplacer Marqu
+[banc] OK   Un par un : écran actions-notifications
+[absent] mail « Repas de Noël », même en faisant défiler la liste
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] Apparence
+[appui] Casiers
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[capture] 64-casiers-accueil | textes : Mercredi 23 décembre / 25 non lus / Chercher / Ouvrir le menu / Si tu as 3 minutes / Tu peux régler 3 choses tout de suite. / Répondre à Maman / environ 1 min / Répondre à Amélie Le Goff / environ 1 min / Relancer Mairie / environ 1 min / Commencer / par la première / C'est réglé / passer à la suite
+[appui] Ouvrir le menu
+[capture] 65-casiers-menu | textes : Menu / Fermer le menu / demo@example.com / Changer de compte / 26 / Réception / Envoyés / Brouillons / Archives / Indésirables / Corbeille / À faire / 6 / Chercher / Fichiers / Assistant / L'IA / Registre / Ménage / Outils / Règles et IA / Apparence / Réglages / Autres dossiers / Outbox / Nested / S
+[banc] OK   Casiers : menu plein écran
+[capture] 66-casiers-accueil-sombre | textes : Mercredi 23 décembre / 25 non lus / Chercher / Ouvrir le menu / Si tu as 3 minutes / Tu peux régler 3 choses tout de suite. / Répondre à Maman / environ 1 min / Répondre à Amélie Le Goff / environ 1 min / Relancer Mairie / environ 1 min / Commencer / par la première / C'est réglé / passer à la suite
+[banc] OK   Casiers : clair puis sombre sans plantage
+[banc] OK   Casiers : casier « Derniers reçus »
+[banc] OK   Casiers : casier « Personnes »
+[banc] OK   Casiers : casier « Banque et factures »
+[banc] OK   Casiers : casier « Colis »
+[banc] ECHEC Casiers : casier « Réseaux sociaux »
+[banc] ECHEC Casiers : casier « Promos »
+[appui] Personnes
+[capture] 67-casiers-personnes | textes : Sélectionner / LinkedIn – Bonjour Alexis, 3 personnes veulent rejoindre votre réseau. / Ajouter une étoile / Ajouter une étoile / Sélectionner / Votre colis 6A123456789 arrive demain / 07:12 / Colissimo – Bonjour, Votre colis sera livré demain entre 9h et 13h. Suivez-le sur colissimo.fr. L'équipe Co
+[banc] OK   Casiers : « Repas de Noël » dans Personnes
+[appui] Repas de Noël
+[capture] 68-casiers-lecture | textes : Retour / Personnes › Nouveaux messages › Maman / Marquer comme non lu / Rédiger / Plus d'options / Repas de Noël / Repéré dans ce mail / C'est prévu jeudi 24 décembre à 19 h. On attend ta réponse. / Dire oui / réponse à relire / Dire non / avec un mot gentil / Agenda / jeudi 24 décembre à 19 h / Rés
+[banc] OK   Casiers, lecture : bouton « Résumer »
+[banc] OK   Casiers, lecture : bouton « Qui est-ce ? »
+[banc] OK   Casiers, lecture : bouton « Répondre »
+[banc] OK   Casiers, lecture : bouton « Archiver »
+[banc] OK   Casiers, lecture : bouton « Plus tard »
+[banc] OK   Casiers, lecture : bouton « Jeter »
+[banc] OK   Casiers : retour au casier après la lecture
+[banc] OK   Casiers : retour à l'accueil
+[appui] Écrire
+[capture] 69-casiers-ecriture | textes : Revenir en haut de la page / Rédiger / Ajouter un fichier joint / Plus d'options / De / demo@example.com / Développer / À / Développer / Objet / Texte du courriel / Envoyer / Plus tard
+[banc] OK   Casiers, écriture : bouton Envoyer en bas
+[banc] OK   Casiers, écriture : bouton Plus tard en bas
+[capture] 70-casiers-ecran-outils | textes : Retour / Mes outils / Retrouver / Rechercher avec mes mots / « la facture Free de novembre », « pdf de 2026 »… / Toutes mes pièces jointes / Factures, billets, PDF et photos au même endroit / À faire / Factures à payer, rendez-vous et réponses attendues, repérés dans tes mails / Registre de l'IA / Q
+[banc] OK   Casiers : écran outils
+[capture] 71-casiers-ecran-fichiers | textes : Retour / Pièces jointes / Tout 4 / Factures 1 / Billets 1 / PDF 1 / Touche un fichier pour l'ouvrir, ou « Mail » pour voir le mail qui l'a apporté. / Facture_Free_novembre_2026.pdf / Free · 3 déc. 2026 · 1 Ko / Mail / Billet_TGV_Rennes_Paris.pdf / Free · 3 déc. 2026 · 1 Ko / Mail / Certificat_scolar
+[banc] OK   Casiers : écran fichiers
+[capture] 72-casiers-ecran-a-faire | textes : Retour / À faire / Repéré dans ta boîte de réception. Touche une ligne pour ouvrir le mail.
+L'IA n'est pas active : seules les demandes écrites clairement sont repérées. / On te doit une réponse / Mairie ne t'a pas répondu depuis 21 jours : « Pouvez-vous me dire quels papiers apporter pour refaire m
+[banc] OK   Casiers : écran a-faire
+[capture] 73-casiers-ecran-recherche | textes : Retour / Rechercher / Écris ce que tu cherches, avec tes mots / Par exemple (touche pour essayer). Je cherche dans les 28 mails gardés sur le téléphone (boîte de réception et archives), sans Internet. / la facture de novembre / colis de la semaine dernière
+[banc] OK   Casiers : écran recherche
+[capture] 74-casiers-ecran-assistant | textes : Retour / Assistant / Historique / Nouvelle / IA en direct / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, fouiller les pièces jointes, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. Je te demande toujours de confirmer, e
+[banc] OK   Casiers : écran assistant
+[capture] 75-casiers-ecran-ia-en-direct | textes : Retour / Ce que fait l'IA / En direct / Registre / Comment ça marche / Chargement du modèle en mémoire / Environ 1 Go à charger, quelques secondes. / 1. Charger / 2. Lire / 3. Ranger / 0 / Triés par l'IA / 0 / En attente / – / Par mail / Tout se passe sur ton téléphone : rien n'est envoyé sur Intern
+[banc] OK   Casiers : écran ia-en-direct
+[capture] 76-casiers-ecran-menage | textes : Retour / Ménage de ma boîte / Mails / 27 / Non lus / 24 / + de 3 mois / 8 / Tu peux ranger tout de suite / 8 mails (29 % de ta boîte) / Tout archiver / Colis 4 · 14 % / Banque et factures 6 · 22 % / Réseaux sociaux 2 · 7 % / Propositions / Jamais ouverts depuis 6 mois : 8 / Non lus, tous types confo
+[banc] OK   Casiers : écran menage
+[capture] 77-casiers-ecran-ia-presentation | textes : Retour / L'IA de Mon Courrier / Une IA range ton courrier / Mon Courrier a sa propre IA, Gemma. Elle est gratuite et vit dans ton téléphone. / Elle trie / Chaque mail va dans la bonne catégorie, avec un sous-filtre et le nom de l'expéditeur. / Elle résume / Dans un mail, touche « Résumer » : l'essen
+[banc] OK   Casiers : écran ia-presentation
+[capture] 78-casiers-ecran-tour | textes : Retour / Découvrir Mon Courrier / Bienvenue dans Mon Courrier / Ta boîte mail, triée et rangée pour toi. Ce petit tour te montre tout ce que l'appli sait faire. Tu pourras le revoir quand tu veux depuis « Mes outils », dans le menu à gauche. / Passer / Suivant
+[banc] OK   Casiers : écran tour
+[capture] 79-casiers-ecran-apparence | textes : Retour / Apparence / Thème de l'appli / Un par un / Une carte à la fois : tu réponds, tu ranges, et la suivante arrive. / Casiers / Un casier de couleur par catégorie, avec le nombre de mails non lus. / Classique / La liste de mails d'avant, avec les pastilles de tri. / Voir les deux thèmes côte à c
+[banc] OK   Casiers : écran apparence
+[capture] 80-casiers-ecran-reglages | textes : Remonter / Paramètres / Paramètres du compte / Mon Courrier : notifications, sauvegarde, outils / Paramètres du compte / Apparence : thème et couleurs / Paramètres du compte / Paramètres généraux / Comptes / Paramètres du compte / demo@example.com / demo@example.com / Paramètres du compte / Ajouter 
+[banc] OK   Casiers : écran reglages
+[capture] 81-casiers-ecran-reglages-compte | textes : Revenir en haut de la page / Paramètres du compte / demo@example.com / Plus d'options / Paramètres généraux / Lecture du courriel / Synchronisation et notifications / Envoi des courriels / Recherche / Chiffrement de bout en bout
+[capture] 82-casiers-ecran-reglages-generaux | textes : Revenir en haut de la page / Paramètres généraux / Chercher / Affichage / Interaction / Notifications / Réseau / Protection des données personnelles / Débogage
+[banc] OK   Casiers : écran reglages-generaux
+[appui] Affichage
+[capture] 83-casiers-ecran-reglages-affichage | textes : Revenir en haut de la page / Affichage / Chercher / Général / Langue / Langue par défaut du système / Thème / Utiliser le thème par défaut du système / Thème de courriel fixe / Utiliser un thème d’affichage de courriels fixe / Thème d’affichage des courriels / Utiliser le thème de l’appli / Thème de
+[capture] 84-casiers-ecran-actions-notifications | textes : Revenir en haut de la page / Actions de notification / Réorganiser les actions de notification. / Répondre / Apparaît dans la notification. Déplacer Répondre vers le haut / Apparaît dans la notification. Déplacer Répondre vers le bas / Marquer comme lu / Apparaît dans la notification. Déplacer Marqu
+[banc] OK   Casiers : écran actions-notifications
+[appui] Derniers reçus
+[appui] Repas de Noël
+[appui] Plus d'options
+[capture] 85-casiers-menu-du-mail | textes : Résumer avec l'IA / Qui est-ce ? / Est-ce une arnaque ? / Répondre avec l'IA / Me le rappeler plus tard… / Ranger ce mail ailleurs… / Reclasser… / Afficher les en-têtes / Exporter en tant que EML / Imprimer / Afficher le courriel non mis en forme
+[appui] Me le rappeler plus tard…
+[capture] 86-casiers-fenetre | textes : Me le rappeler quand ? / Dans 3 heures
+mercredi 23 décembre à 18h18 / Ce soir à 18 h
+mercredi 23 décembre à 18h00 / Demain matin à 8 h
+jeudi 24 décembre à 08h00 / Samedi matin à 9 h
+samedi 26 décembre à 09h00 / Lundi matin à 8 h
+lundi 28 décembre à 08h00 / Dans une semaine
+mercredi 30 décembre à 08h
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] Apparence
+[appui] Classique
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[banc] INFO Durée zone themes : 710 s
+[zone] widget
+[banc] INFO Widget : compilé ; l'ajout sur l'écran d'accueil n'est pas automatisable ici, à vérifier sur le téléphone
+[banc] INFO Durée zone widget : 0 s
+[capture] 87-liste-sombre | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Sélectionner / Repas de Noël / 18:45 / Maman – Coucou, On se retrouve le 24 à 19h à la maison. Tu peux apporter le dessert ? Bisous, Maman / Ajouter une étoile / Ajouter une étoile / Sélectionner / Soldes d'hiver : jusq
+[banc] OK   Thème sombre : liste lisible
+[capture] 88-lecture-sombre | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Photos de la randonnée / Repéré dans ce mail / On te demande : « On remet ça en janvier ? » / Dire oui / réponse à relire / Dire non / avec un mot gentil / Rappel / jeudi 24 à 9 h / Résumer / Qui est-ce ? / Répondre avec l'IA / Amélie Le G
+[banc] OK   Aucun plantage
+[banc] INFO Durée totale sur l'émulateur : 2324 s
