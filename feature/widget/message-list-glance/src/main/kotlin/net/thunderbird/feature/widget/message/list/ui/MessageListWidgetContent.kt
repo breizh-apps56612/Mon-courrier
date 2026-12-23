@@ -39,12 +39,12 @@ import com.fsck.k9.ui.messagelist.MorningBrief
 import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 import net.thunderbird.feature.widget.message.list.MessageListItem
 import net.thunderbird.feature.widget.message.list.R
+import net.thunderbird.feature.widget.message.list.WidgetMode
 import net.thunderbird.feature.widget.message.list.WidgetMailData
 
 private val COMPACT_WIDTH = 200.dp
 private val COMPACT_HEIGHT = 150.dp
 private const val SUMMARY_CATEGORIES = 3
-private const val USE_MOSAIC = true
 
 /**
  * Mon Courrier widget: a colored "counter" card on top (unread count, what they are about, Write button),
@@ -59,10 +59,19 @@ internal fun MessageListWidgetContent(
     picker: BoxPicker = BoxPicker.NONE,
     brief: MorningBrief.Brief? = null,
 ) {
-    // Mon Courrier : le style Mosaïque (choisi par Alexis le 23 déc. 2026) remplace les anciens styles.
-    if (USE_MOSAIC) {
-        MosaicWidget(MosaicStyle.WORD_OF_THE_DAY, data, isLoaded, intents, picker, brief)
-        return
+    // Mon Courrier : trois looks au choix sur le widget (« ⇆ ») ; le widget d'avant par défaut (choix d'Alexis, 23 déc.).
+    when (picker.mode) {
+        WidgetMode.WORD_OF_THE_DAY -> {
+            MosaicWidget(MosaicStyle.WORD_OF_THE_DAY, data, isLoaded, intents, picker, brief)
+            return
+        }
+
+        WidgetMode.MOSAIC -> {
+            MosaicWidget(MosaicStyle.DARK, data, isLoaded, intents, picker)
+            return
+        }
+
+        WidgetMode.THEME -> Unit
     }
     val palette = LookStore.palette
     if (palette != null) {
@@ -125,7 +134,7 @@ private fun HeroCard(data: WidgetMailData, intents: WidgetIntents, picker: BoxPi
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(GlanceModifier.defaultWeight()) {
-            if (picker.isEnabled) BoxButton(picker, WidgetPalette.onHero, size = 13) else BrandLine(data.boxName)
+            BoxButton(picker, WidgetPalette.onHero, GlanceModifier.fillMaxWidth(), size = 13)
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
                     text = data.unreadCount.toString(),
@@ -167,29 +176,6 @@ private fun HeroCard(data: WidgetMailData, intents: WidgetIntents, picker: BoxPi
                 colorFilter = ColorFilter.tint(WidgetPalette.heroButtonIcon),
             )
         }
-    }
-}
-
-@Composable
-private fun BrandLine(boxName: String?) {
-    val context = LocalContext.current
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Image(
-            ImageProvider(Icons.Outlined.Mail),
-            null,
-            GlanceModifier.size(14.dp),
-            colorFilter = ColorFilter.tint(WidgetPalette.onHeroSoft),
-        )
-        Spacer(GlanceModifier.width(5.dp))
-        Text(
-            text = boxName ?: context.getString(R.string.message_list_glance_widget_brand),
-            style = TextStyle(color = WidgetPalette.onHeroSoft, fontSize = 12.sp, fontWeight = FontWeight.Medium),
-            maxLines = 1,
-        )
-        Spacer(GlanceModifier.width(5.dp))
-        Box(
-            GlanceModifier.size(6.dp).background(ImageProvider(R.drawable.widget_dot)).cornerRadius(3.dp),
-        ) {}
     }
 }
 

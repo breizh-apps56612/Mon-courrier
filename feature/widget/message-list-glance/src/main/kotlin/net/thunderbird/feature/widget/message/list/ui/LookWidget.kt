@@ -149,7 +149,7 @@ private fun CasiersWidget(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(GlanceModifier.defaultWeight()) {
-                        if (picker.isEnabled) BoxButton(picker, colors.of { it.soft }, size = 13)
+                        BoxButton(picker, colors.of { it.soft }, GlanceModifier.fillMaxWidth(), size = 13)
                         Label(unreadText(data), colors.of { it.ink }, open, 22, bold = true)
                     }
                     IconTap(R.drawable.widget_look_spark, "Assistant", colors.of { it.ink }, intents.assistant)
@@ -241,7 +241,7 @@ private fun UnParUnWidget(
         if (isLarge) {
             Row(GlanceModifier.fillMaxWidth().padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(GlanceModifier.defaultWeight()) {
-                        if (picker.isEnabled) BoxButton(picker, colors.of { it.soft }, size = 13)
+                        BoxButton(picker, colors.of { it.soft }, GlanceModifier.fillMaxWidth(), size = 13)
                         Label(unreadText(data), colors.of { it.ink }, open, 22, bold = true)
                     }
                 IconTap(R.drawable.widget_look_spark, "Assistant", colors.of { it.ink }, intents.assistant)

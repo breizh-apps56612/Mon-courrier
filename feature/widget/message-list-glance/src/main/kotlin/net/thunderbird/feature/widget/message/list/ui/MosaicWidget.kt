@@ -208,16 +208,7 @@ private fun Header(colors: MosaicColors, intents: WidgetIntents, picker: BoxPick
         GlanceModifier.fillMaxWidth().height(52.dp).padding(start = 14.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (picker.isEnabled) {
-            BoxButton(picker, colors.of(colors.ink), GlanceModifier.defaultWeight(), size = 16)
-        } else {
-            Text(
-                text = unreadLabel(data.unreadCount),
-                modifier = GlanceModifier.defaultWeight().clickable(actionStartActivity(intents.openApp)),
-                style = TextStyle(color = colors.of(colors.ink), fontSize = 16.sp, fontWeight = FontWeight.Bold),
-                maxLines = 1,
-            )
-        }
+        BoxButton(picker, colors.of(colors.ink), GlanceModifier.defaultWeight(), size = 16)
         HeaderTap(R.drawable.widget_look_spark, "Assistant", colors, actionStartActivity(intents.assistant))
         HeaderTap(R.drawable.widget_look_search, "Chercher", colors, actionStartActivity(intents.search))
         HeaderTap(R.drawable.widget_look_pen, "Écrire", colors, actionStartActivity(intents.compose))

@@ -28,6 +28,8 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import net.thunderbird.feature.widget.message.list.WidgetBoxAction
+import net.thunderbird.feature.widget.message.list.WidgetMode
+import net.thunderbird.feature.widget.message.list.WidgetModeAction
 
 /** One mailbox the widget can show: every inbox together, or one address. */
 internal data class BoxChoice(val key: String, val label: String, val unread: Int?)
@@ -41,6 +43,7 @@ internal data class BoxPicker(
     val label: String,
     val choices: List<BoxChoice>,
     val isOpen: Boolean,
+    val mode: WidgetMode = WidgetMode.THEME,
 ) {
     // With one address, "every box" and that address are the same: nothing to pick.
     val isEnabled: Boolean get() = choices.size > 2
@@ -65,11 +68,27 @@ internal fun BoxButton(
     size: Int = 14,
 ) {
     val arrow = if (picker.isOpen) "▴" else "▾"
-    val tap = if (picker.isEnabled) modifier.clickable(toggleBoxMenu()) else modifier
+    val tap = if (picker.isEnabled) GlanceModifier.clickable(toggleBoxMenu()) else GlanceModifier
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = if (picker.isEnabled) "${picker.label}  $arrow" else picker.label,
+            modifier = tap.defaultWeight(),
+            style = TextStyle(color = color, fontSize = size.sp, fontWeight = FontWeight.Bold),
+            maxLines = 1,
+        )
+        ModeButton(picker.mode, color, size)
+    }
+}
+
+/** « ⇆ Mot du jour »: a tap shows the next look of the widget. */
+@Composable
+internal fun ModeButton(mode: WidgetMode, color: ColorProvider, size: Int = 13) {
     Text(
-        text = if (picker.isEnabled) "${picker.label}  $arrow" else picker.label,
-        modifier = tap,
-        style = TextStyle(color = color, fontSize = size.sp, fontWeight = FontWeight.Bold),
+        text = "⇆ ${mode.next.label}",
+        modifier = GlanceModifier
+            .clickable(actionRunCallback<WidgetModeAction>())
+            .padding(start = 10.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+        style = TextStyle(color = color, fontSize = (size - 2).coerceAtLeast(10).sp, fontWeight = FontWeight.Bold),
         maxLines = 1,
     )
 }
