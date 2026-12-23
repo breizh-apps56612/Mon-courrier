@@ -108,6 +108,7 @@ private fun Pile(inbox: LookInbox?, colors: LookColors, actions: LookActions) {
                     Stack(first, todo.size, colors, actions)
                 }
             }
+            AiHomeTiles(Modifier.padding(top = 20.dp))
             LookUnsubscribeCard(colors, actions, Modifier.padding(top = 20.dp))
             if (inbox != null) {
                 LookText(
