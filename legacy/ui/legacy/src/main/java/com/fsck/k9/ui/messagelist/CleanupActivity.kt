@@ -108,6 +108,13 @@ class CleanupActivity : BaseActivity() {
         supportActionBar?.setHomeActionContentDescription(com.fsck.k9.ui.R.string.mon_courrier_navigation_back)
 
         MailCategoryHub.addRulesListener(rulesListener)
+        // Seule la liste classique remplit la copie de la boîte : dans les autres thèmes, l'écran la lit lui-même.
+        if (mails.value.isEmpty()) {
+            Thread {
+                val loaded = runCatching { LocalMails.load() }.getOrDefault(emptyList())
+                runOnUiThread { if (mails.value.isEmpty()) mails.value = loaded }
+            }.start()
+        }
         findViewById<ComposeView>(R.id.cleanup_compose).setContent {
             themeProvider.WithTheme {
                 CleanupScreen(

@@ -79,6 +79,22 @@ class AssistantMailFactsTest : RobolectricTest() {
     }
 
     @Test
+    fun `a name nobody writes under brings the mails that hold it`() {
+        val found = find("""{"de":"Solène"}""", "Combien de mails de Solène ?")
+        assertThat(found.count).isEqualTo(0)
+        assertThat(found.card.mails.size).isEqualTo(1)
+        assertThat(found.facts).contains("le nom est dans le texte de 1 mail")
+        assertThat(found.facts).contains("Alex Roux")
+    }
+
+    @Test
+    fun `numbers written in letters are read`() {
+        assertThat(listOf(0, 17, 21, 26, 71, 80, 92).map { FrenchNumbers.write(it) })
+            .isEqualTo(listOf("zero", "dix-sept", "vingt-et-un", "vingt-six", "soixante-et-onze", "quatre-vingts", "quatre-vingt-douze"))
+        assertThat(FrenchNumbers.plain("Zéro, vingt et un")).isEqualTo("zero, vingt-et-un")
+    }
+
+    @Test
     fun `a request without anything precise is refused`() {
         assertThat(AssistantMailFacts.fromAi(JSONObject("""{"action":"consulter","de":"tous"}"""), "alors ?")).isNull()
     }

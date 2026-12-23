@@ -137,14 +137,26 @@ class AssistantActivity : BaseActivity() {
         }
     }
 
+    /**
+     * The mails of the inbox. Only the classic list fills the snapshot: in the other themes it stayed empty, and the
+     * AI was told that the mailbox had no mail.
+     */
+    private fun inbox(): List<MessageListItem> {
+        val listed = InboxSnapshot.items.ifEmpty { loadedInbox }
+            .ifEmpty { runCatching { LocalMails.load() }.getOrDefault(emptyList()).also { loadedInbox = it } }
+        return listed.filter { !DeferredTrash.isHidden(it) }
+    }
+
+    @Volatile
+    private var loadedInbox: List<MessageListItem> = emptyList()
+
     /** Loads the model and prepares the conversation while the person reads and types. */
     private fun warmUp() {
-        val mails = InboxSnapshot.items.filter { !DeferredTrash.isHidden(it) }
         val store = MailRulesStore(this)
         val rules = store.rules()
         val rulesText = store.text
         MailAi.runOnAiThread {
-            if (conversation?.isAlive != true) runCatching { newConversation(mails, rules, rulesText) }
+            if (conversation?.isAlive != true) runCatching { newConversation(inbox(), rules, rulesText) }
         }
     }
 
@@ -269,7 +281,7 @@ class AssistantActivity : BaseActivity() {
     private fun daySummary() {
         val now = System.currentTimeMillis()
         val rules = MailRulesStore(this).rules()
-        val visible = InboxSnapshot.items.filter { !DeferredTrash.isHidden(it) }
+        val visible = inbox()
         // Rien depuis 24 heures : on résume la semaine plutôt que de ne rien dire.
         val days = if (visible.any { now - it.messageDate < DAY_MS }) 1 else 7
         val period = if (days == 1) "24 heures" else "7 jours"
@@ -417,7 +429,7 @@ class AssistantActivity : BaseActivity() {
         }
         if (forModel == null && (question == InstantAnswers.FILTERS || question == InstantAnswers.CLEANUP)) {
             // Réponse immédiate, calculée sans l'IA.
-            val mails = InboxSnapshot.items.filter { !DeferredTrash.isHidden(it) }
+            val mails = inbox()
             val rules = MailRulesStore(this).rules()
             entries.add(
                 if (question == InstantAnswers.FILTERS) {
@@ -440,7 +452,7 @@ class AssistantActivity : BaseActivity() {
         busy.value = true
         streaming.value = null
         askedAt.value = System.currentTimeMillis()
-        val mails = InboxSnapshot.items.filter { !DeferredTrash.isHidden(it) }
+        val mails = inbox()
         mailCount.value = mails.size
         val rules = MailRulesStore(this).rules()
         val rulesText = MailRulesStore(this).text
@@ -661,7 +673,7 @@ class AssistantActivity : BaseActivity() {
         busy.value = true
         streaming.value = null
         askedAt.value = System.currentTimeMillis()
-        val mails = InboxSnapshot.items.filter { !DeferredTrash.isHidden(it) }
+        val mails = inbox()
         mailCount.value = mails.size
         val store = MailRulesStore(this)
         val rules = store.rules()

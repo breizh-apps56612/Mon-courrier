@@ -138,6 +138,9 @@ internal object AssistantBrain {
         toolIn(reply, question)?.let { return it }
         // L'IA a répondu sans regarder, alors que la question nomme un expéditeur : l'appli regarde pour elle.
         if (split(reply).second.isNotEmpty()) return null
+        // « Oui » à « veux-tu voir ces mails ? » : l'IA l'a dit sans le demander, l'appli les cherche.
+        if (intent != question) mailbox.memory.offered?.let { return Tool.Look(it) }
+        mailbox.memory.offered = null
         return AssistantMailFacts.fromQuestion(question, mailbox.load())?.let { Tool.Look(it) }
     }
 
@@ -185,15 +188,13 @@ internal object AssistantBrain {
         var text = split(reply).first
         val plain = (listOfNotNull(found?.plainAnswer) + results).joinToString("\n").ifBlank { "Je n'ai pas trouvé de réponse." }
         val isSimpleCount = counts && looks.size == 1 && steps == 1
-        fun miscounts() = isSimpleCount && found?.let { hasCount(text, it.count) } == false
-        if (text.isNotBlank() && miscounts()) {
-            // L'IA corrige elle-même son chiffre, avec ses mots.
-            onText("")
-            val exact = "Attention, le nombre exact est ${found?.count}. Réécris ta réponse à « $question » avec ce nombre, sans t'excuser."
-            text = split(conversation.sendStreaming(exact, onText)).first
+        val isWrong = text.isBlank()
+        if (text.endsWith(":")) {
+            text = "$text\n$plain"
+        } else if (!isWrong && isSimpleCount && found?.let { hasCount(text, it.count) } == false) {
+            // Le texte et la question de l'IA restent ; seul le chiffre est précisé.
+            text = "$text\n\nNombre exact, compté par l'appli : ${found?.count}."
         }
-        val isWrong = text.isBlank() || miscounts()
-        if (!isWrong && text.endsWith(":")) text = "$text\n$plain"
         return Outcome(
             ChatEntry(fromUser = false, text = if (isWrong) plain else text, actions = listOfNotNull(found?.card)),
             actionLines = split(firstReply).second.size,
@@ -205,8 +206,8 @@ internal object AssistantBrain {
 
     private fun nextStep(question: String, isLast: Boolean) = (if (isLast) "" else MORE_TOOLS) + """
         |Réponds maintenant à « $question » avec ces résultats, comme dans une conversation : explique ce que tu as trouvé,
-        |avec les détails utiles, et développe si la question le mérite. Donne les chiffres exacts ci-dessus. Si plusieurs
-        |personnes différentes portent ce nom, demande laquelle. Sinon, tu peux finir par une question qui propose une suite utile.
+        |avec les détails utiles, et développe si la question le mérite. Tutoie-la et donne les chiffres
+        |exacts ci-dessus. Si plusieurs personnes différentes portent ce nom, demande laquelle. Sinon, tu peux finir par une question qui propose une suite utile.
     """.trimMargin()
 
     private fun compute(expression: String): String = ExactMath.compute(expression)
@@ -214,14 +215,15 @@ internal object AssistantBrain {
         ?: "Ce calcul est mal écrit : utilise seulement des nombres et + - * / ( )."
 
     private fun hasCount(text: String, count: Int) = Regex("(?<!\\d)$count(?!\\d)").containsMatchIn(text) ||
+        FrenchNumbers.write(count)?.let { Regex("(?<![\\p{L}-])$it(?![\\p{L}-])").containsMatchIn(FrenchNumbers.plain(text)) } == true ||
         (count == 0 && Regex("aucun|pas de|rien", RegexOption.IGNORE_CASE).containsMatchIn(text)) ||
         (count == 1 && Regex("\\bune?\\b|\\bseul", RegexOption.IGNORE_CASE).containsMatchIn(text))
 
     private const val MAX_STEPS = 5
     private const val ENDING = 200
     private const val MORE_TOOLS =
-        "S'il te manque quelque chose, dis en une phrase ce que tu vas faire, puis écris une ligne ACTION : une autre recherche (consulter), un mail à lire en " +
-            "entier (ouvrir, avec son numéro) ou un calcul (calculer).\n"
+        "S'il te manque quelque chose, dis en une phrase ce que tu vas faire, puis écris une ligne ACTION : une autre " +
+            "recherche (consulter), un mail à lire en entier (ouvrir, avec son numéro) ou un calcul (calculer).\n"
 
     private val deleteVerb = Regex("supprim|efface|enl[eè]ve|vire|jette|poubelle|delete|remove", RegexOption.IGNORE_CASE)
     private val archiveVerb = Regex("archiv", RegexOption.IGNORE_CASE)

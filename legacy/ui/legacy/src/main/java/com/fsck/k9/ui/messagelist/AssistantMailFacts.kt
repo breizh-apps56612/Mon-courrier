@@ -22,6 +22,10 @@ internal object AssistantMailFacts {
     class Memory {
         @Volatile
         var shown: List<MessageListItem> = emptyList()
+
+        /** What the AI offered to look for, done when the person says yes. */
+        @Volatile
+        var offered: Request? = null
     }
 
     /**
@@ -139,15 +143,28 @@ internal object AssistantMailFacts {
             period.periodLabel?.let { append(", " + it.replace("fevrier", "février").replace("aout", "août").replace("decembre", "décembre")) }
         }
         // Personne de ce nom : le nom est peut-être écrit dans d'autres mails.
-        val mentions = if (request.from.isNotEmpty() && bySender.isEmpty()) mailbox.holding(words(request.from)).size else 0
+        val nameless = request.from.isNotEmpty() && bySender.isEmpty() && words(request.from).isNotEmpty()
+        val mentioning = if (!nameless) {
+            emptyList()
+        } else {
+            val keys = mailbox.holding(words(request.from))
+            all.filter { it.messageReference.toIdentityString() in keys }.sortedByDescending { it.messageDate }
+        }
+        val mentions = mentioning.size
+        // Aucun mail reçu de cette personne : elle en a peut-être reçu.
+        val written = if (nameless && !request.sent) sentBy(request.from, question, all.filter { mailbox.isSent(it) }).size else 0
         val card = ProposedAction(
             ActionKind.SEARCH,
-            "Trouvé : ${mails(found.size)}$what, sur les ${all.size} gardés sur ton téléphone",
-            found,
+            "Trouvé : ${mails(found.size)}$what, sur les ${all.size} gardés sur ton téléphone" +
+                if (mentions > 0) ". Ce nom est écrit dans ${mails(mentions)} :" else "",
+            found.ifEmpty { mentioning },
             query = listOf(request.from, request.text).filter { it.isNotEmpty() }.joinToString(" "),
         )
-        mailbox.memory.shown = found.take(MAX_AMOUNTS)
-        val facts = facts(request, what, found, bySender.size, mentions, all.size) + lines(request, found, mailbox)
+        mailbox.memory.shown = found.ifEmpty { mentioning }.take(MAX_AMOUNTS)
+        mailbox.memory.offered = if (mentions > 0) Request(text = request.from) else null
+        val facts = facts(request, what, found, bySender.size, mentions, all.size) +
+            (if (written > 0) "\nLa personne lui a écrit ${mails(written)}." else "") +
+            lines(request, found.ifEmpty { mentioning }, mailbox)
         return Found(found.size, facts, answer(what, found, mentions), card)
     }
 
@@ -229,9 +246,15 @@ internal object AssistantMailFacts {
         val exact = mails.filter { mail -> senderTokens(mail).containsAll(words) }
         if (exact.isNotEmpty()) return exact
         // Personne n'a exactement ce nom : « paul » trouve aussi « pauldurand@… ».
-        return mails.filter { mail ->
+        val starting = mails.filter { mail ->
             val tokens = senderTokens(mail)
             words.all { word -> word.length >= MIN_PREFIX && tokens.any { it.startsWith(word) } }
+        }
+        if (starting.isNotEmpty()) return starting
+        // Nom collé dans l'adresse : « camille » trouve « durandcamille@… ».
+        return mails.filter { mail ->
+            val tokens = senderTokens(mail)
+            words.all { word -> word.length > MIN_PREFIX && tokens.any { word in it } }
         }
     }
 
