@@ -33,7 +33,7 @@ CARTE = [
     (ML + r"(Assistant[^/]*|ActionJournal|InstantAnswers)\.kt$", ["assistant", "ia", "autotest"]),
     (ML + r"(AttachmentSearch|AttachmentFiles|FileTerms|FileText)\.kt$", ["assistant", "outils"]),
     (ML + r"(MailAi|AiIntroActivity|AiLive[^/]*|ModelDownloadService|MailSummaryDialog|QuickReplyDialog|WritingStyle|StyleProfile)\.kt$", ["ia", "lecture"]),
-    (ML + r"(MailInsight|InsightRules|InsightView)\.kt$", ["lecture", "ia"]),
+    (ML + r"(MailInsight|InsightRules|InsightView|SendRules|SendCheck)\.kt$", ["lecture", "ia"]),
     (ML + r"AutoDelete[^/]*\.kt$", ["suppression"]),
     (ML + r"DeferredTrash\.kt$", ["suppression", "tri"]),
     (ML + r"(MailLessons|NightSort)\.kt$", ["tri", "ia"]),
