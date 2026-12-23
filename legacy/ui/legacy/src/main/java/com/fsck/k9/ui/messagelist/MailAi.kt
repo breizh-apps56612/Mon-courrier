@@ -490,7 +490,7 @@ object MailAi {
         val lines = batch.mapIndexedNotNull { index, (_, mail) ->
             val sort = answers.getOrNull(index) ?: return@mapIndexedNotNull null
             val place = listOf(sort.category.label, sort.sub, sort.detail).filter { it.isNotBlank() }.joinToString(" › ")
-            "${mail.name.ifBlank { mail.sender }.take(40)} : ${mail.subject.take(80)}\n→ $place"
+            "${mail.name.ifBlank { mail.sender }.cut(40)} : ${mail.subject.cut(80)}\n→ $place"
         }
         if (lines.isEmpty()) return
         AiRegister.add(
@@ -841,8 +841,8 @@ object MailAi {
             return null
         }
         val list = mails.mapIndexed { index, mail ->
-            val text = mail.preview.replace(Regex("\\s+"), " ").trim().take(PREVIEW_CHARS)
-            "${index + 1}. De : ${mail.name.take(60)} <${mail.sender.take(80)}> | Objet : ${mail.subject.take(150)}" +
+            val text = mail.preview.replace(Regex("\\s+"), " ").trim().cut(PREVIEW_CHARS)
+            "${index + 1}. De : ${mail.name.cut(60)} <${mail.sender.cut(80)}> | Objet : ${mail.subject.cut(150)}" +
                 " | Texte : $text"
         }.joinToString("\n")
         val instructions = listOf(prompt(), MailLessons.forPrompt(mails.map { it.sender })).filter { it.isNotBlank() }

@@ -222,7 +222,7 @@ internal object ScamView {
             MailAi.giveBack(asker)
             AiRegister.add(
                 if (reply.isSuccess) AiRegister.Kind.ASKED else AiRegister.Kind.ERROR,
-                (if (reply.isSuccess) "Avis sur une arnaque : " else "Avis raté : ") + "${mail.name}, « ${mail.subject.take(80)} »",
+                (if (reply.isSuccess) "Avis sur une arnaque : " else "Avis raté : ") + "${mail.name}, « ${mail.subject.cut(80)} »",
                 tookMs = System.currentTimeMillis() - started,
             )
             MailAi.scheduleClose()

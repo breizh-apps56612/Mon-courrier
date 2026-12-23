@@ -67,8 +67,8 @@ object DeferredTrash {
             val key = item.messageReference.toIdentityString()
             val json = JSONObject()
                 .put("at", now)
-                .put("who", item.displayName.toString().take(80))
-                .put("subject", item.subject.orEmpty().take(120))
+                .put("who", item.displayName.toString().cut(80))
+                .put("subject", item.subject.orEmpty().cut(120))
             editor.putString(key, json.toString())
             key
         }

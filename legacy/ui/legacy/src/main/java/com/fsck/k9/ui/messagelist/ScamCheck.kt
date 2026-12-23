@@ -327,7 +327,7 @@ internal object ScamCheck {
     }
 
     private fun content(mail: ScamMail, found: Found) {
-        val text = MailRulesStore.normalize("${mail.subject}\n\n${mail.text.take(MAX_TEXT)}").replace('’', '\'')
+        val text = MailRulesStore.normalize("${mail.subject}\n\n${mail.text.cut(MAX_TEXT)}").replace('’', '\'')
         val useful = text.split(sentenceEnd).filterNot { warning.containsMatchIn(it) }
             .joinToString(". ").replace(spaces, " ")
         signs.forEach { if (it.isIn(useful)) found.add(it.points, it.reason) }

@@ -163,7 +163,7 @@ object SenderSortDialog {
         }
         val options = (listOf("Tous les mails de $scope") + words.map { "Seulement si l'objet contient « $it »" }).toTypedArray()
         MaterialAlertDialogBuilder(context)
-            .setTitle("Objet : ${subject.take(40)}\nTout dans « ${category.label} » ?")
+            .setTitle("Objet : ${subject.cut(40)}\nTout dans « ${category.label} » ?")
             .setSingleChoiceItems(options, 0, null)
             .setNegativeButton("Annuler", null)
             .setPositiveButton("Ranger") { dialog, _ ->

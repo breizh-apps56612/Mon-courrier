@@ -369,8 +369,8 @@ private fun BatchRow(item: AiLive.Item) {
     ) {
         ToolEmoji(if (item.result == null) "⏳" else "✓")
         Column(modifier = Modifier.weight(1f)) {
-            TextBodyMedium(text = item.who.take(40), maxLines = 1)
-            TextBodySmall(text = item.subject.take(70), color = BoltTheme.colors.onSurfaceVariant, maxLines = 1)
+            TextBodyMedium(text = item.who.cut(40), maxLines = 1)
+            TextBodySmall(text = item.subject.cut(70), color = BoltTheme.colors.onSurfaceVariant, maxLines = 1)
         }
         item.result?.let { SortTag(it) }
     }
@@ -456,7 +456,7 @@ private fun DecisionRow(decision: AiLive.Decision, now: Long) {
     ) {
         Box(Modifier.size(10.dp).clip(CircleShape).background(categoryColor(decision.sort.category)))
         Column(modifier = Modifier.weight(1f)) {
-            TextBodyMedium(text = decision.who.take(40), maxLines = 1)
+            TextBodyMedium(text = decision.who.cut(40), maxLines = 1)
             TextBodySmall(
                 text = "${decision.sort.category.label} › ${decision.sort.sub}" +
                     (if (decision.sort.detail.isBlank()) "" else " › ${decision.sort.detail}") + " · " +

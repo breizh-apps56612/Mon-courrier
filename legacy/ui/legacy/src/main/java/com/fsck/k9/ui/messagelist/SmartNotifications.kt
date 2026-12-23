@@ -64,7 +64,7 @@ object SmartNotifications {
     private fun remember(context: Context, category: MailCategory, who: String, subject: String) {
         val p = prefs(context)
         val samples = runCatching { JSONArray(p.getString(KEY_SAMPLES, "[]")) }.getOrDefault(JSONArray())
-        val kept = JSONArray().put("${who.take(40)} : ${subject.take(60)}")
+        val kept = JSONArray().put("${who.cut(40)} : ${subject.cut(60)}")
         for (i in 0 until minOf(samples.length(), 5)) kept.put(samples.getString(i))
         p.edit()
             .putInt("count_${category.name}", p.getInt("count_${category.name}", 0) + 1)

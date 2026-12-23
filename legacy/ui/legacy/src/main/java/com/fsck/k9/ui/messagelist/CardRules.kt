@@ -31,7 +31,7 @@ internal object CardRules {
     """.trimIndent()
 
     fun question(mails: List<Triple<String, String, String>>): String = mails.mapIndexed { index, (who, subject, text) ->
-        "Mail ${index + 1}\nDe ou à : ${who.take(60)}\nObjet : ${subject.take(120)}\n${text.replace(Regex("\\s+"), " ").trim().take(MAX_TEXT)}"
+        "Mail ${index + 1}\nDe ou à : ${who.cut(60)}\nObjet : ${subject.cut(120)}\n${text.replace(Regex("\\s+"), " ").trim().cut(MAX_TEXT)}"
     }.joinToString("\n\n")
 
     /** The sentence of each of the [count] mails; empty when the AI skipped it. */

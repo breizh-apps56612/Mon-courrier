@@ -124,7 +124,7 @@ object MorningBrief {
     private fun nameOf(mail: MessageListItem): String =
         mail.displayName.toString().trim().ifEmpty { mail.displayAddress?.address.orEmpty() }.take(40)
 
-    private fun shortSubject(mail: MessageListItem): String = mail.subject.orEmpty().trim().take(60)
+    private fun shortSubject(mail: MessageListItem): String = mail.subject.orEmpty().trim().cut(60)
 
     private fun day(time: Long): String = SimpleDateFormat("d MMM", Locale.FRENCH).format(Date(time))
 

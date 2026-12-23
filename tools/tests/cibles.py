@@ -691,7 +691,7 @@ def conversation_assistant():
         verifier(xml and not absents, f"Assistant : « {phrase} »", f"{int(time.time() - debut)} s")
         if nom == "assistant-long":
             # Alexis (23 déc. 2026) : l'écran semblait bridé alors que le modèle développe.
-            plus_long = max((len(n.get("text") or "") for n in noeuds(xml)), default=0)
+            plus_long = max((len(t) for t in textes(xml) if not t.startswith("Bonjour ! Je tourne")), default=0)
             verifier(plus_long > 350, "Assistant : une longue réponse s'affiche en entier", f"{plus_long} caractères")
     appuyer("＋ Nouvelle", "Nouvelle")
 

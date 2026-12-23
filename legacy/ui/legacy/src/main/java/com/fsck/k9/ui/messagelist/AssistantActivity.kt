@@ -180,7 +180,7 @@ class AssistantActivity : BaseActivity() {
                 entries.add(
                     ChatEntry(
                         fromUser = false,
-                        text = "On parle du mail de ${mail.displayName}, « ${mail.subject.orEmpty().take(80)} ». " +
+                        text = "On parle du mail de ${mail.displayName}, « ${mail.subject.orEmpty().cut(80)} ». " +
                             "Que veux-tu savoir ?",
                     ),
                 )
@@ -289,8 +289,8 @@ class AssistantActivity : BaseActivity() {
         val list = recent.take(30).joinToString("\n") { mail ->
             val sort = MailSorter.sort(mail, rules)
             val flag = if (mail.isRead) "" else "[non lu] "
-            "- $flag${mail.displayName} : ${mail.subject.orEmpty().take(80)} (${sort.category.label}/${sort.sub}) — " +
-                mail.previewText.replace(Regex("\\s+"), " ").take(80)
+            "- $flag${mail.displayName} : ${mail.subject.orEmpty().cut(80)} (${sort.category.label}/${sort.sub}) — " +
+                mail.previewText.replace(Regex("\\s+"), " ").cut(80)
         }
         val question = if (recent.isEmpty()) {
             "Fais-moi le résumé du jour. Aucun mail n'est arrivé depuis 7 jours : dis-le simplement."
@@ -495,7 +495,7 @@ class AssistantActivity : BaseActivity() {
             }
             AiRegister.add(
                 if (reply != null) AiRegister.Kind.ASKED else AiRegister.Kind.ERROR,
-                (if (reply != null) "Assistant : " else "Assistant, sans réponse : ") + "« ${question.take(80)} »",
+                (if (reply != null) "Assistant : " else "Assistant, sans réponse : ") + "« ${question.cut(80)} »",
                 tookMs = System.currentTimeMillis() - started,
             )
             main.post {
@@ -962,7 +962,7 @@ private fun ActionCard(
         TextLabelLarge(text = action.title)
         action.mails.take(5).forEach { mail ->
             TextBodySmall(
-                text = "• ${mail.displayName} : ${mail.subject.orEmpty().take(60)}",
+                text = "• ${mail.displayName} : ${mail.subject.orEmpty().cut(60)}",
                 color = BoltTheme.colors.onSurfaceVariant,
                 modifier = if (action.kind == ActionKind.SEARCH) {
                     Modifier.fillMaxWidth().clickable { onOpenMail(mail) }.padding(vertical = 4.dp)

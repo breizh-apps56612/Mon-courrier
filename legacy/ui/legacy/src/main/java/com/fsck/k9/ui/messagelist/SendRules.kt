@@ -108,5 +108,5 @@ internal object SendRules {
     private fun sentences(text: String) =
         text.split(Regex("(?<=[.!?])\\s+|\\n+")).map { it.replace(Regex("\\s+"), " ").trim() }.filter { it.isNotEmpty() }
 
-    private fun quote(text: String) = if (text.length <= MAX_QUOTE) text else text.take(MAX_QUOTE).trim() + "…"
+    private fun quote(text: String) = if (text.length <= MAX_QUOTE) text else text.cut(MAX_QUOTE).trim() + "…"
 }

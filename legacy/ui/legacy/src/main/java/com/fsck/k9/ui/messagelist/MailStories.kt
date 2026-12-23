@@ -61,7 +61,7 @@ internal object MailStories {
                 val category = MailSorter.sort(mail, rules).category
                 if (category != MailCategory.PROMO && category != MailCategory.SOCIAL) {
                     found += StoryMail(
-                        reference, mail.displayName.toString(), mail.subject.orEmpty(), text.take(MAX_TEXT),
+                        reference, mail.displayName.toString(), mail.subject.orEmpty(), text.cut(MAX_TEXT),
                         mail.messageDate, category == MailCategory.PEOPLE,
                     )
                 }
@@ -150,7 +150,7 @@ internal object MailStories {
     }
 
     private fun describe(step: StoryStep) = "de ${step.mail.sender}, objet « ${step.mail.subject} »\n" +
-        TodoRules.ownText(step.mail.text).replace(Regex("\\s+"), " ").take(EXCERPT)
+        TodoRules.ownText(step.mail.text).replace(Regex("\\s+"), " ").cut(EXCERPT)
 
     private const val HASH = 31
     private const val PROMPT =

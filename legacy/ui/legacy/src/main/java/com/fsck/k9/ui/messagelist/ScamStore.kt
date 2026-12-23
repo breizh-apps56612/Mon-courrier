@@ -101,7 +101,7 @@ internal object ScamStore {
         val verdict = ScamCheck.check(mail)
         val key = key(mail.address, mail.subject)
         // Seulement ce qui change la réponse de la liste : la plupart des mails n'ont rien à retenir.
-        if (verdict.isSuspicious != quickCheck(mail.address, mail.name, mail.subject, mail.text.take(PREVIEW))) {
+        if (verdict.isSuspicious != quickCheck(mail.address, mail.name, mail.subject, mail.text.cut(PREVIEW))) {
             synchronized(seen) { seen[key] = verdict.isSuspicious }
             seenPrefs?.edit()?.putBoolean(key, verdict.isSuspicious)?.apply()
             changed()

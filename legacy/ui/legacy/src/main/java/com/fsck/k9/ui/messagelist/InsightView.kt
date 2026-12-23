@@ -143,14 +143,14 @@ internal object InsightView {
         val subject = info.subject ?: message.subject.orEmpty()
         val text = info.text?.let { HtmlConverter.htmlToText(it) }.orEmpty()
         val category = LookHome.find(reference)?.sort?.category
-            ?: MailSorter.sort(address, name, subject, MailRulesStore(context).rules(), text.take(PREVIEW)).category
+            ?: MailSorter.sort(address, name, subject, MailRulesStore(context).rules(), text.cut(PREVIEW)).category
         val source = MailTodo.sourceOf(category, address, subject, text, message.sentDate?.time ?: System.currentTimeMillis())
         val mail = Opened(reference, name, address, source, category == MailCategory.PARCELS)
         MailInsight.open(mail.key, name, source)
         view.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         view.setContent {
             // Un mail suspect n'a droit à aucune proposition : seulement l'alerte.
-            if (!ScamStore.isSuspicious(address, name, subject, text.take(PREVIEW))) Tile(context, mail)
+            if (!ScamStore.isSuspicious(address, name, subject, text.cut(PREVIEW))) Tile(context, mail)
         }
     }
 
@@ -271,7 +271,7 @@ internal object InsightView {
             MoveKind.CALENDAR -> addToCalendar(context, source.subject, mail.name, move.at ?: return, move.hasTime)
             MoveKind.REMIND -> {
                 val at = move.at ?: return
-                MailTodo.remindMail(mail.reference, "⏰ ${mail.name.take(NAME)}", source.subject, at)
+                MailTodo.remindMail(mail.reference, "⏰ ${mail.name.cut(NAME)}", source.subject, at)
                 toast(context, "Rappel ${LaterPicker.label(at)}, par une notification.")
             }
             MoveKind.COPY -> {
@@ -306,7 +306,7 @@ internal fun addToCalendar(context: Context, title: String, who: String, due: Lo
     val end = start + if (hasTime) HOUR_MS else TodoRules.DAY_MS
     val intent = Intent(Intent.ACTION_INSERT)
         .setData(android.provider.CalendarContract.Events.CONTENT_URI)
-        .putExtra(android.provider.CalendarContract.Events.TITLE, title.take(TITLE_CHARS))
+        .putExtra(android.provider.CalendarContract.Events.TITLE, title.cut(TITLE_CHARS))
         .putExtra(android.provider.CalendarContract.Events.DESCRIPTION, "Mail de $who")
         .putExtra(android.provider.CalendarContract.EXTRA_EVENT_BEGIN_TIME, start)
         .putExtra(android.provider.CalendarContract.EXTRA_EVENT_END_TIME, end)

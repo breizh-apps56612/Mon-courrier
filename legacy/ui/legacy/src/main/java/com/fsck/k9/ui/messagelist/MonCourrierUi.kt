@@ -93,7 +93,7 @@ internal fun MailRow(item: MessageListItem, extra: String = "", onClick: () -> U
             TextBodySmall(text = shortDate.format(Date(item.messageDate)), color = BoltTheme.colors.onSurfaceVariant)
         }
         TextBodyMedium(text = item.subject.orEmpty().ifBlank { "(sans objet)" }, color = BoltTheme.colors.onSurface)
-        val second = extra.ifBlank { item.previewText.take(90) }
+        val second = extra.ifBlank { item.previewText.cut(90) }
         if (second.isNotBlank()) TextBodySmall(text = second, color = BoltTheme.colors.onSurfaceVariant)
     }
 }

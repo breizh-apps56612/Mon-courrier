@@ -59,7 +59,7 @@ internal fun nightText(context: Context, enabled: Boolean): String {
 
 private fun showLessons(context: Context, onChange: () -> Unit) {
     val lessons = MailLessons.book.lessons
-    val labels = lessons.map { "${it.name.ifBlank { it.sender }} : ${it.subject.take(50)}\n→ ${target(it)}" }
+    val labels = lessons.map { "${it.name.ifBlank { it.sender }} : ${it.subject.cut(50)}\n→ ${target(it)}" }
     MaterialAlertDialogBuilder(context)
         .setTitle("Tes corrections")
         .setItems(labels.toTypedArray()) { _, which ->
@@ -67,7 +67,7 @@ private fun showLessons(context: Context, onChange: () -> Unit) {
             MaterialAlertDialogBuilder(context)
                 .setTitle("Oublier cette correction ?")
                 .setMessage(
-                    "« ${lesson.subject.take(80)} » ne sera plus rangé d'office dans « ${target(lesson)} », et le tri " +
+                    "« ${lesson.subject.cut(80)} » ne sera plus rangé d'office dans « ${target(lesson)} », et le tri " +
                         "ne s'en servira plus pour les autres mails.",
                 )
                 .setPositiveButton("Oublier") { _, _ ->

@@ -193,7 +193,7 @@ private fun currentPlan(pledges: List<Pledge>): Pair<QuickPlan, List<PlanStep>>?
 }
 
 private fun stepOf(item: MailTodo.Item): PlanStep? {
-    val name = item.mail.displayName.toString().take(MAX_NAME)
+    val name = item.mail.displayName.toString().cut(MAX_NAME)
     val fact = item.fact
     // Un rendez-vous ne se règle pas maintenant, et un rappel posé dit déjà quand s'en occuper.
     val (title, minutes) = when {
@@ -209,7 +209,7 @@ private fun stepOf(item: MailTodo.Item): PlanStep? {
 }
 
 private fun stepOf(pledge: Pledge): PlanStep {
-    val name = pledge.letter.name.take(MAX_NAME)
+    val name = pledge.letter.name.cut(MAX_NAME)
     val isPromise = pledge.kind == Pledge.Kind.PROMISE
     return PlanStep(
         QuickTask(pledge.key, if (isPromise) "Tenir ta promesse à $name" else "Relancer $name", if (isPromise) 5 else 1, null),
@@ -255,7 +255,7 @@ private fun PlanTile(context: Context, found: Pair<QuickPlan, List<PlanStep>>) {
 @Composable
 private fun PledgeTile(context: Context, pledge: Pledge) {
     val letter = pledge.letter
-    val name = letter.name.take(MAX_NAME)
+    val name = letter.name.cut(MAX_NAME)
     val now = System.currentTimeMillis()
     if (pledge.kind == Pledge.Kind.PROMISE) {
         AiTile(
@@ -286,7 +286,7 @@ private fun dayOf(date: Long) = SimpleDateFormat("'le' EEEE d MMMM", Locale.FREN
 private fun excuse(context: Context, pledge: Pledge) = draft(
     context,
     pledge.letter,
-    title = "prévenir ${pledge.letter.name.take(MAX_NAME)}",
+    title = "prévenir ${pledge.letter.name.cut(MAX_NAME)}",
     idea = "Je n'ai pas encore tenu ce que j'avais promis : « ${pledge.quote} ». M'excuser simplement du retard et dire " +
         "que je m'en occupe.",
     simple = simpleExcuse(pledge.letter),
@@ -295,7 +295,7 @@ private fun excuse(context: Context, pledge: Pledge) = draft(
 private fun remind(context: Context, pledge: Pledge) = draft(
     context,
     pledge.letter,
-    title = "relancer ${pledge.letter.name.take(MAX_NAME)}",
+    title = "relancer ${pledge.letter.name.cut(MAX_NAME)}",
     idea = "Je n'ai pas eu de réponse à mon mail où j'écrivais : « ${pledge.quote} ». Relancer gentiment, sans reproche, " +
         "en rappelant ma demande.",
     simple = simpleReminder(pledge.letter),
