@@ -779,10 +779,13 @@ open class MessageHomeActivity :
                 "todo" -> com.fsck.k9.ui.messagelist.TodoActivity::class.java
                 "assistant" -> com.fsck.k9.ui.messagelist.AssistantActivity::class.java
                 "ai" -> com.fsck.k9.ui.messagelist.AiIntroActivity::class.java
+                "register" -> com.fsck.k9.ui.messagelist.AiLiveActivity::class.java
                 "look" -> com.fsck.k9.ui.messagelist.LookActivity::class.java
                 else -> com.fsck.k9.ui.messagelist.ToolsActivity::class.java
             }
-            startActivity(android.content.Intent(this, target))
+            val intent = android.content.Intent(this, target)
+            if (tool == "register") intent.putExtra(com.fsck.k9.ui.messagelist.AiLiveActivity.EXTRA_REGISTER, true)
+            startActivity(intent)
             navigationDrawer?.close()
         }
         navigationDrawer = DropDownDrawer(

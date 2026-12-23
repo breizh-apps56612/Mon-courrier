@@ -9,8 +9,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * What the AI is doing right now, for the "AI live" screen. Kept in memory only: nothing is written to disk or
- * to the logs, so the names and subjects shown here never leave the screen.
+ * What the AI is doing right now, for the "AI live" screen. Kept in memory only: nothing here is written to disk or
+ * to the logs. What it did before is in [AiRegister].
  */
 internal object AiLive {
     enum class Phase { IDLE, LOADING, READING, WRITING, PAUSED }

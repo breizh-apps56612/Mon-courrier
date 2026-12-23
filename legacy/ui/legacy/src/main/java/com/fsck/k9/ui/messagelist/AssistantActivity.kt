@@ -410,6 +410,7 @@ class AssistantActivity : BaseActivity() {
         val rulesText = MailRulesStore(this).text
         val earlier = entries.flatMap { entry -> entry.actions.map { it.query } }.filter { it.isNotBlank() }.toSet()
         MailAi.runOnAiThread {
+            val started = System.currentTimeMillis()
             val reply = try {
                 val current = conversation ?: newConversation(mails, rules, rulesText)
                 AssistantBrain.answer(current, question, forModel ?: question, mails, rules) { text ->
@@ -421,6 +422,11 @@ class AssistantActivity : BaseActivity() {
                 conversation = null
                 null
             }
+            AiRegister.add(
+                if (reply != null) AiRegister.Kind.ASKED else AiRegister.Kind.ERROR,
+                (if (reply != null) "Assistant : " else "Assistant, sans réponse : ") + "« ${question.take(80)} »",
+                tookMs = System.currentTimeMillis() - started,
+            )
             main.post {
                 val wide = reply?.actions?.firstOrNull { it.wide }
                 val terms = wide?.let { FileTerms.of(it.query) }

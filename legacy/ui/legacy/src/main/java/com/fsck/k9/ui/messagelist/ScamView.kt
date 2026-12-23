@@ -210,6 +210,7 @@ internal object ScamView {
         val asker = Any()
         MailAi.takeOver(asker)
         MailAi.runOnAiThread {
+            val started = System.currentTimeMillis()
             val reply = runCatching {
                 val engine = MailAi.engineForAssistant() ?: error("modèle absent")
                 engine.createConversation(
@@ -220,6 +221,11 @@ internal object ScamView {
                 ).use { it.sendStreaming(question) { partial -> main.post { say(partial.trim() + " ▌") } } }
             }
             MailAi.giveBack(asker)
+            AiRegister.add(
+                if (reply.isSuccess) AiRegister.Kind.ASKED else AiRegister.Kind.ERROR,
+                (if (reply.isSuccess) "Avis sur une arnaque : " else "Avis raté : ") + "${mail.name}, « ${mail.subject.take(80)} »",
+                tookMs = System.currentTimeMillis() - started,
+            )
             MailAi.scheduleClose()
             main.post {
                 say(reply.fold({ "${it.trim()}\n(L'IA aussi peut se tromper.)" }, { "Je n'ai pas réussi à lire ce mail." }))

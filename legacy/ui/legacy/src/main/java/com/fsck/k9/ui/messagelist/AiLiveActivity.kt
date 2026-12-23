@@ -1,5 +1,7 @@
 package com.fsck.k9.ui.messagelist
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -7,6 +9,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,12 +24,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -54,38 +59,99 @@ import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 import net.thunderbird.core.ui.theme.api.FeatureThemeProvider
 import org.koin.android.ext.android.inject
 
+/** The three parts of the screen of the AI. */
+internal enum class AiTab(val label: String) {
+    LIVE("En direct"),
+    REGISTER("Registre"),
+    HOW("Comment ça marche"),
+}
+
 /**
- * Shows what the AI is doing right now: the mails it is reading, the answer it is writing word by word, each
- * decision as soon as it is written, and charts of everything it sorted. Everything stays on the phone.
+ * Everything the AI does, in one screen: what it is doing right now (the mails it is reading, the answer it is writing
+ * word by word, each decision), the register of what it did, and how it works. Everything stays on the phone.
  */
 class AiLiveActivity : BaseActivity() {
     private val themeProvider: FeatureThemeProvider by inject()
+    private val tab = mutableStateOf(AiTab.LIVE)
+    private var isShown = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setLayout(R.layout.activity_cleanup)
-        title = "L'IA en direct"
+        title = "Ce que fait l'IA"
+        tab.value = savedInstanceState?.getString(EXTRA_REGISTER)?.let(AiTab::valueOf)
+            ?: if (intent.getBooleanExtra(EXTRA_REGISTER, false)) AiTab.REGISTER else AiTab.LIVE
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.setHomeActionContentDescription(com.fsck.k9.ui.R.string.mon_courrier_navigation_back)
         MailRulesStore(this) // Prépare l'IA.
         findViewById<ComposeView>(R.id.cleanup_compose).setContent {
-            themeProvider.WithTheme { AiLiveScreen() }
+            themeProvider.WithTheme { AiScreen(tab.value, ::showTab) }
         }
     }
 
     override fun onStart() {
         super.onStart()
-        MailAi.watch(this)
+        isShown = true
+        showTab(tab.value)
     }
 
     override fun onStop() {
+        isShown = false
         MailAi.unwatch(this)
         super.onStop()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(EXTRA_REGISTER, tab.value.name)
+    }
+
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        MailAi.onUserActive()
+    }
+
+    /** The AI works under the eyes of the person only in « En direct » : elsewhere it leaves the screen smooth. */
+    private fun showTab(chosen: AiTab) {
+        tab.value = chosen
+        if (chosen == AiTab.LIVE && isShown) MailAi.watch(this) else MailAi.unwatch(this)
     }
 
     override fun onSupportNavigateUp(): Boolean {
         finish()
         return true
+    }
+
+    companion object {
+        /** True to open the screen on the register. */
+        const val EXTRA_REGISTER = "registre"
+
+        internal fun open(context: Context, tab: AiTab) {
+            context.startActivity(
+                Intent(context, AiLiveActivity::class.java).putExtra(EXTRA_REGISTER, tab == AiTab.REGISTER),
+            )
+        }
+    }
+}
+
+@Composable
+private fun AiScreen(tab: AiTab, onTab: (AiTab) -> Unit) {
+    Surface(modifier = Modifier.fillMaxSize(), color = BoltTheme.colors.surface) {
+        Column(Modifier.fillMaxSize()) {
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                AiTab.entries.forEach { ToolPill(it.label, filled = it == tab) { onTab(it) } }
+            }
+            Box(Modifier.weight(1f)) {
+                when (tab) {
+                    AiTab.LIVE -> AiLiveScreen()
+                    AiTab.REGISTER -> AiRegisterScreen()
+                    AiTab.HOW -> AiHowScreen()
+                }
+            }
+        }
     }
 }
 
@@ -131,8 +197,8 @@ private fun AiLiveScreen() {
             }
             item {
                 TextBodySmall(
-                    text = "Tout se passe sur ton téléphone : rien n'est envoyé sur Internet, et cet écran n'est " +
-                        "gardé nulle part.",
+                    text = "Tout se passe sur ton téléphone : rien n'est envoyé sur Internet. Ce que l'IA a " +
+                        "fait avant est dans l'onglet « Registre ».",
                     color = BoltTheme.colors.onSurfaceVariant,
                 )
             }

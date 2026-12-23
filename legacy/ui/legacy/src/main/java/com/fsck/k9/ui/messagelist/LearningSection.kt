@@ -47,7 +47,7 @@ internal fun LearningSection(version: Int, onChange: () -> Unit) {
     }
 }
 
-private fun nightText(context: Context, enabled: Boolean): String {
+internal fun nightText(context: Context, enabled: Boolean): String {
     if (!enabled) return "L'IA trie seulement quand l'appli est ouverte ou que l'écran vient de s'éteindre."
     val how = "Pendant la charge, écran éteint, l'IA trie les mails en retard et relit ceux que tes corrections concernent."
     if (!MailAi.isActive) return "$how Il faut d'abord activer l'IA."

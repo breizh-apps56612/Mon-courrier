@@ -235,6 +235,7 @@ object MorningBrief {
         val (signature, facts) = pending ?: return
         isAsking = true
         MailAi.runOnAiThread {
+            val started = System.currentTimeMillis()
             val reply = try {
                 MailAi.askInBackground(INSTRUCTIONS, facts)
             } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
@@ -253,8 +254,20 @@ object MorningBrief {
             pending = null
             if (text == null) {
                 Log.i(TAG, "réponse de l'IA refusée, le texte simple reste")
+                AiRegister.add(
+                    AiRegister.Kind.INFO,
+                    "Mot du jour de l'IA écarté",
+                    listOf("Son texte était mal formé ou contenait un chiffre absent de tes mails. Le texte simple reste."),
+                    tookMs = System.currentTimeMillis() - started,
+                )
                 return@runOnAiThread
             }
+            AiRegister.add(
+                AiRegister.Kind.PROPOSED,
+                "Mot du jour écrit pour le widget",
+                listOf(text) + facts.lines().map { it.removePrefix("- ") },
+                tookMs = System.currentTimeMillis() - started,
+            )
             val p = prefs(context)
             p.edit().apply {
                 p.all.keys.filter { it.startsWith(AI_KEY) }.forEach { remove(it) }

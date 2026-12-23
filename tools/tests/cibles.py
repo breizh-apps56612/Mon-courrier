@@ -430,6 +430,7 @@ def zone_ia():
     capture("liste-apres-tri-ia")
     tri_repris_en_direct()
     tri_de_nuit()
+    registre_ia()
     ouvrir_appli()
     if appuyer("Repas de Noël", exact=False):
         appuyer("More options", "Plus d'options")
@@ -500,6 +501,37 @@ def tri_repris_en_direct():
         verifier(fini, nom, f"{int(time.time() - debut)} s")
     retour()
     retour()
+
+
+def registre_ia():
+    """Le registre dit ce que l'IA a lu (vrais mails, vraie catégorie) et son passage pendant la charge."""
+    nom = "IA : registre"
+    if not menu_outil("Registre", "registre-ia"):
+        ko(nom, "entrée « Registre » absente du menu")
+        return
+    time.sleep(2)
+    xml = capture("registre-ia")
+    verifier(chercher(xml, "mails triés", exact=False) is not None, nom + " : bilan du jour")
+    verifier(outil_visible("Passage pendant la charge") is not None, nom + " : passage pendant la charge noté")
+    ouvrir_appli()
+    if not menu_outil("Registre") or not appuyer("Lu et compris"):
+        ko(nom, "filtre « Lu et compris » introuvable")
+        return
+    seance = outil_visible("lus et rangés", "lu et rangé")
+    if seance is None:
+        ko(nom, "aucune séance de tri dans le registre")
+        return
+    toucher(seance)
+    time.sleep(2)
+    xml = capture("registre-ia-seance")
+    lignes = [n.get("text") or "" for n in noeuds(xml) if "→" in (n.get("text") or "")]
+    verifier(any(re.search(r" : .+\n?.*→ .+ › ", l, re.S) for l in lignes), nom + " : chaque mail avec la place choisie",
+             " / ".join(lignes[:3]))
+    if appuyer("Comment ça marche"):
+        time.sleep(2)
+        xml = capture("registre-ia-fonctionnement")
+        verifier(chercher(xml, "En ce moment", exact=False) is not None, nom + " : fonctionnement expliqué")
+    ouvrir_appli()
 
 
 def autotest():

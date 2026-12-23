@@ -338,9 +338,10 @@ internal object MailTodo {
         // Un petit lot à la fois : entre deux lots, le tri et l'assistant peuvent passer.
         MailAi.runOnAiThread {
             val batch = synchronized(toAsk) { toAsk.entries.take(BATCH).map { it.key to it.value } }
+            val started = System.currentTimeMillis()
             val result = if (batch.isEmpty()) Result.success("") else runCatching { ask(batch.map { it.second }) }
             val reply = result.getOrNull()
-            if (reply != null) save(batch, reply)
+            if (reply != null) save(batch, reply, System.currentTimeMillis() - started)
             synchronized(toAsk) {
                 isAsking = false
                 // Une panne du modèle : on garde la liste trouvée par les mots, sans insister.
@@ -352,18 +353,39 @@ internal object MailTodo {
         }
     }
 
-    private fun save(batch: List<Pair<String, Asked>>, reply: String) {
+    private fun save(batch: List<Pair<String, Asked>>, reply: String, tookMs: Long) {
+        if (batch.isEmpty()) return
         val answers = TodoRules.parseAnswer(reply, batch.map { it.second.source.sent })
         val editor = prefs?.edit()
+        val understood = mutableListOf<Pair<Asked, List<TodoFact>>>()
         batch.forEachIndexed { index, (key, asked) ->
             // Un mail oublié par l'IA garde ce que les mots ont trouvé.
             val facts = answers.getOrNull(index)?.let { TodoRules.merge(asked.source, asked.facts, it) } ?: asked.facts
             editor?.putString(AI_PREFIX + key, encode(facts))
+            understood += asked to facts
         }
         editor?.apply()
+        note(understood, tookMs)
         synchronized(toAsk) { batch.forEach { toAsk.remove(it.first) } }
         // Journal sans données personnelles : seulement des nombres.
         Log.i(TAG, "IA : ${answers.count { it != null }} réponses sur ${batch.size}")
+    }
+
+    /** Writes in the register what was understood of each mail. */
+    private fun note(understood: List<Pair<Asked, List<TodoFact>>>, tookMs: Long) {
+        val found = understood.sumOf { it.second.size }
+        val lines = understood.map { (asked, facts) ->
+            val what = facts.joinToString(", ") { fact ->
+                listOf(shortLabel(fact), fact.amount, fact.what).filter { it.isNotBlank() }.joinToString(" · ")
+            }
+            "${asked.name.take(NAME_CHARS)} : ${asked.source.subject.take(SUBJECT_CHARS)}\n→ ${what.ifEmpty { "rien à faire" }}"
+        }
+        AiRegister.add(
+            kind = if (found > 0) AiRegister.Kind.PROPOSED else AiRegister.Kind.READ,
+            title = "« À faire » : ${understood.size} mails vérifiés, $found choses à faire",
+            lines = lines,
+            tookMs = tookMs,
+        )
     }
 
     private fun ask(batch: List<Asked>): String? {
