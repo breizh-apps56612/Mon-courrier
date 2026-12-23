@@ -159,6 +159,8 @@ internal object MailTodo {
         runCatching { MailStories.scan(context, mails.map { it.second.messageReference.toIdentityString() }) }
             .onFailure { Log.w(TAG, "histoires : ${it.javaClass.simpleName}") }
         runCatching { MailPromises.scan(context) }.onFailure { Log.w(TAG, "promesses : ${it.javaClass.simpleName}") }
+        // Après les promesses, publiées sur le fil de l'écran.
+        main.post { executor.execute { safely { MailReport.update(context, open, mails.map { it.second }) } } }
         MailInsight.next()
     }
 

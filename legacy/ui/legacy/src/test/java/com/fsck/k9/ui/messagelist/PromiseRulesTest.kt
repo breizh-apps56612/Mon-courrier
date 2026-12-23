@@ -69,4 +69,26 @@ class PromiseRulesTest {
         assertTrue(find(listOf(letter("Coucou, ça va ?"))).isEmpty())
         assertTrue(find(listOf(letter("Vous pouvez m'aider ?", to = "noreply@shop.example")), now = friday + 9 * day).isEmpty())
     }
+
+    @Test
+    fun `what the AI read replaces the words of the rules`() {
+        val mail = letter("Salut,\nCompte sur moi pour les clés, tu les auras mardi.\nJe t'envoie les photos ce week-end.")
+        val reading = PromiseRules.parse(
+            "PROMESSE: Compte sur moi pour les clés, tu les auras mardi.\nPOUR: 08/12/2026\nQUESTION: RIEN", mail,
+        )!!
+        val read = mapOf(mail.ref to reading)
+        val found = PromiseRules.find(listOf(mail), emptyList(), friday + 5 * day, read).single()
+        assertEquals("Compte sur moi pour les clés, tu les auras mardi.", found.quote)
+        assertTrue(PromiseRules.find(listOf(mail), emptyList(), friday + 2 * day, read).isEmpty())
+        val nothing = mapOf(mail.ref to PromiseRules.parse("PROMESSE: RIEN\nPOUR: -\nQUESTION: RIEN", mail)!!)
+        assertTrue(PromiseRules.find(listOf(mail), emptyList(), friday + 20 * day, nothing).isEmpty())
+    }
+
+    @Test
+    fun `a sentence the AI made up is thrown away`() {
+        val mail = letter("Salut, on se voit lundi.")
+        val reading = PromiseRules.parse("PROMESSE: Je t'enverrai le contrat demain.\nPOUR: -\nQUESTION: RIEN", mail)!!
+        assertNull(reading.promise)
+        assertNull(PromiseRules.parse("Je ne sais pas.", mail))
+    }
 }

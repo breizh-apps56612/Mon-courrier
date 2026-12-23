@@ -142,4 +142,29 @@ class InsightRulesTest {
     fun `an answer without summary is not read`() {
         assertNull(InsightRules.parse("Je ne sais pas.", trial))
     }
+
+    @Test
+    fun `answers imagined by the AI take the place of the ready-made ones`() {
+        val mail = TodoSource(
+            subject = "Samedi", text = "Salut,\nTu peux apporter une salade samedi ?\nLéa", sent = trial.sent,
+            isPerson = true, isAd = false, isNoReply = false,
+        )
+        val reading = InsightRules.parse(
+            """
+            RESUME: Léa te demande d'apporter une salade.
+            RISQUE: RIEN
+            PREUVE: -
+            REPONSE: J'apporte | Oui, je fais une salade
+            REPONSE 2: Autre chose | Je préfère apporter un dessert
+            REPONSE: À 20 h | Je viendrai à 20 h
+            REPONSE: Sans idée
+            """.trimIndent(),
+            mail,
+        )!!
+        assertEquals(listOf("J'apporte", "Autre chose"), reading.replies.map { it.label })
+        val moves = InsightRules.build(mail, emptyList(), isParcel = false, now = mail.sent, ai = reading).moves
+        assertEquals(listOf("Oui, je fais une salade", "Je préfère apporter un dessert"), moves.map { it.value })
+        val automatic = InsightRules.build(mail.copy(isNoReply = true), emptyList(), isParcel = false, now = mail.sent, ai = reading)
+        assertTrue(automatic.moves.isEmpty())
+    }
 }

@@ -16,6 +16,12 @@ internal data class Pledge(val kind: Kind, val letter: SentLetter, val quote: St
 }
 
 /**
+ * What the AI found in one sent mail, each time a sentence of that mail or nothing. [day] is the day it understood
+ * for the promise.
+ */
+internal data class LetterReading(val promise: String?, val day: Long?, val question: String?)
+
+/**
  * « Parole donnée »: what the person promised in the mails they sent, and the questions nobody answered. A promise is
  * over as soon as another mail leaves for the same person. No Android code here, so it can be tested.
  */
@@ -64,15 +70,52 @@ internal object PromiseRules {
     )
     private val prefix = Regex("^((re|tr|fwd?|fw|rep) ?: ?)+")
 
-    fun find(sent: List<SentLetter>, received: List<ReceivedLetter>, now: Long): List<Pledge> {
+    /** The sent mails that may still leave something open: the last one to each person. */
+    fun candidates(sent: List<SentLetter>, now: Long): List<SentLetter> {
         val recent = sent.filter { now - it.date <= MAX_AGE_DAYS * TodoRules.DAY_MS && it.date <= now }.sortedByDescending { it.date }
         return recent.filter { letter ->
             letter.to.size in 1..MAX_PEOPLE && letter.to.none { noReply.containsMatchIn(it) } &&
                 // Un autre mail est parti depuis vers la même personne : l'histoire a continué.
                 recent.none { it.date > letter.date && it.to.any(letter.to::contains) }
-        }.mapNotNull { letter ->
-            promiseOf(letter)?.takeIf { it.due <= now } ?: silenceOf(letter, received, now)
         }
+    }
+
+    /** [read] holds what the AI found in the mails it has read; the words of the rules serve only for the others. */
+    fun find(
+        sent: List<SentLetter>,
+        received: List<ReceivedLetter>,
+        now: Long,
+        read: Map<String, LetterReading> = emptyMap(),
+    ): List<Pledge> = candidates(sent, now).mapNotNull { letter ->
+        val reading = read[letter.ref]
+        val promise = if (reading == null) promiseOf(letter) else promiseOf(letter, reading)
+        promise?.takeIf { it.due <= now } ?: silenceOf(letter, received, now, reading)
+    }
+
+    private fun promiseOf(letter: SentLetter, reading: LetterReading): Pledge? {
+        val quote = reading.promise ?: return null
+        val due = reading.day?.takeIf { it >= TodoRules.startOfDay(letter.date) }
+            ?: dueOf(TodoRules.plain(quote), letter.date)
+            ?: (letter.date + VAGUE_DAYS * TodoRules.DAY_MS)
+        return Pledge(Pledge.Kind.PROMISE, letter, quote.take(MAX_QUOTE), due)
+    }
+
+    /**
+     * Reads « PROMESSE: … », « POUR: … » and « QUESTION: … ». A sentence that is not in the mail is thrown away.
+     * Null when the answer has none of these lines.
+     */
+    fun parse(reply: String, letter: SentLetter): LetterReading? {
+        fun line(name: String) = reply.lines().map { it.replace("*", "").trim() }
+            .firstOrNull { TodoRules.plain(it).startsWith("$name:") || TodoRules.plain(it).startsWith("$name :") }
+            ?.substringAfter(':')?.trim()?.trim('"', '«', '»', ' ', '\u00a0')
+        fun squeeze(text: String) = TodoRules.plain(text).filter { it.isLetterOrDigit() }
+        val body = squeeze(letter.text)
+        fun quoted(value: String?) = value?.takeIf { squeeze(it).let { said -> said.length >= MIN_QUOTE && said in body } }
+        val promise = line("promesse")
+        val question = line("question")
+        if (promise == null && question == null) return null
+        val day = line("pour")?.let { TodoRules.dates(TodoRules.plain(it), letter.date).firstOrNull()?.at }
+        return LetterReading(quoted(promise), day?.let(TodoRules::startOfDay), quoted(question))
     }
 
     private fun sentences(text: String) = TodoRules.ownText(text).split(Regex("(?<=[.!?])\\s+|\\n+"))
@@ -111,12 +154,13 @@ internal object PromiseRules {
         return ((wanted - day + DAYS_IN_WEEK) % DAYS_IN_WEEK).let { if (it == 0) DAYS_IN_WEEK else it }
     }
 
-    private fun silenceOf(letter: SentLetter, received: List<ReceivedLetter>, now: Long): Pledge? {
+    private fun silenceOf(letter: SentLetter, received: List<ReceivedLetter>, now: Long, reading: LetterReading?): Pledge? {
         if (now - letter.date < SILENCE_DAYS * TodoRules.DAY_MS) return null
-        val asked = sentences(letter.text).let { all ->
+        val asked = if (reading != null) reading.question else sentences(letter.text).let { all ->
             all.firstOrNull { it.endsWith("?") && !politeQuestion.matches(TodoRules.plain(it)) && "http" !in it }
                 ?: all.firstOrNull { request.containsMatchIn(TodoRules.plain(it)) }
-        } ?: return null
+        }
+        if (asked == null) return null
         val subject = topic(letter.subject)
         val hosts = letter.to.map { it.substringAfter('@') }.filterNot { bigHosts.matches(it.substringBeforeLast('.')) }
         val isAnswered = received.any {
@@ -137,4 +181,5 @@ internal object PromiseRules {
     fun days(from: Long, now: Long): Int = ((now - from) / TodoRules.DAY_MS).toInt()
 
     private const val MIN_TOPIC = 5
+    private const val MIN_QUOTE = 8
 }

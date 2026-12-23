@@ -89,9 +89,11 @@ private fun StatusTile(context: Context) {
         waiting > 1 -> "J'ai lu $mails. $waiting choses t'attendent."
         else -> "J'ai lu $mails. Rien ne t'attend, aucune promesse en retard."
     }
+    val report = MailReport.text.takeIf { MailAi.isActive }
+    val label = if (report != null) "Écrit par l'IA de ton téléphone" else "L'IA de ton téléphone"
     AiTile(
-        label = if (MailAi.isActive && left > 0) "L'IA lit ton courrier, encore $left mails" else "L'IA de ton téléphone",
-        sentence = sentence,
+        label = if (MailAi.isActive && left > 0) "$label, encore $left mails à lire" else label,
+        sentence = report ?: sentence,
         actions = listOfNotNull(
             if (MailAi.isModelReady) {
                 null
@@ -217,7 +219,7 @@ private fun stepOf(pledge: Pledge): PlanStep {
     val isPromise = pledge.kind == Pledge.Kind.PROMISE
     return PlanStep(
         QuickTask(pledge.key, if (isPromise) "Tenir ta promesse à $name" else "Relancer $name", if (isPromise) 5 else 1, null),
-        open = { write(it, pledge.letter, if (isPromise) "" else reminder(pledge.letter)) },
+        open = { if (isPromise) write(it, pledge.letter, "") else remind(it, pledge) },
         close = { MailPromises.close(pledge) },
     )
 }
@@ -267,9 +269,7 @@ private fun PledgeTile(context: Context, pledge: Pledge) {
             sentence = "« ${pledge.quote} »\nC'était ${dayOf(letter.date)}.",
             actions = listOf(
                 AiAction("Écrire", "tenir parole", LookIcons.Reply, AiTint.reply) { write(context, letter, "") },
-                AiAction("Prévenir", "mot d'excuse prêt", lookIcon("notifications"), AiTint.day) {
-                    write(context, letter, excuse(letter))
-                },
+                AiAction("Prévenir", "l'IA écrit, tu relis", lookIcon("notifications"), AiTint.day) { excuse(context, pledge) },
                 AiAction("C'est fait", "ne plus en parler", LookIcons.Check, AiTint.quiet) { MailPromises.close(pledge) },
             ),
         )
@@ -278,7 +278,7 @@ private fun PledgeTile(context: Context, pledge: Pledge) {
             label = "On te doit une réponse",
             sentence = "$name ne t'a pas répondu depuis ${PromiseRules.days(letter.date, now)} jours : « ${pledge.quote} »",
             actions = listOf(
-                AiAction("Relancer", "message prêt", LookIcons.Reply, AiTint.reply) { write(context, letter, reminder(letter)) },
+                AiAction("Relancer", "l'IA écrit, tu relis", LookIcons.Reply, AiTint.reply) { remind(context, pledge) },
                 AiAction("Attendre", "encore une semaine", LookIcons.Clock, AiTint.clock) { MailPromises.wait(pledge) },
                 AiAction("Oublier", "ne plus en parler", LookIcons.Check, AiTint.quiet) { MailPromises.close(pledge) },
             ),
@@ -289,14 +289,42 @@ private fun PledgeTile(context: Context, pledge: Pledge) {
 
 private fun dayOf(date: Long) = SimpleDateFormat("'le' EEEE d MMMM", Locale.FRENCH).format(Date(date))
 
-private fun excuse(letter: SentLetter) = if (PromiseRules.isFormal(letter.text)) {
+private fun excuse(context: Context, pledge: Pledge) = draft(
+    context,
+    pledge.letter,
+    title = "prévenir ${pledge.letter.name.take(MAX_NAME)}",
+    idea = "Je n'ai pas encore tenu ce que j'avais promis : « ${pledge.quote} ». M'excuser simplement du retard et dire " +
+        "que je m'en occupe.",
+    simple = simpleExcuse(pledge.letter),
+)
+
+private fun remind(context: Context, pledge: Pledge) = draft(
+    context,
+    pledge.letter,
+    title = "relancer ${pledge.letter.name.take(MAX_NAME)}",
+    idea = "Je n'ai pas eu de réponse à mon mail où j'écrivais : « ${pledge.quote} ». Relancer gentiment, sans reproche, " +
+        "en rappelant ma demande.",
+    simple = simpleReminder(pledge.letter),
+)
+
+/** The AI writes about this very mail; without it, the [simple] text opens. */
+private fun draft(context: Context, letter: SentLetter, title: String, idea: String, simple: String) {
+    val reference = MessageReference.parse(letter.ref) ?: return
+    if (!MailAi.isModelReady) return write(context, letter, simple)
+    QuickReplyDialog.write(
+        context, reference, letter.name, letter.to.first(), letter.subject, TodoRules.ownText(letter.text), idea, title,
+        isOwnMail = true,
+    )
+}
+
+private fun simpleExcuse(letter: SentLetter) = if (PromiseRules.isFormal(letter.text)) {
     "Bonjour,\n\nJe n'ai pas oublié ce que je vous avais promis, j'ai simplement pris du retard. " +
         "Je m'en occupe au plus vite.\n\nBonne journée"
 } else {
     "Coucou,\n\nJe n'ai pas oublié ce que je t'avais promis, j'ai juste pris du retard. Je m'en occupe au plus vite.\n\nÀ bientôt"
 }
 
-private fun reminder(letter: SentLetter) = if (PromiseRules.isFormal(letter.text)) {
+private fun simpleReminder(letter: SentLetter) = if (PromiseRules.isFormal(letter.text)) {
     "Bonjour,\n\nJe me permets de revenir vers vous au sujet de mon message ci-dessous, resté sans réponse. " +
         "Avez-vous pu le regarder ?\n\nMerci d'avance et bonne journée"
 } else {
