@@ -85,6 +85,13 @@ class PromiseRulesTest {
     }
 
     @Test
+    fun `an offer is not a promise, even when the AI says so`() {
+        val mail = letter("Super !\nJe conduis si tu veux.")
+        val reading = PromiseRules.parse("PROMESSE: Je conduis si tu veux.\nPOUR: -\nQUESTION: RIEN", mail)!!
+        assertTrue(PromiseRules.find(listOf(mail), emptyList(), friday + 20 * day, mapOf(mail.ref to reading)).isEmpty())
+    }
+
+    @Test
     fun `a sentence the AI made up is thrown away`() {
         val mail = letter("Salut, on se voit lundi.")
         val reading = PromiseRules.parse("PROMESSE: Je t'enverrai le contrat demain.\nPOUR: -\nQUESTION: RIEN", mail)!!

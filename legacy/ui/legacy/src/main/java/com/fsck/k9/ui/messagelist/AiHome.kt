@@ -35,19 +35,6 @@ import net.thunderbird.feature.navigation.drawer.api.look.LookNav
 import net.thunderbird.feature.navigation.drawer.api.look.LookText
 import net.thunderbird.feature.navigation.drawer.api.look.lookIcon
 
-/** What the AI noticed by itself, the most useful first. Each one draws its own tile. */
-@Composable
-private fun ideas(): List<@Composable (Context) -> Unit> {
-    val pledges = MailPromises.open
-    val stories = MailStories.open
-    val plan = currentPlan(pledges)
-    return buildList<@Composable (Context) -> Unit> {
-        plan?.let { found -> add { PlanTile(it, found) } }
-        stories.forEach { story -> add { StoryTile(it, story) } }
-        pledges.forEach { pledge -> add { PledgeTile(it, pledge) } }
-    }
-}
-
 /**
  * The AI in the menu, in every look: what it wrote, or where it stands. Its ideas are in « À faire ».
  */
@@ -106,13 +93,24 @@ private fun StatusTile(context: Context) {
     )
 }
 
-/** Every idea of the AI, for the screen « À faire » which already lists the tasks. */
+/** What can be settled in the time the person has, at the top of « À faire ». */
+@Composable
+internal fun AiPlanTile() {
+    val context = LocalContext.current
+    currentPlan(MailPromises.open)?.let { PlanTile(context, it) }
+}
+
+/** The trips and the promises the AI noticed, in « À faire » under the tasks. */
 @Composable
 internal fun AiAllTiles(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val all = ideas()
-    if (all.isEmpty()) return
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) { all.forEach { it(context) } }
+    val pledges = MailPromises.open
+    val stories = MailStories.open
+    if (pledges.isEmpty() && stories.isEmpty()) return
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        stories.forEach { StoryTile(context, it) }
+        pledges.forEach { PledgeTile(context, it) }
+    }
 }
 
 /** The mails of one trip, in order; what is missing stands out. A touch opens the mail, the cross takes it out. */
