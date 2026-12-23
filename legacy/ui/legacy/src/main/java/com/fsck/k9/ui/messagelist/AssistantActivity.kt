@@ -145,7 +145,7 @@ class AssistantActivity : BaseActivity() {
         val rules = store.rules()
         val rulesText = store.text
         MailAi.runOnAiThread {
-            if (conversation == null) runCatching { newConversation(mails, rules, rulesText) }
+            if (conversation?.isAlive != true) runCatching { newConversation(mails, rules, rulesText) }
         }
     }
 
@@ -158,8 +158,7 @@ class AssistantActivity : BaseActivity() {
             val mail = runCatching {
                 LocalMails.loadEverywhere().firstOrNull { it.messageReference.toIdentityString() == reference }
             }.getOrNull()
-            val mailbox = wholeMailbox(emptyList())
-            val text = mail?.let { runCatching { AssistantMailFacts.whole(it, mailbox) }.getOrNull() }.orEmpty()
+            val text = mail?.let { runCatching { AssistantMailFacts.whole(it, wholeMailbox(emptyList())) }.getOrNull() }.orEmpty()
             main.post {
                 if (stopped) return@post
                 busy.value = false
@@ -454,7 +453,7 @@ class AssistantActivity : BaseActivity() {
         MailAi.runOnAiThread {
             val started = System.currentTimeMillis()
             fun ask(): ChatEntry {
-                val current = conversation ?: newConversation(mails, rules, rulesText)
+                val current = conversation?.takeIf { it.isAlive } ?: newConversation(mails, rules, rulesText)
                 val answer = AssistantBrain.answer(current, question, modelText, mails, rules, mailbox) { text ->
                     main.post { streaming.value = text }
                 }
@@ -676,8 +675,7 @@ class AssistantActivity : BaseActivity() {
     }
 
     private fun newConversation(mails: List<MessageListItem>, rules: List<MailRule>, rulesText: String): Conversation {
-        val engine = MailAi.engineForAssistant() ?: error("Le modèle n'est pas sur le téléphone")
-        val created = engine.createConversation(
+        val created = MailAi.openAssistantConversation(
             ConversationConfig(
                 systemInstruction = Contents.of(
                     AssistantPrompt.build(mails, rules, rulesText) +

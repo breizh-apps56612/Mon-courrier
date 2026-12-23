@@ -290,7 +290,9 @@ object MonCourrierApp {
         SmartNotificationGate.style = { address, name, subject, preview -> styleOf(app, address, name, subject, preview) }
         if (started) return
         started = true
+        AppStops.watch(app)
         Thread {
+            runCatching { AppStops.note(app) }
             runCatching { SmartNotifications.scheduleDigest(app) }
             runCatching { Snooze.reschedule(app) }
             runCatching { ScheduledSend.reschedule(app) }

@@ -154,7 +154,7 @@ object MailAi {
     fun yieldIfNeeded() {
         if (sortConversation == null || yielded || maySort()) return
         yielded = true
-        runCatching { sortConversation?.cancelProcess() }
+        stopConversation()
     }
 
     private val retry = Runnable { startSorting() }
@@ -338,7 +338,7 @@ object MailAi {
     /** [asker] needs the AI now: the batch being sorted is stopped at once. Always followed by [giveBack]. */
     fun takeOver(asker: Any) {
         synchronized(askers) { askers.add(asker) }
-        runCatching { sortConversation?.cancelProcess() }
+        stopConversation()
     }
 
     /** [asker] no longer needs the AI: the sorting goes on when nobody else does. */
@@ -349,6 +349,33 @@ object MailAi {
 
     @Volatile
     private var sortConversation: com.google.ai.edge.litertlm.Conversation? = null
+
+    // La bibliothèque du modèle plante toute l'appli si une conversation est arrêtée par un fil pendant qu'un autre la
+    // ferme : l'arrêt et l'abandon de la conversation passent par ce verrou, toujours avant la fermeture.
+    private val conversationLock = Any()
+
+    private fun stopConversation() = synchronized(conversationLock) {
+        runCatching { sortConversation?.cancelProcess() }
+        Unit
+    }
+
+    private fun forgetConversation() = synchronized(conversationLock) { sortConversation = null }
+
+    // La conversation de l'assistant. Le modèle n'en tient qu'une : un second écran d'assistant ferme celle du premier.
+    // Utilisée seulement sur le fil de l'IA.
+    private var assistantConversation: com.google.ai.edge.litertlm.Conversation? = null
+
+    private fun closeAssistantConversation() {
+        assistantConversation?.let { old -> if (old.isAlive) runCatching { old.close() } }
+        assistantConversation = null
+    }
+
+    /** Opens the conversation of the assistant, after closing the one of another screen. Call it from [runOnAiThread]. */
+    internal fun openAssistantConversation(config: ConversationConfig): com.google.ai.edge.litertlm.Conversation {
+        closeAssistantConversation()
+        val model = loadEngine() ?: error("Le modèle n'est pas sur le téléphone")
+        return model.createConversation(config).also { assistantConversation = it }
+    }
 
     /** Runs [task] on the thread of the AI, where the model may be used. */
     fun runOnAiThread(task: () -> Unit) {
@@ -372,8 +399,12 @@ object MailAi {
                     ),
                 )?.use { conversation ->
                     sortConversation = conversation
-                    // The person may have come back while the model was loading.
-                    if (assistantActive || !maySort()) null else conversation.sendStreaming(question) { }
+                    try {
+                        // The person may have come back while the model was loading.
+                        if (assistantActive || !maySort()) null else conversation.sendStreaming(question) { }
+                    } finally {
+                        forgetConversation()
+                    }
                 }
             }
             return reply.takeUnless { yielded || assistantActive }
@@ -381,7 +412,6 @@ object MailAi {
             if (yielded || assistantActive) return null
             throw e
         } finally {
-            sortConversation = null
             AiLive.idle(paused = waitingCount > 0)
             scheduleClose()
         }
@@ -684,6 +714,7 @@ object MailAi {
 
     // Toujours appelé sur le fil de l'IA : le modèle occupe environ 1 Go de mémoire tant qu'il est chargé.
     private fun closeEngine() {
+        closeAssistantConversation() // Jamais après le modèle : la bibliothèque planterait.
         runCatching { engine?.close() }
         engine = null
     }
@@ -815,7 +846,7 @@ object MailAi {
                     AiLive.streamed(text, ::parse)
                 }
             } finally {
-                sortConversation = null
+                forgetConversation()
             }
         }
         return parse(reply, mails.size)
