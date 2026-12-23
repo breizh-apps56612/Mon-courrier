@@ -232,7 +232,7 @@ private fun PlanTile(context: Context, found: Pair<QuickPlan, List<PlanStep>>) {
             "Tu peux régler ${plan.tasks.size} choses tout de suite."
         },
         actions = listOf(
-            AiAction("Commencer", "par la première", LookIcons.Next, AiTint.reply) { first.open(context) },
+            AiAction("J'y vais", "par la première", LookIcons.Next, AiTint.reply) { first.open(context) },
             AiAction("C'est réglé", "passer à la suite", LookIcons.Check, AiTint.day, first.close),
             AiAction("Passer", "pas celle-là", LookIcons.Clock, AiTint.quiet) { skipped = skipped + first.task.key },
         ),

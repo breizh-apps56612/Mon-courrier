@@ -980,6 +980,7 @@ def zone_themes():
         return
     verifier(present("Voir tous mes mails"), "Un par un : accès à la liste complète")
     # La pile : la carte jetée disparaît et revient avec Annuler.
+    defiler()  # La tuile de l'IA est au-dessus de la carte.
     premiere = next((n for n in noeuds(ecran()) if (n.get("text") or "").strip() == "Jeter"), None)
     if premiere is not None:
         avant = textes(ecran())
@@ -1021,7 +1022,10 @@ def zone_themes():
     if not verifier_theme("Casiers", "casiers"):
         return
     for casier in ("Derniers reçus", "Personnes", "Banque et factures", "Colis", "Réseaux sociaux", "Promos"):
+        if not present(casier):
+            defiler()  # La tuile de l'IA pousse les derniers casiers sous le bas de l'écran.
         verifier(present(casier), f"Casiers : casier « {casier} »")
+    liste_en_haut()
     if appuyer("Personnes"):
         time.sleep(1)
         capture("casiers-personnes")

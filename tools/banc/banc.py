@@ -231,9 +231,19 @@ def attendre(*libelles, delai=300, absent=None):
     return False
 
 
-def _dans_rangee(n):
+def _dans_rangee(n, haut=370):
     """La rangée de pastilles est en haut de la liste : on ignore un mail qui contiendrait le même mot."""
-    return 200 <= centre(n)[1] <= 520
+    return haut - 170 <= centre(n)[1] <= haut + 150
+
+
+def hauteur_rangee(xml):
+    """Hauteur de la rangée de pastilles : la tuile de l'IA, au-dessus, la fait descendre."""
+    for n in noeuds(xml):
+        texte = (n.get("text") or "").strip()
+        if texte == "Tout" or texte.startswith(("Non lus ", "Pièces jointes ", "Colis ", "Personnes ", "Règles",
+                                                "Promos ", "Réseaux sociaux ", "Banque et factures ", "✨ IA")):
+            return centre(n)[1]
+    return 370
 
 
 def pastille(libelle):
@@ -241,23 +251,26 @@ def pastille(libelle):
     for sens in range(2):
         for _ in range(5):
             xml = ecran()
-            n = next((x for x in noeuds(xml) if _dans_rangee(x) and libelle.lower() in (x.get("text") or "").lower()), None)
+            haut = hauteur_rangee(xml)
+            n = next((x for x in noeuds(xml) if _dans_rangee(x, haut) and libelle.lower() in (x.get("text") or "").lower()), None)
             if n is not None:
                 log(f"[appui] {n.get('text')}")
                 toucher(n)
                 return True
+            y = str(haut)
             if sens == 0:
-                adb("shell", "input", "swipe", "900", "370", "300", "370", "300")
+                adb("shell", "input", "swipe", "900", y, "300", y, "300")
             else:
-                adb("shell", "input", "swipe", "300", "370", "900", "370", "300")
+                adb("shell", "input", "swipe", "300", y, "900", y, "300")
             time.sleep(1)
     log(f"[absent] pastille {libelle}")
     return False
 
 
 def pastilles_au_debut():
+    y = str(hauteur_rangee(ecran()))
     for _ in range(4):
-        adb("shell", "input", "swipe", "200", "370", "1000", "370", "300")
+        adb("shell", "input", "swipe", "200", y, "1000", y, "300")
     time.sleep(1)
 
 
