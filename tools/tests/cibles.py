@@ -235,11 +235,11 @@ def dans_categorie(sujet, categorie):
     return vu
 
 
-def outil_visible(*libelles, pages=6):
+def outil_visible(*libelles, pages=6, bas=2150):
     """Fait défiler « Mes outils » jusqu'à une ligne."""
     for _ in range(pages):
         n = chercher(ecran(), *libelles, exact=False)
-        if n is not None and centre(n)[1] < 2150:
+        if n is not None and centre(n)[1] < bas:
             return n
         defiler(True)
     return None
@@ -798,6 +798,8 @@ FAUX_COLIS_DE_CONFIANCE = False
 A_FAIRE_LU = "repéré dans ta boîte de réception"
 # « Rappel mer. 13 sept. 2028 à 9h00 », sans confondre avec un objet de mail comme « Rappel de votre rendez-vous ».
 RAPPEL_POSE = r"Rappel \w+\.? \d"
+# En bas de la liste, la dernière ligne reste sous 2150 ; la barre de navigation commence à 2337.
+A_FAIRE_BAS = 2300
 
 
 def bouton_de_carte(titre, bouton, pages=12):
@@ -808,7 +810,7 @@ def bouton_de_carte(titre, bouton, pages=12):
         carte = chercher(xml, titre)
         if carte is not None:
             haut = centre(carte)[1]
-            sous = [n for n in noeuds(xml) if re.search(bouton, n.get("text") or "") and haut < centre(n)[1] < 2150]
+            sous = [n for n in noeuds(xml) if re.search(bouton, n.get("text") or "") and haut < centre(n)[1] < A_FAIRE_BAS]
             if sous:
                 return min(sous, key=lambda n: centre(n)[1])
         adb("shell", "input", "swipe", "540", "1500", "540", "1000", "400")
@@ -880,7 +882,7 @@ def a_faire():
         reste = liste_a_faire("a-faire-facture-faite")
         verifier("186,40" not in reste, "À faire : « C'est fait » retire la facture")
         nom = "À faire : remettre ce qui est fait"
-        fait = outil_visible("Garage du Port : ", pages=12)
+        fait = outil_visible("Garage du Port : ", pages=12, bas=A_FAIRE_BAS)
         if fait is None:
             ko(nom, "la facture n'est pas dans « Déjà fait »")
         else:

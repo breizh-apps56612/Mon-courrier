@@ -490,7 +490,7 @@ object MailAi {
         val lines = batch.mapIndexedNotNull { index, (_, mail) ->
             val sort = answers.getOrNull(index) ?: return@mapIndexedNotNull null
             val place = listOf(sort.category.label, sort.sub, sort.detail).filter { it.isNotBlank() }.joinToString(" › ")
-            "${mail.name.ifBlank { mail.sender }.take(40)} : ${mail.subject.take(80)}\n→ $place"
+            "${mail.name.ifBlank { mail.sender }.cut(40)} : ${mail.subject.cut(80)}\n→ $place"
         }
         if (lines.isEmpty()) return
         AiRegister.add(

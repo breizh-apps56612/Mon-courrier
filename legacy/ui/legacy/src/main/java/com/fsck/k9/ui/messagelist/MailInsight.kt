@@ -177,8 +177,8 @@ internal object MailInsight {
 
     private fun question(mail: Waiting): String {
         val day = SimpleDateFormat("EEEE d MMMM yyyy", Locale.FRENCH)
-        return "Reçu le ${day.format(Date(mail.source.sent))}\nDe : ${mail.name.take(NAME_CHARS)}\n" +
-            "Objet : ${mail.source.subject.take(SUBJECT_CHARS)}\n\n${mail.source.text}"
+        return "Reçu le ${day.format(Date(mail.source.sent))}\nDe : ${mail.name.cut(NAME_CHARS)}\n" +
+            "Objet : ${mail.source.subject.cut(SUBJECT_CHARS)}\n\n${mail.source.text}"
     }
 
     private fun save(reference: String, mail: Waiting, reply: String, tookMs: Long) {
@@ -192,7 +192,7 @@ internal object MailInsight {
         synchronized(waiting) { waiting.remove(reference) }
         AiRegister.add(
             kind = if (answer.risk != null) AiRegister.Kind.PROPOSED else AiRegister.Kind.READ,
-            title = "Mail lu : ${mail.name.take(NAME_CHARS)}, « ${mail.source.subject.take(SUBJECT_CHARS)} »",
+            title = "Mail lu : ${mail.name.cut(NAME_CHARS)}, « ${mail.source.subject.cut(SUBJECT_CHARS)} »",
             lines = listOfNotNull(
                 answer.sentence.ifBlank { "L'IA n'a pas su dire l'essentiel de ce mail." },
                 answer.risk?.let { "Si tu ne fais rien : ${it.text}" },

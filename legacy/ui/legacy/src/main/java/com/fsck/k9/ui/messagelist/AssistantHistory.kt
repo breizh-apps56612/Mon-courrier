@@ -42,7 +42,7 @@ internal object AssistantHistory {
     @Synchronized
     fun save(context: Context, id: Long, lines: List<Line>) {
         if (lines.none { it.fromUser }) return
-        val title = lines.first { it.fromUser }.text.replace('\n', ' ').take(60)
+        val title = lines.first { it.fromUser }.text.replace('\n', ' ').cut(60)
         val kept = all(context).filter { it.id != id }
         val list = (listOf(Saved(id, System.currentTimeMillis(), title, lines.takeLast(MAX_MESSAGES))) + kept)
             .take(MAX_CONVERSATIONS)

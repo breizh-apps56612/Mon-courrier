@@ -39,7 +39,7 @@ internal object CardRules {
         val sentences = MutableList(count) { "" }
         reply.replace("**", "").lines().forEach { line ->
             val number = line.substringBefore('|', "").filter { it.isDigit() }.toIntOrNull() ?: return@forEach
-            if (number in 1..count) sentences[number - 1] = line.substringAfter('|').trim().take(MAX_SENTENCE)
+            if (number in 1..count) sentences[number - 1] = line.substringAfter('|').trim().cut(MAX_SENTENCE)
         }
         return sentences
     }

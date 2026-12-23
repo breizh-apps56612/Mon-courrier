@@ -66,7 +66,7 @@ object MailSummaryDialog {
             MailAi.giveBack(asker)
             AiRegister.add(
                 if (reply.isSuccess) AiRegister.Kind.ASKED else AiRegister.Kind.ERROR,
-                (if (reply.isSuccess) "Résumé écrit : " else "Résumé raté : ") + "$sender, « ${subject.take(80)} »",
+                (if (reply.isSuccess) "Résumé écrit : " else "Résumé raté : ") + "$sender, « ${subject.cut(80)} »",
                 tookMs = System.currentTimeMillis() - started,
             )
             MailAi.scheduleClose()

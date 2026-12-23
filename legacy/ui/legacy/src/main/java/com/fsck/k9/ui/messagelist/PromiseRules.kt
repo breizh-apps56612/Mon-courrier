@@ -99,7 +99,7 @@ internal object PromiseRules {
         val due = reading.day?.takeIf { it >= TodoRules.startOfDay(letter.date) }
             ?: dueOf(TodoRules.plain(quote), letter.date)
             ?: (letter.date + VAGUE_DAYS * TodoRules.DAY_MS)
-        return Pledge(Pledge.Kind.PROMISE, letter, quote.take(MAX_QUOTE), due)
+        return Pledge(Pledge.Kind.PROMISE, letter, quote.cut(MAX_QUOTE), due)
     }
 
     /**
@@ -128,7 +128,7 @@ internal object PromiseRules {
         val plain = TodoRules.plain(sentence)
         if (!promise.containsMatchIn(plain) || notPromise.containsMatchIn(plain)) return@firstNotNullOfOrNull null
         val due = dueOf(plain, letter.date) ?: return@firstNotNullOfOrNull null
-        Pledge(Pledge.Kind.PROMISE, letter, sentence.take(MAX_QUOTE), due)
+        Pledge(Pledge.Kind.PROMISE, letter, sentence.cut(MAX_QUOTE), due)
     }
 
     private fun dueOf(plain: String, sent: Long): Long? {
@@ -169,7 +169,7 @@ internal object PromiseRules {
             it.date > letter.date && (it.from in letter.to || it.from.substringAfter('@') in hosts ||
                 (subject.length > MIN_TOPIC && topic(it.subject) == subject))
         }
-        return if (isAnswered) null else Pledge(Pledge.Kind.NO_ANSWER, letter, asked.take(MAX_QUOTE), letter.date)
+        return if (isAnswered) null else Pledge(Pledge.Kind.NO_ANSWER, letter, asked.cut(MAX_QUOTE), letter.date)
     }
 
     private fun topic(subject: String) = TodoRules.plain(subject).trim().replace(prefix, "").trim()

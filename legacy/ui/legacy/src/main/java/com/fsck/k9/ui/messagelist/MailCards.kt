@@ -88,7 +88,7 @@ internal object MailCards {
         AiRegister.add(
             AiRegister.Kind.READ,
             if (batch.size == 1) "1 fiche écrite" else "${batch.size} fiches écrites",
-            batch.map { "${it.displayName.toString().take(40)} : ${sentences[it].orEmpty().ifEmpty { "l'IA n'a pas su résumer ce mail" }}" },
+            batch.map { "${it.displayName.toString().cut(40)} : ${sentences[it].orEmpty().ifEmpty { "l'IA n'a pas su résumer ce mail" }}" },
             tookMs = System.currentTimeMillis() - started,
         )
         return true

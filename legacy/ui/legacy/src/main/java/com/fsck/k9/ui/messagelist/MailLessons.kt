@@ -189,5 +189,5 @@ internal object MailLessons {
             }
     }
 
-    private fun oneLine(value: String, max: Int) = value.replace(Regex("\\s+"), " ").trim().take(max)
+    private fun oneLine(value: String, max: Int) = value.replace(Regex("\\s+"), " ").trim().cut(max)
 }

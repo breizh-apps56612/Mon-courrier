@@ -150,7 +150,7 @@ internal object MailStories {
     }
 
     private fun describe(step: StoryStep) = "de ${step.mail.sender}, objet « ${step.mail.subject} »\n" +
-        TodoRules.ownText(step.mail.text).replace(Regex("\\s+"), " ").take(EXCERPT)
+        TodoRules.ownText(step.mail.text).replace(Regex("\\s+"), " ").cut(EXCERPT)
 
     private const val HASH = 31
     private const val PROMPT =

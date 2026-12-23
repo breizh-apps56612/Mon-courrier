@@ -157,11 +157,11 @@ object Snooze {
     fun add(context: Context, reference: MessageReference, who: String, subject: String, at: Long) {
         init(context)
         val key = reference.toIdentityString()
-        val json = JSONObject().put("at", at).put("who", who.take(80)).put("subject", subject.take(120))
+        val json = JSONObject().put("at", at).put("who", who.cut(80)).put("subject", subject.cut(120))
         prefs?.edit()?.putString(key, json.toString())?.apply()
         refresh()
         LaterAlarms.set(context, at, LaterAlarms.pending(context, MonCourrierReceiver.ACTION_SNOOZE, key))
-        ActionJournal.add(context, ActionJournal.Kind.INFO, "Rappel le ${LaterPicker.label(at)} : ${who.take(40)}")
+        ActionJournal.add(context, ActionJournal.Kind.INFO, "Rappel le ${LaterPicker.label(at)} : ${who.cut(40)}")
     }
 
     /** Asks when, then puts the mail aside. */
@@ -286,7 +286,7 @@ object ScheduledSend {
                     getKoin().get<MessagingController>()
                         .deleteDraftSkippingTrashFolder(AccountIdFactory.of(accountId), draftId)
                 }
-                ActionJournal.add(app, ActionJournal.Kind.INFO, "Envoi programmé le ${LaterPicker.label(at)} : ${message.subject.orEmpty().take(40)}")
+                ActionJournal.add(app, ActionJournal.Kind.INFO, "Envoi programmé le ${LaterPicker.label(at)} : ${message.subject.orEmpty().cut(40)}")
             } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
                 file(app, id).delete()
                 prefs(app).edit().remove(id).apply()
@@ -320,7 +320,7 @@ object ScheduledSend {
         val flag = entry.relatedFlag?.let { name -> Flag.entries.firstOrNull { it.name == name } }
         if (related != null && flag != null) controller.setFlag(related.accountId, related.folderId, related.uid, flag, true)
         file(app, id).delete()
-        ActionJournal.add(app, ActionJournal.Kind.INFO, "Mail programmé envoyé : ${entry.subject.take(40)}")
+        ActionJournal.add(app, ActionJournal.Kind.INFO, "Mail programmé envoyé : ${entry.subject.cut(40)}")
         MonCourrierNotifications.info(app, "Mail programmé envoyé", "« ${entry.subject} » à ${entry.to}")
         return true
     }
@@ -337,7 +337,7 @@ object ScheduledSend {
         if (saved) {
             prefs(app).edit().remove(id).commit()
             file(app, id).delete()
-            ActionJournal.add(app, ActionJournal.Kind.INFO, "Envoi programmé annulé, remis en brouillon : ${entry.subject.take(40)}")
+            ActionJournal.add(app, ActionJournal.Kind.INFO, "Envoi programmé annulé, remis en brouillon : ${entry.subject.cut(40)}")
         }
         return saved
     }

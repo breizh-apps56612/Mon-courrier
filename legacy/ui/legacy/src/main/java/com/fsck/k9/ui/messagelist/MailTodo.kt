@@ -293,8 +293,8 @@ internal object MailTodo {
         val json = JSONObject()
             .put("at", at)
             .put("ref", item.mail.messageReference.toIdentityString())
-            .put("title", "⏰ ${shortLabel(item.fact)} : ${item.mail.displayName.toString().take(NAME_CHARS)}$amount")
-            .put("subject", item.mail.subject.orEmpty().take(SUBJECT_CHARS))
+            .put("title", "⏰ ${shortLabel(item.fact)} : ${item.mail.displayName.toString().cut(NAME_CHARS)}$amount")
+            .put("subject", item.mail.subject.orEmpty().cut(SUBJECT_CHARS))
         prefs?.edit()?.putString(REMINDER_PREFIX + item.key, json.toString())?.apply()
         LaterAlarms.set(context, at, LaterAlarms.pending(context, MonCourrierReceiver.ACTION_TODO, item.key))
         executor.execute { safely { publish() } }
@@ -305,7 +305,7 @@ internal object MailTodo {
         val context = appContext ?: return
         val key = "mail:${reference.toIdentityString()}"
         val json = JSONObject().put("at", at).put("ref", reference.toIdentityString()).put("title", title)
-            .put("subject", subject.take(SUBJECT_CHARS))
+            .put("subject", subject.cut(SUBJECT_CHARS))
         prefs?.edit()?.putString(REMINDER_PREFIX + key, json.toString())?.apply()
         LaterAlarms.set(context, at, LaterAlarms.pending(context, MonCourrierReceiver.ACTION_TODO, key))
     }
@@ -420,7 +420,7 @@ internal object MailTodo {
             val what = facts.joinToString(", ") { fact ->
                 listOf(shortLabel(fact), fact.amount, fact.what).filter { it.isNotBlank() }.joinToString(" · ")
             }
-            "${asked.name.take(NAME_CHARS)} : ${asked.source.subject.take(SUBJECT_CHARS)}\n→ ${what.ifEmpty { "rien à faire" }}"
+            "${asked.name.cut(NAME_CHARS)} : ${asked.source.subject.cut(SUBJECT_CHARS)}\n→ ${what.ifEmpty { "rien à faire" }}"
         }
         AiRegister.add(
             kind = if (found > 0) AiRegister.Kind.PROPOSED else AiRegister.Kind.READ,
@@ -434,7 +434,7 @@ internal object MailTodo {
         val day = SimpleDateFormat("EEEE dd/MM/yyyy", Locale.FRENCH)
         val list = batch.mapIndexed { index, mail ->
             "${index + 1}. Reçu le ${day.format(Date(mail.source.sent))} | De : ${mail.name.take(NAME_CHARS)} | " +
-                "Objet : ${mail.source.subject.take(SUBJECT_CHARS)} | Texte : ${TodoRules.excerpt(mail.source.text)}"
+                "Objet : ${mail.source.subject.cut(SUBJECT_CHARS)} | Texte : ${TodoRules.excerpt(mail.source.text)}"
         }.joinToString("\n\n")
         return MailAi.askInBackground(PROMPT, list)
     }
