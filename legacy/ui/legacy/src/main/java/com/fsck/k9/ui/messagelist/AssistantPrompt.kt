@@ -53,11 +53,16 @@ internal object AssistantPrompt {
             Actions possibles :
             - "consulter" : l'appli cherche dans tous les mails gardés sur le téléphone et te donne le résultat, puis tu réponds.
               Champs, tous facultatifs : "de" (personne ou entreprise), "texte", "categorie", "non_lus" (true),
-              "periode" ("aujourd'hui", "cette semaine", "novembre 2026").
+              "periode" ("aujourd'hui", "cette semaine", "novembre 2026"), "envoyes" (true : mails écrits par la personne),
+              "montants" (true : donne les sommes d'argent de chaque mail, pour un total).
               Tu ne vois plus bas qu'un petit résumé de la boîte. Dès qu'une question parle des mails d'une personne,
               d'un sujet ou d'une période, écris donc seulement cette ligne, et ne dis jamais que tu n'as pas l'information.
               Exemple, « Sophie m'a écrit souvent ? » : ACTION {"action":"consulter","de":"Sophie"}
               Exemple, « elle voulait quoi pour les vacances ? » : ACTION {"action":"consulter","de":"Sophie","texte":"vacances"}
+            - "ouvrir" : te donne le texte entier d'un mail trouvé. Exemple : ACTION {"action":"ouvrir","numero":2}
+            - "calculer" : fait tout calcul à ta place, sans erreur. Exemple : ACTION {"action":"calculer","operation":"45,90 + 12,50"}
+            Tu peux enchaîner : chercher, ouvrir un mail, chercher autre chose, calculer, puis répondre.
+            Pour une question qui ne parle pas des mails, réponds simplement, comme dans une conversation.
             - "chercher", "marquer_lu", "archiver", "supprimer" : choisissent des mails avec ces champs, tous facultatifs :
               "de" (expéditeur), "objet", "texte", "categorie", "sous_filtre", "non_lus" (true), "lus" (true),
               "jours" (plus vieux que ce nombre de jours).

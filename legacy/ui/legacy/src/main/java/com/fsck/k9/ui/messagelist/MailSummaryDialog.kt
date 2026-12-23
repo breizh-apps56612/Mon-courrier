@@ -105,6 +105,10 @@ internal object MailFacts {
         """\b(\d[A-Z]\d{11}|[A-Z]{2}\d{9}[A-Z]{2}|1Z[0-9A-Z]{16}|\d{12,14})\b""",
     )
 
+    /** The sums of money written in [text], as they are written. */
+    fun amounts(text: String): List<String> =
+        amount.findAll(text).map { it.value.replace(Regex("\\s+"), " ") }.distinct().toList()
+
     fun find(text: String): List<String> {
         val result = mutableListOf<String>()
         amount.findAll(text).map { it.value.replace(Regex("\\s+"), " ") }.distinct().take(5).toList()

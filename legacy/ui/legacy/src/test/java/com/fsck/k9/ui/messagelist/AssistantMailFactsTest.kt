@@ -46,7 +46,7 @@ class AssistantMailFactsTest : RobolectricTest() {
 
     @Test
     fun `several people with the same name are told to the AI`() {
-        assertThat(find("""{"de":"Alex"}""").facts).contains("Expéditeurs différents : Alex Petit (1), Alex Roux (1)")
+        assertThat(find("""{"de":"Alex"}""").facts).contains("Personnes différentes : Alex Petit (1), Alex Roux (1)")
     }
 
     @Test

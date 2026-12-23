@@ -596,6 +596,28 @@ def zone_pieces_jointes_assistant():
     appuyer("＋ Nouvelle")
 
 
+def conversation_assistant():
+    """Demande d'Alexis (23 déc. 2026) : « Combien j'ai de mail de X ? » restait sans réponse. Le modèle comprend la
+    question, l'appli cherche dans tous les mails, le modèle répond."""
+    for phrase, attendus, nom in (
+        ("Combien j'ai de mail de Maman ?", ("Trouvé : ",), "assistant-mails-de"),
+        ("Et de Decathlon ?", ("Trouvé : ",), "assistant-mails-de-suite"),
+        ("combien font 45,90 + 12,50 ?", ("58,4",), "assistant-calcul"),
+    ):
+        appuyer("＋ Nouvelle") if nom != "assistant-mails-de-suite" else None
+        time.sleep(1)
+        if not (saisir(phrase) and appuyer("Envoyer")):
+            ko(f"Assistant : « {phrase} »", "impossible d'écrire à l'assistant")
+            continue
+        debut = time.time()
+        time.sleep(2)
+        attendre(absent="J'écris ma réponse", delai=600)
+        xml = capture(nom)
+        absents = [t for t in attendus if chercher(xml, t, exact=False) is None]
+        verifier(xml and not absents, f"Assistant : « {phrase} »", f"{int(time.time() - debut)} s")
+    appuyer("＋ Nouvelle")
+
+
 def zone_assistant():
     ouvrir_appli()
     if not pastille("💬 Assistant"):
@@ -605,6 +627,7 @@ def zone_assistant():
     capture("assistant")
     ok("Assistant : ouverture")
     zone_pieces_jointes_assistant()
+    conversation_assistant()
     if appuyer("Propose-moi des filtres", exact=False):
         debut = time.time()
         fini = attendre(absent="J'écris ma réponse", delai=600)

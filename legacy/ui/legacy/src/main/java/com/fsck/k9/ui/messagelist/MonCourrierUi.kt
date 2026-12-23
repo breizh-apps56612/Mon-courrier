@@ -23,11 +23,15 @@ import net.thunderbird.components.ui.bolt.atom.text.TextBodyMedium
 import net.thunderbird.components.ui.bolt.atom.text.TextBodySmall
 import net.thunderbird.components.ui.bolt.atom.text.TextLabelLarge
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
+import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.android.account.SortType
 import net.thunderbird.feature.mail.folder.FolderRole
 import net.thunderbird.feature.navigation.drawer.api.look.currentLookColors
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
+import net.thunderbird.feature.search.legacy.api.MessageSearchField
+import net.thunderbird.feature.search.legacy.api.SearchAttribute
+import net.thunderbird.feature.search.legacy.api.SearchCondition
 import org.koin.java.KoinJavaComponent.getKoin
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 
@@ -121,14 +125,72 @@ internal object LocalMails {
     fun scanFullTextWithKey(check: (String, String) -> Boolean): Set<String> =
         scanRawText { key, text -> check(key, MailRulesStore.normalize(text)) }
 
+    /** Same as [scanFullText], in every folder but the bin, the spam and the drafts. */
+    fun scanEverywhere(check: (String) -> Boolean): Set<String> =
+        scanRawText(::allFolders) { _, text -> check(MailRulesStore.normalize(text)) }
+
+    /** The whole text of these mails, by their reference. Mails that are not downloaded are left out. Blocking. */
+    fun fullTexts(references: Set<String>): Map<String, String> {
+        val texts = mutableMapOf<String, String>()
+        if (references.isNotEmpty()) {
+            scanRawText(::allFolders) { key, text ->
+                (key in references).also { if (it) texts[key] = text }
+            }
+        }
+        return texts
+    }
+
+    /** Every folder of the account but the bin, the spam, the drafts and the mails waiting to leave. */
+    private fun allFolders(account: LegacyAccount): List<Long> {
+        val left = listOfNotNull(account.trashFolderId, account.spamFolderId, account.draftsFolderId)
+            .map { LegacyFolderIdFactory.toLegacyId(it) }
+        return runCatching {
+            getKoin().get<LocalStoreProvider>().getInstance(account.id).database.execute(false) { db ->
+                db.rawQuery("SELECT id FROM folders WHERE type IS NULL OR type != 'outbox'", null).use { cursor ->
+                    buildList { while (cursor.moveToNext()) add(cursor.getLong(0)) }
+                }
+            }
+        }.getOrDefault(emptyList()).filter { it !in left }
+    }
+
+    /**
+     * The mails of every folder of every account, sent mails included, newest first. A mail kept in two folders is
+     * given once. Blocking.
+     */
+    fun loadEverywhere(): List<MessageListItem> {
+        val loader = getKoin().get<MessageListLoader>()
+        val accounts = runCatching { getKoin().get<LegacyAccountManager>().findAll() }.getOrDefault(emptyList())
+        return accounts.flatMap { account ->
+            val folders = allFolders(account)
+            if (folders.isEmpty()) return@flatMap emptyList()
+            val search = LocalMessageSearch().apply {
+                addAccountId(account.id)
+                folders.forEach { folder ->
+                    val id = LegacyFolderIdFactory.of(account.id.value, folder)
+                    or(SearchCondition(MessageSearchField.FOLDER, SearchAttribute.EQUALS, id.toString()))
+                }
+            }
+            loader.getMessageList(config(search)).messageListItems
+        }.filter { !DeferredTrash.isHidden(it) }
+            .distinctBy { Triple(it.displayAddress?.address, it.messageDate, it.subject) }
+            .sortedByDescending { it.messageDate }
+            .ifEmpty { load() }
+    }
+
     /** Same as [scanFullTextWithKey], with the text as it was written. */
-    fun scanRawText(check: (String, String) -> Boolean): Set<String> {
+    fun scanRawText(check: (String, String) -> Boolean): Set<String> = scanRawText(
+        foldersOf = { account ->
+            listOfNotNull(account.inboxFolderId, account.archiveFolderId).map { LegacyFolderIdFactory.toLegacyId(it) }
+        },
+        check = check,
+    )
+
+    private fun scanRawText(foldersOf: (LegacyAccount) -> List<Long>, check: (String, String) -> Boolean): Set<String> {
         val found = mutableSetOf<String>()
         val accounts = runCatching { getKoin().get<LegacyAccountManager>().findAll() }.getOrDefault(emptyList())
         val stores = getKoin().get<LocalStoreProvider>()
         for (account in accounts) {
-            val folders = listOfNotNull(account.inboxFolderId, account.archiveFolderId)
-                .map { LegacyFolderIdFactory.toLegacyId(it) }
+            val folders = foldersOf(account)
             if (folders.isEmpty()) continue
             runCatching {
                 stores.getInstance(account.id).database.execute(false) { db ->
