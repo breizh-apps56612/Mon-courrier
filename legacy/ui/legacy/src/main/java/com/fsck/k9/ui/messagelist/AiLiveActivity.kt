@@ -384,7 +384,7 @@ private fun SortTag(sort: MailSort) {
             .background(categoryColor(sort.category).copy(alpha = 0.22f))
             .padding(horizontal = 10.dp, vertical = 4.dp),
     ) {
-        TextBodySmall(text = ("${sort.category.label} › ${sort.sub}" + if (sort.detail.isBlank()) "" else " › ${sort.detail}").take(48), maxLines = 1)
+        TextBodySmall(text = ("${sort.category.label} › ${sort.sub}" + if (sort.detail.isBlank()) "" else " › ${sort.detail}").cut(48), maxLines = 1)
     }
 }
 

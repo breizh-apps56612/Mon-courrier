@@ -154,7 +154,7 @@ internal object TodoRules {
         }
         val asked = question ?: sentences.firstOrNull { request.containsMatchIn(plain(it)) }
         if (asked == null && !request.containsMatchIn(all)) return null
-        return TodoFact(TodoKind.REPLY, what = asked.orEmpty().take(WHAT_CHARS))
+        return TodoFact(TodoKind.REPLY, what = asked.orEmpty().cut(WHAT_CHARS))
     }
 
     /** The amount after the words « à payer », or the only one of the mail. */
@@ -356,7 +356,7 @@ internal object TodoRules {
                 }.timeInMillis
             }
             val sum = parts.getOrNull(2).orEmpty().filter { it.isDigit() || it in ",. " }.trim()
-            val what = parts.getOrNull(3).orEmpty().trim('-', ' ', '"', '«', '»').take(WHAT_CHARS)
+            val what = parts.getOrNull(3).orEmpty().trim('-', ' ', '"', '«', '»').cut(WHAT_CHARS)
             facts += TodoFact(kind, at, date != null && clock != null, if (sum.any { it.isDigit() }) "$sum €" else "", what)
         }
         return result.toList()

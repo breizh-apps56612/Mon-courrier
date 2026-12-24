@@ -113,6 +113,8 @@ def ecran():
                     continue
             return xml
         time.sleep(1)
+    # Vu le 23 déc. 2026 : une moitié d'emoji affichée (« � », texte coupé par take()) rend tout l'écran illisible.
+    log("[écran] illisible après 5 essais : regarder la capture, un « � » y suffit")
     return "<hierarchy/>"
 
 

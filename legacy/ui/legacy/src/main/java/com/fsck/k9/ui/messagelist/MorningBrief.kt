@@ -122,7 +122,7 @@ object MorningBrief {
     }
 
     private fun nameOf(mail: MessageListItem): String =
-        mail.displayName.toString().trim().ifEmpty { mail.displayAddress?.address.orEmpty() }.take(40)
+        mail.displayName.toString().trim().ifEmpty { mail.displayAddress?.address.orEmpty() }.cut(40)
 
     private fun shortSubject(mail: MessageListItem): String = mail.subject.orEmpty().trim().cut(60)
 

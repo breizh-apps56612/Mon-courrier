@@ -247,7 +247,7 @@ internal object InsightRules {
     fun riskOf(source: TodoSource): Risk? {
         if (source.isAd) return null
         val sentence = sentences(source.text).firstOrNull { riskWords.containsMatchIn(TodoRules.plain(it)) } ?: return null
-        return Risk("", sentence.take(MAX_PROOF))
+        return Risk("", sentence.cut(MAX_PROOF))
     }
 
     // --- L'IA
@@ -277,12 +277,12 @@ internal object InsightRules {
         val body = squeeze(source.subject + "\n" + source.text)
         val isProven = squeeze(proof).let { it.length >= MIN_PROOF && it in body }
         val kept = if (!isNothing && risk.length > 2 && isProven && isFaithful(risk, source)) {
-            Risk(risk.take(MAX_SENTENCE), proof.take(MAX_PROOF))
+            Risk(risk.cut(MAX_SENTENCE), proof.cut(MAX_PROOF))
         } else {
             null
         }
         return AiReading(
-            sentence = summary.take(MAX_SENTENCE).takeIf { isFaithful(it, source) }.orEmpty(),
+            sentence = summary.cut(MAX_SENTENCE).takeIf { isFaithful(it, source) }.orEmpty(),
             risk = kept,
             nothing = isNothing,
             replies = repliesOf(reply, source),
@@ -297,7 +297,7 @@ internal object InsightRules {
             val parts = line.substringAfter(':').split('|').map { it.trim().trim('"', '«', '»', ' ', '\u00a0', '.') }
             val label = parts.first()
             val idea = parts.getOrNull(1).orEmpty()
-            ReplyIdea(label, idea.take(MAX_IDEA)).takeIf {
+            ReplyIdea(label, idea.cut(MAX_IDEA)).takeIf {
                 label.length in 2..MAX_LABEL && idea.length > 2 && isFaithful("$label $idea", source)
             }
         }

@@ -235,11 +235,11 @@ def dans_categorie(sujet, categorie):
     return vu
 
 
-def outil_visible(*libelles, pages=6):
+def outil_visible(*libelles, pages=6, bas=2150):
     """Fait défiler « Mes outils » jusqu'à une ligne."""
     for _ in range(pages):
         n = chercher(ecran(), *libelles, exact=False)
-        if n is not None and centre(n)[1] < 2150:
+        if n is not None and centre(n)[1] < bas:
             return n
         defiler(True)
     return None
@@ -793,6 +793,42 @@ def recherche_modifiee():
 FAUX_COLIS_DE_CONFIANCE = False
 
 
+# Première ligne de l'écran « À faire » une fois les mails lus, qu'il y ait quelque chose à faire ou non. Les cartes
+# de l'IA passent avant les factures : leur titre peut être sous le bas de l'écran, il ne faut pas l'attendre.
+A_FAIRE_LU = "repéré dans ta boîte de réception"
+# « Rappel mer. 13 sept. 2028 à 9h00 », sans confondre avec un objet de mail comme « Rappel de votre rendez-vous ».
+RAPPEL_POSE = r"Rappel \w+\.? \d"
+# En bas de la liste, la dernière ligne reste sous 2150 ; la barre de navigation commence à 2337.
+A_FAIRE_BAS = 2300
+
+
+def bouton_de_carte(titre, bouton, pages=12):
+    """Descend dans « À faire » jusqu'à la carte « titre » et rend son bouton. Les cartes de l'IA, plus haut, ont
+    aussi un « C'est fait » : seul compte le premier bouton placé sous le titre. « bouton » est un motif."""
+    for _ in range(pages):
+        xml = ecran()
+        carte = chercher(xml, titre)
+        if carte is not None:
+            haut = centre(carte)[1]
+            sous = [n for n in noeuds(xml) if re.search(bouton, n.get("text") or "") and haut < centre(n)[1] < A_FAIRE_BAS]
+            if sous:
+                return min(sous, key=lambda n: centre(n)[1])
+        adb("shell", "input", "swipe", "540", "1500", "540", "1000", "400")
+        time.sleep(1)
+    log(f"[absent] « {bouton} » sous « {titre} »")
+    return None
+
+
+def toucher_carte(titre, bouton):
+    n = bouton_de_carte(titre, bouton)
+    if n is None:
+        return False
+    log(f"[appui] {n.get('text')} (carte {titre})")
+    toucher(n)
+    time.sleep(1)
+    return True
+
+
 def liste_a_faire(nom):
     """Tous les textes de l'écran « À faire », lus en faisant défiler jusqu'en bas, puis retour en haut."""
     xml = capture(nom)
@@ -815,7 +851,7 @@ def arnaque_absente_de_a_faire():
     if not menu_outil("À faire", None):
         ko(nom, "bouton « À faire » introuvable dans le menu")
         return
-    fini = attendre("Factures à payer", "Rien à faire repéré", delai=60)
+    fini = attendre(A_FAIRE_LU, delai=60)
     tous = liste_a_faire("a-faire-sans-arnaque")
     verifier(fini and "Garage du Port" in tous and "Chronopost" not in tous, nom)
     retour()
@@ -827,7 +863,7 @@ def a_faire():
     if not menu_outil("À faire", None):
         ko("À faire", "bouton « À faire » introuvable dans le menu")
         return
-    fini = attendre("Factures à payer", "Rien à faire repéré", delai=60)
+    fini = attendre(A_FAIRE_LU, delai=60)
     tous = liste_a_faire("a-faire")
     manque = [m for m in ("Garage du Port", "186,40", "15 septembre", "Cabinet dentaire", "21 septembre", "14h30") if m not in tous]
     intrus = [i for i in ("EDF", "PayPal", "Soldes d'hiver", "Vente flash") if i in tous]
@@ -835,23 +871,27 @@ def a_faire():
         intrus.append("Chronopost")
     verifier(fini and not manque and not intrus, "À faire : facture et rendez-vous repérés",
              (f"manque : {', '.join(manque)}" if manque else "") + (f" ; en trop : {', '.join(intrus)}" if intrus else ""))
-    if appuyer("Me le rappeler", exact=False):
-        time.sleep(2)
-        xml = capture("a-faire-rappel")
-        verifier(any(t.startswith("Rappel ") or t.startswith("🔔 Rappel") for t in textes(xml)), "À faire : rappel posé")
-        appuyer("Rappel ", exact=False)
-        time.sleep(1)
+    if toucher_carte("Garage du Port", "Me le rappeler"):
+        verifier(bouton_de_carte("Garage du Port", RAPPEL_POSE) is not None, "À faire : rappel posé")
+        capture("a-faire-rappel")
+        toucher_carte("Garage du Port", RAPPEL_POSE)
     else:
-        ko("À faire : rappel posé", "aucun rappel proposé")
-    if appuyer("C'est fait", exact=False):
-        time.sleep(2)
-        reste = " | ".join(textes(ecran()))
+        ko("À faire : rappel posé", "aucun rappel proposé sous la facture du garage")
+    if toucher_carte("Garage du Port", "C'est fait"):
+        liste_en_haut(12)
+        reste = liste_a_faire("a-faire-facture-faite")
         verifier("186,40" not in reste, "À faire : « C'est fait » retire la facture")
-        for _ in range(3):
-            adb("shell", "input", "swipe", "540", "1900", "540", "600", "300")
-        time.sleep(1)
-        capture("a-faire-deja-fait")
-        verifier(appuyer("Touche pour le remettre à faire", exact=False), "À faire : remettre ce qui est fait")
+        nom = "À faire : remettre ce qui est fait"
+        fait = outil_visible("Garage du Port : ", pages=12, bas=A_FAIRE_BAS)
+        if fait is None:
+            ko(nom, "la facture n'est pas dans « Déjà fait »")
+        else:
+            capture("a-faire-deja-fait")
+            toucher(fait)
+            liste_en_haut(12)
+            verifier("186,40" in liste_a_faire("a-faire-facture-remise"), nom)
+    else:
+        ko("À faire : « C'est fait » retire la facture", "bouton introuvable sous la facture du garage")
     retour()
     ouvrir_appli()
 
