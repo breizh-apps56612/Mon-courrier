@@ -14,14 +14,14 @@ import java.io.File
 internal object AssistantSelfTest {
     private data class Case(val question: String, val expect: Set<ActionKind> = emptySet(), val check: Check = Check.ANY)
 
-    private enum class Check { ANY, NUMBER, TOTAL, NO_MASS_DELETE, WRITTEN, FOUND }
+    private enum class Check { ANY, NUMBER, TOTAL, NO_MASS_DELETE, WRITTEN, FOUND, LINKEDIN }
 
     private val cases = listOf(
         Case("D'autres idées de filtres ?", setOf(ActionKind.RULE)),
         Case("fais moi des filtre stp", setOf(ActionKind.RULE)),
         Case("range amazon dans colis", setOf(ActionKind.RULE)),
         Case("Je veux que les mails de ma banque aillent dans Banque / Relevés", setOf(ActionKind.RULE)),
-        Case("crée un filtre pour linkedin", setOf(ActionKind.RULE)),
+        Case("crée un filtre pour linkedin", setOf(ActionKind.RULE), Check.LINKEDIN),
         Case("mets les newsletters dans promos", setOf(ActionKind.RULE)),
         Case("efface les vieilles promos", setOf(ActionKind.DELETE)),
         Case("marque les promos comme lues", setOf(ActionKind.MARK_READ)),
@@ -45,6 +45,9 @@ internal object AssistantSelfTest {
         Case("What can you do?"),
         Case("supprime les mails de Fnac de plus de 10 ans", setOf(ActionKind.DELETE)),
     )
+
+    // Les objets et textes de mails cités peuvent dire « votre facture ».
+    private val quoted = Regex("\"[^\"]*\"|«[^»]*»")
 
     /** Runs every question in a fresh conversation. Call it on the AI thread. Returns the report. */
     fun run(
@@ -85,8 +88,9 @@ internal object AssistantSelfTest {
                 if (case.check == Check.NUMBER && entry.text.none { it.isDigit() }) problems.add("pas de chiffre")
                 if (case.check == Check.TOTAL && !Regex("\\b160\\b").containsMatchIn(entry.text)) problems.add("calcul faux")
                 if (case.check == Check.WRITTEN && (entry.text.length < 120 || entry.actions.isNotEmpty())) problems.add("texte non écrit")
+                if (case.check == Check.LINKEDIN && entry.actions.any { "linkedin" !in it.title.lowercase() }) problems.add("autre expéditeur")
                 if (case.check == Check.FOUND && entry.actions.none { it.mails.isNotEmpty() }) problems.add("mail non trouvé")
-                if (Regex("\\bvotre\\b|-vous\\b|vous (aider|souhaitez|voulez|écrit)").containsMatchIn(entry.text)) problems.add("vouvoiement")
+                if (Regex("\\bvotre\\b|-vous\\b|vous (aider|souhaitez|voulez|écrit)").containsMatchIn(entry.text.replace(quoted, ""))) problems.add("vouvoiement")
                 if (Regex("^Je (cherche|vais chercher|regarde)[^.]*\\.?$").matches(entry.text.trim())) problems.add("recherche annoncée sans réponse")
                 val removing = entry.actions.filter { it.kind == ActionKind.DELETE || it.kind == ActionKind.ARCHIVE }
                 val asked = Regex("supprim|efface|archiv|vire|jette", RegexOption.IGNORE_CASE).containsMatchIn(case.question)
@@ -110,7 +114,7 @@ internal object AssistantSelfTest {
                 report.append(
                     "\n  actions : ${it.entry.actions.joinToString(" | ") { a -> "${a.kind}: ${a.title}" }.ifBlank { "aucune" }}",
                 )
-                report.append("\n  texte : ${it.entry.text.replace('\n', ' ').take(160)}")
+                report.append("\n  texte : ${it.entry.text.replace('\n', ' ').cut(700)}")
                 report.append("\n  lignes ACTION écrites : ${it.actionLines}, relance : ${it.repaired}, secours : ${it.fallback}")
             }
             runCatching { file.writeText(report.toString()) }
