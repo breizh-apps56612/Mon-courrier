@@ -1,19 +1,20 @@
 {
- "commit": "d01f3d01ceaf9e4004629bed6737af0710247019",
+ "commit": "098d67d063cf449f4b65c87ef0121a1de2244191",
  "fichiers": {
   "feature/navigation/drawer/api/src/main/kotlin/net/thunderbird/feature/navigation/drawer/api/look/LookIconPaths.kt": "395b1b358fd58216a53924189048c607e8b16cda",
   "feature/navigation/drawer/api/src/main/kotlin/net/thunderbird/feature/navigation/drawer/api/look/LookIconSet.kt": "53e062dca7399ac844d5d707a528a3403a6d776d",
   "feature/navigation/drawer/api/src/main/kotlin/net/thunderbird/feature/navigation/drawer/api/look/LookIcons.kt": "e2b782b766367360587185c76afe53a1c2abac46",
   "feature/navigation/drawer/api/src/main/kotlin/net/thunderbird/feature/navigation/drawer/api/look/LookPalettes.kt": "85fc72a754685ec47a38f8fb67aa839ff626fbf1",
-  "feature/navigation/drawer/dropdown/src/main/kotlin/net/thunderbird/feature/navigation/drawer/dropdown/ui/LookMenu.kt": "5205e09cb0e18252ee873eac2a6709bfcbb7cac4",
-  "legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/AiHome.kt": "2b413a838dbcfab9d58d71ac3867d4bc1e805e2c",
+  "feature/navigation/drawer/dropdown/src/main/kotlin/net/thunderbird/feature/navigation/drawer/dropdown/ui/LookMenu.kt": "6bb6e47e9371e181a81ea4ed1be0219cd3c7efa6",
+  "legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/AiHome.kt": "c5aff5cd49400883c6fb8b143b180ae8f24d37d6",
   "legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/AiIntroActivity.kt": "140dc792fbf029b231dc58ef7d7365ed6ebe07b0",
   "legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/AiMailActions.kt": "ba33f24691f4901630e5f76b6583f5c290b3705b",
-  "legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/InsightView.kt": "d0a2fa2b2752c9bb2b430a449819a41e6f88ccd7",
-  "legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/LookCasiers.kt": "52d7009c4b869abb7547aedd5a5eb642ca9c9aad",
+  "legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/InsightView.kt": "cbfed08878f59df54f3b88f861ddbee433a8e0df",
+  "legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/LookCasiers.kt": "94222a65901516290db8d54ed3a1943683c28b00",
   "legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/LookHome.kt": "15e5dd4a915714af635bd4e6ba1f2c2fb7e2e98a",
   "legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/LookInbox.kt": "5075168c6a4264cf84267a82e4025247d502dcfb",
   "legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/LookRead.kt": "40edfb6b592d634ba3b0453ac4afd3b7cd22b302",
-  "legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/LookUnParUn.kt": "1c1092c0bf979eb025ff07acd429de26a671ed92"
+  "legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/LookUnParUn.kt": "85698af947e4201c642cd4727bfa9f61f813f3ef",
+  "legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/TodoActivity.kt": "7ef15672d7926c3c5729ae787d2c61f580e29b2e"
  }
 }
