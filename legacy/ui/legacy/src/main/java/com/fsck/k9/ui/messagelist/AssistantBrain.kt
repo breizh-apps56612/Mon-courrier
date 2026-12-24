@@ -313,6 +313,17 @@ internal object AssistantBrain {
                 }
             }
         }
+        if (wantsFilters.containsMatchIn(intent) && actions.any { it.kind == ActionKind.RULE }) {
+            // « un filtre pour linkedin » : des filtres sur d'autres expéditeurs ne répondent pas à la demande.
+            namedSender(intent, mails)?.let { (word, mail) ->
+                val about = actions.filter { it.kind != ActionKind.RULE || word in MailRulesStore.normalize(it.ruleLine.orEmpty()) }
+                actions = about.ifEmpty {
+                    val json = JSONObject().put("action", "creer_filtre").put("regle", "de:$word")
+                        .put("categorie", MailSorter.sort(mail, rules).category.label)
+                    listOfNotNull(AssistantActions.fromJson(json, mails, rules)).ifEmpty { actions }
+                }
+            }
+        }
         if (cannotReadFiles.containsMatchIn(text)) {
             // Le petit modèle le croit parfois, mais c'est faux : l'appli sait fouiller les pièces jointes.
             text = cannotReadFiles.replace(text, "").trim().ifBlank {
@@ -339,6 +350,16 @@ internal object AssistantBrain {
             if (count != null) text = "${text.trimEnd()}\nChiffre exact : $count mail${if (count > 1) "s" else ""}.".trim()
         }
         return parsed.copy(text = text, actions = actions, settled = settled)
+    }
+
+    private val notSenders = setOf("mail", "mails", "filtre", "filtres", "pour", "dans", "tous", "toutes", "info", "news", "contact", "avec")
+
+    /** The sender named in the question, with one of its mails. */
+    private fun namedSender(question: String, mails: List<MessageListItem>): Pair<String, MessageListItem>? {
+        fun words(text: String) = MailRulesStore.normalize(text).split(Regex("[^\\p{L}\\p{N}]+")).filter { it.length >= 4 }
+        return words(question).filter { it !in notSenders && category(it) == null }.firstNotNullOfOrNull { word ->
+            mails.firstOrNull { word in words("${it.displayName} ${it.displayAddress?.address.orEmpty()}") }?.let { word to it }
+        }
     }
 
     private fun searchFromQuestion(question: String, mails: List<MessageListItem>, rules: List<MailRule>): ProposedAction? =
@@ -469,7 +490,8 @@ internal object AssistantBrain {
             .replace('“', '"').replace('”', '"').replace('«', '"').replace('»', '"')
             .replace(Regex("""'([^']*)'\s*:"""), "\"$1\":")
             .replace(Regex(""":\s*'([^']*)'"""), ":\"$1\"")
-            .replace(Regex(""",\s*}"""), "}")
+            // L'accolade doit être échappée : sans cela, Android refuse l'expression (l'ordinateur, lui, l'accepte).
+            .replace(Regex(""",\s*\}"""), "}")
         return runCatching { JSONObject(fixed) }.getOrNull()
     }
 
@@ -500,7 +522,8 @@ internal object AssistantBrain {
             ACTION {"action":"supprimer","categorie":"Promos","lus":true,"jours":30}
             ACTION {"action":"chercher","de":"maman"}
             "categorie" doit être une de : $categories.
-            Utilise de vrais expéditeurs de la boîte, par exemple : $senders.
+            Si la demande nomme un expéditeur, ne parle que de lui. Sinon, utilise de vrais expéditeurs de la boîte, par
+            exemple : $senders.
         """.trimIndent()
     }
 }
