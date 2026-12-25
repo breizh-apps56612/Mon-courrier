@@ -484,7 +484,12 @@ def modele_au_travail():
     while not ecrit and time.time() - debut < 600:
         ecrit = "bilan écrit" in adb("logcat", "-d", "-s", "MonCourrierBilan:I")
         time.sleep(5)
+    # Une nouvelle chose à faire retire le texte le temps que l'IA le réécrive, écran non touché : lui en laisser le temps.
     ouvrir_menu()
+    while not present("Écrit par l'IA") and time.time() - debut < 600:
+        retour()
+        time.sleep(45)
+        ouvrir_menu()
     capture("ia-menu-bilan")
     verifier(ecrit and present("Écrit par l'IA"), "IA : bilan du menu écrit par le modèle", f"{int(time.time() - debut)} s")
     retour()
@@ -1131,17 +1136,17 @@ def zone_themes():
     if premiere is not None:
         avant = textes(ecran())
         toucher(premiere)
-        time.sleep(2)
-        # Le message ne reste que 6 secondes : tout se lit sur la même image.
-        apres = capture("un-par-un-jete")
-        verifier(textes(apres) != avant and chercher(apres, "À supprimer", exact=False) is not None,
-                 "Un par un : la carte jetée laisse la place")
+        # Le message ne reste que 6 secondes : tout se lit sur le même écran, sans capture d'image avant de toucher « Annuler ».
+        apres = ecran()
         annuler = chercher(apres, "Annuler")
         if annuler is not None:
             toucher(annuler)
+        verifier(textes(apres) != avant and chercher(apres, "À supprimer", exact=False) is not None,
+                 "Un par un : la carte jetée laisse la place")
         verifier(annuler is not None, "Un par un : Annuler proposé")
         time.sleep(2)
-        verifier(chercher(ecran(), "Jeter") is not None, "Un par un : la carte est revenue")
+        # Même expéditeur et même objet, pas seulement une carte : la suivante porte aussi un bouton « Jeter ».
+        verifier(textes(capture("un-par-un-annule"))[4:6] == avant[4:6], "Un par un : la carte est revenue")
     else:
         ko("Un par un : carte du dessus", "bouton Jeter introuvable")
     if appuyer("Boîte"):
