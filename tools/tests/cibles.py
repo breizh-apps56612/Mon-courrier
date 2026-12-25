@@ -566,7 +566,8 @@ def tri_repris_en_direct():
         return
     # Relevé dès l'ouverture : sans mail en attente, l'essai ne prouve rien et le dit.
     debut, xml, attente = time.time(), ecran(), False
-    while time.time() - debut < 240:
+    # Émulateur lent : 70 à 220 s d'habitude, et le tri avançait encore à 247 s. Il doit toujours aller au bout.
+    while time.time() - debut < 480:
         attente = attente or chercher(xml, "En pause") is not None or chercher(xml, "Lecture de", exact=False) is not None \
             or chercher(xml, "Chargement du modèle", exact=False) is not None \
             or chercher(xml, "L'IA écrit ses réponses") is not None
