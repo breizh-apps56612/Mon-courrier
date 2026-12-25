@@ -15,6 +15,7 @@ import time
 import tomllib
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "banc"))
+import banc  # noqa: E402
 from banc import (  # noqa: E402
     DOSSIER_APPLI, PKG, activite, adb, appuyer, attendre, capture, centre, champ_saisie, chercher, choisir_theme, configurer_compte, defiler, ecran,
     ecrire_resume, info, ko, log, menu_outil, noeuds, ok, ouvrir_appli, ouvrir_menu, pastille, pastilles_au_debut, plantages, preparer,
@@ -159,6 +160,11 @@ def verifier_motifs_erreur():
                             "Impossible d'ouvrir la pièce jointe", "Échec de l'envoi") if not signale(t)]
     verifier(not fausses and not manquees, "Banc continu : vraies erreurs reconnues, texte des mails ignoré",
              f"à tort : {fausses} ; manquées : {manquees}" if fausses or manquees else "")
+    # Ticket 22 : Ctrl+A perdu, « testeur » tapé à la suite de l'ancienne adresse et pourtant annoncé juste.
+    ecran_ = ('<hierarchy><node class="android.widget.EditText" text="{}" bounds="[0,0][100,50]">'
+              '<node class="android.widget.TextView" text="Username" bounds="[0,0][50,10]"/></node></hierarchy>')
+    abime, juste = (banc._champ_vaut(ecran_.format(t), "testeur", "Username") for t in ("testeur@banc.testesteur", "testeur"))
+    verifier(juste and not abime, "Banc : un champ mal rempli n'est pas annoncé juste")
 
 
 def socle_fin():
