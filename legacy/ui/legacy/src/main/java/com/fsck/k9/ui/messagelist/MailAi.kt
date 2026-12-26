@@ -809,8 +809,12 @@ object MailAi {
             le début du texte.
             Choisis une catégorie et un sous-filtre parmi cette liste :
             $lines
-            PEOPLE est pour les vraies personnes qui écrivent (famille, amis, collègues, artisans), pas les envois
-            automatiques. PROMO regroupe la publicité, les newsletters et les notifications automatiques.
+            PEOPLE est pour les vraies personnes qui écrivent (famille, amis, collègues, artisans). On les reconnaît à
+            leur façon d'écrire : un message adressé à une seule personne, souvent signé d'un prénom ou d'un nom. Une
+            marque, un magasin, une association qui demande des dons ou « L'équipe … » n'est jamais PEOPLE, même si le
+            mail commence par le prénom du destinataire. PROMO regroupe la publicité, les newsletters, les appels aux
+            dons et les notifications automatiques. Un achat numérique (Google Play, Netflix) n'est jamais PARCELS.
+            « Indice », quand il est donné, dit qui écrit : fie-toi à lui pour choisir ou écarter PEOPLE.
             Le sous-filtre est TOUJOURS un nom de la liste, écrit à l'identique, en français. N'invente jamais de
             sous-filtre et n'écris jamais le nom d'une catégorie à sa place. Si rien ne convient, écris « Autres ».
             Le nom précis (enseigne, organisme, personne) va dans le détail, pas dans le sous-filtre.
@@ -843,7 +847,7 @@ object MailAi {
         val list = mails.mapIndexed { index, mail ->
             val text = mail.preview.replace(Regex("\\s+"), " ").trim().cut(PREVIEW_CHARS)
             "${index + 1}. De : ${mail.name.cut(60)} <${mail.sender.cut(80)}> | Objet : ${mail.subject.cut(150)}" +
-                " | Texte : $text"
+                " | Texte : $text" + hintFor(mail)
         }.joinToString("\n")
         val instructions = listOf(prompt(), MailLessons.forPrompt(mails.map { it.sender })).filter { it.isNotBlank() }
             .joinToString("\n")
@@ -871,6 +875,11 @@ object MailAi {
             }
         }
         return parse(reply, mails.size)
+    }
+
+    private fun hintFor(mail: MailForAi): String {
+        val hint = PersonSigns.hint(MailSorter.writer(mail.sender, mail.name, mail.subject, mail.preview))
+        return if (hint.isEmpty()) "" else " | Indice : $hint"
     }
 
     private val answerLine = Regex("""^\s*(\d+)\s*[|.:)-]\s*([A-Za-z]+)\s*\|\s*(.*)$""")

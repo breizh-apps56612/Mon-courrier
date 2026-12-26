@@ -23,8 +23,11 @@ data class MailSort(
     val source: Source = Source.KEYWORDS,
     val detail: String = "",
 ) {
-    /** Who decided: a rule of the person, one of their corrections, the AI, or the built-in keywords. */
-    enum class Source { RULE, LEARNED, AI, KEYWORDS }
+    /**
+     * Who decided: a rule of the person, one of their corrections, the AI, the built-in keywords, or, when no word was
+     * recognized, what is known of the sender (see [PersonSigns]).
+     */
+    enum class Source { RULE, LEARNED, AI, KEYWORDS, SENDER }
 }
 
 /** What the chips at the top of the list select. */
@@ -75,6 +78,7 @@ class MailRulesStore(context: Context) {
 
     init {
         MailLessons.init(context)
+        SenderMemory.init(context)
         MailAi.init(context)
         DeferredTrash.init(context)
         ScamStore.init(context)
@@ -194,6 +198,11 @@ object MailSorter {
         "newsletter", "offre", "promo*", "soldes", "% de reduction", "vente flash", "bon plan", "decouvrez",
         "code reduc*", "unsubscribe", "se desinscrire", "marketing", "netflix",
     )
+
+    // Achats sans colis : « votre commande Google Play » est un reçu.
+    private val digitalSellers = keywords(
+        "google play", "googleplay*", "app store", "itunes", "steampowered*", "netflix", "spotify", "deezer", "epicgames*",
+    )
     private val automaticSenders = keywords("noreply", "no-reply", "newsletter", "donotreply", "notification")
 
     private fun keywords(vararg words: String): List<Regex> = words.map { word ->
@@ -262,12 +271,16 @@ object MailSorter {
         MailCategory.BANK -> bankSubs.map { it.first } + OTHERS
         MailCategory.SOCIAL -> socialNetworks.map { it.first }.distinct() + OTHERS
         MailCategory.PROMO -> promoSubs.map { it.first } + OTHERS
-        MailCategory.PEOPLE -> listOf(CONVERSATIONS, NEW_MESSAGES)
+        MailCategory.PEOPLE -> listOf(CONVERSATIONS, NEW_MESSAGES, LOCAL)
     }
 
     const val OTHERS = "Autres"
     private const val CONVERSATIONS = "Conversations"
     private const val NEW_MESSAGES = "Nouveaux messages"
+    private const val LOCAL = "Écoles, clubs et services"
+    private const val NEWSLETTERS = "Newsletters"
+    private const val NOTIFICATIONS = "Notifications"
+    private const val PAYMENTS = "Paiements"
 
     private fun List<Regex>.foundIn(text: String): Boolean = any { it.containsMatchIn(text) }
 
@@ -327,15 +340,22 @@ object MailSorter {
     }
 
     /**
-     * [base] comes from the rules and keywords (slow to compute), [raw] adds the answer of the AI (quick) and
-     * [result] the corrections of the person.
+     * [words] comes from the rules and keywords (slow to compute), [base] adds what is known of the [writer], [raw] the
+     * answer of the AI (quick) and [result] the corrections of the person.
      */
-    private class Cached(val base: MailSort, val raw: MailSort, val result: MailSort, val aiVersion: Int)
+    private class Cached(
+        val words: MailSort,
+        val writer: Writer,
+        val base: MailSort,
+        val raw: MailSort,
+        val result: MailSort,
+        val aiVersion: Int,
+        val sendersVersion: Int,
+    )
 
     private const val CACHE_SIZE = 20_000
     private val cache = HashMap<String, Cached>()
     private var cacheRules: List<MailRule>? = null
-    private var cacheUsesPreview = false
 
     @Volatile
     private var warmRules: List<MailRule>? = null
@@ -343,19 +363,26 @@ object MailSorter {
     @Volatile
     private var warmAiVersion = -1
 
-    /** False when the rules or the answers of the AI changed since the last [warmUp]: sorting would be slow. */
-    fun isWarm(rules: List<MailRule>): Boolean = warmAiVersion == MailAi.version && warmRules == rules
+    @Volatile
+    private var warmSendersVersion = -1
+
+    /** False when the rules, the senders or the answers of the AI changed since the last [warmUp]: sorting would be slow. */
+    fun isWarm(rules: List<MailRule>): Boolean = warmAiVersion == MailAi.version &&
+        warmSendersVersion == SenderMemory.version && warmRules == rules
 
     /**
      * Sorts these mails ahead of time, away from the main thread, so that showing the list only reads the answers.
      * Sorting a whole mailbox on the main thread froze the scrolling at each new mail and each batch of the AI.
      */
     fun warmUp(items: List<MessageListItem>, rules: List<MailRule>) {
+        SenderMemory.refresh()
         val aiVersion = MailAi.version
+        val sendersVersion = SenderMemory.version
         items.forEach { sort(it, rules) }
         ScamStore.warmUp(items)
         warmRules = rules
         warmAiVersion = aiVersion
+        warmSendersVersion = sendersVersion
     }
 
     fun classify(sender: String, name: String, subject: String, rules: List<MailRule>): MailCategory =
@@ -377,25 +404,31 @@ object MailSorter {
         preview = item.previewText,
     ).base
 
+    /** Who writes this mail, from the signs of the mail and of its sender. */
+    internal fun writer(sender: String, name: String, subject: String, preview: String): Writer =
+        PersonSigns.writer(sender, name, subject, preview, SenderMemory.factsOf(sender))
+
     private fun find(sender: String, name: String, subject: String, rules: List<MailRule>, preview: String): Cached {
         val aiVersion = MailAi.version
-        val usesPreview = synchronized(cache) {
+        val sendersVersion = SenderMemory.version
+        synchronized(cache) {
             if (cacheRules !== rules && cacheRules != rules) {
                 cache.clear()
                 cacheRules = rules
-                cacheUsesPreview = rules.any { r -> r.terms.any { it.field == RuleField.TEXT } }
             }
-            cacheUsesPreview
         }
-        // The text of the mail only matters when a rule looks into it.
-        val key = "$sender\u0000$name\u0000$subject" + if (usesPreview) "\u0000$preview" else ""
+        // Le début du texte compte aussi : signature, lien de désabonnement, règles « texte: ».
+        val key = "$sender\u0000$name\u0000$subject\u0000${preview.length}\u0000${preview.hashCode()}"
         val known = synchronized(cache) { cache[key] }
-        if (known != null && known.aiVersion == aiVersion) return known
-        val base = known?.base ?: compute(sender, name, subject, preview, rules)
-        val raw = if (base.source == MailSort.Source.RULE) {
+        val sameSenders = known?.takeIf { it.sendersVersion == sendersVersion }
+        if (sameSenders != null && sameSenders.aiVersion == aiVersion) return sameSenders
+        val words = known?.words ?: compute(sender, name, subject, preview, rules)
+        val writer = sameSenders?.writer ?: writer(sender, name, subject, preview)
+        val base = sameSenders?.base ?: withWriter(words, writer, sender, name, subject)
+        val raw = if (base.source == MailSort.Source.RULE || writer == Writer.KNOWN) {
             base
         } else {
-            MailAi.lookup(sender, name, subject)?.let { found ->
+            MailAi.lookup(sender, name, subject)?.takeUnless { isMistaken(it, base, writer, sender, name) }?.let { found ->
                 val ai = found.copy(sub = canonicalSub(found.category, found.sub, ownSubs(rules, found.category)))
                 // Le détail donné par l'IA est le plus précis ; sinon l'expéditeur (ou le genre de notification).
                 when {
@@ -405,7 +438,9 @@ object MailSorter {
                 }
             } ?: base
         }
-        val found = Cached(base, raw, MailLessons.apply(sender, name, subject, raw), aiVersion)
+        val found = Cached(
+            words, writer, base, raw, MailLessons.apply(sender, name, subject, raw), aiVersion, sendersVersion,
+        )
         synchronized(cache) {
             // Another thread may have changed the rules in the meantime: this answer is then not kept.
             if (cacheRules === rules || cacheRules == rules) {
@@ -415,6 +450,37 @@ object MailSorter {
         }
         return found
     }
+
+    /**
+     * The mails without any known word used to be all « Personnes ». Now they are only when the writer is a person, and
+     * someone the person knows stays there whatever they talk about.
+     */
+    private fun withWriter(words: MailSort, writer: Writer, sender: String, name: String, subject: String): MailSort {
+        if (words.source == MailSort.Source.RULE) return words
+        if (writer != Writer.KNOWN && words.category != MailCategory.PEOPLE) return words
+        val category = when (writer) {
+            Writer.KNOWN, Writer.PERSON, Writer.LOCAL -> MailCategory.PEOPLE
+            Writer.COMPANY, Writer.UNSURE -> MailCategory.PROMO
+        }
+        val own = subFor(category, sender, name, subject)
+        val sub = when {
+            writer == Writer.LOCAL -> LOCAL
+            category == MailCategory.PEOPLE || own != OTHERS -> own
+            SenderMemory.factsOf(sender).isBulk -> NEWSLETTERS
+            else -> NOTIFICATIONS
+        }
+        return MailSort(category, sub, MailSort.Source.SENDER, detailFor(category, sender, name, subject))
+    }
+
+    /** The AI took a company for a person, or a purchase without a parcel for a parcel. */
+    private fun isMistaken(ai: MailSort, base: MailSort, writer: Writer, sender: String, name: String): Boolean =
+        when (ai.category) {
+            MailCategory.PEOPLE -> writer == Writer.COMPANY
+            MailCategory.PARCELS ->
+                base.category != MailCategory.PARCELS &&
+                    digitalSellers.foundIn(MailRulesStore.normalize("$sender $name"))
+            else -> false
+        }
 
     private fun compute(sender: String, name: String, subject: String, preview: String, rules: List<MailRule>): MailSort {
         val who = MailRulesStore.normalize("$sender $name")
@@ -431,6 +497,13 @@ object MailSorter {
                 rule.sub ?: builtInSub(rule.category, who, title, text),
                 MailSort.Source.RULE,
                 rule.detail ?: detailFor(rule.category, sender, name, subject),
+            )
+        }
+        if (parcels.foundIn(text) && digitalSellers.foundIn(who)) {
+            return MailSort(
+                MailCategory.BANK,
+                PAYMENTS,
+                detail = detailFor(MailCategory.BANK, sender, name, subject),
             )
         }
         val category = when {

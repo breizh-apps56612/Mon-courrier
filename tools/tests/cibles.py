@@ -191,6 +191,15 @@ def zone_tri():
         xml = capture("sous-filtres-banque")
         verifier(chercher(xml, "Impôts", "Factures", "Paiements", exact=False) is not None, "Sous-filtres de Banque")
         pastille("Banque et factures")
+    # Signalé par Alexis (26 déc. 2026) : des marques dans « Personnes ». Le mail de démo fr-22 imite un prénom.
+    pastilles_au_debut()
+    if pastille("Personnes"):
+        time.sleep(1.5)
+        verifier(voir_mail("Photos de la randonnée") is not None, "Personnes : le mail d'Amélie y est")
+        verifier(voir_mail("on ouvre les ventes demain") is None, "Personnes : la marque n'y est pas")
+        capture("personnes-sans-marque")
+        pastilles_au_debut()
+        pastille("Personnes")
     pastilles_au_debut()
     appuyer("Tout", exact=False)
     if pastille("Règles"):

@@ -41,7 +41,7 @@ CARTE = [
     (ML + r"Scam[^/]*\.kt$", ["lecture", "tri"]),
     (ML + r"(SmartSearch|Later|AttachmentsActivity|SettingsBackup|Unsubscribe[^/]*|TourActivity|FirstRun|ToolsActivity|SmartNotifications|MonCourrierUi|BancDump|LearningSection|MorningBrief|MailTodo|TodoRules|TodoActivity)\.kt$",
      ["outils"]),
-    (ML + r"(MailSorting|SenderSortDialog|DeferredTrash|CleanupActivity|MessageList[^/]*|item/[^/]*)\.(kt|java)$", ["tri"]),
+    (ML + r"(MailSorting|PersonSigns|SenderMemory|SenderSortDialog|DeferredTrash|CleanupActivity|MessageList[^/]*|item/[^/]*)\.(kt|java)$", ["tri"]),
     (r"legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messageview/|res/menu/message_view", ["lecture"]),
     (r"legacy/ui/legacy/src/main/java/com/fsck/k9/activity/MessageCompose", ["lecture", "outils"]),
     (ML + r"Look[^/]*\.kt$|/look/[^/]*$|LookMenu\.kt$|look_[^/]*\.xml$|LookBoltTheme\.kt$|LookContextWrapper\.kt$|/res/drawable-mcc99", ["themes"]),

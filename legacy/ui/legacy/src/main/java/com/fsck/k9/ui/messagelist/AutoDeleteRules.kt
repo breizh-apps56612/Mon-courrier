@@ -29,11 +29,12 @@ internal enum class AutoDeleteKind(
 
     /**
      * True when the mail is of this type. The AI can take a mail out of a type, never put one in: without a rule or a
-     * correction of the person, the words of the mail ([withoutAi]) have to say the same.
+     * correction of the person, the words of the mail ([withoutAi]) have to say the same. What is only guessed from the
+     * sender is not enough: the person did not agree to that.
      */
     fun matches(sort: MailSort, withoutAi: MailSort): Boolean {
         val isPersonal = sort.source == MailSort.Source.RULE || sort.source == MailSort.Source.LEARNED
-        return accepts(sort) && (isPersonal || accepts(withoutAi))
+        return accepts(sort) && (isPersonal || accepts(withoutAi) && withoutAi.source != MailSort.Source.SENDER)
     }
 }
 

@@ -179,7 +179,10 @@ class MessageListAdapter internal constructor(
         MailTodo.refreshSoon()
         if (MailAi.isActive) {
             // Les mails pas encore vus par l'IA partent en arrière-plan, les plus récents d'abord.
-            val unsorted = allMessages.filter { sorts[it.item.uniqueId]?.source == MailSort.Source.KEYWORDS } +
+            val unsorted = allMessages.filter {
+                val source = sorts[it.item.uniqueId]?.source
+                source == MailSort.Source.KEYWORDS || source == MailSort.Source.SENDER
+            } +
                 // Puis ceux rangés avant les sous-sous-filtres, pour leur donner un troisième niveau précis.
                 allMessages.filter {
                     sorts[it.item.uniqueId]?.source == MailSort.Source.AI && MailAi.needsDetail(

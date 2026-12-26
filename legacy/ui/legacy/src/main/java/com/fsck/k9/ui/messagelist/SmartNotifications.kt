@@ -54,8 +54,14 @@ object SmartNotifications {
     fun shouldNotify(context: Context, address: String, name: String, subject: String, preview: String): Boolean {
         if (!isEnabled(context)) return true
         val rules = MailRulesStore(context).rules()
-        val category = MailSorter.sort(address, name, subject, rules, preview).category
+        SenderMemory.refresh()
+        val sort = MailSorter.sort(address, name, subject, rules, preview)
+        val category = sort.category
         if (notifies(context, category)) return true
+        // Expéditeur inconnu, sans aucun signe de publicité : c'est peut-être quelqu'un, on ne le fait pas taire.
+        val maybeSomeone = sort.source == MailSort.Source.SENDER &&
+            MailSorter.writer(address, name, subject, preview) == Writer.UNSURE
+        if (maybeSomeone && notifies(context, MailCategory.PEOPLE)) return true
         remember(context, category, name.ifBlank { address }, subject)
         return false
     }
