@@ -48,7 +48,7 @@ def voir_mail(sujet, pages=8):
     return None
 
 
-def liste_en_haut(pages=8):
+def liste_en_haut(pages=20):
     """Remonte en haut de la liste : la rangée de pastilles défile avec les mails, les étapes suivantes en ont besoin."""
     avant = None
     for _ in range(pages):
@@ -198,8 +198,10 @@ def zone_tri():
         verifier(voir_mail("Photos de la randonnée") is not None, "Personnes : le mail d'Amélie y est")
         verifier(voir_mail("on ouvre les ventes demain") is None, "Personnes : la marque n'y est pas")
         capture("personnes-sans-marque")
+        # Ticket 25 : la recherche a fait défiler la liste, les pastilles étaient hors de l'écran et le filtre restait actif.
+        liste_en_haut()
         pastilles_au_debut()
-        pastille("Personnes")
+        verifier(pastille("Personnes"), "Personnes : le filtre se retire")
     pastilles_au_debut()
     appuyer("Tout", exact=False)
     if pastille("Règles"):
@@ -369,7 +371,9 @@ def zone_lecture():
     liste_en_haut()
     # Faux colis : l'alerte dans la liste, dans le mail, ses raisons, puis la liste de confiance qui la retire.
     verifier(voir_mail("Méfiance · Dernier avis") is not None, "Alerte arnaque affichée dans la liste")
-    verifier(voir_mail("Méfiance · Votre colis") is None, "Vrais colis : pas d'alerte dans la liste")
+    # Le vrai colis doit être dans la liste : sinon l'absence d'alerte ne prouve rien.
+    verifier(voir_mail("Votre colis 6A123456789") is not None and voir_mail("Méfiance · Votre colis") is None,
+             "Vrais colis : pas d'alerte dans la liste")
     liste_en_haut()
     arnaque_absente_de_a_faire()
     if not ouvrir_mail("paquet bloqué", nom="arnaque-mail"):
@@ -569,7 +573,8 @@ def tri_repris_en_direct():
         return
     # Relevé dès l'ouverture : sans mail en attente, l'essai ne prouve rien et le dit.
     debut, xml, attente = time.time(), ecran(), False
-    while time.time() - debut < 240:
+    # Émulateur lent : 70 à 220 s d'habitude, et le tri avançait encore à 247 s. Il doit toujours aller au bout.
+    while time.time() - debut < 480:
         attente = attente or chercher(xml, "En pause") is not None or chercher(xml, "Lecture de", exact=False) is not None \
             or chercher(xml, "Chargement du modèle", exact=False) is not None \
             or chercher(xml, "L'IA écrit ses réponses") is not None
@@ -756,6 +761,8 @@ RECHERCHES = [
     ("photos de la rando", ["Photos de la randonnée"], ["Votre facture Free Mobile"]),
     ("fete de l'ecole", ["Programme de la fête de fin d'année"], ["Repas de Noël"]),
     ("paiement leboncoin", ["Reçu de votre paiement à Leboncoin"], ["Planning des entraînements"]),
+    # Ticket 25 : un mot courant tapé seul ne donnait rien, ou toute la boîte.
+    ("retrouve", ["Repas de Noël"], ["Votre facture Free Mobile", "Soldes d'hiver"]),
 ]
 
 
