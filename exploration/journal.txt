@@ -1,0 +1,570 @@
+[capture] 01-ecran-1 | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Sélectionner / Camille Exemple – Dix photos d'un coup. / Ajouter une étoile / Ajouter une étoile / Sélectionner / Votre attestation / 22:24 / Mairie Exemple – Bonjour, Vous trouverez ci-joint le document « Attestation_.3f2a9c10-77b1
+[geste] appui sur « Sélectionner » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 02-ecran-2 | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Votre devis / Rien à faire repéré dans ce mail. L'IA n'est pas active pour le lire en entier. / Résumer / Qui est-ce ? / Répondre avec l'IA / Garage Exemple / 22:24 / à me / Répondre / Autres options / devis_reparation.pdf (490,7 ko) / Aff
+[geste] appui sur « Votre devis » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Qui est-ce ? » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 03-ecran-3 | textes : Qui est-ce ? / Je n'ai rien trouvé sur « garage.example ».
+
+Envoyé sur Internet : seulement « garage.example », à Wikipédia et au site garage.example. / Fermer
+[geste] appui sur « Fermer » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Supprimer » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Ajouter une étoile » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 04-ecran-4 | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Sélectionner / Camille Exemple – Dix photos d'un coup. / Ajouter une étoile / Ajouter une étoile / Sélectionner / Votre attestation / 22:24 / Mairie Exemple – Bonjour, Vous trouverez ci-joint le document « Attestation_.3f2a9c10-77b1
+[geste] appui sur « Ouvrir le menu » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 05-ecran-5 | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Sélectionner / Camille Exemple – Dix photos d'un coup. / Ajouter une étoile / Ajouter une étoile / Sélectionner / Votre attestation / 22:24 / Mairie Exemple – Bonjour, Vous trouverez ci-joint le document « Attestation_.3f2a9c10-77b1
+[geste] appui sur « Non lus » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 06-ecran-6 | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Tout / Non lus 91 / ★ Suivis 1 / Pièces jointes 60 / Aujourd'hui / Sélectionner / Plans du gymnase en haute définition / 22:30 / Club de Hand Exemple – Le plan complet est joint (gros fichier). / Ajouter une étoile / Ajouter une éto
+[geste] appui sur « Rédiger » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 07-ecran-7 | textes : Revenir en haut de la page / Rédiger / Ajouter un fichier joint / Envoyer / Plus d'options / Le dossier Envoyé est inaccessible. / Attribuer un dossier / De / testeur@banc.test / Développer / À / Développer / Objet / Texte du courriel / Testeur
+[geste] appui sur « Revenir en haut de la page » (com.fsck.k9.activity.MessageCompose)
+[geste] appui sur « ✨ Assistant » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 08-ecran-8 | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / ✨ L'IA n'est pas installée / Touche ici pour l'installer. Sans elle, l'assistant ne répond qu'aux questions simples. / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, fouiller 
+[geste] appui sur « 👁 IA en direct » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[capture] 09-ecran-9 | textes : Retour / Ce que fait l'IA / En direct / Registre / Comment ça marche / 💤 / IA désactivée / Installe-la ou active-la dans Menu > L'IA. / 1. Charger / 2. Lire / 3. Ranger / 0 / Triés par l'IA / 0 / En attente / – / Par mail / Tout se passe sur ton téléphone : rien n'est envoyé sur Internet. Ce que l'I
+[geste] appui sur « Retour » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[geste] appui sur « ＋ Nouvelle » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] saisie « 123 » dans Écris à l'assistant (com.fsck.k9.ui.messagelist.AssistantActivity)
+[capture] 10-ecran-10 | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / ✨ L'IA n'est pas installée / Touche ici pour l'installer. Sans elle, l'assistant ne répond qu'aux questions simples. / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, fouiller 
+[geste] appui sur « 📜 Journal » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[capture] 11-ecran-11 | textes : Journal des actions / Désabonnement demandé : Infolettre Exemple
+26 déc., 22:55 · sans annulation / Rappel le dimanche 27 décembre à 01h53 : Maman
+26 déc., 22:53 · sans annulation / Fermer
+[geste] appui sur « Fermer » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « 🕘 Historique » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[capture] 12-ecran-12 | textes : Historique / Aucune conversation pour l'instant. Elles sont gardées ici, sur ton téléphone. / OK
+[geste] appui sur « OK » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « ☀️ Résumé du jour » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « Envoyer » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « ✨ L'IA n'est pas installée » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[capture] 13-ecran-13 | textes : Retour / L'IA de Mon Courrier / ⬇ / Installer l'IA / Il faut la télécharger une fois. Ensuite, elle fonctionne sans Internet. / 📦 Environ 2,5 Go / C'est la place qu'il faut sur ton téléphone. Tu peux la libérer plus tard. / 📶 En Wi-Fi seulement / Ton forfait mobile n'est pas utilisé. Si le Wi-Fi cou
+[geste] appui sur « Installer l'IA » (com.fsck.k9.ui.messagelist.AiIntroActivity)
+[capture] 14-ecran-14 | textes : Retour / L'IA de Mon Courrier / ⬇ / Installation en cours : 4 % / Tu peux continuer et utiliser l'appli pendant ce temps. L'IA s'active toute seule à la fin. / 📦 Environ 2,5 Go / C'est la place qu'il faut sur ton téléphone. Tu peux la libérer plus tard. / 📶 En Wi-Fi seulement / Ton forfait mobile n'
+[geste] appui sur « Continuer » (com.fsck.k9.ui.messagelist.AiIntroActivity)
+[geste] appui sur « Propose-moi des filtres » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « Quels mails puis-je supprimer ? » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « 🎤 » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] sorti vers com.google.android.tts → retour
+[capture] 15-ecran-15 | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / ✨ L'IA n'est pas installée / Touche ici pour l'installer. Sans elle, l'assistant ne répond qu'aux questions simples. / Nouveau filtre : « de:quartier.example » vers Personnes / Nouveaux messages / Ajouter le filtre / Non m
+[geste] appui sur « Non merci » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « ☀️ Résumé du jour » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[capture] 16-ecran-16 | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / ✨ L'IA n'est pas installée / Touche ici pour l'installer. Sans elle, l'assistant ne répond qu'aux questions simples. / … et 20 autres / Marquer comme lus / Non merci / ☀️ Résumé du jour / Je n'ai pas réussi à répondre. J'a
+[geste] appui sur « Marquer comme lus » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[capture] 17-ecran-17 | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / ✨ L'IA n'est pas installée / Touche ici pour l'installer. Sans elle, l'assistant ne répond qu'aux questions simples. / … et 20 autres / Marqués comme lus. / Annuler / ☀️ Résumé du jour / Je n'ai pas réussi à répondre. J'ai
+[geste] appui sur « Annuler » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « 📜 Journal » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] retour (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « Envoyer » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « Retour » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « Trier par… » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 18-ecran-18 | textes : • Date / Date de réception / Objet / Expéditeur / Étoile / Lu ou non lu / Fichiers joints
+[geste] retour (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « ★ Suivis 1 » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 19-ecran-19 | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Tout / Non lus 91 / ★ Suivis 1 / Pièces jointes 60 / Mercredi 23 décembre / Sélectionner / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / 17:30 / Club photo – Bonjour, on se retrouve sam
+[geste] appui sur « Pièces jointes 60 » (com.fsck.k9.activity.MessageHomeActivity)
+[explorateur] 40 gestes, 19 écrans, 0 constat(s)
+[capture] 20-ecran-20 | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Tout / Non lus 91 / ★ Suivis 1 / Pièces jointes 60 / Charger jusqu’à 100 de plus / ✨ Assistant / Rédiger
+[geste] appui sur « Plus d'options » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] retour (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Non lus 91 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Rechercher » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 21-ecran-21 | textes : Ouvrir le menu /    Chercher / Effacer la requête / Tout / Non lus 91 / ★ Suivis 1 / Pièces jointes 60 / Charger jusqu’à 100 de plus / ✨ Assistant / Rédiger
+[geste] appui sur « Chercher » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Charger jusqu’à 100 de plus » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Effacer la requête » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 22-ecran-22 | textes : Ouvrir le menu / Inbox / Rechercher / Plus d'options / Tout / Non lus 179 / ★ Suivis 1 / Pièces jointes 126 / Charger jusqu’à 100 de plus / ✨ Assistant / Rédiger
+[geste] appui sur « Pièces jointes 126 » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 23-ecran-23 | textes : Ouvrir le menu / Inbox / Rechercher / Plus d'options / Tout / Non lus 179 / ★ Suivis 1 / Pièces jointes 126 / Mercredi 23 décembre / Sélectionner / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / 17:30 / Club photo – Bonjour, on se retrouve samedi matin p
+[geste] appui sur « Tout » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 24-ecran-24 | textes : Ouvrir le menu / Inbox / Rechercher / Plus d'options / Tout / Non lus 179 / ★ Suivis 1 / Pièces jointes 126 / Aujourd'hui / Sélectionner / Plans du gymnase en haute définition / 22:30 / Club de Hand Exemple – Le plan complet est joint (gros fichier). / Ajouter une étoile / Ajouter une étoile / Sélec
+[geste] appui sur « Non lus 179 » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 25-ecran-25 | textes : Ouvrir le menu / Inbox / Rechercher / Plus d'options / Tout / Non lus 179 / ★ Suivis 1 / Pièces jointes 126 / Aujourd'hui / Sélectionner / Re: Vous avez 6 nouvelles notifications / 19:52 / Covoiturage Exemple – Bonjour, Nouvel échéancier de mensualisation pour votre contrat. Référence 206. Bonne jou
+[geste] appui sur « Supprimer l’étoile » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 26-ecran-26 | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Tout / Non lus 179 / Pièces jointes 126 / Colis 24 / Aujourd'hui / Sélectionner / Re: Vous avez 6 nouvelles notifications / 19:52 / Covoiturage Exemple – Bonjour, Nouvel échéancier de mensualisation pour votre contrat. Référence 206
+[geste] appui sur « Colis 24 » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 27-ecran-27 | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Tout / Non lus 179 / Pièces jointes 126 / Colis 24 / Tout « Colis » 24 / En route 22 / Livré ou à retirer 1 / Jeudi 17 décembre / Sélectionner / Votre colis 6A123456789 arrive demain / 07:12 / Colissimo – Bonjour, Votre colis sera l
+[geste] appui sur « En route 22 » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 28-ecran-28 | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Tout / Non lus 179 / Pièces jointes 126 / Colis 24 / Tout « Colis » 24 / En route 22 / Livré ou à retirer 1 / Tout « En route » 22 / Amazon.fr 1 / Camille Exemple 2 / Mercredi 16 décembre / Sélectionner / Votre commande a été expédi
+[geste] appui sur « Camille Exemple 2 » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 29-ecran-29 | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Tout / Non lus 179 / Pièces jointes 126 / Colis 24 / Tout « Colis » 24 / En route 22 / Livré ou à retirer 1 / Tout « En route » 22 / Amazon.fr 1 / Camille Exemple 2 / Mercredi 1 octobre 2025 / Sélectionner / Commande 170 expédiée / 
+[geste] appui sur « Amazon.fr 1 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Livré ou à retirer 1 » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 30-ecran-30 | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Tout / Non lus 179 / Pièces jointes 126 / Colis 24 / Tout « Colis » 24 / En route 22 / Livré ou à retirer 1 / Mercredi 11 mars / Sélectionner / Votre colis a été livré / 10:00 / Chronopost – Votre colis a été livré dans votre boîte 
+[geste] appui sur « Tout « Colis » 24 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Colis 24 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « ✨ Assistant » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 31-ecran-31 | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, fouiller les pièces jointes, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. Je te demande toujou
+[geste] appui sur « ＋ Nouvelle » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « 📜 Journal » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] retour (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « 🕘 Historique » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[capture] 32-ecran-32 | textes : Historique (1) / ☀️ Résumé du jour
+26 déc., 23:23 / Tout effacer / Fermer
+[geste] appui sur « Tout effacer » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[capture] 33-ecran-33 | textes : Effacer toutes les conversations de l'historique ? / Annuler / Effacer
+[geste] appui sur « Effacer » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] saisie « test@exemple.fr » dans Écris à l'assistant (com.fsck.k9.ui.messagelist.AssistantActivity)
+[capture] 34-ecran-34 | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, fouiller les pièces jointes, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. Je te demande toujou
+[geste] saisie « colis de noël » dans test@exemple.fr (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « ＋ Nouvelle » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « Propose-moi des filtres » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[capture] 35-ecran-35 | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Voici des filtres pour tes expéditeurs les plus fréquents (calculés tout de suite, sans l'IA) :
+• « de:lycee.example » vers Personnes / Écoles, clubs et services (21 mails)
+• « de:club.example » vers Personnes / Écoles, cl
+[geste] appui sur « Ajouter le filtre » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[capture] 36-ecran-36 | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Voici des filtres pour tes expéditeurs les plus fréquents (calculés tout de suite, sans l'IA) :
+• « de:lycee.example » vers Personnes / Écoles, clubs et services (21 mails)
+• « de:club.example » vers Personnes / Écoles, cl
+[geste] appui sur « Envoyer » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[capture] 37-ecran-37 | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Nouveau filtre : « de:lycee.example » vers Personnes / Écoles, clubs et services / Filtre ajouté. / Annuler / Nouveau filtre : « de:club.example » vers Personnes / Écoles, clubs et services / Ajouter le filtre / Non merci 
+[geste] appui sur « Non merci » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « Retour » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « Colis 23 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « En route 21 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Tout « En route » 21 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Tout « Colis » 23 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Sélectionner » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 38-ecran-38 | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Remboursement de soins 141 / L'IA n'a pas encore lu ce mail, elle s'y met / En parler avec l'Assistant / Résumer / Qui est-ce ? / Répondre avec l'IA / Transporteur Exemple / 17 nov. / à me / Répondre / Autres options / 3 fichiers joints (3
+[geste] appui sur « liste_141.csv » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] fichier ouvert → OK type=text/csv taille=23 octets
+[explorateur] 80 gestes, 38 écrans, 0 constat(s)
+[geste] appui sur « Button » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 39-ecran-39 | textes : Downloads / Files in Downloads / List view / Show roots / Downloads / New folder / More options / No items / un nom de fichier vraiment très long pour voir si l'écran le coupe proprement sans rien casser 141.pdf / SAVE
+[geste] appui sur « List view » (com.android.documentsui.picker.PickActivity)
+[capture] 40-ecran-40 | textes : Downloads / Files in Downloads / Grid view / Show roots / Downloads / New folder / More options / No items / un nom de fichier vraiment très long pour voir si l'écran le coupe proprement sans rien casser 141.pdf / SAVE
+[geste] appui sur « Grid view » (com.android.documentsui.picker.PickActivity)
+[geste] appui sur « More options » (com.android.documentsui.picker.PickActivity)
+[capture] 41-ecran-41 | textes : Sort by... / Show hidden files
+[geste] retour (com.android.documentsui.picker.PickActivity)
+[geste] appui sur « SAVE » (com.android.documentsui.picker.PickActivity)
+[geste] appui sur « budget_141.xlsx » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] fichier ouvert → OK type=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet taille=354 octets signature ZIP
+[geste] appui sur « Tout afficher » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 42-ecran-42 | textes : Fermer la feuille / Poignée de déplacement / Fichiers joints / Tout enregistrer / budget_141.xlsx / 354 o / Enregistrer le fichier joint / un nom de fichier vraiment très long pour voir si l'écran le coupe proprement sans rien casser 141.pdf / 29,6 ko / Enregistrer le fichier joint / liste_141.csv /
+[geste] appui long sur « Poignée de déplacement » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Tout enregistrer » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 43-ecran-43 | textes : sdk_gphone64_x86_64 / Files on sdk_gphone64_x86_64 / List view / sdk_gphone64_x86_64 / New folder / Sort by... / More options / Can’t use this folder / To protect your privacy, choose another folder / CREATE NEW FOLDER / Alarms / Android / Audiobooks / DCIM / Documents / Download / Movies / Music / 
+[geste] appui sur « Music » (com.android.documentsui.picker.PickActivity)
+[capture] 44-ecran-44 | textes : sdk_gphone64_x86_64 / Music / Files in Music / List view / Music / New folder / Sort by... / More options / No items / USE THIS FOLDER
+[geste] appui sur « USE THIS FOLDER » (com.android.documentsui.picker.PickActivity)
+[capture] 45-ecran-45 | textes : Allow Mon Courrier to access files in Music? / This will let Mon Courrier access current and future content stored in Music. / CANCEL / ALLOW
+[geste] appui sur « ALLOW » (com.android.documentsui.picker.PickActivity)
+[geste] appui sur « Enregistrer le fichier joint » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] saisie « a » dans un nom de fichier vraiment très long pour voir si l'écran le coupe proprement sans rien casser 141.pdf (com.android.documentsui.picker.PickActivity)
+[geste] appui sur « un nom de fichier vraiment très long pour voir si l'écran le coupe proprement sans rien casser 141.pdf » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] fichier ouvert → OK type=application/pdf taille=29616 octets signature %PDF
+[geste] appui sur « Répondre avec l'IA » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 46-ecran-46 | textes : Que veux-tu répondre ? / Dire oui, accepter / Refuser poliment / Remercier / Demander plus d'informations / Proposer un autre moment / Autre idée… / Annuler
+[geste] appui sur « Annuler » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Remboursement de soins 141 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « 3 fichiers joints (30,0 ko) » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « budget_141.xlsx » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] fichier ouvert → OK type=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet taille=354 octets signature ZIP
+[geste] appui sur « flagged » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Résumer » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] retour (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « En parler avec l'Assistant » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « 🎤 » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] sorti vers com.google.android.tts → retour
+[geste] appui sur « 👁 IA en direct » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « Registre » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[capture] 47-ecran-47 | textes : Retour / Ce que fait l'IA / En direct / Registre / Comment ça marche / Aujourd'hui / 0 mails triés, 0 propositions.
+43 s de travail. / Tout / Lu et compris / Proposé / À ta demande / Aujourd'hui / ✍️ / Résumé écrit : Transporteur Exemple, « Remboursement de soins 141 » / 23:30 · 9 s de travail / ⏸ /
+[geste] appui sur « Proposé » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[capture] 48-ecran-48 | textes : Retour / Ce que fait l'IA / En direct / Registre / Comment ça marche / Aujourd'hui / 0 mails triés, 0 propositions.
+43 s de travail. / Tout / Lu et compris / Proposé / À ta demande / Rien de ce genre pour l'instant. / Ce registre reste sur ton téléphone, 30 jours au plus. Il n'entre dans aucune sauv
+[geste] appui sur « À ta demande » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[capture] 49-ecran-49 | textes : Retour / Ce que fait l'IA / En direct / Registre / Comment ça marche / Aujourd'hui / 0 mails triés, 0 propositions.
+43 s de travail. / Tout / Lu et compris / Proposé / À ta demande / Aujourd'hui / ✍️ / Résumé écrit : Transporteur Exemple, « Remboursement de soins 141 » / 23:30 · 9 s de travail / ✍️ 
+[geste] appui sur « En direct » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[geste] appui sur « Comment ça marche » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[capture] 50-ecran-50 | textes : Retour / Ce que fait l'IA / En direct / Registre / Comment ça marche / En ce moment / Prête à reprendre.
+0 mails déjà triés, 194 en attente. Elle tourne sur le processeur, plus lent. / Quand elle travaille / 🌙 Pendant la charge, écran éteint / Le gros du travail, de jour comme de nuit. Pendant la ch
+[geste] appui sur « 🌙 Tri de nuit activé » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[capture] 51-ecran-51 | textes : Retour / Ce que fait l'IA / En direct / Registre / Comment ça marche / En ce moment / En pause : tu utilises le téléphone.
+0 mails déjà triés, 194 en attente. Elle tourne sur le processeur, plus lent. / Quand elle travaille / 🌙 Pendant la charge, écran éteint / Le gros du travail, de jour comme de n
+[geste] appui sur « 🌙 Tri de nuit désactivé » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[geste] appui sur « Registre » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[geste] appui sur « Lu et compris » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[explorateur] 120 gestes, 51 écrans, 0 constat(s)
+[geste] appui sur « Effacer le registre » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[capture] 52-ecran-52 | textes : Effacer le registre ? / L'histoire de ce que l'IA a lu et proposé disparaît. Le tri, les propositions et les actions à annuler ne changent pas. / Garder / Effacer
+[geste] appui sur « Garder » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[geste] appui sur « Lu et compris » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[geste] appui sur « Comment ça marche » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[geste] appui sur « En direct » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[geste] appui sur « En direct » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[geste] retour (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[geste] appui sur « ☀️ Résumé du jour » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[capture] 53-ecran-53 | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / On parle du mail de Transporteur Exemple, « Remboursement de soins 141 ». Que veux-tu savoir ? / ☀️ Résumé du jour / ● Je relis ta boîte (188 mails) et ta question / ○ J'écris ma réponse · 6 s / La première réponse peut pr
+[geste] appui sur « ＋ Nouvelle » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « Retour » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « Transporteur Exemple » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 54-ecran-54 | textes : 17 novembre 2026 23:47:30 / De / Transporteur Exemple / suivi@colis.example / Ajouter aux contacts / Autres options / À / me / testeur@banc.test / Ajouter aux contacts / Autres options / Inbox
+[geste] appui sur « Ajouter aux contacts » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] sorti vers com.google.android.contacts → retour
+[geste] appui sur « De » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Inbox » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Autres options » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] retour (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « 17 novembre 2026 23:47:30 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui long sur « me » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « À » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui long sur « Transporteur Exemple » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] retour (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Répondre » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 55-ecran-55 | textes : Revenir en haut de la page / Répondre / Ajouter un fichier joint / Envoyer / Plus d'options / Le dossier Envoyé est inaccessible. / Attribuer un dossier / De / testeur@banc.test / Développer / À / Transporteur Exemple <suivi@colis.example>,  / Développer / Re: Remboursement de soins 141 / Texte du c
+[geste] appui sur « Ajouter un fichier joint » (com.fsck.k9.activity.MessageCompose)
+[capture] 56-ecran-56 | textes : Ouvrir l’appareil photo / Joindre un fichier
+[geste] retour (com.fsck.k9.activity.MessageCompose)
+[geste] appui sur « Développer » (com.fsck.k9.activity.MessageCompose)
+[capture] 57-ecran-57 | textes : Revenir en haut de la page / Répondre / Ajouter un fichier joint / Envoyer / Plus d'options / Le dossier Envoyé est inaccessible. / Attribuer un dossier / De / testeur@banc.test / Répondre à / À / Transporteur Exemple <suivi@colis.example>,  / Développer / Re: Remboursement de soins 141 / Texte du c
+[geste] saisie « a » dans Texte du courriel (com.fsck.k9.activity.MessageCompose)
+[capture] 58-ecran-58 | textes : Revenir en haut de la page / Répondre / Ajouter un fichier joint / Envoyer / Plus d'options / Le dossier Envoyé est inaccessible. / Attribuer un dossier / De / testeur@banc.test / Développer / À / Transporteur Exemple <suivi@colis.example>,  / Développer / Re: Remboursement de soins 141 / a / Le 17 
+[geste] appui sur « Modifier le texte entre guillemets » (com.fsck.k9.activity.MessageCompose)
+[capture] 59-ecran-59 | textes : Revenir en haut de la page / Répondre / Ajouter un fichier joint / Envoyer / Plus d'options / Le dossier Envoyé est inaccessible. / Attribuer un dossier / De / testeur@banc.test / Développer / À / Transporteur Exemple <suivi@colis.example>,  / Développer / Re: Remboursement de soins 141 / a / Le 17 
+[geste] appui sur « Transporteur Exemple <suivi@colis.example>, » (com.fsck.k9.activity.MessageCompose)
+[geste] appui sur « Supprimer le texte entre guillemets » (com.fsck.k9.activity.MessageCompose)
+[capture] 60-ecran-60 | textes : Revenir en haut de la page / Répondre / Ajouter un fichier joint / Envoyer / Plus d'options / Le dossier Envoyé est inaccessible. / Attribuer un dossier / De / testeur@banc.test / Développer / À / Transporteur Exemple <suivi@colis.example>,  / Développer / Re: Remboursement de soins 141 / a / Citer 
+[geste] appui sur « Citer le courriel initial » (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « facture » dans Le 17 novembre 2026 23:47:30 UTC, Transporteur Exemple <suivi@colis.example> a écrit :
+>Bonjour,
+>
+>Un remboursement de lunettes a été versé sur votre compte.
+>
+>Référence 141.
+>
+>Bonne journée (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « 123 » dans Testeur (com.fsck.k9.activity.MessageCompose)
+[geste] appui sur « Attribuer un dossier » (com.fsck.k9.activity.MessageCompose)
+[geste] appui sur « Include in unified folders » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] appui sur « Dossier des pourriels (indésirables) » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] appui sur « Annuler » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] appui sur « Choix automatique du dossier » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] retour (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] appui sur « Dossier des archives » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[explorateur] 160 gestes, 65 écrans, 0 constat(s)
+[geste] retour (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] appui sur « Afficher seulement les dossiers auxquels je suis abonné » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] appui sur « Dossier des brouillons » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] retour (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] appui sur « Dossier de la corbeille » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] retour (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] appui sur « Dossier des envoyés » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] retour (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] appui sur « Revenir en haut de la page » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] saisie « facture » dans Le 17 novembre 2026 23:47:30 UTC, Transporteur Exemple <suivi@colis.example> a écrit :
+>Bonjour,
+>
+>Un remboursement de facture
+lunettes a été versé sur votre compte.
+>
+>Référence 141.
+>
+>Bonne journée (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « maman » dans Testeur123 (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « facture » dans a (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « 123 » dans Re: Remboursement de soins 141 (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « a » dans afacture (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « colis de noël » dans Le 17 novembre 2026 23:47:30 UTC, Transporteur Exemple <suivi@colis.example> a écrit :
+>Bonjour,
+>
+>Un remboursement de facture
+facture
+lunettes a été versé sur votre compte.
+>
+>Référence 141.
+>
+>Bonne journée (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « test@exemple.fr » dans Le 17 novembre 2026 23:47:30 UTC, Transporteur Exemple <suivi@colis.example> a écrit :
+>Bonjour,
+>
+>Un remboursement de facture
+facture
+
+lunettes a été versé sur votre compte.
+>
+>Référence 141.
+>
+>Bonne journée (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « colis de noël » dans Le 17 novembre 2026 23:47:30 UTC, Transporteur Exemple <suivi@colis.example> a écrit :
+>Bonjour,
+>
+>Un remboursement de facture
+facturetest@exemple.fr
+
+
+lunettes a été versé sur votre compte.
+>
+>Référence 141.
+>
+>Bonne journée (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « a » dans Testeur123maman (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « maman » dans Le 17 novembre 2026 23:47:30 UTC, Transporteur Exemple <suivi@colis.example> a écrit :
+>Bonjour,
+>
+>Un remboursement de facture
+facturetest@exemple.fr
+
+
+
+lunettes a été versé sur votre compte.
+>
+>Référence 141.
+>
+>Bonne journée (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « a » dans Re: Remboursement de123 soins 141 (com.fsck.k9.activity.MessageCompose)
+[geste] appui sur « testeur@banc.test » (com.fsck.k9.activity.MessageCompose)
+[geste] retour (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « rendez-vous demain » dans Le 17 novembre 2026 23:47:30 UTC, Transporteur Exemple <suivi@colis.example> a écrit :
+>Bonjour,
+>
+>Un remboursement de facture
+facturetest@exemple.fr
+maman
+
+
+lunettes a été versé sur votre compte.
+>
+>Référence 141.
+>
+>Bonne journée (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « rendez-vous demain » dans Re: Remboursement dea123 soins 141 (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « a » dans afacture
+a (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « pdf » dans Le 17 novembre 2026 23:47:30 UTC, Transporteur Exemple <suivi@colis.example> a écrit :
+>Bonjour,rendez-vous demain
+>
+>Un remboursement de facture
+facturetest@exemple.fr
+maman
+
+
+lunettes a été versé sur votre compte.
+>
+>Référence 141.
+>
+>Bonne journée (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « pdf » dans afacture
+aa (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « pdf » dans afacture
+aapdf (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « facture » dans Le 17 novembre 2026 23:47:30 UTC, Transporteur Exemple <suivi@colis.example> a écrit :
+>Bonjour,rendez-vous demain
+>
+>Un remboursement de facture
+facturetest@exemple.fr
+mamanpdf
+
+
+lunettes a été versé sur votre compte.
+>
+>Référence 141.
+>
+>Bonne journée (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « test@exemple.fr » dans Le 17 novembre 2026 23:47:30 UTC, Transporteur Exemple <suivi@colis.example> a écrit :
+>Bonjour,rendez-vous demain
+>
+>Un remboursement de facture
+facturetest@exemple.fr
+mamanpdffacture
+
+
+lunettes a été versé sur votre compte.
+>
+>Référence 141.
+>
+>Bonne journée (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « a » dans Le 17 novembre 2026 23:47:30 UTC, Transporteur Exemple <suivi@colis.example> a écrit :
+>Bonjour,rendez-vous demain
+>
+>Un remboursement de facture
+facturetest@exemple.fr
+mamanpdffacturetest@exemple.fr
+
+
+
+lunettes a été versé sur votre compte.
+>
+>Référence 141.
+>
+>Bonne journée (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « a » dans Le 17 novembre 2026 23:47:30 UTC, Transporteur Exemple <suivi@colis.example> a écrit :
+>Bonjour,rendez-vous demain
+>a
+
+>Un remboursement de facture
+facturetest@exemple.fr
+mamanpdffacturetest@exemple.fr
+
+
+
+lunettes a été versé sur votre compte.
+>
+>Référence 141.
+>
+>Bonne journée (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « colis de noël » dans Le 17 novembre 2026 23:47:30 UTC, Transporteur Exemple <suivi@colis.example> a écrit :
+>Bonjour,rendez-vous demain
+>aa
+
+>Un remboursement de facture
+facturetest@exemple.fr
+mamanpdffacturetest@exemple.fr
+
+
+
+lunettes a été versé sur votre compte.
+>
+>Référence 141.
+>
+>Bonne journée (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « test@exemple.fr » dans afacture
+aapdfpdf (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « test@exemple.fr » dans afacture
+aapdfpdftest@exemple.fr (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « test@exemple.fr » dans Re: Remboursement derendez-vous demaina123 soins 141 (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « colis de noël » dans Le 17 novembre 2026 23:47:30 UTC, Transporteur Exemple <suivi@colis.example> a écrit :
+>Bonjour,rendez-vous demain
+>aa
+
+>Un remboursement de facture
+facturetest@exemple.fr
+mamanpdffacturetest@
+exemple.fr
+
+
+
+lunettes a été versé sur votre compte.
+>
+>Référence 141.
+>
+>Bonne journée (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « 123 » dans Re: Remboursement detest@exemple.frrendez-vous demaina123 soins 141 (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « test@exemple.fr » dans Re: Remboursement de123test@exemple.frrendez-vous demaina123 soins 141 (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « a » dans afacture
+aapdfpdftest@exempletest@exemple.fr.fr (com.fsck.k9.activity.MessageCompose)
+[explorateur] 200 gestes, 92 écrans, 0 constat(s)
+[geste] saisie « test@exemple.fr » dans afacture
+aapdfpdftest@exemplea
+test@exemple.fr.fr (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « maman » dans Re: Remboursement detest@exemple.fr123test@exemple.frrendez-vous demaina123 soins 141 (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « facture » dans Re: Remboursement demamantest@exemple.fr123test@exemple.frrendez-vous demaina123 soins 141 (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « maman » dans afacture
+aapdfpdftest@exempletest@exemple.fr
+a
+test@exemple.fr.fr (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « test@exemple.fr » dans Testeur123mamana (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « maman » dans afacture
+aapdfpdftest@exempletest@exemple.fr
+amaman
+test@exemple.fr.fr (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « facture » dans Re: Remboursement defacturemamantest@exemple.fr123test@exemple.frrendez-vous demaina123 soins 141 (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « maman » dans Re: Remboursement defacturefacturemamantest@exemple.fr123test@exemple.frrendez-vous demaina123 soins 141 (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « pdf » dans Re: Remboursement demamanfacturefacturemamantest@exemple.fr123test@exemple.frrendez-vous demaina123 soins 141 (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « rendez-vous demain » dans Re: Remboursement depdfmamanfacturefacturemamantest@exemple.fr123test@exemple.frrendez-vous demaina123 soins 141 (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « a » dans Testeur123mamanatest@exemple.fr (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « maman » dans Testeur123mamanatesta
+@exemple.fr (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « test@exemple.fr » dans Testeur123mamanatestmaman
+a
+@exemple.fr (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « 123 » dans Testeur123mamanatesttest@exemple.frmaman
+a
+@exemple.fr (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « maman » dans Testeur123mamanatesttest@exemple.frmaman
+a123
+@exemple.fr (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « facture » dans Testeur123mamanatesttest@exemple.frmaman
+a123maman
+@exemple.fr (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « facture » dans Re: Remboursement derendez-vous demainpdfmamanfacturefacturemamantest@exemple.fr123test@exemple.frrendez-vous demaina123 soins 141 (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « maman » dans Re: Remboursement defacturerendez-vous demainpdfmamanfacturefacturemamantest@exemple.fr123test@exemple.frrendez-vous demaina123 soins 141 (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « facture » dans Re: Remboursement demamanfacturerendez-vous demainpdfmamanfacturefacturemamantest@exemple.fr123test@exemple.frrendez-vous demaina123 soins 141 (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « colis de noël » dans afacture
+aapdfpdftest@exempletest@exemple.fr
+amamanmaman
+test@exemple.fr.fr (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « pdf » dans Re: Remboursement defacturemamanfacturerendez-vous demainpdfmamanfacturefacturemamantest@exemple.fr123test@exemple.frrendez-vous demaina123 soins 141 (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « colis de noël » dans Re: Remboursement depdffacturemamanfacturerendez-vous demainpdfmamanfacturefacturemamantest@exemple.fr123test@exemple.frrendez-vous demaina123 soins 141 (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « colis de noël » dans Testeur123mamanatesttest@exemple.frmaman
+a123mamanfacture
+@exemple.fr (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « rendez-vous demain » dans Testeur123mamanatesttest@exemple.frmaman
+a123mamanfacture
+
+@exemple.fr (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « pdf » dans Testeur123mamanatesttest@exemple.frmaman
+a123mamanfacturerendez-vous demain
+
+
+@exemple.fr (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « pdf » dans Testeur123mamanatesttest@exemple.frmaman
+a123mamanfacturerendpdfez-vous demain
+
+
+@exemple.fr (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « 123 » dans Testeur123mamanatesttest@exemple.frmaman
+a123mamanfacturerendpdfez-vous demain
+pdf
+
+@exemple.fr (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « a » dans Testeur123mamanatesttest@exemple.frmaman
+a123mamanfacturerendpdfez-vous demain
+pdf123
+
+
+@exemple.fr (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « 123 » dans Testeur123mamanatesttest@exemple.frmaman
+a123mamanfacturerenda
+pdfez-vous demain
+pdf123
+
+
+@exemple.fr (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « colis de noël » dans Testeur123mamanatesttest@exemple.frmaman
+a123mamanfacturerend123
+a
+pdfez-vous demain
+pdf123
+
+
+@exemple.fr (com.fsck.k9.activity.MessageCompose)
+[geste] appui sur « Envoyer » (com.fsck.k9.activity.MessageCompose)
+[geste] appui sur « Envoyer et supprimer » (com.fsck.k9.activity.MessageCompose)
+[geste] appui sur « Marquer comme non lu » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « En route 5 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Commandes 5 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Agence Exemple 1 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Tout « Colis » 14 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Livré ou à retirer 2 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Chronopost 1 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Colissimo 1 » (com.fsck.k9.activity.MessageHomeActivity)
+[explorateur] 240 gestes, 129 écrans, 0 constat(s)
+[geste] appui sur « Tout « Livré ou à retirer » 2 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Pièces jointes 126 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Non lus 179 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Colissimo 1 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Chronopost 1 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « ★ Suivis 1 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Tout « Colis » 14 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Plus d'options » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] retour (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « ★ Suivis 1 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Sélectionner » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Non lus 2 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Règles » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Enregistrer » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Pièces jointes 1 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Colis 2 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « En route 1 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Commandes 1 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Tout « Colis » 2 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Ajouter une étoile » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Retour » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « ★ Suivis 2 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « En route 5 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Impôts Exemple 1 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Tout « En route » 5 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Plus d'options » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] retour (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Tout « Colis » 14 » (com.fsck.k9.activity.MessageHomeActivity)

@@ -1,0 +1,56 @@
+# Tests approfondis
+
+**Tout est vert**
+
+- ✅ Ouvrir la pièce jointe n° 1 (.pdf) : OK type=application/pdf taille=9000302 octets signature %PDF
+- ✅ Ouvrir la pièce jointe n° 2 (.png) : OK type=image/png taille=1740 octets signature PNG
+- ✅ Ouvrir la pièce jointe n° 3 (.png) : OK type=image/png taille=1725 octets signature PNG
+- ✅ Ouvrir la pièce jointe n° 4 (.png) : OK type=image/png taille=1725 octets signature PNG
+- ✅ Ouvrir la pièce jointe n° 5 (.png) : OK type=image/png taille=1725 octets signature PNG
+- ✅ Ouvrir la pièce jointe n° 6 (.png) : OK type=image/png taille=1726 octets signature PNG
+- ✅ Ouvrir la pièce jointe n° 7 (.png) : OK type=image/png taille=1726 octets signature PNG
+- ✅ Ouvrir la pièce jointe n° 8 (.png) : OK type=image/png taille=1726 octets signature PNG
+- ✅ Ouvrir la pièce jointe n° 9 (.png) : OK type=image/png taille=1726 octets signature PNG
+- ✅ Ouvrir la pièce jointe n° 10 (.png) : OK type=image/png taille=1726 octets signature PNG
+- ✅ Ouvrir la pièce jointe n° 11 (.png) : OK type=image/png taille=1726 octets signature PNG
+- ✅ Ouvrir la pièce jointe n° 12 (.pdf) : OK type=application/pdf taille=2199799 octets signature %PDF
+- ✅ Ouvrir la pièce jointe n° 13 (.pdf) : OK type=application/pdf taille=490656 octets signature %PDF
+- ✅ Ouvrir la pièce jointe n° 14 (.pdf) : OK type=application/pdf taille=24634 octets signature %PDF
+- ✅ Ouvrir la pièce jointe n° 15 (.pdf) : OK type=application/pdf taille=61621 octets signature %PDF
+- ✅ Ouvrir la pièce jointe n° 16 (.zip) : OK type=application/zip taille=1225 octets signature ZIP
+- ✅ Ouvrir la pièce jointe n° 17 (.xlsx) : OK type=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet taille=354 octets signature ZIP
+- ✅ Ouvrir la pièce jointe n° 18 (.pdf) : OK type=application/pdf taille=29616 octets signature %PDF
+- ✅ Ouvrir la pièce jointe n° 19 (.pdf) : OK type=application/pdf taille=567 octets signature %PDF
+- ✅ Ouvrir la pièce jointe n° 20 (.pdf) : OK type=application/pdf taille=567 octets signature %PDF
+- ✅ Ouvrir la pièce jointe n° 21 (.pdf) : OK type=application/pdf taille=89621 octets signature %PDF
+- ✅ Ouvrir la pièce jointe n° 22 (.pdf) : OK type=application/pdf taille=279917 octets signature %PDF
+- ✅ Ouvrir la pièce jointe n° 23 (.docx) : OK type=application/vnd.openxmlformats-officedocument.wordprocessingml.document taille=361 octets signature ZIP
+- ✅ Ouvrir la pièce jointe n° 24 (.pdf) : OK type=application/pdf taille=119626 octets signature %PDF
+- ✅ Ouvrir la pièce jointe n° 25 (.csv) : OK type=text/csv taille=23 octets
+- ✅ Ouvrir la pièce jointe n° 26 (.pdf) : OK type=application/pdf taille=1470 octets signature %PDF
+- ✅ Ouvrir la pièce jointe n° 27 (.docx) : OK type=application/vnd.openxmlformats-officedocument.wordprocessingml.document taille=36659 octets signature ZIP
+- ✅ Ouvrir la pièce jointe n° 28 (.pdf) : OK type=application/pdf taille=277923 octets signature %PDF
+- ✅ Ouvrir la pièce jointe n° 29 (.pdf) : OK type=application/pdf taille=119626 octets signature %PDF
+- ✅ Ouvrir la pièce jointe n° 30 (.ics) : OK type=text/calendar taille=45 octets
+- ✅ Ouvrir la pièce jointe n° 31 (.pdf) : OK type=application/pdf taille=89621 octets signature %PDF
+- ✅ Ouvrir la pièce jointe n° 32 (.pdf) : OK type=application/pdf taille=89621 octets signature %PDF
+- ✅ Ouvrir la pièce jointe n° 33 (.png) : OK type=image/png taille=1298 octets signature PNG
+- ✅ Ouvrir la pièce jointe n° 34 (.xlsx) : OK type=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet taille=354 octets signature ZIP
+- ✅ Ouvrir la pièce jointe n° 35 (.pdf) : OK type=application/pdf taille=119626 octets signature %PDF
+- ✅ Ouvrir la pièce jointe n° 36 (.ics) : OK type=text/calendar taille=45 octets
+- ✅ Ouvrir la pièce jointe n° 37 (.png) : OK type=image/png taille=1298 octets signature PNG
+- ✅ Ouvrir la pièce jointe n° 38 (.pdf) : OK type=application/pdf taille=89621 octets signature %PDF
+- ✅ Ouvrir la pièce jointe n° 39 (.pdf) : OK type=application/pdf taille=316811 octets signature %PDF
+- ✅ Ouvrir la pièce jointe n° 40 (.jpg) : OK type=image/jpeg taille=134 octets signature JPEG
+- ℹ️ Pièces jointes ouvertes : 40 (.csv ×1, .docx ×2, .ics ×2, .jpg ×1, .pdf ×19, .png ×12, .xlsx ×2, .zip ×1), 0 échec(s)
+- ✅ Recherche d'un mot vu dans la liste (n° 1) : 1 résultat(s)
+- ✅ Recherche d'un mot vu dans la liste (n° 2) : 35 résultat(s)
+- ✅ Recherche d'un mot vu dans la liste (n° 3) : 100 résultat(s)
+- ✅ Recherche d'un mot vu dans la liste (n° 4) : 2 résultat(s)
+- ✅ Recherche d'un mot vu dans la liste (n° 5) : 1 résultat(s)
+- ✅ Recherche d'un mot vu dans la liste (n° 6) : 100 résultat(s)
+- ✅ Recherche d'un mot vu dans la liste (n° 7) : 3 résultat(s)
+- ✅ Recherche d'un mot vu dans la liste (n° 8) : 7 résultat(s)
+- ✅ Lire des mails jusqu'en bas : 10 mail(s) ouverts, 0 écran(s) vide(s)
+- ℹ️ Catégories visitées : 0
+- ✅ Aucun plantage pendant les tests approfondis

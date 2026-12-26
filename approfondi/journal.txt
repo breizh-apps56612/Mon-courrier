@@ -1,0 +1,174 @@
+[appui] Ouvrir le menu
+[appui] Fichiers
+[capture] 01-fichiers | textes : Retour / Pièces jointes / Tout 101 / 🧾 Factures 22 / 🎫 Billets 1 / 📄 PDF 26 / Touche un fichier pour l'ouvrir, ou « Mail » pour voir le mail qui l'a apporté. / 📄 plans_gymnase_HD.pdf / Club de Hand Exemple · 26 déc. 2026 · 8,6 Mo / Mail / 🖼 vacances_1.png / Camille Exemple · 26 déc. 2026 · 2 Ko / Ma
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 1 (.pdf) : OK type=application/pdf taille=9000302 octets signature %PDF
+[appui] Visionneuse du banc
+[appui] Always
+[banc] OK   Ouvrir la pièce jointe n° 2 (.png) : OK type=image/png taille=1740 octets signature PNG
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 3 (.png) : OK type=image/png taille=1725 octets signature PNG
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 4 (.png) : OK type=image/png taille=1725 octets signature PNG
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 5 (.png) : OK type=image/png taille=1725 octets signature PNG
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 6 (.png) : OK type=image/png taille=1726 octets signature PNG
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 7 (.png) : OK type=image/png taille=1726 octets signature PNG
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 8 (.png) : OK type=image/png taille=1726 octets signature PNG
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 9 (.png) : OK type=image/png taille=1726 octets signature PNG
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 10 (.png) : OK type=image/png taille=1726 octets signature PNG
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 11 (.png) : OK type=image/png taille=1726 octets signature PNG
+[capture] 02-fichiers | textes : Retour / Pièces jointes / Tout 101 / 🧾 Factures 22 / 🎫 Billets 1 / 📄 PDF 26 / Touche un fichier pour l'ouvrir, ou « Mail » pour voir le mail qui l'a apporté. / Camille Exemple · 26 déc. 2026 · 2 Ko / Mail / 🖼 vacances_9.png / Camille Exemple · 26 déc. 2026 · 2 Ko / Mail / 🖼 vacances_10.png / Camille
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 12 (.pdf) : OK type=application/pdf taille=2199799 octets signature %PDF
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 13 (.pdf) : OK type=application/pdf taille=490656 octets signature %PDF
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 14 (.pdf) : OK type=application/pdf taille=24634 octets signature %PDF
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 15 (.pdf) : OK type=application/pdf taille=61621 octets signature %PDF
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 16 (.zip) : OK type=application/zip taille=1225 octets signature ZIP
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 17 (.xlsx) : OK type=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet taille=354 octets signature ZIP
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 18 (.pdf) : OK type=application/pdf taille=29616 octets signature %PDF
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 19 (.pdf) : OK type=application/pdf taille=567 octets signature %PDF
+[capture] 03-fichiers | textes : Retour / Pièces jointes / Tout 101 / 🧾 Factures 22 / 🎫 Billets 1 / 📄 PDF 26 / Touche un fichier pour l'ouvrir, ou « Mail » pour voir le mail qui l'a apporté. / 🧾 un nom de fichier vraiment très long pour voir si l'écran le coupe proprement sans rien casser 260.pdf / Club de Hand Exemple · 20 déc. 20
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 20 (.pdf) : OK type=application/pdf taille=567 octets signature %PDF
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 21 (.pdf) : OK type=application/pdf taille=89621 octets signature %PDF
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 22 (.pdf) : OK type=application/pdf taille=279917 octets signature %PDF
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 23 (.docx) : OK type=application/vnd.openxmlformats-officedocument.wordprocessingml.document taille=361 octets signature ZIP
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 24 (.pdf) : OK type=application/pdf taille=119626 octets signature %PDF
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 25 (.csv) : OK type=text/csv taille=23 octets
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 26 (.pdf) : OK type=application/pdf taille=1470 octets signature %PDF
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 27 (.docx) : OK type=application/vnd.openxmlformats-officedocument.wordprocessingml.document taille=36659 octets signature ZIP
+[capture] 04-fichiers | textes : Retour / Pièces jointes / Tout 101 / 🧾 Factures 22 / 🎫 Billets 1 / 📄 PDF 26 / Touche un fichier pour l'ouvrir, ou « Mail » pour voir le mail qui l'a apporté. / Boutique Exemple · 1 déc. 2026 · 1 Ko / 📄 Compte rendu réunion n°279 (version finale).pdf / Lycée Exemple · 27 nov. 2026 · 161 Ko / Mail / 📎
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 28 (.pdf) : OK type=application/pdf taille=277923 octets signature %PDF
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 29 (.pdf) : OK type=application/pdf taille=119626 octets signature %PDF
+[appui] Visionneuse du banc
+[appui] Always
+[banc] OK   Ouvrir la pièce jointe n° 30 (.ics) : OK type=text/calendar taille=45 octets
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 31 (.pdf) : OK type=application/pdf taille=89621 octets signature %PDF
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 32 (.pdf) : OK type=application/pdf taille=89621 octets signature %PDF
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 33 (.png) : OK type=image/png taille=1298 octets signature PNG
+[capture] 05-fichiers | textes : Retour / Pièces jointes / Tout 101 / 🧾 Factures 22 / 🎫 Billets 1 / 📄 PDF 26 / Touche un fichier pour l'ouvrir, ou « Mail » pour voir le mail qui l'a apporté. / Lycée Exemple · 16 nov. 2026 · 161 Ko / 📎 invitation_284.ics / Lycée Exemple · 16 nov. 2026 · 1 Ko / Mail / 📄 scan_244.pdf / Covoiturage Exe
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 34 (.xlsx) : OK type=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet taille=354 octets signature ZIP
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 35 (.pdf) : OK type=application/pdf taille=119626 octets signature %PDF
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 36 (.ics) : OK type=text/calendar taille=45 octets
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 37 (.png) : OK type=image/png taille=1298 octets signature PNG
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 38 (.pdf) : OK type=application/pdf taille=89621 octets signature %PDF
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[banc] OK   Ouvrir la pièce jointe n° 39 (.pdf) : OK type=application/pdf taille=316811 octets signature %PDF
+[capture] 06-fichiers | textes : Retour / Pièces jointes / Tout 101 / 🧾 Factures 22 / 🎫 Billets 1 / 📄 PDF 26 / Touche un fichier pour l'ouvrir, ou « Mail » pour voir le mail qui l'a apporté. / 📄 scan_287.pdf / Agence Exemple · 19 sept. 2026 · 88 Ko / Mail / 🧾 releve_278.pdf / Club de Hand Exemple · 3 sept. 2026 · 424 Ko / Mail / 🖼 
+[appui] Visionneuse du banc
+[appui] Always
+[banc] OK   Ouvrir la pièce jointe n° 40 (.jpg) : OK type=image/jpeg taille=134 octets signature JPEG
+[banc] INFO Pièces jointes ouvertes : 40 (.csv ×1, .docx ×2, .ics ×2, .jpg ×1, .pdf ×19, .png ×12, .xlsx ×2, .zip ×1), 0 échec(s)
+[capture] 07-liste-mots | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Sélectionner / Relevé de compte n° 260 / 21:27 / Club de Hand Exemple – Bonjour, Votre relevé mensuel est disponible en pièce jointe. Référence 260. Bonne journée / Ajouter une étoile / Ajouter une étoile / Samedi 19 décembre / Séle
+[appui] Ouvrir le menu
+[appui] Chercher
+[capture] 08-recherche-mot-1 | textes : Retour / Rechercher / Leboncoin / Écris ce que tu cherches, avec tes mots / J'ai compris : mot « leboncoin »
+1 résultat(s), les plus pertinents en premier / ● PayPal / 19 déc. 2026 / Reçu de votre paiement à Leboncoin / Vous avez envoyé un paiement de 25,00 EUR.
+[banc] OK   Recherche d'un mot vu dans la liste (n° 1) : 1 résultat(s)
+[capture] 09-recherche-mot-2 | textes : Retour / Rechercher / paiement / Écris ce que tu cherches, avec tes mots / J'ai compris : catégorie Banque et factures · mot « paiement »
+35 résultat(s), les plus pertinents en premier / ● Opérateur Exemple / 26 déc. 2026 / Votre facture de décembre / Bonjour, Vous trouverez ci-joint le document « f
+[banc] OK   Recherche d'un mot vu dans la liste (n° 2) : 35 résultat(s)
+[capture] 10-recherche-mot-3 | textes : Retour / Rechercher / Dernier / Écris ce que tu cherches, avec tes mots / J'ai compris : rien de précis
+100 résultat(s), les plus pertinents en premier / ● Club de Hand Exemple / 26 déc. 2026 / Plans du gymnase en haute définition / Le plan complet est joint (gros fichier). / ● Voisin Exemple / 26 d
+[banc] OK   Recherche d'un mot vu dans la liste (n° 3) : 100 résultat(s)
+[capture] 11-recherche-mot-4 | textes : Retour / Rechercher / Chronopost / Écris ce que tu cherches, avec tes mots / J'ai compris : mot « chronopost »
+2 résultat(s), les plus pertinents en premier / Chronopost / 19 déc. 2026 / Dernier avis : paquet bloqué en douane / Bonjour, Votre colis est en attente. Merci de régler les frais de douane
+[banc] OK   Recherche d'un mot vu dans la liste (n° 4) : 2 résultat(s)
+[capture] 12-recherche-mot-5 | textes : Retour / Rechercher / Vendredi / Écris ce que tu cherches, avec tes mots / J'ai compris : mot « vendredi »
+1 résultat(s), les plus pertinents en premier / ● École Jules Verne / 11 déc. 2026 / Programme de la fête de fin d'année / Bonjour à toutes et à tous, Voici le programme de la fête de l'école d
+[banc] OK   Recherche d'un mot vu dans la liste (n° 5) : 1 résultat(s)
+[capture] 13-recherche-mot-6 | textes : Retour / Rechercher / retrouve / Écris ce que tu cherches, avec tes mots / J'ai compris : rien de précis
+100 résultat(s), les plus pertinents en premier / ● Club de Hand Exemple / 26 déc. 2026 / Plans du gymnase en haute définition / Le plan complet est joint (gros fichier). / ● Voisin Exemple / 26 
+[banc] OK   Recherche d'un mot vu dans la liste (n° 6) : 100 résultat(s)
+[capture] 14-recherche-mot-7 | textes : Retour / Rechercher / Soldes / Écris ce que tu cherches, avec tes mots / J'ai compris : mot « soldes »
+3 résultat(s), les plus pertinents en premier / ● Décathlon / 18 déc. 2026 / Soldes d'hiver : jusqu'à -50 % sur le ski / Découvrez nos offres de Noël. Se désinscrire : decathlon.fr/desinscription /
+[banc] OK   Recherche d'un mot vu dans la liste (n° 7) : 3 résultat(s)
+[capture] 15-recherche-mot-8 | textes : Retour / Rechercher / desinscription / Écris ce que tu cherches, avec tes mots / J'ai compris : mot « desinscription »
+7 résultat(s), les plus pertinents en premier / ● Décathlon / 18 déc. 2026 / Soldes d'hiver : jusqu'à -50 % sur le ski / Découvrez nos offres de Noël. Se désinscrire : decathlon.fr/
+[banc] OK   Recherche d'un mot vu dans la liste (n° 8) : 7 résultat(s)
+[capture] 16-liste-lecture | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Tout / Non lus 97 / Pièces jointes 60 / Colis 10 / Aujourd'hui / Sélectionner / Plans du gymnase en haute définition / 22:30 / Club de Hand Exemple – Le plan complet est joint (gros fichier). / Ajouter une étoile / Ajouter une étoil
+[capture] 17-mail-1 | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Plans du gymnase en haute définition / Rien à faire repéré dans ce mail. L'IA n'est pas active pour le lire en entier. / Résumer / Qui est-ce ? / Répondre avec l'IA / Club de Hand Exemple / 22:30 / à me / Répondre / Autres options / plans_
+[capture] 18-mail-2 | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Plans du gymnase en haute définition / Rien à faire repéré dans ce mail. L'IA n'est pas active pour le lire en entier. / Résumer / Qui est-ce ? / Répondre avec l'IA / Club de Hand Exemple / 22:30 / à me / Répondre / Autres options / plans_
+[capture] 19-mail-3 | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Tr: message de la copropriété / Rien à faire repéré dans ce mail. L'IA n'est pas active pour le lire en entier. / Résumer / Qui est-ce ? / Répondre avec l'IA / Voisin Exemple / 22:30 / à me / Répondre / Autres options / noname.eml (0 o) / 
+[capture] 20-mail-4 | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Tr: message de la copropriété / Rien à faire repéré dans ce mail. L'IA n'est pas active pour le lire en entier. / Résumer / Qui est-ce ? / Répondre avec l'IA / Voisin Exemple / 22:30 / à me / Répondre / Autres options / noname.eml (0 o) / 
+[capture] 21-mail-5 | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / vacances_1.png / 1,7 ko / vacances_2.png / 1,7 ko / vacances_3.png / 1,7 ko / vacances_4.png / 1,7 ko / vacances_5.png / 1,7 ko / vacances_6.png / 1,7 ko / vacances_7.png / 1,7 ko / vacances_8.png / 1,7 ko / vacances_9.png / 1,7 ko / vacan
+[capture] 22-mail-5 | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / vacances_1.png / 1,7 ko / vacances_2.png / 1,7 ko / vacances_3.png / 1,7 ko / vacances_4.png / 1,7 ko / vacances_5.png / 1,7 ko / vacances_6.png / 1,7 ko / vacances_7.png / 1,7 ko / vacances_8.png / 1,7 ko / vacances_9.png / 1,7 ko / vacan
+[capture] 23-mail-5 | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Votre attestation / Rien à faire repéré dans ce mail. L'IA n'est pas active pour le lire en entier. / Résumer / Qui est-ce ? / Répondre avec l'IA / Mairie Exemple / 22:24 / à me / Répondre / Autres options / Attestation_.3f2a9c10-77b1.pdf 
+[capture] 24-mail-6 | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Votre attestation / Rien à faire repéré dans ce mail. L'IA n'est pas active pour le lire en entier. / Résumer / Qui est-ce ? / Répondre avec l'IA / Mairie Exemple / 22:24 / à me / Répondre / Autres options / Attestation_.3f2a9c10-77b1.pdf 
+[capture] 25-mail-7 | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Votre devis / Rien à faire repéré dans ce mail. L'IA n'est pas active pour le lire en entier. / Résumer / Qui est-ce ? / Répondre avec l'IA / Garage Exemple / 22:24 / à me / Répondre / Autres options / devis_reparation.pdf (490,7 ko) / Aff
+[capture] 26-mail-8 | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Votre facture de décembre / Rien à faire repéré dans ce mail. L'IA n'est pas active pour le lire en entier. / Résumer / Qui est-ce ? / Répondre avec l'IA / Opérateur Exemple / 22:24 / à me / Répondre / Autres options / facture_decembre.pdf
+[capture] 27-liste-lecture | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Sélectionner / Camille Exemple – Dix photos d'un coup. / Ajouter une étoile / Ajouter une étoile / Sélectionner / Votre attestation / 22:24 / Mairie Exemple – Bonjour, Vous trouverez ci-joint le document « Attestation_.3f2a9c10-77b1
+[capture] 28-mail-9 | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Votre facture de décembre / Rien à faire repéré dans ce mail. L'IA n'est pas active pour le lire en entier. / Résumer / Qui est-ce ? / Répondre avec l'IA / Opérateur Exemple / 22:24 / à me / Répondre / Autres options / facture_decembre.pdf
+[capture] 29-mail-10 | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Votre contrat / Rien à faire repéré dans ce mail. L'IA n'est pas active pour le lire en entier. / Résumer / Qui est-ce ? / Répondre avec l'IA / Assurance Exemple / 22:24 / à me / Répondre / Autres options / CONTRAT D'ASSURANCE 2 ANS.pdf (6
+[banc] OK   Lire des mails jusqu'en bas : 10 mail(s) ouverts, 0 écran(s) vide(s)
+[capture] 30-pastilles | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Sélectionner / Camille Exemple – Dix photos d'un coup. / Ajouter une étoile / Ajouter une étoile / Sélectionner / Votre attestation / 22:24 / Mairie Exemple – Bonjour, Vous trouverez ci-joint le document « Attestation_.3f2a9c10-77b1
+[banc] INFO Catégories visitées : 0
+[banc] OK   Aucun plantage pendant les tests approfondis

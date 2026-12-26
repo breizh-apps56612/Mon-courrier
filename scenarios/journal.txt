@@ -1,0 +1,223 @@
+[banc] zones : tri, lecture, outils
+[banc] OK   Banc continu : vraies erreurs reconnues, texte des mails ignoré
+[capture] 01-accueil-imap | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Tout / Non lus 100 / Pièces jointes 60 / Colis 10 / Aujourd'hui / Sélectionner / Plans du gymnase en haute définition / 22:30 / Club de Hand Exemple – Le plan complet est joint (gros fichier). / Ajouter une étoile / Ajouter une étoi
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] 🎨 Apparence
+[appui] Classique
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[banc] OK   Thème Classique choisi pour les tests de la liste
+[capture] 02-liste-imap | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Tout / Non lus 100 / Pièces jointes 60 / Colis 10 / Aujourd'hui / Sélectionner / Plans du gymnase en haute définition / 22:30 / Club de Hand Exemple – Le plan complet est joint (gros fichier). / Ajouter une étoile / Ajouter une étoi
+[banc] OK   Vrai compte IMAP : mails reçus : mail « Repas de Noël » visible
+[zone] tri
+[appui] Colis 10
+[capture] 03-puce-colis | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Tout / Non lus 100 / Pièces jointes 60 / Colis 10 / Tout « Colis » 10 / En route 8 / Livré ou à retirer 1 / Samedi 19 décembre / Sélectionner / ⚠️ Méfiance · Dernier avis : paquet bloqué en douane / 06:20 / Chronopost – Bonjour, Vot
+[banc] OK   Pastille « Colis »
+[appui] Colis 10
+[appui] Banque et factures 35
+[capture] 04-puce-banque | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Pièces jointes 60 / Colis 10 / Banque et factures 35 / Réseaux sociaux 2 / Tout « Banque et factures » 35 / Comptes et virements 16 / Aujourd'hui / Sélectionner / Votre facture de décembre / 22:24 / Opérateur Exemple – Bonjour, Vous
+[banc] OK   Pastille « Banque et factures »
+[appui] Banque et factures 35
+[appui] Réseaux sociaux 2
+[capture] 05-puce-réseaux | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Pièces jointes 60 / Colis 10 / Banque et factures 35 / Réseaux sociaux 2 / Tout « Réseaux sociaux » 2 / Facebook 1 / LinkedIn 1 / Jeudi 17 décembre / Sélectionner / Vous avez 3 nouvelles invitations / 11:30 / LinkedIn – Bonjour Alex
+[banc] OK   Pastille « Réseaux sociaux »
+[appui] Réseaux sociaux 2
+[appui] Promos 24
+[capture] 06-puce-promos | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Colis 10 / Banque et factures 35 / Réseaux sociaux 2 / Promos 24 / Tout « Promos » 24 / Newsletters 5 / Notifications 16 / Vendredi 18 décembre / Sélectionner / Soldes d'hiver : jusqu'à -50 % sur le ski / 05:00 / Décathlon – Découvr
+[banc] OK   Pastille « Promos »
+[appui] Promos 24
+[appui] Personnes 29
+[capture] 07-puce-personnes | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Réseaux sociaux 2 / Promos 24 / Personnes 29 / Règles / Tout « Personnes » 29 / Conversations 2 / Écoles, clubs et services 18 / Aujourd'hui / Sélectionner / Plans du gymnase en haute définition / 22:30 / Club de Hand Exemple – Le p
+[banc] OK   Pastille « Personnes »
+[appui] Personnes 29
+[appui] Banque et factures 35
+[capture] 08-sous-filtres-banque | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Pièces jointes 60 / Colis 10 / Banque et factures 35 / Réseaux sociaux 2 / Tout « Banque et factures » 35 / Comptes et virements 16 / Aujourd'hui / Sélectionner / Votre facture de décembre / 22:24 / Opérateur Exemple – Bonjour, Vous
+[banc] OK   Sous-filtres de Banque
+[appui] Banque et factures 35
+[appui] Personnes 29
+[banc] OK   Personnes : le mail d'Amélie y est
+[absent] mail « on ouvre les ventes demain », même en faisant défiler la liste
+[banc] OK   Personnes : la marque n'y est pas
+[capture] 09-personnes-sans-marque | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Réseaux sociaux 2 / Promos 24 / Personnes 29 / Règles / Tout « Personnes » 29 / Conversations 2 / Écoles, clubs et services 18 / Aujourd'hui / Sélectionner / Plans du gymnase en haute définition / 22:30 / Club de Hand Exemple – Le p
+[appui] Tout « Personnes » 29
+[appui] Tout
+[appui] Règles
+[capture] 10-regles | textes : Mes règles de tri / Une règle par ligne : condition = catégorie, condition = catégorie / sous-filtre, ou condition = catégorie / sous-filtre / sous-sous-filtre (créés s'ils n'existent pas).
+• mot : cherché dans l'expéditeur et l'objet
+• de:mot, objet:mot, texte:mot : cherché seulement là
+• mot1 | mo
+[banc] OK   Écran des règles
+[appui] Ouvrir le menu
+[absent] ('ménage',)
+[absent] ('ménage',)
+[absent] ('ménage',)
+[absent] ('ménage',)
+[absent] ('ménage',)
+[capture] 11-menu-sans-mnage | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Réseaux sociaux 2 / Promos 24 / Personnes 29 / Règles / ✨ IA / Aujourd'hui / Sélectionner / Plans du gymnase en haute définition / 22:30 / Club de Hand Exemple – Le plan complet est joint (gros fichier). / Ajouter une étoile / Ajout
+[appui] Faire le ménage dans ma boîte
+[capture] 12-menage | textes : Retour / Ménage de ma boîte / Mails / 100 / Non lus / 100 / + de 3 mois / 59 / Tu peux ranger tout de suite / 62 mails (62 % de ta boîte) / Tout archiver / Colis 6 · 6 % / Banque et factures 24 · 24 % / Réseaux sociaux 2 · 2 % / Propositions / Expéditeurs jamais ouverts : 29 / Au moins 3 mails, aucu
+[banc] OK   Écran de ménage
+[appui] Colis 10
+[absent] mail « Planning des entraînements », même en faisant défiler la liste
+[appui] Colis 10
+[appui] Plus d'options
+[appui] Ranger ce mail ailleurs…
+[appui] Colis
+[appui] Suivant
+[appui] Ranger
+[appui] Colis 11
+[appui] Colis 11
+[banc] OK   Correction du tri : le mail passe dans Colis
+[capture] 13-correction-colis | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Tout / Non lus 99 / Pièces jointes 60 / Colis 11 / Aujourd'hui / Sélectionner / Plans du gymnase en haute définition / 22:30 / Club de Hand Exemple – Le plan complet est joint (gros fichier). / Ajouter une étoile / Ajouter une étoil
+[appui] Ouvrir le menu
+[appui] Outils
+[capture] 14-outils-corrections | textes : Retour / Mes outils / Retrouver / 🔎 Rechercher avec mes mots / « la facture Free de novembre », « pdf de 2026 »… / 📎 Toutes mes pièces jointes / Factures, billets, PDF et photos au même endroit / ✅ À faire / Factures à payer, rendez-vous et réponses attendues, repérés dans tes mails / 📜 Registre de 
+[banc] OK   Correction du tri : notée dans Mes outils
+[capture] 15-outils-tri-qui-apprend | textes : Retour / Mes outils / Listes publiques d'arnaques / Red Flag Domains : 45 430 domaines, 26 déc. à 22:27
+Phishing.Database : 393 259 domaines, 26 déc. à 22:27 / ✍️ Mes réponses / Mon style d'écriture : imité / Les brouillons de l'IA ressemblent à tes mails envoyés. Touche pour voir ce qu'elle a compr
+[appui] Club de foot de Vannes : Planning des entraînements de janvier
+→ Colis
+[appui] Oublier
+[appui] Colis 10
+[absent] mail « Planning des entraînements », même en faisant défiler la liste
+[appui] Colis 10
+[banc] OK   Correction oubliée : le mail quitte Colis
+[banc] INFO Durée zone tri : 484 s
+[zone] lecture
+[capture] 16-lecture-mail | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Repas de Noël / Repéré dans ce mail / On te demande : « Tu peux apporter le dessert ? » / Dire oui / réponse à relire / Dire non / avec un mot gentil / Rappel / dimanche 27 à 9 h / Résumer / Qui est-ce ? / Répondre avec l'IA / Maman / 18 d
+[banc] OK   Ouvrir un mail
+[banc] OK   Mail ouvert : la tuile de l'IA s'affiche d'elle-même
+[appui] Plus d'options
+[capture] 17-lecture-menu | textes : ✨ Résumer avec l'IA / 🔎 Qui est-ce ? / ⚠️ Est-ce une arnaque ? / ✨ Répondre avec l'IA / ⏰ Me le rappeler plus tard… / Ranger ce mail ailleurs… / Reclasser… / Afficher les en-têtes / Exporter en tant que EML / Imprimer / Afficher le courriel non mis en forme / Rédiger
+[banc] OK   Menu d'un mail
+[banc] OK   Mail normal : pas d'alerte arnaque
+[banc] OK   Alerte arnaque affichée dans la liste
+[absent] mail « Méfiance · Votre colis », même en faisant défiler la liste
+[banc] OK   Vrais colis : pas d'alerte dans la liste
+[appui] Ouvrir le menu
+[appui] À faire
+[capture] 18-a-faire-sans-arnaque | textes : Retour / À faire / Repéré dans ta boîte de réception. Touche une ligne pour ouvrir le mail.
+L'IA n'est pas active : seules les demandes écrites clairement sont repérées. / Si tu as 5 minutes / De quoi tout régler : 3 choses, et il ne restera rien en attente. / Répondre à Maman / environ 1 min / Répo
+[banc] OK   À faire : le mail suspect est écarté
+[capture] 19-arnaque-mail | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Dernier avis : paquet bloqué en douane / ⚠️ Ce mail ressemble beaucoup à une arnaque
+Un lien mène à une suite de chiffres (192.0.2.10) au lieu d'un vrai nom de site.
+Touche pour savoir pourquoi et quoi faire. / Résumer / Qui est-ce ? / Rép
+[banc] OK   Alerte arnaque affichée dans le mail
+[appui] ⚠️ Ce mail ressemble beaucoup à une arnaque
+Un lien mène à une suite de chiffres (192.0.2.10) au lieu d'un vrai nom de site.
+Touche pour savoir pourquoi et quoi faire.
+[capture] 20-arnaque-raisons | textes : ⚠️ Ce mail ressemble beaucoup à une arnaque / Envoyé par : info@suivi-express.example
+
+Pourquoi :
+• Un lien mène à une suite de chiffres (192.0.2.10) au lieu d'un vrai nom de site.
+• Il se présente comme Chronopost, mais l'adresse finit par « suivi-express.example », qui n'est pas une adresse connue
+[banc] OK   Alerte arnaque : la raison est expliquée
+[appui] C'est normal, lui faire confiance
+[capture] 21-arnaque-confiance | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Dernier avis : paquet bloqué en douane / Repéré dans ce mail / 1,99 € à payer. / Rappel / dimanche 27 à 9 h / C'est payé / ne plus en parler / Résumer / Qui est-ce ? / Répondre avec l'IA / Chronopost / 19 déc. / à me / Répondre / Autres op
+[banc] OK   Liste de confiance : l'alerte disparaît
+[appui] Ouvrir le menu
+[appui] Outils
+[capture] 22-outils-arnaques | textes : Retour / Mes outils / Retrouver / 🔎 Rechercher avec mes mots / « la facture Free de novembre », « pdf de 2026 »… / 📎 Toutes mes pièces jointes / Factures, billets, PDF et photos au même endroit / ✅ À faire / Factures à payer, rendez-vous et réponses attendues, repérés dans tes mails / 📜 Registre de 
+[appui] Mettre à jour maintenant
+[capture] 23-arnaques-listes | textes : Retour / Mes outils / ⚠️ Alerte arnaque / Ma liste de confiance (1) / Ces expéditeurs ne déclenchent plus d'alerte / Ma liste noire (0) / Une alerte à chaque mail. Rien n'est bloqué ni supprimé / Listes publiques d'arnaques / Red Flag Domains : 45 430 domaines, 26 déc. à 22:47
+Phishing.Database : 39
+[banc] OK   Listes publiques d'arnaques téléchargées
+[banc] INFO Durée zone lecture : 283 s
+[zone] outils
+[appui] Ouvrir le menu
+[appui] À faire
+[capture] 24-a-faire | textes : Retour / À faire / Repéré dans ta boîte de réception. Touche une ligne pour ouvrir le mail.
+L'IA n'est pas active : seules les demandes écrites clairement sont repérées. / Si tu as 5 minutes / Tu peux régler 3 choses tout de suite. / Répondre à Maman / environ 1 min / Répondre à Amélie Le Goff / env
+[banc] OK   À faire : facture et rendez-vous repérés
+[appui] ⏰ Me le rappeler mar. 12 sept. 2028 à 9h00 (carte Garage du Port)
+[banc] OK   À faire : rappel posé
+[capture] 25-a-faire-rappel | textes : Retour / À faire / Repéré dans ta boîte de réception. Touche une ligne pour ouvrir le mail.
+L'IA n'est pas active : seules les demandes écrites clairement sont repérées. / Si tu as 5 minutes / De quoi tout régler : 3 choses, et il ne restera rien en attente. / Répondre à Maman / environ 1 min / Répo
+[appui] 🔔 Rappel mar. 12 sept. 2028 à 9h00 (carte Garage du Port)
+[appui] ✓ C'est fait (carte Garage du Port)
+[capture] 26-a-faire-facture-faite | textes : Retour / À faire / Repéré dans ta boîte de réception. Touche une ligne pour ouvrir le mail.
+L'IA n'est pas active : seules les demandes écrites clairement sont repérées. / Si tu as 5 minutes / De quoi tout régler : 3 choses, et il ne restera rien en attente. / Répondre à Maman / environ 1 min / Répo
+[banc] OK   À faire : « C'est fait » retire la facture
+[capture] 27-a-faire-deja-fait | textes : Retour / À faire / Club photo / Le samedi 26 décembre (aujourd'hui)
+Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / Autre moment / ✓ C'est fait / Agenda / Cabinet dentaire des Halles / Le jeudi 21 septembre 2028 à 14h30 (dans 635 jours)
+Rappel de votre re
+[capture] 28-a-faire-facture-remise | textes : Retour / À faire / Repéré dans ta boîte de réception. Touche une ligne pour ouvrir le mail.
+L'IA n'est pas active : seules les demandes écrites clairement sont repérées. / Si tu as 5 minutes / Tu peux régler 3 choses tout de suite. / Répondre à Maman / environ 1 min / Répondre à Amélie Le Goff / env
+[banc] OK   À faire : remettre ce qui est fait
+[appui] Ouvrir le menu
+[appui] Chercher
+[capture] 29-recherche-de-novembre | textes : Retour / Rechercher / la facture free de novembre / Écris ce que tu cherches, avec tes mots / J'ai compris : catégorie Banque et factures · en novembre 2026 · expression « facture free »
+1 résultat(s), les plus pertinents en premier / ● Free / 3 déc. 2026 / Votre facture Free Mobile de novembre / Bo
+[banc] OK   Recherche « la facture free de novembre » : 5 texte(s) de résultats, les bons mails y sont
+[capture] 30-recherche-colis | textes : Retour / Rechercher / colis / Écris ce que tu cherches, avec tes mots / J'ai compris : catégorie Colis · mot « colis »
+10 résultat(s), les plus pertinents en premier / Chronopost / 19 déc. 2026 / Dernier avis : paquet bloqué en douane / Bonjour, Votre colis est en attente. Merci de régler les frais 
+[banc] OK   Recherche « colis » : 29 texte(s) de résultats, les bons mails y sont
+[capture] 31-recherche-de-maman | textes : Retour / Rechercher / mails de maman / Écris ce que tu cherches, avec tes mots / J'ai compris : de « maman » en priorité · mot « maman »
+1 résultat(s), les plus pertinents en premier / Maman / 18 déc. 2026 / Repas de Noël / Coucou, On se retrouve le 24 à 19h à la maison. Tu peux apporter le dessert 
+[banc] OK   Recherche « mails de maman » : 5 texte(s) de résultats, les bons mails y sont
+[capture] 32-recherche-la-rando | textes : Retour / Rechercher / photos de la rando / Écris ce que tu cherches, avec tes mots / J'ai compris : expression « photos rando »
+1 résultat(s), les plus pertinents en premier / ● Amélie Le Goff / 17 déc. 2026 / Photos de la randonnée / Salut ! Je t'envoie les photos de dimanche dès que possible. On r
+[banc] OK   Recherche « photos de la rando » : 5 texte(s) de résultats, les bons mails y sont
+[capture] 33-recherche-de-l'ecole | textes : Retour / Rechercher / fete de l'ecole / Écris ce que tu cherches, avec tes mots / J'ai compris : expression « fete ecole »
+1 résultat(s), les plus pertinents en premier / ● École Jules Verne / 11 déc. 2026 / Programme de la fête de fin d'année / Bonjour à toutes et à tous, Voici le programme de la f
+[banc] OK   Recherche « fete de l'ecole » : 5 texte(s) de résultats, les bons mails y sont
+[capture] 34-recherche-paiement-leboncoin | textes : Retour / Rechercher / paiement leboncoin / Écris ce que tu cherches, avec tes mots / J'ai compris : catégorie Banque et factures · expression « paiement leboncoin »
+1 résultat(s), les plus pertinents en premier / ● PayPal / 19 déc. 2026 / Reçu de votre paiement à Leboncoin / Vous avez envoyé un paie
+[banc] OK   Recherche « paiement leboncoin » : 5 texte(s) de résultats, les bons mails y sont
+[capture] 35-recherche-avant-modification | textes : Retour / Rechercher / non lus chronopost / Écris ce que tu cherches, avec tes mots / J'ai compris : non lus · mot « chronopost »
+1 résultat(s), les plus pertinents en premier / ● Chronopost / 11 mars 2026 / Votre colis a été livré / Votre colis a été livré dans votre boîte aux lettres.
+[capture] 36-recherche-modifiee | textes : Retour / Rechercher / non lus / Écris ce que tu cherches, avec tes mots / J'ai compris : non lus
+97 résultat(s), les plus pertinents en premier / ● Club de Hand Exemple / 26 déc. 2026 / Plans du gymnase en haute définition / Le plan complet est joint (gros fichier). / ● Voisin Exemple / 26 déc. 2026
+[banc] OK   Recherche modifiée : résultats affichés depuis le haut : « Toutes les photos des vacances » visible sans remonter
+[appui] Ouvrir le menu
+[appui] Fichiers
+[capture] 37-pieces-jointes | textes : Retour / Pièces jointes / Tout 101 / 🧾 Factures 22 / 🎫 Billets 1 / 📄 PDF 26 / Touche un fichier pour l'ouvrir, ou « Mail » pour voir le mail qui l'a apporté. / 📄 plans_gymnase_HD.pdf / Club de Hand Exemple · 26 déc. 2026 · 11,7 Mo / Mail / 🖼 vacances_1.png / Camille Exemple · 26 déc. 2026 · 2 Ko / M
+[banc] OK   Pièces jointes regroupées
+[appui] Visionneuse du banc
+[appui] Always
+[capture] 38-piece-jointe-ouverte | textes : Visionneuse du banc / Visionneuse du banc
+
+OK type=application/pdf taille=9000302 octets signature %PDF
+[banc] OK   Ouvrir le PDF « 📄 plans_gymnase_HD.pdf » : OK type=application/pdf taille=9000302 octets signature %PDF
+[appui] Plus d'options
+[appui] ⏰ Me le rappeler plus tard…
+[appui] Dans 3 heures
+dimanche 27 décembre à 01h53
+[capture] 39-liste-sans-le-mail | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Sélectionner / Assurance Exemple – Bonjour, Vous trouverez ci-joint le document « CONTRAT D'ASSURANCE 2 ANS.pdf ». Cordialement / Ajouter une étoile / Ajouter une étoile / Mercredi 23 décembre / Sélectionner / Sortie du club photo s
+[absent] mail « Repas de Noël », même en faisant défiler la liste
+[banc] OK   Me le rappeler plus tard : mail caché
+[appui] Ouvrir le menu
+[appui] Outils
+[capture] 40-outils | textes : Retour / Mes outils / Retrouver / 🔎 Rechercher avec mes mots / « la facture Free de novembre », « pdf de 2026 »… / 📎 Toutes mes pièces jointes / Factures, billets, PDF et photos au même endroit / ✅ À faire / Factures à payer, rendez-vous et réponses attendues, repérés dans tes mails / 📜 Registre de 
+[banc] OK   Mes outils
+[appui] 💤 Maman : Repas de Noël
+[appui] Le remettre maintenant
+[banc] OK   Mail reporté remis tout de suite
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] 📭 Désabonnements
+[capture] 41-desabonnements | textes : Retour / Désabonnements / 1 liste que tu ne lis jamais / Je propose les expéditeurs dont tu laisses au moins 8 mails sur 10 fermés et qui ont un désabonnement officiel. Jamais ta banque, tes factures ni tes colis. Rien ne part sans ton accord. / Infolettre Exemple / infos@lettre.example / 4 mails, 4
+[banc] OK   Désabonnements : la liste jamais lue est proposée
+[banc] OK   Désabonnements : ni la banque ni les proches
+[appui] Se désabonner
+[capture] 42-desabonnement-accord | textes : Se désabonner de Infolettre Exemple ? / Un mail de désabonnement part tout de suite de ton adresse à desabonnement@banc.test.
+
+Si tu ne connais pas du tout cet expéditeur, ne te désabonne pas : répondre à un inconnu lui confirme que ton adresse existe. Mets plutôt ses mails à supprimer. / Annuler / 
+[banc] OK   Désabonnements : l'accord dit à qui part la demande
+[désabonnement] boîte de la liste : error(b'LOGIN failed. Invalid login/password for user id desabonnement@banc.test')
+[banc] OK   Désabonnements : rien n'est parti avant l'accord
+[appui] Se désabonner
+[capture] 43-desabonnement-fait | textes : C'est demandé / Demande envoyée : Infolettre Exemple. Les mails peuvent encore arriver quelques jours.
+
+Veux-tu aussi mettre les 4 mails déjà reçus dans « À supprimer » ? / Non, les garder / Mettre à supprimer
+[banc] OK   Désabonnements : la demande arrive à la liste, une seule fois : 1 reçue(s)
+[appui] Non, les garder
+[capture] 44-desabonnement-decide | textes : Retour / Désabonnements / Aucune liste à quitter / Je propose les expéditeurs dont tu laisses au moins 8 mails sur 10 fermés et qui ont un désabonnement officiel. Jamais ta banque, tes factures ni tes colis. Rien ne part sans ton accord. / Déjà décidé / Infolettre Exemple / Désabonnement demandé le 
+[banc] OK   Désabonnements : décision gardée
+[banc] INFO Durée zone outils : 487 s
+[capture] 45-liste-sombre | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Tout / Non lus 98 / Pièces jointes 60 / Colis 10 / Aujourd'hui / Sélectionner / Plans du gymnase en haute définition / 22:30 / Club de Hand Exemple – Le plan complet est joint (gros fichier). / Ajouter une étoile / Ajouter une étoil
+[banc] OK   Thème sombre : liste lisible
+[capture] 46-lecture-sombre | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Photos de la randonnée / Repéré dans ce mail / On te demande : « On remet ça en janvier ? » / Dire oui / réponse à relire / Dire non / avec un mot gentil / Rappel / dimanche 27 à 9 h / Résumer / Qui est-ce ? / Répondre avec l'IA / Amélie L
+[banc] OK   Aucun plantage
+[banc] INFO Durée totale sur l'émulateur : 1385 s

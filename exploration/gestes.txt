@@ -1,0 +1,490 @@
+23:19:58 appui sur « Sélectionner » (com.fsck.k9.activity.MessageHomeActivity)
+23:20:05 appui sur « Votre devis » (com.fsck.k9.activity.MessageHomeActivity)
+23:20:10 appui sur « Qui est-ce ? » (com.fsck.k9.activity.MessageHomeActivity)
+23:20:17 appui sur « Fermer » (com.fsck.k9.activity.MessageHomeActivity)
+23:20:22 appui sur « Supprimer » (com.fsck.k9.activity.MessageHomeActivity)
+23:20:27 appui sur « Ajouter une étoile » (com.fsck.k9.activity.MessageHomeActivity)
+23:20:34 appui sur « Ouvrir le menu » (com.fsck.k9.activity.MessageHomeActivity)
+23:20:42 appui sur « Non lus » (com.fsck.k9.activity.MessageHomeActivity)
+23:20:49 appui sur « Rédiger » (com.fsck.k9.activity.MessageHomeActivity)
+23:20:56 appui sur « Revenir en haut de la page » (com.fsck.k9.activity.MessageCompose)
+23:21:01 appui sur « ✨ Assistant » (com.fsck.k9.activity.MessageHomeActivity)
+23:21:09 appui sur « 👁 IA en direct » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:21:16 appui sur « Retour » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+23:21:21 appui sur « ＋ Nouvelle » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:21:26 saisie « 123 » dans Écris à l'assistant (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:21:33 appui sur « 📜 Journal » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:21:40 appui sur « Fermer » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:21:45 appui sur « 🕘 Historique » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:21:52 appui sur « OK » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:21:57 appui sur « ☀️ Résumé du jour » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:22:02 appui sur « Envoyer » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:22:08 appui sur « ✨ L'IA n'est pas installée » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:22:15 appui sur « Installer l'IA » (com.fsck.k9.ui.messagelist.AiIntroActivity)
+23:22:23 appui sur « Continuer » (com.fsck.k9.ui.messagelist.AiIntroActivity)
+23:22:28 appui sur « Propose-moi des filtres » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:22:33 appui sur « Quels mails puis-je supprimer ? » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:22:39 appui sur « 🎤 » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:22:42 sorti vers com.google.android.tts → retour
+23:22:51 appui sur « Non merci » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:22:56 appui sur « ☀️ Résumé du jour » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:23:04 appui sur « Marquer comme lus » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:23:12 appui sur « Annuler » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:23:18 appui sur « 📜 Journal » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:23:22 retour (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:23:27 appui sur « Envoyer » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:23:32 appui sur « Retour » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:23:38 appui sur « Trier par… » (com.fsck.k9.activity.MessageHomeActivity)
+23:23:45 retour (com.fsck.k9.activity.MessageHomeActivity)
+23:23:50 appui sur « ★ Suivis 1 » (com.fsck.k9.activity.MessageHomeActivity)
+23:23:58 appui sur « Pièces jointes 60 » (com.fsck.k9.activity.MessageHomeActivity)
+23:24:06 appui sur « Plus d'options » (com.fsck.k9.activity.MessageHomeActivity)
+23:24:10 retour (com.fsck.k9.activity.MessageHomeActivity)
+23:24:15 appui sur « Non lus 91 » (com.fsck.k9.activity.MessageHomeActivity)
+23:24:21 appui sur « Rechercher » (com.fsck.k9.activity.MessageHomeActivity)
+23:24:28 appui sur « Chercher » (com.fsck.k9.activity.MessageHomeActivity)
+23:24:34 appui sur « Charger jusqu’à 100 de plus » (com.fsck.k9.activity.MessageHomeActivity)
+23:24:47 appui sur « Effacer la requête » (com.fsck.k9.activity.MessageHomeActivity)
+23:24:55 appui sur « Pièces jointes 126 » (com.fsck.k9.activity.MessageHomeActivity)
+23:25:03 appui sur « Tout » (com.fsck.k9.activity.MessageHomeActivity)
+23:25:10 appui sur « Non lus 179 » (com.fsck.k9.activity.MessageHomeActivity)
+23:25:17 appui sur « Supprimer l’étoile » (com.fsck.k9.activity.MessageHomeActivity)
+23:25:25 appui sur « Colis 24 » (com.fsck.k9.activity.MessageHomeActivity)
+23:25:32 appui sur « En route 22 » (com.fsck.k9.activity.MessageHomeActivity)
+23:25:39 appui sur « Camille Exemple 2 » (com.fsck.k9.activity.MessageHomeActivity)
+23:25:47 appui sur « Amazon.fr 1 » (com.fsck.k9.activity.MessageHomeActivity)
+23:25:52 appui sur « Livré ou à retirer 1 » (com.fsck.k9.activity.MessageHomeActivity)
+23:25:59 appui sur « Tout « Colis » 24 » (com.fsck.k9.activity.MessageHomeActivity)
+23:26:04 appui sur « Colis 24 » (com.fsck.k9.activity.MessageHomeActivity)
+23:26:09 appui sur « ✨ Assistant » (com.fsck.k9.activity.MessageHomeActivity)
+23:26:17 appui sur « ＋ Nouvelle » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:26:22 appui sur « 📜 Journal » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:26:25 retour (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:26:30 appui sur « 🕘 Historique » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:26:37 appui sur « Tout effacer » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:26:45 appui sur « Effacer » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:26:50 saisie « test@exemple.fr » dans Écris à l'assistant (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:26:57 saisie « colis de noël » dans test@exemple.fr (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:27:02 appui sur « ＋ Nouvelle » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:27:07 appui sur « Propose-moi des filtres » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:27:14 appui sur « Ajouter le filtre » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:27:21 appui sur « Envoyer » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:27:29 appui sur « Non merci » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:27:34 appui sur « Retour » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:27:39 appui sur « Colis 23 » (com.fsck.k9.activity.MessageHomeActivity)
+23:27:44 appui sur « En route 21 » (com.fsck.k9.activity.MessageHomeActivity)
+23:27:49 appui sur « Tout « En route » 21 » (com.fsck.k9.activity.MessageHomeActivity)
+23:27:55 appui sur « Tout « Colis » 23 » (com.fsck.k9.activity.MessageHomeActivity)
+23:28:00 appui sur « Sélectionner » (com.fsck.k9.activity.MessageHomeActivity)
+23:28:07 appui sur « liste_141.csv » (com.fsck.k9.activity.MessageHomeActivity)
+23:28:11 fichier ouvert → OK type=text/csv taille=23 octets
+23:28:16 appui sur « Button » (com.fsck.k9.activity.MessageHomeActivity)
+23:28:23 appui sur « List view » (com.android.documentsui.picker.PickActivity)
+23:28:30 appui sur « Grid view » (com.android.documentsui.picker.PickActivity)
+23:28:35 appui sur « More options » (com.android.documentsui.picker.PickActivity)
+23:28:41 retour (com.android.documentsui.picker.PickActivity)
+23:28:45 appui sur « SAVE » (com.android.documentsui.picker.PickActivity)
+23:28:50 appui sur « budget_141.xlsx » (com.fsck.k9.activity.MessageHomeActivity)
+23:28:54 fichier ouvert → OK type=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet taille=354 octets signature ZIP
+23:28:59 appui sur « Tout afficher » (com.fsck.k9.activity.MessageHomeActivity)
+23:29:05 appui long sur « Poignée de déplacement » (com.fsck.k9.activity.MessageHomeActivity)
+23:29:11 appui sur « Tout enregistrer » (com.fsck.k9.activity.MessageHomeActivity)
+23:29:18 appui sur « Music » (com.android.documentsui.picker.PickActivity)
+23:29:25 appui sur « USE THIS FOLDER » (com.android.documentsui.picker.PickActivity)
+23:29:32 appui sur « ALLOW » (com.android.documentsui.picker.PickActivity)
+23:29:37 appui sur « Enregistrer le fichier joint » (com.fsck.k9.activity.MessageHomeActivity)
+23:29:42 saisie « a » dans un nom de fichier vraiment très long pour voir si l'écran le coupe proprement sans rien casser 141.pdf (com.android.documentsui.picker.PickActivity)
+23:29:47 appui sur « un nom de fichier vraiment très long pour voir si l'écran le coupe proprement sans rien casser 141.pdf » (com.fsck.k9.activity.MessageHomeActivity)
+23:29:51 fichier ouvert → OK type=application/pdf taille=29616 octets signature %PDF
+23:29:56 appui sur « Répondre avec l'IA » (com.fsck.k9.activity.MessageHomeActivity)
+23:30:03 appui sur « Annuler » (com.fsck.k9.activity.MessageHomeActivity)
+23:30:08 appui sur « Remboursement de soins 141 » (com.fsck.k9.activity.MessageHomeActivity)
+23:30:13 appui sur « 3 fichiers joints (30,0 ko) » (com.fsck.k9.activity.MessageHomeActivity)
+23:30:18 appui sur « budget_141.xlsx » (com.fsck.k9.activity.MessageHomeActivity)
+23:30:21 fichier ouvert → OK type=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet taille=354 octets signature ZIP
+23:30:26 appui sur « flagged » (com.fsck.k9.activity.MessageHomeActivity)
+23:30:31 appui sur « Résumer » (com.fsck.k9.activity.MessageHomeActivity)
+23:30:35 retour (com.fsck.k9.activity.MessageHomeActivity)
+23:30:40 appui sur « En parler avec l'Assistant » (com.fsck.k9.activity.MessageHomeActivity)
+23:30:45 appui sur « 🎤 » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:30:48 sorti vers com.google.android.tts → retour
+23:30:53 appui sur « 👁 IA en direct » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:30:58 appui sur « Registre » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+23:31:06 appui sur « Proposé » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+23:31:13 appui sur « À ta demande » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+23:31:20 appui sur « En direct » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+23:31:25 appui sur « Comment ça marche » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+23:31:33 appui sur « 🌙 Tri de nuit activé » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+23:31:40 appui sur « 🌙 Tri de nuit désactivé » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+23:31:45 appui sur « Registre » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+23:31:50 appui sur « Lu et compris » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+23:31:55 appui sur « Effacer le registre » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+23:32:02 appui sur « Garder » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+23:32:07 appui sur « Lu et compris » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+23:32:12 appui sur « Comment ça marche » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+23:32:18 appui sur « En direct » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+23:32:23 appui sur « En direct » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+23:32:26 retour (com.fsck.k9.ui.messagelist.AiLiveActivity)
+23:32:31 appui sur « ☀️ Résumé du jour » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:32:39 appui sur « ＋ Nouvelle » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:32:44 appui sur « Retour » (com.fsck.k9.ui.messagelist.AssistantActivity)
+23:32:49 appui sur « Transporteur Exemple » (com.fsck.k9.activity.MessageHomeActivity)
+23:32:56 appui sur « Ajouter aux contacts » (com.fsck.k9.activity.MessageHomeActivity)
+23:33:01 sorti vers com.google.android.contacts → retour
+23:33:06 appui sur « De » (com.fsck.k9.activity.MessageHomeActivity)
+23:33:11 appui sur « Inbox » (com.fsck.k9.activity.MessageHomeActivity)
+23:33:16 appui sur « Autres options » (com.fsck.k9.activity.MessageHomeActivity)
+23:33:19 retour (com.fsck.k9.activity.MessageHomeActivity)
+23:33:24 appui sur « 17 novembre 2026 23:47:30 » (com.fsck.k9.activity.MessageHomeActivity)
+23:33:29 appui long sur « me » (com.fsck.k9.activity.MessageHomeActivity)
+23:33:34 appui sur « À » (com.fsck.k9.activity.MessageHomeActivity)
+23:33:39 appui long sur « Transporteur Exemple » (com.fsck.k9.activity.MessageHomeActivity)
+23:33:42 retour (com.fsck.k9.activity.MessageHomeActivity)
+23:33:47 appui sur « Répondre » (com.fsck.k9.activity.MessageHomeActivity)
+23:33:54 appui sur « Ajouter un fichier joint » (com.fsck.k9.activity.MessageCompose)
+23:34:00 retour (com.fsck.k9.activity.MessageCompose)
+23:34:05 appui sur « Développer » (com.fsck.k9.activity.MessageCompose)
+23:34:13 saisie « a » dans Texte du courriel (com.fsck.k9.activity.MessageCompose)
+23:34:20 appui sur « Modifier le texte entre guillemets » (com.fsck.k9.activity.MessageCompose)
+23:34:27 appui sur « Transporteur Exemple <suivi@colis.example>, » (com.fsck.k9.activity.MessageCompose)
+23:34:33 appui sur « Supprimer le texte entre guillemets » (com.fsck.k9.activity.MessageCompose)
+23:34:40 appui sur « Citer le courriel initial » (com.fsck.k9.activity.MessageCompose)
+23:34:46 saisie « facture » dans Le 17 novembre 2026 23:47:30 UTC, Transporteur Exemple <suivi@colis.example> a écrit :
+>Bonjour,
+>
+>Un remboursement de lunettes a été versé sur votre compte.
+>
+>Référence 141.
+>
+>Bonne journée (com.fsck.k9.activity.MessageCompose)
+23:34:51 saisie « 123 » dans Testeur (com.fsck.k9.activity.MessageCompose)
+23:34:56 appui sur « Attribuer un dossier » (com.fsck.k9.activity.MessageCompose)
+23:35:01 appui sur « Include in unified folders » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+23:35:06 appui sur « Dossier des pourriels (indésirables) » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+23:35:12 appui sur « Annuler » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+23:35:17 appui sur « Choix automatique du dossier » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+23:35:20 retour (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+23:35:25 appui sur « Dossier des archives » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+23:35:29 retour (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+23:35:34 appui sur « Afficher seulement les dossiers auxquels je suis abonné » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+23:35:39 appui sur « Dossier des brouillons » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+23:35:43 retour (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+23:35:47 appui sur « Dossier de la corbeille » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+23:35:51 retour (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+23:35:56 appui sur « Dossier des envoyés » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+23:35:59 retour (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+23:36:04 appui sur « Revenir en haut de la page » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+23:36:10 saisie « facture » dans Le 17 novembre 2026 23:47:30 UTC, Transporteur Exemple <suivi@colis.example> a écrit :
+>Bonjour,
+>
+>Un remboursement de facture
+lunettes a été versé sur votre compte.
+>
+>Référence 141.
+>
+>Bonne journée (com.fsck.k9.activity.MessageCompose)
+23:36:16 saisie « maman » dans Testeur123 (com.fsck.k9.activity.MessageCompose)
+23:36:21 saisie « facture » dans a (com.fsck.k9.activity.MessageCompose)
+23:36:27 saisie « 123 » dans Re: Remboursement de soins 141 (com.fsck.k9.activity.MessageCompose)
+23:36:32 saisie « a » dans afacture (com.fsck.k9.activity.MessageCompose)
+23:36:38 saisie « colis de noël » dans Le 17 novembre 2026 23:47:30 UTC, Transporteur Exemple <suivi@colis.example> a écrit :
+>Bonjour,
+>
+>Un remboursement de facture
+facture
+lunettes a été versé sur votre compte.
+>
+>Référence 141.
+>
+>Bonne journée (com.fsck.k9.activity.MessageCompose)
+23:36:44 saisie « test@exemple.fr » dans Le 17 novembre 2026 23:47:30 UTC, Transporteur Exemple <suivi@colis.example> a écrit :
+>Bonjour,
+>
+>Un remboursement de facture
+facture
+
+lunettes a été versé sur votre compte.
+>
+>Référence 141.
+>
+>Bonne journée (com.fsck.k9.activity.MessageCompose)
+23:36:49 saisie « colis de noël » dans Le 17 novembre 2026 23:47:30 UTC, Transporteur Exemple <suivi@colis.example> a écrit :
+>Bonjour,
+>
+>Un remboursement de facture
+facturetest@exemple.fr
+
+
+lunettes a été versé sur votre compte.
+>
+>Référence 141.
+>
+>Bonne journée (com.fsck.k9.activity.MessageCompose)
+23:36:54 saisie « a » dans Testeur123maman (com.fsck.k9.activity.MessageCompose)
+23:37:00 saisie « maman » dans Le 17 novembre 2026 23:47:30 UTC, Transporteur Exemple <suivi@colis.example> a écrit :
+>Bonjour,
+>
+>Un remboursement de facture
+facturetest@exemple.fr
+
+
+
+lunettes a été versé sur votre compte.
+>
+>Référence 141.
+>
+>Bonne journée (com.fsck.k9.activity.MessageCompose)
+23:37:05 saisie « a » dans Re: Remboursement de123 soins 141 (com.fsck.k9.activity.MessageCompose)
+23:37:11 appui sur « testeur@banc.test » (com.fsck.k9.activity.MessageCompose)
+23:37:14 retour (com.fsck.k9.activity.MessageCompose)
+23:37:21 saisie « rendez-vous demain » dans Le 17 novembre 2026 23:47:30 UTC, Transporteur Exemple <suivi@colis.example> a écrit :
+>Bonjour,
+>
+>Un remboursement de facture
+facturetest@exemple.fr
+maman
+
+
+lunettes a été versé sur votre compte.
+>
+>Référence 141.
+>
+>Bonne journée (com.fsck.k9.activity.MessageCompose)
+23:37:27 saisie « rendez-vous demain » dans Re: Remboursement dea123 soins 141 (com.fsck.k9.activity.MessageCompose)
+23:37:32 saisie « a » dans afacture
+a (com.fsck.k9.activity.MessageCompose)
+23:37:37 saisie « pdf » dans Le 17 novembre 2026 23:47:30 UTC, Transporteur Exemple <suivi@colis.example> a écrit :
+>Bonjour,rendez-vous demain
+>
+>Un remboursement de facture
+facturetest@exemple.fr
+maman
+
+
+lunettes a été versé sur votre compte.
+>
+>Référence 141.
+>
+>Bonne journée (com.fsck.k9.activity.MessageCompose)
+23:37:43 saisie « pdf » dans afacture
+aa (com.fsck.k9.activity.MessageCompose)
+23:37:48 saisie « pdf » dans afacture
+aapdf (com.fsck.k9.activity.MessageCompose)
+23:37:54 saisie « facture » dans Le 17 novembre 2026 23:47:30 UTC, Transporteur Exemple <suivi@colis.example> a écrit :
+>Bonjour,rendez-vous demain
+>
+>Un remboursement de facture
+facturetest@exemple.fr
+mamanpdf
+
+
+lunettes a été versé sur votre compte.
+>
+>Référence 141.
+>
+>Bonne journée (com.fsck.k9.activity.MessageCompose)
+23:38:00 saisie « test@exemple.fr » dans Le 17 novembre 2026 23:47:30 UTC, Transporteur Exemple <suivi@colis.example> a écrit :
+>Bonjour,rendez-vous demain
+>
+>Un remboursement de facture
+facturetest@exemple.fr
+mamanpdffacture
+
+
+lunettes a été versé sur votre compte.
+>
+>Référence 141.
+>
+>Bonne journée (com.fsck.k9.activity.MessageCompose)
+23:38:06 saisie « a » dans Le 17 novembre 2026 23:47:30 UTC, Transporteur Exemple <suivi@colis.example> a écrit :
+>Bonjour,rendez-vous demain
+>
+>Un remboursement de facture
+facturetest@exemple.fr
+mamanpdffacturetest@exemple.fr
+
+
+
+lunettes a été versé sur votre compte.
+>
+>Référence 141.
+>
+>Bonne journée (com.fsck.k9.activity.MessageCompose)
+23:38:11 saisie « a » dans Le 17 novembre 2026 23:47:30 UTC, Transporteur Exemple <suivi@colis.example> a écrit :
+>Bonjour,rendez-vous demain
+>a
+
+>Un remboursement de facture
+facturetest@exemple.fr
+mamanpdffacturetest@exemple.fr
+
+
+
+lunettes a été versé sur votre compte.
+>
+>Référence 141.
+>
+>Bonne journée (com.fsck.k9.activity.MessageCompose)
+23:38:16 saisie « colis de noël » dans Le 17 novembre 2026 23:47:30 UTC, Transporteur Exemple <suivi@colis.example> a écrit :
+>Bonjour,rendez-vous demain
+>aa
+
+>Un remboursement de facture
+facturetest@exemple.fr
+mamanpdffacturetest@exemple.fr
+
+
+
+lunettes a été versé sur votre compte.
+>
+>Référence 141.
+>
+>Bonne journée (com.fsck.k9.activity.MessageCompose)
+23:38:22 saisie « test@exemple.fr » dans afacture
+aapdfpdf (com.fsck.k9.activity.MessageCompose)
+23:38:28 saisie « test@exemple.fr » dans afacture
+aapdfpdftest@exemple.fr (com.fsck.k9.activity.MessageCompose)
+23:38:34 saisie « test@exemple.fr » dans Re: Remboursement derendez-vous demaina123 soins 141 (com.fsck.k9.activity.MessageCompose)
+23:38:40 saisie « colis de noël » dans Le 17 novembre 2026 23:47:30 UTC, Transporteur Exemple <suivi@colis.example> a écrit :
+>Bonjour,rendez-vous demain
+>aa
+
+>Un remboursement de facture
+facturetest@exemple.fr
+mamanpdffacturetest@
+exemple.fr
+
+
+
+lunettes a été versé sur votre compte.
+>
+>Référence 141.
+>
+>Bonne journée (com.fsck.k9.activity.MessageCompose)
+23:38:45 saisie « 123 » dans Re: Remboursement detest@exemple.frrendez-vous demaina123 soins 141 (com.fsck.k9.activity.MessageCompose)
+23:38:51 saisie « test@exemple.fr » dans Re: Remboursement de123test@exemple.frrendez-vous demaina123 soins 141 (com.fsck.k9.activity.MessageCompose)
+23:38:57 saisie « a » dans afacture
+aapdfpdftest@exempletest@exemple.fr.fr (com.fsck.k9.activity.MessageCompose)
+23:39:02 saisie « test@exemple.fr » dans afacture
+aapdfpdftest@exemplea
+test@exemple.fr.fr (com.fsck.k9.activity.MessageCompose)
+23:39:08 saisie « maman » dans Re: Remboursement detest@exemple.fr123test@exemple.frrendez-vous demaina123 soins 141 (com.fsck.k9.activity.MessageCompose)
+23:39:14 saisie « facture » dans Re: Remboursement demamantest@exemple.fr123test@exemple.frrendez-vous demaina123 soins 141 (com.fsck.k9.activity.MessageCompose)
+23:39:19 saisie « maman » dans afacture
+aapdfpdftest@exempletest@exemple.fr
+a
+test@exemple.fr.fr (com.fsck.k9.activity.MessageCompose)
+23:39:25 saisie « test@exemple.fr » dans Testeur123mamana (com.fsck.k9.activity.MessageCompose)
+23:39:30 saisie « maman » dans afacture
+aapdfpdftest@exempletest@exemple.fr
+amaman
+test@exemple.fr.fr (com.fsck.k9.activity.MessageCompose)
+23:39:36 saisie « facture » dans Re: Remboursement defacturemamantest@exemple.fr123test@exemple.frrendez-vous demaina123 soins 141 (com.fsck.k9.activity.MessageCompose)
+23:39:41 saisie « maman » dans Re: Remboursement defacturefacturemamantest@exemple.fr123test@exemple.frrendez-vous demaina123 soins 141 (com.fsck.k9.activity.MessageCompose)
+23:39:47 saisie « pdf » dans Re: Remboursement demamanfacturefacturemamantest@exemple.fr123test@exemple.frrendez-vous demaina123 soins 141 (com.fsck.k9.activity.MessageCompose)
+23:39:53 saisie « rendez-vous demain » dans Re: Remboursement depdfmamanfacturefacturemamantest@exemple.fr123test@exemple.frrendez-vous demaina123 soins 141 (com.fsck.k9.activity.MessageCompose)
+23:39:58 saisie « a » dans Testeur123mamanatest@exemple.fr (com.fsck.k9.activity.MessageCompose)
+23:40:04 saisie « maman » dans Testeur123mamanatesta
+@exemple.fr (com.fsck.k9.activity.MessageCompose)
+23:40:10 saisie « test@exemple.fr » dans Testeur123mamanatestmaman
+a
+@exemple.fr (com.fsck.k9.activity.MessageCompose)
+23:40:15 saisie « 123 » dans Testeur123mamanatesttest@exemple.frmaman
+a
+@exemple.fr (com.fsck.k9.activity.MessageCompose)
+23:40:21 saisie « maman » dans Testeur123mamanatesttest@exemple.frmaman
+a123
+@exemple.fr (com.fsck.k9.activity.MessageCompose)
+23:40:26 saisie « facture » dans Testeur123mamanatesttest@exemple.frmaman
+a123maman
+@exemple.fr (com.fsck.k9.activity.MessageCompose)
+23:40:32 saisie « facture » dans Re: Remboursement derendez-vous demainpdfmamanfacturefacturemamantest@exemple.fr123test@exemple.frrendez-vous demaina123 soins 141 (com.fsck.k9.activity.MessageCompose)
+23:40:37 saisie « maman » dans Re: Remboursement defacturerendez-vous demainpdfmamanfacturefacturemamantest@exemple.fr123test@exemple.frrendez-vous demaina123 soins 141 (com.fsck.k9.activity.MessageCompose)
+23:40:43 saisie « facture » dans Re: Remboursement demamanfacturerendez-vous demainpdfmamanfacturefacturemamantest@exemple.fr123test@exemple.frrendez-vous demaina123 soins 141 (com.fsck.k9.activity.MessageCompose)
+23:40:48 saisie « colis de noël » dans afacture
+aapdfpdftest@exempletest@exemple.fr
+amamanmaman
+test@exemple.fr.fr (com.fsck.k9.activity.MessageCompose)
+23:40:54 saisie « pdf » dans Re: Remboursement defacturemamanfacturerendez-vous demainpdfmamanfacturefacturemamantest@exemple.fr123test@exemple.frrendez-vous demaina123 soins 141 (com.fsck.k9.activity.MessageCompose)
+23:40:59 saisie « colis de noël » dans Re: Remboursement depdffacturemamanfacturerendez-vous demainpdfmamanfacturefacturemamantest@exemple.fr123test@exemple.frrendez-vous demaina123 soins 141 (com.fsck.k9.activity.MessageCompose)
+23:41:05 saisie « colis de noël » dans Testeur123mamanatesttest@exemple.frmaman
+a123mamanfacture
+@exemple.fr (com.fsck.k9.activity.MessageCompose)
+23:41:11 saisie « rendez-vous demain » dans Testeur123mamanatesttest@exemple.frmaman
+a123mamanfacture
+
+@exemple.fr (com.fsck.k9.activity.MessageCompose)
+23:41:16 saisie « pdf » dans Testeur123mamanatesttest@exemple.frmaman
+a123mamanfacturerendez-vous demain
+
+
+@exemple.fr (com.fsck.k9.activity.MessageCompose)
+23:41:22 saisie « pdf » dans Testeur123mamanatesttest@exemple.frmaman
+a123mamanfacturerendpdfez-vous demain
+
+
+@exemple.fr (com.fsck.k9.activity.MessageCompose)
+23:41:27 saisie « 123 » dans Testeur123mamanatesttest@exemple.frmaman
+a123mamanfacturerendpdfez-vous demain
+pdf
+
+@exemple.fr (com.fsck.k9.activity.MessageCompose)
+23:41:33 saisie « a » dans Testeur123mamanatesttest@exemple.frmaman
+a123mamanfacturerendpdfez-vous demain
+pdf123
+
+
+@exemple.fr (com.fsck.k9.activity.MessageCompose)
+23:41:38 saisie « 123 » dans Testeur123mamanatesttest@exemple.frmaman
+a123mamanfacturerenda
+pdfez-vous demain
+pdf123
+
+
+@exemple.fr (com.fsck.k9.activity.MessageCompose)
+23:41:43 saisie « colis de noël » dans Testeur123mamanatesttest@exemple.frmaman
+a123mamanfacturerend123
+a
+pdfez-vous demain
+pdf123
+
+
+@exemple.fr (com.fsck.k9.activity.MessageCompose)
+23:41:48 appui sur « Envoyer » (com.fsck.k9.activity.MessageCompose)
+23:41:54 appui sur « Envoyer et supprimer » (com.fsck.k9.activity.MessageCompose)
+23:41:59 appui sur « Marquer comme non lu » (com.fsck.k9.activity.MessageHomeActivity)
+23:42:04 appui sur « En route 5 » (com.fsck.k9.activity.MessageHomeActivity)
+23:42:09 appui sur « Commandes 5 » (com.fsck.k9.activity.MessageHomeActivity)
+23:42:14 appui sur « Agence Exemple 1 » (com.fsck.k9.activity.MessageHomeActivity)
+23:42:19 appui sur « Tout « Colis » 14 » (com.fsck.k9.activity.MessageHomeActivity)
+23:42:25 appui sur « Livré ou à retirer 2 » (com.fsck.k9.activity.MessageHomeActivity)
+23:42:30 appui sur « Chronopost 1 » (com.fsck.k9.activity.MessageHomeActivity)
+23:42:35 appui sur « Colissimo 1 » (com.fsck.k9.activity.MessageHomeActivity)
+23:42:40 appui sur « Tout « Livré ou à retirer » 2 » (com.fsck.k9.activity.MessageHomeActivity)
+23:42:45 appui sur « Pièces jointes 126 » (com.fsck.k9.activity.MessageHomeActivity)
+23:42:50 appui sur « Non lus 179 » (com.fsck.k9.activity.MessageHomeActivity)
+23:42:55 appui sur « Colissimo 1 » (com.fsck.k9.activity.MessageHomeActivity)
+23:43:00 appui sur « Chronopost 1 » (com.fsck.k9.activity.MessageHomeActivity)
+23:43:06 appui sur « ★ Suivis 1 » (com.fsck.k9.activity.MessageHomeActivity)
+23:43:11 appui sur « Tout « Colis » 14 » (com.fsck.k9.activity.MessageHomeActivity)
+23:43:16 appui sur « Plus d'options » (com.fsck.k9.activity.MessageHomeActivity)
+23:43:19 retour (com.fsck.k9.activity.MessageHomeActivity)
+23:43:24 appui sur « ★ Suivis 1 » (com.fsck.k9.activity.MessageHomeActivity)
+23:43:29 appui sur « Sélectionner » (com.fsck.k9.activity.MessageHomeActivity)
+23:43:34 appui sur « Non lus 2 » (com.fsck.k9.activity.MessageHomeActivity)
+23:43:40 appui sur « Règles » (com.fsck.k9.activity.MessageHomeActivity)
+23:43:45 appui sur « Enregistrer » (com.fsck.k9.activity.MessageHomeActivity)
+23:43:50 appui sur « Pièces jointes 1 » (com.fsck.k9.activity.MessageHomeActivity)
+23:43:55 appui sur « Colis 2 » (com.fsck.k9.activity.MessageHomeActivity)
+23:44:00 appui sur « En route 1 » (com.fsck.k9.activity.MessageHomeActivity)
+23:44:05 appui sur « Commandes 1 » (com.fsck.k9.activity.MessageHomeActivity)
+23:44:10 appui sur « Tout « Colis » 2 » (com.fsck.k9.activity.MessageHomeActivity)
+23:44:15 appui sur « Ajouter une étoile » (com.fsck.k9.activity.MessageHomeActivity)
+23:44:20 appui sur « Retour » (com.fsck.k9.activity.MessageHomeActivity)
+23:44:26 appui sur « ★ Suivis 2 » (com.fsck.k9.activity.MessageHomeActivity)
+23:44:31 appui sur « En route 5 » (com.fsck.k9.activity.MessageHomeActivity)
+23:44:36 appui sur « Impôts Exemple 1 » (com.fsck.k9.activity.MessageHomeActivity)
+23:44:41 appui sur « Tout « En route » 5 » (com.fsck.k9.activity.MessageHomeActivity)
+23:44:46 appui sur « Plus d'options » (com.fsck.k9.activity.MessageHomeActivity)
+23:44:50 retour (com.fsck.k9.activity.MessageHomeActivity)
+23:44:55 appui sur « Tout « Colis » 14 » (com.fsck.k9.activity.MessageHomeActivity)
