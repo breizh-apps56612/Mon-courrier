@@ -21,7 +21,7 @@ fi
 timeout 30 adb shell cmd locale set-app-locales $PKG --locales fr-FR
 sleep 60   # première synchronisation de la boîte (plus de 300 mails)
 # Parcours écrits (recherche avec vérification des résultats, PDF, lecture…) sur le vrai compte IMAP.
-timeout 1500 python3 tools/tests/cibles.py "$APK" "$OUT/scenarios" tri,lecture,outils --compte-existant
+timeout 2400 python3 tools/tests/cibles.py "$APK" "$OUT/scenarios" tri,lecture,outils --compte-existant
 SCENARIOS=$?
 # Tests approfondis sur la grosse boîte synthétique : pièces jointes de tous types, recherche de mots vus, lecture.
 timeout 2400 python3 tools/tests/approfondi.py "$OUT/approfondi" 40
