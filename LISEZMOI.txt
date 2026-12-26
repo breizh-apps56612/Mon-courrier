@@ -1,0 +1,1 @@
+Run 247 - commit dc07f91285bd6256e1edf3f6b79a11a089575638 - zones socle,suppression,tri,lecture,ia,assistant,outils,themes,widget
