@@ -479,25 +479,40 @@ def fermer_clavier():
         time.sleep(0.8)
 
 
-def remplir(texte, *libelles):
-    """Remplace le contenu du champ qui porte ce libellé. Renvoie True si le texte est bien dans le champ."""
-    n = champ_pour(ecran(), *libelles)
+def _champ_vaut(xml, texte, *libelles):
+    """Le champ qui porte ce libellé contient exactement ce texte (« testeur@banc.testesteur » n'est pas « testeur »)."""
+    n = champ_pour(xml, *libelles)
     if n is None:
-        log(f"[absent] champ {libelles}")
         return False
-    toucher(n)
-    adb("shell", "input", "keycombination", "113", "29")  # Ctrl+A
-    adb("shell", "input", "keyevent", "67")
-    taper(texte)
-    time.sleep(1)
-    adb("shell", "input", "keyevent", "111")
-    time.sleep(0.8)
-    fermer_clavier()
+    contenu = n.get("text") or ""
     # Un mot de passe est affiché en points : on vérifie leur nombre.
-    present_ = any(texte in (c.get("text") or "") or (c.get("password") == "true" and len(c.get("text") or "") == len(texte))
-                   for c in champs(ecran()))
-    log(f"[saisie] {libelles[0]} = {texte} {'ok' if present_ else '(non vérifiée)'}")
-    return present_
+    return contenu == texte or (n.get("password") == "true" and len(contenu) == len(texte))
+
+
+def remplir(texte, *libelles):
+    """Remplace le contenu du champ qui porte ce libellé. Renvoie True si le champ contient exactement ce texte."""
+    for essai in range(3):
+        n = champ_pour(ecran(), *libelles)
+        if n is None:
+            log(f"[absent] champ {libelles}")
+            return False
+        toucher(n)
+        if essai == 0:
+            adb("shell", "input", "keycombination", "113", "29")  # Ctrl+A
+            adb("shell", "input", "keyevent", "67")
+        else:  # Ctrl+A est parfois perdu sur un émulateur lent : effacer lettre par lettre depuis la fin
+            time.sleep(1)
+            adb("shell", "input", "keyevent", "123", *["67"] * (len(n.get("text") or "") + 5))
+        taper(texte)
+        time.sleep(1)
+        adb("shell", "input", "keyevent", "111")
+        time.sleep(0.8)
+        fermer_clavier()
+        juste = _champ_vaut(ecran(), texte, *libelles)
+        log(f"[saisie] {libelles[0]} = {texte} {'ok' if juste else '(champ différent, essai ' + str(essai + 1) + ')'}")
+        if juste:
+            return True
+    return False
 
 
 def defiler(bas=True):

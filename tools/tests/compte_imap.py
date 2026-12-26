@@ -96,6 +96,14 @@ def configurer():
                     break
             appuyer("Finish", "Terminer", "Skip", "Passer", exact=False)
             continue
+        # Serveur refusé : son titre contient aussi « incoming server settings », mais il n'y a aucun champ à remplir.
+        if chercher(xml, "Retry", "Réessayer") is not None:
+            capture("serveur-refuse")
+            log("[compte imap] serveur refusé : retour aux réglages")
+            if not appuyer("Back", "Retour"):
+                banc.retour()
+            time.sleep(3)
+            continue
         if chercher(xml, *ENTRANT, exact=False) is not None:
             serveur(3143)
             continue
