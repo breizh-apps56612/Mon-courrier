@@ -6,7 +6,7 @@ const assert = require('assert');
   const url = process.argv[2], browser = await chromium.launch(), problems = [];
   const sizes = [[1440, 900], [820, 1100], [390, 844], [360, 740]];
   await Promise.all(sizes.map(async ([width, height]) => {
-    const page = await browser.newPage({ viewport: { width, height } });
+    const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' }); // le défilement animé gêne les clics de l'essai
     // Une taille sur quatre interroge vraiment GitHub (60 demandes par heure) ; les autres vérifient le secours.
     if (width !== 1440) await page.route('https://api.github.com/**', (route) => route.fulfill({ status: 403, json: {} }));
     page.setDefaultTimeout(8000);
@@ -19,6 +19,14 @@ const assert = require('assert');
     await page.goto(`${url}?theme=casiers`);
     assert.equal(await text('h3'), '7 non lus');
     await wide();
+    await tap('[data-a=menu]');
+    assert.match(await text('.ai'), /3 choses t’attendent/);
+    await tap('[data-a=todo]');
+    await tap('.ai [data-a=done]');
+    assert.match(await text('.ai'), /2 choses/);
+    await tap('[data-a=menu]');
+    assert.match(await text('.ai'), /2 choses t’attendent/);
+    await tap('[data-a=home]');
     await tap('[data-v=BANK]');
     const tabs = await page.locator('#demo .tabs button').allInnerTexts();
     assert.deepEqual(tabs, ['Tout', 'Comptes et virements', 'Factures', 'Santé et assurance']);
