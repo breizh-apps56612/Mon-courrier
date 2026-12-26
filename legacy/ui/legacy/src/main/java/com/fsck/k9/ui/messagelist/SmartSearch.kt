@@ -181,6 +181,16 @@ object SmartSearch {
         return query.copy(category = category, words = words.distinct())
     }
 
+    /**
+     * What the search screen looks for. A lone everyday word (« retrouve », « dernier ») is left out of a sentence, but
+     * typed on its own it is the word to find.
+     */
+    fun parseTyped(text: String): Query {
+        val query = parse(text)
+        val word = tokens(text).singleOrNull()?.takeIf { it.length >= 2 }
+        return if (query == Query() && word != null) Query(words = listOf(word)) else query
+    }
+
     private fun yearStart(year: Int) = Calendar.getInstance().apply { clear(); set(year, 0, 1) }.timeInMillis
 
     data class Hit(val item: MessageListItem, val score: Int, val exact: Boolean = false)
@@ -346,7 +356,7 @@ private fun SearchScreen(
     onOpen: (MessageListItem) -> Unit,
 ) {
     var text by remember { mutableStateOf(start) }
-    val query = remember(text) { SmartSearch.parse(text) }
+    val query = remember(text) { SmartSearch.parseTyped(text) }
     var bodies by remember { mutableStateOf(SmartSearch.BodyHits()) }
     LaunchedEffect(text) {
         bodies = SmartSearch.BodyHits()
@@ -356,7 +366,8 @@ private fun SearchScreen(
     }
     var result by remember { mutableStateOf(SmartSearch.Result(emptyList(), false)) }
     var searching by remember { mutableStateOf(false) }
-    LaunchedEffect(query, mails, bodies) {
+    // « text » compte aussi : une phrase sans rien de précis donne la même requête que la case vide, et restait sans résultat.
+    LaunchedEffect(text, query, mails, bodies) {
         if (mails == null || text.isBlank()) {
             result = SmartSearch.Result(emptyList(), false)
             searching = false
