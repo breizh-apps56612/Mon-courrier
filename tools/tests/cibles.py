@@ -979,7 +979,7 @@ def jour_j_et_contrats():
     ouvrir_appli()
     # Les notifications préparées, et celle du code reçu à l'ajout du compte (Android peut les avoir groupées).
     notes = adb("shell", "dumpsys", "notification", "--noredact")
-    for nom, motif in (("Le code en un geste", "482 913"), ("Gardien des contrats", "Assurances du Large")):
+    for nom, motif in (("Le code en un geste", "482 913"), ("Gardien des contrats", "contrats à surveiller")):
         if motif in notes:
             ok(f"Notification : {nom}")
         else:

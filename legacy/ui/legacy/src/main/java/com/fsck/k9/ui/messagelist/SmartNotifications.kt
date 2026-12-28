@@ -239,6 +239,22 @@ object MonCourrierNotifications {
         post(context, code, builder)
     }
 
+    /** Several announcements found together. */
+    fun contracts(context: Context, sentences: List<String>) {
+        channels(context)
+        val title = "${sentences.size} contrats à surveiller"
+        val style = NotificationCompat.InboxStyle().setBigContentTitle(title)
+        sentences.forEach { style.addLine(it) }
+        val builder = NotificationCompat.Builder(context, CHANNEL_CONTRACT)
+            .setSmallIcon(icon())
+            .setContentTitle(title)
+            .setContentText(sentences.first())
+            .setStyle(style)
+            .setAutoCancel(true)
+            .setContentIntent(open(context, Intent(context, TodoActivity::class.java), 7_005))
+        post(context, 7_005, builder)
+    }
+
     fun reminder(
         context: Context,
         reference: MessageReference,

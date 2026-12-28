@@ -37,6 +37,7 @@ internal object ContractGuard {
     private const val DONE = "fait_"
     private const val KEEP_DAYS = 500
     private const val WAIT_AI_MS = 12 * 3_600_000L
+    private const val URGENT_DAYS = 3
     private const val SUBJECT = 80
 
     private class Candidate(val mail: StoryMail, val source: TodoSource, val rule: ContractFact?)
@@ -80,13 +81,14 @@ internal object ContractGuard {
         val found = candidates.mapNotNull { candidate ->
             val answer = p.getString(READ + candidate.mail.ref, null)
             val fact = if (answer == null) candidate.rule else decode(answer)
-            fact?.let { Triple(Contract(candidate.mail, it), answer != null, now - candidate.mail.sent) }
-        }.filter { (contract, _, _) -> ContractRules.isCurrent(contract, now) && !p.contains(DONE + contract.key) }
+            fact?.let { Contract(candidate.mail, it) to (answer != null) }
+        }.filter { (contract, _) -> ContractRules.isCurrent(contract, now) && !p.contains(DONE + contract.key) }
             // Le mail le plus récent d'une même annonce fait foi.
             .sortedByDescending { it.first.mail.sent }.distinctBy { it.first.key }
-        val heralds = found.map { (contract, isRead, age) ->
-            // Une annonce que l'IA va vérifier attend un peu : elle écarte les fausses alertes.
-            val wait = if (isRead || !MailAi.isActive) 0L else (WAIT_AI_MS - age).coerceAtLeast(0L)
+        val heralds = found.map { (contract, isRead) ->
+            // L'IA écarte les fausses alertes : une annonce qu'elle n'a pas encore lue attend, sauf si le temps presse.
+            val isUrgent = (contract.fact.at ?: Long.MAX_VALUE) - now < URGENT_DAYS * TodoRules.DAY_MS
+            val wait = if (isRead || isUrgent || !MailAi.isActive) 0L else WAIT_AI_MS
             heraldOf(contract, now, ContractRules.ringAt(contract, now + wait))
         }
         Heralds.plan(context, Heralds.Owner.CONTRACT, heralds)

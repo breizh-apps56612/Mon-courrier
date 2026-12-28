@@ -34,6 +34,7 @@ internal object Heralds {
     private const val TAG = "MonCourrierAnnonces"
     private const val FILE = "mon_courrier_annonces.json"
     private const val ALARM = "suivante"
+    private const val MAX_APART = 2
     private const val KEEP_SHOWN_MS = 400 * TodoRules.DAY_MS
 
     private fun file(context: Context) = File(context.noBackupFilesDir, FILE)
@@ -60,8 +61,12 @@ internal object Heralds {
             (0 until list.length()).mapNotNull { i -> runCatching { owner to decode(list.getJSONObject(i)) }.getOrNull() }
         }.filter { (_, herald) -> herald.until > now && !shown.has(herald.key) }
         val (due, later) = planned.partition { it.second.at <= now }
+        // À la première lecture d'une boîte, plusieurs contrats arrivent ensemble : une seule notification les annonce.
+        val contracts = due.filter { it.first == Owner.CONTRACT }.map { it.second }
+        val isGrouped = contracts.size > MAX_APART
+        if (isGrouped) MonCourrierNotifications.contracts(context, contracts.map { it.title })
         due.forEach { (owner, herald) ->
-            MonCourrierNotifications.herald(context, owner, herald)
+            if (owner != Owner.CONTRACT || !isGrouped) MonCourrierNotifications.herald(context, owner, herald)
             shown.put(herald.key, now)
             AiRegister.init(context)
             AiRegister.add(AiRegister.Kind.PROPOSED, "Notification : ${herald.title}", herald.lines, ref = herald.ref)
