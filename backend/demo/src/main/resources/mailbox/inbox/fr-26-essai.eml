@@ -1,0 +1,13 @@
+MIME-Version: 1.0
+From: Cinoche <bonjour@cinoche-exemple.fr>
+Date: {{RECU-5}}
+Message-ID: <fr-26-essai@mon-courrier.demo>
+Subject: Votre essai gratuit se termine bientôt
+To: Alexis <demo@example.com>
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Votre essai gratuit se termine le {{JOUR+2}}.
+Sans résiliation de votre part avant cette date, votre abonnement sera facturé 11,99 € par mois.

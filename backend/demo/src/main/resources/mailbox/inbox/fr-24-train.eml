@@ -1,0 +1,39 @@
+MIME-Version: 1.0
+From: Rail Exemple <billets@rail-exemple.fr>
+Date: {{RECU-4}}
+Message-ID: <fr-24-train@mon-courrier.demo>
+Subject: Votre billet de train pour Nantes
+To: Alexis <demo@example.com>
+Content-Type: multipart/mixed; boundary="sep"
+
+--sep
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Votre réservation est confirmée, voici votre billet.
+Dossier : QX7RTL
+Rennes → Nantes
+Départ le {{JOUR+2}} à 6h12.
+Retour le {{JOUR+4}} à 17h05.
+Présentez une pièce d'identité avec votre billet.
+
+Bon voyage
+
+--sep
+Content-Type: application/pdf; name="Billet_Rennes_Nantes.pdf"
+Content-Disposition: attachment; filename="Billet_Rennes_Nantes.pdf"
+Content-Transfer-Encoding: base64
+
+JVBERi0xLjQKMSAwIG9iago8PC9UeXBlL0NhdGFsb2cvUGFnZXMgMiAwIFI+PgplbmRvYmoKMiAw
+IG9iago8PC9UeXBlL1BhZ2VzL0tpZHNbMyAwIFJdL0NvdW50IDE+PgplbmRvYmoKMyAwIG9iago8
+PC9UeXBlL1BhZ2UvUGFyZW50IDIgMCBSL01lZGlhQm94WzAgMCAzMDAgMTQ0XS9Db250ZW50cyA0
+IDAgUi9SZXNvdXJjZXM8PC9Gb250PDwvRjEgNSAwIFI+Pj4+Pj4KZW5kb2JqCjQgMCBvYmoKPDwv
+TGVuZ3RoIDU5Pj4Kc3RyZWFtCkJUIC9GMSAxNiBUZiAyMCA3MCBUZCAoRG9jdW1lbnQgZGUgdGVz
+dCBNb24gQ291cnJpZXIpIFRqIEVUCmVuZHN0cmVhbQplbmRvYmoKNSAwIG9iago8PC9UeXBlL0Zv
+bnQvU3VidHlwZS9UeXBlMS9CYXNlRm9udC9IZWx2ZXRpY2E+PgplbmRvYmoKeHJlZgowIDYKMDAw
+MDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTQgMDAwMDAgbiAK
+MDAwMDAwMDEwNSAwMDAwMCBuIAowMDAwMDAwMjE3IDAwMDAwIG4gCjAwMDAwMDAzMjQgMDAwMDAg
+biAKdHJhaWxlcgo8PC9TaXplIDYvUm9vdCAxIDAgUj4+CnN0YXJ0eHJlZgozODcKJSVFT0YK
+--sep--

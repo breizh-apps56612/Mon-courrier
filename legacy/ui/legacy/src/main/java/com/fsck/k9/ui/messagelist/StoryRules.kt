@@ -10,6 +10,7 @@ internal data class StoryMail(
     val text: String,
     val sent: Long,
     val isPerson: Boolean,
+    val hasFiles: Boolean = false,
 )
 
 /** One dated step told by a mail. [place] is where it leads or takes place, empty when the mail does not say. */

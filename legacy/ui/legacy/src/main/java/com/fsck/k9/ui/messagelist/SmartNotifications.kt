@@ -5,9 +5,13 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.PersistableBundle
+import android.widget.Toast
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -53,6 +57,8 @@ object SmartNotifications {
     /** Decides for one new mail. Called by the mail sync, outside the main thread. */
     fun shouldNotify(context: Context, address: String, name: String, subject: String, preview: String): Boolean {
         if (!isEnabled(context)) return true
+        // Un code de connexion est attendu tout de suite, même venu d'un réseau social.
+        if (CodeRules.find(subject, preview) != null) return true
         val rules = MailRulesStore(context).rules()
         SenderMemory.refresh()
         val sort = MailSorter.sort(address, name, subject, rules, preview)
@@ -120,6 +126,8 @@ object SmartNotifications {
 object MonCourrierNotifications {
     private const val CHANNEL_DIGEST = "mon_courrier_resume"
     private const val CHANNEL_REMINDER = "mon_courrier_rappels"
+    private const val CHANNEL_DAY = "mon_courrier_jour_j"
+    private const val CHANNEL_CONTRACT = "mon_courrier_contrats"
     private const val AUTO_DELETE_ID = 7_004
 
     private fun channels(context: Context) {
@@ -133,6 +141,16 @@ object MonCourrierNotifications {
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL_REMINDER, "Rappels et envois programmés", NotificationManager.IMPORTANCE_HIGH).apply {
                 description = "Les mails à revoir plus tard et les mails programmés"
+            },
+        )
+        manager.createNotificationChannel(
+            NotificationChannel(CHANNEL_DAY, "Le jour J", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "Le matin d'un rendez-vous ou d'un voyage : l'heure, l'adresse, les papiers et le billet"
+            },
+        )
+        manager.createNotificationChannel(
+            NotificationChannel(CHANNEL_CONTRACT, "Le gardien des contrats", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "Avant un renouvellement, une fin d'essai ou une hausse de prix"
             },
         )
     }
@@ -201,6 +219,25 @@ object MonCourrierNotifications {
             .setContentIntent(open(context, Intent(context, AutoDeleteActivity::class.java), AUTO_DELETE_ID))
     }
 
+    /** What the AI prepared for a day or a contract, with the actions that go with it. */
+    fun herald(context: Context, owner: Heralds.Owner, herald: Herald) {
+        channels(context)
+        val reference = MessageReference.parse(herald.ref) ?: return
+        val code = herald.key.hashCode()
+        val mail = open(context, MessageHomeActivity.actionDisplayMessageIntent(context, reference), code)
+        val builder = NotificationCompat.Builder(context, if (owner == Heralds.Owner.DAY) CHANNEL_DAY else CHANNEL_CONTRACT)
+            .setSmallIcon(icon())
+            .setContentTitle(herald.title)
+            .setContentText(herald.lines.firstOrNull().orEmpty())
+            .setStyle(NotificationCompat.BigTextStyle().bigText(herald.lines.joinToString("\n")))
+            .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setContentIntent(mail)
+        if (herald.place.isNotEmpty()) builder.addAction(0, "Y aller", open(context, mapIntent(herald.place), code + 1))
+        if (herald.hasFile) builder.addAction(0, "Voir le billet ou fichier", open(context, TodoActivity.fileIntent(context, herald.ref), code + 2))
+        post(context, code, builder)
+    }
+
     fun reminder(
         context: Context,
         reference: MessageReference,
@@ -254,6 +291,8 @@ class MonCourrierReceiver : BroadcastReceiver() {
             ACTION_SNOOZE -> Snooze.wake(app, key)
             ACTION_UNDO_AUTO -> AutoDelete.undo(app, key.toLongOrNull() ?: return) {}
             ACTION_TODO -> MailTodo.ring(app, key)
+            ACTION_HERALD -> Heralds.ring(app)
+            ACTION_COPY_CODE -> LoginCodes.copy(app, key)
             ACTION_SEND -> {
                 val pending = goAsync()
                 Thread {
@@ -275,6 +314,8 @@ class MonCourrierReceiver : BroadcastReceiver() {
         const val ACTION_DIGEST = "net.moncourrier.DIGEST"
         const val ACTION_SNOOZE = "net.moncourrier.SNOOZE"
         const val ACTION_TODO = "net.moncourrier.TODO"
+        const val ACTION_HERALD = "net.moncourrier.HERALD"
+        const val ACTION_COPY_CODE = "net.moncourrier.COPY_CODE"
         const val ACTION_UNDO_AUTO = "net.moncourrier.UNDO_AUTO"
         const val ACTION_SEND = "net.moncourrier.SEND"
     }
@@ -294,6 +335,9 @@ object MonCourrierApp {
             SmartNotifications.shouldNotify(app, address, name, subject, preview)
         }
         SmartNotificationGate.style = { address, name, subject, preview -> styleOf(app, address, name, subject, preview) }
+        SmartNotificationGate.code = { reference, address, name, subject, preview ->
+            LoginCodes.find(app, reference, address, name, subject, preview)
+        }
         if (started) return
         started = true
         AppStops.watch(app)
@@ -303,6 +347,7 @@ object MonCourrierApp {
             runCatching { Snooze.reschedule(app) }
             runCatching { ScheduledSend.reschedule(app) }
             runCatching { MailTodo.reschedule(app) }
+            runCatching { Heralds.ring(app) }
             runCatching { InboxPush.apply(app) }
             runCatching { NightSort.schedule(app) }
             runCatching { ScamBase.schedule(app) }
@@ -336,5 +381,49 @@ object MonCourrierApp {
             runCatching { InboxPush.apply(app) }
             runCatching { WritingStyle.refreshSent(app) }
         }.start()
+    }
+}
+
+/** « Le code en un geste »: the login code of a new mail, in its notification, with a button to copy it. */
+internal object LoginCodes {
+    private const val QUIET_MS = 60_000L
+
+    /** Called while the notification is made, outside the main thread. */
+    fun find(
+        context: Context,
+        reference: MessageReference,
+        address: String,
+        name: String,
+        subject: String,
+        preview: String,
+    ): SmartNotificationGate.Code? {
+        MailRulesStore(context) // Prépare les listes.
+        // Une arnaque peut imiter un mail de code : elle n'a droit à aucun bouton.
+        if (ScamStore.isSuspicious(address, name, subject, preview)) return null
+        val code = CodeRules.find(subject, preview)
+            ?: runCatching { LocalMails.textOf(reference) }.getOrNull()?.let { CodeRules.find(subject, it) }
+            ?: return null
+        AiRegister.init(context)
+        // Le code lui-même n'est jamais écrit dans le registre.
+        AiRegister.add(
+            AiRegister.Kind.INFO,
+            "Code de connexion montré dans la notification : ${name.ifBlank { address }.cut(40)}",
+            listOf("Repéré par ses mots, sans l'IA, pour être là tout de suite."),
+            ref = reference.toIdentityString(),
+            quietMs = QUIET_MS,
+        )
+        return SmartNotificationGate.Code(
+            CodeRules.spaced(code),
+            LaterAlarms.pending(context, MonCourrierReceiver.ACTION_COPY_CODE, code),
+        )
+    }
+
+    fun copy(context: Context, code: String) {
+        if (code.isEmpty()) return
+        val clip = ClipData.newPlainText("Code", code)
+        // Android cache alors le code dans l'aperçu du presse-papiers.
+        clip.description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
+        context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(clip)
+        Toast.makeText(context, "Code copié", Toast.LENGTH_SHORT).show()
     }
 }

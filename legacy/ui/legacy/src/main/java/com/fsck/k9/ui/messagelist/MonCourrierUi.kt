@@ -140,6 +140,15 @@ internal object LocalMails {
         return texts
     }
 
+    /** The text of one mail kept on the phone, or null. Blocking. */
+    fun textOf(reference: MessageReference): String? =
+        getKoin().get<LocalStoreProvider>().getInstance(reference.accountId).database.execute(false) { db ->
+            db.rawQuery(
+                "SELECT f.fulltext FROM messages_fulltext f JOIN messages m ON m.id = f.docid WHERE m.uid = ? AND m.folder_id = ?",
+                arrayOf(reference.uid, LegacyFolderIdFactory.toLegacyId(reference.folderId).toString()),
+            ).use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+        }
+
     /** Every folder of the account but the bin, the spam, the drafts and the mails waiting to leave. */
     private fun allFolders(account: LegacyAccount): List<Long> {
         val left = listOfNotNull(account.trashFolderId, account.spamFolderId, account.draftsFolderId)

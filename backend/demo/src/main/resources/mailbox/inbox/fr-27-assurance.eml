@@ -1,0 +1,16 @@
+MIME-Version: 1.0
+From: Assurances du Large <contrats@assurances-exemple.fr>
+Date: {{RECU-6}}
+Message-ID: <fr-27-assurance@mon-courrier.demo>
+Subject: Échéance de votre contrat auto
+To: Alexis <demo@example.com>
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Votre contrat d'assurance auto pour la Clio arrive à échéance le {{JOUR+40}}.
+Il sera renouvelé par tacite reconduction pour un an, au prix de 412,80 €.
+Vous pouvez le résilier en nous écrivant au moins 30 jours avant cette date.
+
+Assurances du Large

@@ -36,6 +36,9 @@ internal object MailStories {
     @Volatile
     private var mails: List<StoryMail> = emptyList()
 
+    /** The mails of the last months with their text, without the adverts. For the other readings of « À faire ». */
+    val letters: List<StoryMail> get() = mails
+
     @Volatile
     private var stories: List<Story> = emptyList()
 
@@ -62,7 +65,7 @@ internal object MailStories {
                 if (category != MailCategory.PROMO && category != MailCategory.SOCIAL) {
                     found += StoryMail(
                         reference, mail.displayName.toString(), mail.subject.orEmpty(), text.cut(MAX_TEXT),
-                        mail.messageDate, category == MailCategory.PEOPLE,
+                        mail.messageDate, category == MailCategory.PEOPLE, mail.hasAttachments,
                     )
                 }
             }

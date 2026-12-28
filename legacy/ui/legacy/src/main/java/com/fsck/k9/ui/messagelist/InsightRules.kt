@@ -62,10 +62,6 @@ internal object InsightRules {
     )
     private val delivered = Regex("(a ete|est|bien) (livree?|remise?|distribuee?|recupere|retire)\\b")
     private val pickupCode = Regex("\\bcode(?: (?:de )?(?:retrait|collecte|consigne|suivant))?[^a-z0-9\\n]{0,4}(?:est |:)? ?((?=[a-z]*\\d)[a-z0-9]{4,10})\\b")
-    private val loginCode = Regex(
-        "\\bcode (?:de |d.)?(?:verification|securite|confirmation|connexion|validation|authentification|acces|a usage unique|temporaire|unique)" +
-            "[^\\n\\d]{0,60}\\n{0,3}[^\\n\\d]{0,20}(\\d{4,8})\\b",
-    )
     private val address = Regex(
         "\\b\\d{1,4}(?: ?(?:bis|ter))?,? (?:rue|avenue|av\\.|boulevard|bd|place|chemin|route|impasse|allee|quai|square|cours) " +
             "[^,;.\\n()]{2,45}(?:,? ?\\n?\\d{5} [a-z][a-z'-]+(?: (?!jusqu|avant|du |a partir|entre|le |les |au |aux )[a-z'-]+){0,3})?",
@@ -108,7 +104,7 @@ internal object InsightRules {
         val found = when {
             source.isAd -> null
             else -> parcel(source, own, text, isParcel, now)
-                ?: code(source, text, now)
+                ?: code(source, now)
                 ?: appointment(source, own, text, current, now)
                 ?: bill(current, now)
                 ?: answer(source, current, now)
@@ -159,9 +155,9 @@ internal object InsightRules {
 
     private fun reminderLabel(at: Long) = SimpleDateFormat("EEEE d 'à' H 'h'", Locale.FRENCH).format(Date(at))
 
-    private fun code(source: TodoSource, text: String, now: Long): Pair<String, List<Move>>? {
+    private fun code(source: TodoSource, now: Long): Pair<String, List<Move>>? {
         if (now - source.sent > CODE_DAYS * TodoRules.DAY_MS) return null
-        val code = loginCode.find(text)?.groupValues?.get(1) ?: return null
+        val code = CodeRules.find(source.subject, source.text) ?: return null
         return "Ton code est $code. Ne le donne à personne." to listOf(Move(MoveKind.COPY, "Copier", "le code $code", code))
     }
 
@@ -234,7 +230,8 @@ internal object InsightRules {
     /** True when « oui » or « non » is enough to answer. */
     fun isYesNo(asked: String): Boolean = TodoRules.plain(asked).let { yesNo.containsMatchIn(it) && !openQuestion.containsMatchIn(it) }
 
-    private fun addressIn(own: String, text: String): String? = address.find(text)
+    /** The first street address of a text ([text] is [own] made plain), or null. */
+    fun addressIn(own: String, text: String): String? = address.find(text)
         ?.let { own.substring(it.range).replace(Regex("\\s+"), " ").trim() }
 
     // --- « Et si tu ne fais rien ? »

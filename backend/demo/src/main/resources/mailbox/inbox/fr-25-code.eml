@@ -1,0 +1,13 @@
+MIME-Version: 1.0
+From: Portail Exemple <securite@portail-exemple.fr>
+Date: {{RECU-0}}
+Message-ID: <fr-25-code@mon-courrier.demo>
+Subject: Votre code de connexion
+To: Alexis <demo@example.com>
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Votre code de vérification est 482913. Il est valable 10 minutes.
+Ne le communiquez à personne.

@@ -1,5 +1,7 @@
 package com.fsck.k9.ui.messagelist
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -29,6 +31,7 @@ import org.koin.android.ext.android.inject
 /** « À faire »: what the mails ask for, with a reminder offered for each. See [MailTodo]. */
 class TodoActivity : BaseActivity() {
     private val themeProvider: FeatureThemeProvider by inject()
+    private val files by lazy { AttachmentFiles(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,11 +44,33 @@ class TodoActivity : BaseActivity() {
         findViewById<ComposeView>(R.id.cleanup_compose).setContent {
             themeProvider.WithTheme { TodoScreen(MailTodo.state) }
         }
+        if (savedInstanceState == null) handle(intent)
     }
 
     override fun onResume() {
         super.onResume()
         MailTodo.refreshNow()
+    }
+
+    /** « Billet » of a notification: opens the ticket of the mail, or the mail when the ticket is not there. */
+    private fun handle(intent: Intent) {
+        val ref = intent.getStringExtra(EXTRA_FILE) ?: return
+        Thread {
+            val mail = LocalMails.load().firstOrNull { it.messageReference.toIdentityString() == ref }
+            val category = mail?.let { MailSorter.sort(it, MailRulesStore(this).rules()).category }
+            val found = if (mail != null && category != null) files.read(mail, category) else emptyList()
+            // Le billet d'abord, puis un PDF, puis n'importe quel autre fichier.
+            val file = found.firstOrNull { it.kind == AttachmentKind.TICKET }
+                ?: found.firstOrNull { it.kind == AttachmentKind.PDF || it.kind == AttachmentKind.INVOICE } ?: found.firstOrNull()
+            runOnUiThread {
+                when {
+                    isDestroyed -> Unit
+                    file != null -> files.open(file)
+                    mail != null -> openMail(this, mail)
+                    else -> Toast.makeText(this, "Ce mail n'est plus sur le téléphone.", Toast.LENGTH_LONG).show()
+                }
+            }
+        }.start()
     }
 
     override fun onUserInteraction() {
@@ -67,6 +92,7 @@ class TodoActivity : BaseActivity() {
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Note(intro(state))
+                DayTiles()
                 AiPlanTile()
                 TodoKind.entries.forEach { kind ->
                     val items = state.items.filter { it.fact.kind == kind }
@@ -176,8 +202,12 @@ class TodoActivity : BaseActivity() {
         return if (fact.kind == TodoKind.PAY) "Avant le $date ($left)" else "Le $date ($left)"
     }
 
-    private companion object {
-        const val FAR_DAYS = 300
-        const val DONE_SHOWN = 5
+    internal companion object {
+        private const val EXTRA_FILE = "fichier"
+        private const val FAR_DAYS = 300
+        private const val DONE_SHOWN = 5
+
+        /** Opens the ticket or the file joined to this mail. */
+        fun fileIntent(context: Context, ref: String): Intent = Intent(context, TodoActivity::class.java).putExtra(EXTRA_FILE, ref)
     }
 }

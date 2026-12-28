@@ -5,7 +5,6 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -279,11 +278,7 @@ internal object InsightView {
                     ?.setPrimaryClip(ClipData.newPlainText("Mon Courrier", move.value))
                 toast(context, "Copié : ${move.value}")
             }
-            MoveKind.MAP -> start(
-                context,
-                Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=${Uri.encode(move.value)}")),
-                "Aucune application de plan trouvée.",
-            )
+            MoveKind.MAP -> openOutside(context, mapIntent(move.value), "Aucune application de plan trouvée.")
             MoveKind.DONE -> {
                 MailTodo.setDone(mail.key, TodoKind.valueOf(move.value))
                 toast(context, "C'est noté, retiré de « À faire ».")
@@ -311,10 +306,11 @@ internal fun addToCalendar(context: Context, title: String, who: String, due: Lo
         .putExtra(android.provider.CalendarContract.EXTRA_EVENT_BEGIN_TIME, start)
         .putExtra(android.provider.CalendarContract.EXTRA_EVENT_END_TIME, end)
         .putExtra(android.provider.CalendarContract.EXTRA_EVENT_ALL_DAY, !hasTime)
-    start(context, intent, "Aucune application d'agenda trouvée.")
+    openOutside(context, intent, "Aucune application d'agenda trouvée.")
 }
 
-private fun start(context: Context, intent: Intent, missing: String) {
+/** Opens another application, or says that there is none. */
+internal fun openOutside(context: Context, intent: Intent, missing: String) {
     try {
         context.startActivity(intent)
     } catch (@Suppress("SwallowedException") e: ActivityNotFoundException) {

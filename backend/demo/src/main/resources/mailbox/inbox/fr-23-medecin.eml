@@ -1,0 +1,16 @@
+MIME-Version: 1.0
+From: Cabinet du Dr Morvan <secretariat@medecin-exemple.fr>
+Date: {{RECU-3}}
+Message-ID: <fr-23-medecin@mon-courrier.demo>
+Subject: Confirmation de votre rendez-vous
+To: Alexis <demo@example.com>
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Votre rendez-vous est confirmé le {{JOUR+1}} à 14h30, au 12 rue des Lilas, 35000 Rennes.
+Merci d'apporter votre carte Vitale, votre carte de mutuelle et vos dernières radios.
+Le cabinet est au 2e étage, sonnez à l'interphone B.
+
+Le secrétariat

@@ -35,6 +35,14 @@ internal class SingleMessageNotificationCreator(
             subject = content.subject,
             preview = content.preview.toString(),
         )
+        // Mon Courrier : un code de connexion se lit et se copie depuis la notification.
+        val code = SmartNotificationGate.codeOf(
+            reference = content.messageReference,
+            address = content.sender.address.orEmpty(),
+            name = content.sender.personal.orEmpty(),
+            subject = content.subject,
+            preview = content.preview.toString(),
+        )
 
         val notification = notificationHelper.createNotificationBuilder(
             accountId,
@@ -50,12 +58,13 @@ internal class SingleMessageNotificationCreator(
             .setColor(style?.color ?: baseNotificationData.color)
             .setWhen(singleNotificationData.timestamp)
             .setTicker(content.summary)
-            .setContentTitle(content.sender.personal)
+            .setContentTitle(if (code == null) content.sender.personal else "${code.value} · ${content.sender.personal}")
             .setContentText(content.subject)
             .setSubText(listOfNotNull(style?.label, baseNotificationData.accountName).joinToString(" · "))
             .setBigText(content.preview)
             .setContentIntent(actionCreator.createViewMessagePendingIntent(content.messageReference))
             .setDeleteIntent(actionCreator.createDismissMessagePendingIntent(content.messageReference))
+            .setCodeAction(code)
             .setDeviceActions(singleNotificationData)
             .setWearActions(singleNotificationData)
             .setAppearance(singleNotificationData.isSilent, baseNotificationData.appearance)
@@ -80,6 +89,10 @@ internal class SingleMessageNotificationCreator(
 
     private fun NotificationBuilder.setBigText(text: CharSequence) = apply {
         setStyle(NotificationCompat.BigTextStyle().bigText(text))
+    }
+
+    private fun NotificationBuilder.setCodeAction(code: SmartNotificationGate.Code?) = apply {
+        if (code != null) addAction(resourceProvider.iconMarkAsRead, "Copier ${code.value}", code.copy)
     }
 
     private fun NotificationBuilder.setDeviceActions(notificationData: SingleNotificationData) = apply {

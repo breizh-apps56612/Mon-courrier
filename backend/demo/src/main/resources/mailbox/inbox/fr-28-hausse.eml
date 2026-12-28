@@ -1,0 +1,13 @@
+MIME-Version: 1.0
+From: Box Exemple <service.client@box-exemple.fr>
+Date: {{RECU-2}}
+Message-ID: <fr-28-hausse@mon-courrier.demo>
+Subject: Évolution du prix de votre abonnement
+To: Alexis <demo@example.com>
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Le prix de votre abonnement internet passe de 29,99 € à 34,99 € par mois à partir du {{JOUR+20}}.
+Vous pouvez résilier sans frais avant cette date.
