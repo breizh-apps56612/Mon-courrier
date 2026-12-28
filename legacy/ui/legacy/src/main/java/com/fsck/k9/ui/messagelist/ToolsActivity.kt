@@ -314,6 +314,9 @@ class ToolsActivity : BaseActivity() {
                 ToolCard("L'IA : comment ça marche, installation", "Ce qu'elle fait, ce qu'elle lit, et son téléchargement") {
                     startActivity(Intent(this@ToolsActivity, AiIntroActivity::class.java))
                 }
+                ToolCard("🧠 Puissance de l'IA", AiPower.summary()) {
+                    AiPower.show(this@ToolsActivity) { refresh() }
+                }
                 ToolCard("Revoir le tour de l'appli", "Toutes les fonctions de Mon Courrier en 9 pages") {
                     startActivity(Intent(this@ToolsActivity, TourActivity::class.java))
                 }

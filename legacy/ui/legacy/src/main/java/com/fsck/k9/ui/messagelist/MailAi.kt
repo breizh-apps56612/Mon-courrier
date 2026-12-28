@@ -45,10 +45,9 @@ object MailAi {
     private const val KEY_GPU_TRYING = "gpu_trying"
     private const val KEY_GPU_BROKEN = "gpu_broken"
 
-    internal const val MODEL_FILE = "gemma-4-E2B-it.litertlm"
-    internal const val MODEL_SIZE = 2_481_831_936L
-    internal const val MODEL_URL =
-        "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/$MODEL_FILE"
+    private const val KEY_STRONG = "strong_model"
+    private const val KEY_STRONG_DOWNLOAD = "strong_download"
+    private const val KEY_STRONG_TRYING = "strong_trying"
 
     private var appContext: Context? = null
     private var engine: Engine? = null
@@ -195,19 +194,59 @@ object MailAi {
         }
     }
 
-    private fun modelFile(): File? = appContext?.getExternalFilesDir(null)?.let { File(it, MODEL_FILE) }
+    private fun modelFile(model: AiModel): File? = appContext?.getExternalFilesDir(null)?.let { File(it, model.file) }
+
+    /** The model being downloaded, or to download. */
+    internal val downloadModel: AiModel
+        get() = if (prefs?.getBoolean(KEY_STRONG_DOWNLOAD, false) == true) AiModel.STRONG else AiModel.LIGHT
+
+    /** The model that works. The strong one only when the person chose it and it is complete. */
+    private val activeModel: AiModel
+        get() = when {
+            prefs?.getBoolean(KEY_STRONG, false) == true && isReady(AiModel.STRONG) -> AiModel.STRONG
+            else -> AiModel.LIGHT
+        }
+
+    internal val isStrongUsed: Boolean get() = activeModel == AiModel.STRONG
+
+    internal val isStrongDownloading: Boolean get() = ModelDownload.running && downloadModel == AiModel.STRONG
 
     // Le téléchargement écrit dans un fichier à part, renommé une fois complet : un modèle à moitié écrit
     // n'est jamais chargé.
-    private fun partFile(): File? = appContext?.getExternalFilesDir(null)?.let { File(it, "$MODEL_FILE.part") }
+    private fun partFile(model: AiModel): File? =
+        appContext?.getExternalFilesDir(null)?.let { File(it, "${model.file}.part") }
 
-    @Volatile
-    private var modelReady: Boolean? = null
+    // Les modèles trouvés complets : le fichier n'est regardé qu'une fois.
+    private val complete = java.util.concurrent.ConcurrentHashMap<AiModel, Boolean>()
 
-    /** True when the model is fully downloaded on the phone. The answer is kept: the file is checked once. */
-    val isModelReady: Boolean
-        get() = modelReady ?: (modelFile()?.let { it.exists() && it.length() == MODEL_SIZE } == true)
-            .also { if (it) modelReady = true }
+    /** True when this model is fully downloaded on the phone. */
+    internal fun isReady(model: AiModel): Boolean = complete[model] == true ||
+        (modelFile(model)?.let { it.exists() && it.length() == model.size } == true).also { if (it) complete[model] = true }
+
+    /** True when the AI can work: the usual model is on the phone. */
+    val isModelReady: Boolean get() = isReady(AiModel.LIGHT)
+
+    /** Changes the model that works. The one in memory is closed, unless a screen is waiting for its answer. */
+    internal fun useStrong(strong: Boolean) {
+        prefs?.edit()?.putBoolean(KEY_STRONG, strong)?.putString(KEY_LAST_ERROR, "")?.apply()
+        AiRegister.add(AiRegister.Kind.INFO, if (strong) "IA plus forte choisie" else "Retour à l'IA habituelle")
+        executor.execute { if (!assistantActive) closeEngine() }
+        bump()
+    }
+
+    /** Stops the download of the strong model, or removes it from the phone. */
+    internal fun deleteStrong() {
+        if (isStrongDownloading) ModelDownload.stopRequested = true
+        prefs?.edit()?.putBoolean(KEY_STRONG, false)?.putBoolean(KEY_STRONG_DOWNLOAD, false)
+            ?.putBoolean(KEY_WANT_DOWNLOAD, false)?.apply()
+        complete.remove(AiModel.STRONG)
+        executor.execute {
+            closeEngine()
+            modelFile(AiModel.STRONG)?.delete()
+            partFile(AiModel.STRONG)?.delete()
+        }
+        bump()
+    }
 
     /** Progress of the download from 0 to 99, or null when no download is running. */
     fun downloadProgress(): Int? = if (ModelDownload.running) ModelDownload.percent() else null
@@ -219,30 +258,36 @@ object MailAi {
     fun pausedProgress(): Int? {
         if (ModelDownload.running || isModelReady) return null
         if (prefs?.getBoolean(KEY_WANT_DOWNLOAD, false) != true) return null
-        ModelDownload.refreshBytes(partFile())
+        ModelDownload.refreshBytes(AiModel.LIGHT, partFile(AiModel.LIGHT))
         return ModelDownload.percent()
     }
 
     /** Starts or resumes the download of the model, on Wi-Fi only, with the progress shown in the notifications. */
-    fun startDownload() {
+    fun startDownload() = startDownload(AiModel.LIGHT)
+
+    internal fun startDownload(model: AiModel) {
         val context = appContext ?: return
-        if (isModelReady || ModelDownload.running) return
-        ModelDownload.refreshBytes(partFile())
-        prefs?.edit()?.putBoolean(KEY_WANT_DOWNLOAD, true)?.putString(KEY_LAST_ERROR, "")?.apply()
+        if (isReady(model) || ModelDownload.running) return
+        ModelDownload.refreshBytes(model, partFile(model))
+        prefs?.edit()?.putBoolean(KEY_WANT_DOWNLOAD, true)?.putBoolean(KEY_STRONG_DOWNLOAD, model == AiModel.STRONG)
+            ?.putString(KEY_LAST_ERROR, "")?.commit()
         ModelDownloadService.start(context)
         bump()
     }
 
     /** Called when the app opens: a download that was cut (app closed, phone restarted) goes on where it stopped. */
     fun resumeDownloadIfWanted() {
-        if (prefs?.getBoolean(KEY_WANT_DOWNLOAD, false) == true && !isModelReady && !ModelDownload.running) {
-            startDownload()
+        val model = downloadModel
+        if (prefs?.getBoolean(KEY_WANT_DOWNLOAD, false) == true && !isReady(model) && !ModelDownload.running) {
+            startDownload(model)
         }
     }
 
-    internal fun downloadDone() {
-        prefs?.edit()?.putBoolean(KEY_WANT_DOWNLOAD, false)?.putString(KEY_LAST_ERROR, "")?.apply()
-        modelReady = true
+    internal fun downloadDone(model: AiModel) {
+        prefs?.edit()?.putBoolean(KEY_WANT_DOWNLOAD, false)?.putBoolean(KEY_STRONG_DOWNLOAD, false)
+            ?.putString(KEY_LAST_ERROR, "")?.apply()
+        complete[model] = true
+        if (model == AiModel.STRONG) useStrong(true)
         Log.i("MonCourrierIA", "modèle téléchargé")
         bump() // La liste se remet à jour : pastille Assistant, et le tri par l'IA démarre.
     }
@@ -270,15 +315,18 @@ object MailAi {
         prefs?.edit()?.remove(KEY_DOWNLOAD_ID)?.apply()
     }
 
-    /** Removes the model from the phone to free 2.5 GB. */
+    /** Removes every model from the phone to free the space. */
     fun deleteModel() {
         enabled = false
         ModelDownload.stopRequested = true
-        prefs?.edit()?.putBoolean(KEY_WANT_DOWNLOAD, false)?.apply()
+        prefs?.edit()?.putBoolean(KEY_WANT_DOWNLOAD, false)?.putBoolean(KEY_STRONG_DOWNLOAD, false)
+            ?.putBoolean(KEY_STRONG, false)?.apply()
         executor.execute { closeEngine() }
-        modelFile()?.delete()
-        partFile()?.delete()
-        modelReady = false
+        AiModel.entries.forEach {
+            modelFile(it)?.delete()
+            partFile(it)?.delete()
+        }
+        complete.clear()
     }
 
     var enabled: Boolean
@@ -384,6 +432,12 @@ object MailAi {
         // Noté avant, effacé après : si le moteur arrête l'appli ici, la prochaine ouverture sera plus prudente.
         p?.edit()?.putLong(KEY_OPENING_INSTALL, install)?.putInt(KEY_OPENING_CRASHES, crashes + 1)?.commit()
         try {
+            if (crashes >= 1 && isStrongUsed) {
+                // D'abord revenir au modèle habituel, avant de mettre en cause la puce graphique.
+                closeEngine()
+                p?.edit()?.putBoolean(KEY_STRONG, false)?.commit()
+                setError("L'IA plus forte est mise de côté : elle a arrêté l'appli à l'ouverture de l'Assistant.")
+            }
             if (crashes >= 2 && backendName != "CPU") {
                 closeEngine()
                 p?.edit()?.putBoolean(KEY_GPU_BROKEN, true)?.commit()
@@ -742,13 +796,48 @@ object MailAi {
 
     private fun loadEngine(): Engine? {
         engine?.let { return it }
-        val file = modelFile()?.takeIf { isModelReady } ?: return null
         val loadStarted = System.currentTimeMillis()
+        if (activeModel == AiModel.STRONG) {
+            AiLive.loading()
+            loadStrong()?.let {
+                AiLive.loaded(System.currentTimeMillis() - loadStarted)
+                engine = it
+                return it
+            }
+        }
+        val file = modelFile(AiModel.LIGHT)?.takeIf { isModelReady } ?: return null
         AiLive.loading()
         val created = createEngine(file)
         AiLive.loaded(System.currentTimeMillis() - loadStarted)
         engine = created
         return created
+    }
+
+    /**
+     * Loads the strong model on the graphics chip, the only place where it is fast enough and fits in memory. Returns
+     * null, and goes back to the usual model for good, when it does not start or stopped the app the last time.
+     */
+    private fun loadStrong(): Engine? {
+        val p = prefs ?: return null
+        val file = modelFile(AiModel.STRONG) ?: return null
+        val stoppedApp = p.getBoolean(KEY_STRONG_TRYING, false)
+        if (!stoppedApp) {
+            // Noté avant, effacé après : si le moteur arrête l'appli ici, le prochain départ se fait sans ce modèle.
+            p.edit().putBoolean(KEY_STRONG_TRYING, true).commit()
+            val loaded = runCatching { Engine(engineConfig(file, Backend.GPU())).also { it.initialize() } }
+            p.edit().putBoolean(KEY_STRONG_TRYING, false).commit()
+            loaded.onSuccess {
+                backendName = "GPU"
+                Log.i("MonCourrierIA", "modèle fort chargé sur la puce graphique")
+                return it
+            }
+            Log.w("MonCourrierIA", "modèle fort indisponible : ${loaded.exceptionOrNull()?.javaClass?.simpleName}")
+        }
+        val reason = if (stoppedApp) "l'appli s'est arrêtée pendant son démarrage" else "elle n'a pas pu démarrer"
+        p.edit().putBoolean(KEY_STRONG, false).putBoolean(KEY_STRONG_TRYING, false).commit()
+        setError("L'IA plus forte est mise de côté : $reason. L'IA habituelle a repris sa place.")
+        AiRegister.add(AiRegister.Kind.ERROR, "IA plus forte mise de côté : $reason")
+        return null
     }
 
     /** Which part of the phone runs the AI: "GPU" (graphics chip, much faster) or "CPU". */

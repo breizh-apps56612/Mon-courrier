@@ -118,18 +118,23 @@ internal object ModelDownload {
     @Volatile var bytes = 0L
         private set
 
-    fun percent(): Int = ((bytes * 100) / MailAi.MODEL_SIZE).toInt().coerceIn(0, 99)
+    @Volatile private var model = AiModel.LIGHT
 
-    fun refreshBytes(part: File?) {
-        if (!running) bytes = part?.takeIf { it.exists() }?.length() ?: 0L
+    fun percent(): Int = ((bytes * 100) / model.size).toInt().coerceIn(0, 99)
+
+    fun refreshBytes(model: AiModel, part: File?) {
+        if (running) return
+        this.model = model
+        bytes = part?.takeIf { it.exists() }?.length() ?: 0L
     }
 
     /** Runs until the model is complete, the download is stopped, or too many attempts failed in a row. */
     fun run(context: Context, onProgress: (Int) -> Unit) {
         stopRequested = false
+        model = MailAi.downloadModel
         val dir = context.getExternalFilesDir(null) ?: return MailAi.downloadFailed("Stockage du téléphone introuvable.")
-        val part = File(dir, "${MailAi.MODEL_FILE}.part")
-        val target = File(dir, MailAi.MODEL_FILE)
+        val part = File(dir, "${model.file}.part")
+        val target = File(dir, model.file)
         MailAi.forgetSystemDownload(context, part)
         var failures = 0
         var wifiWaitSince = 0L
@@ -137,17 +142,17 @@ internal object ModelDownload {
         while (!stopRequested) {
             val have = if (part.exists()) part.length() else 0L
             bytes = have
-            if (have == MailAi.MODEL_SIZE) {
+            if (have == model.size) {
                 if (target.exists()) target.delete()
-                if (part.renameTo(target)) MailAi.downloadDone() else MailAi.downloadFailed("Impossible de finaliser le modèle.")
+                if (part.renameTo(target)) MailAi.downloadDone(model) else MailAi.downloadFailed("Impossible de finaliser le modèle.")
                 return
             }
-            if (have > MailAi.MODEL_SIZE) {
+            if (have > model.size) {
                 part.delete()
                 continue
             }
-            if (dir.usableSpace < MailAi.MODEL_SIZE - have + 200L * 1024 * 1024) {
-                val needed = (MailAi.MODEL_SIZE - have) / 100_000_000 / 10.0
+            if (dir.usableSpace < model.size - have + 200L * 1024 * 1024) {
+                val needed = (model.size - have) / 100_000_000 / 10.0
                 return MailAi.downloadFailed("Pas assez de place : il faut environ ${"%.1f".format(needed)} Go libres.")
             }
             if (!onWifi(context)) {
@@ -215,7 +220,7 @@ internal object ModelDownload {
                     while (!stopRequested) {
                         val read = input.read(buffer)
                         if (read < 0) break
-                        if (written + read > MailAi.MODEL_SIZE) throw IOException("fichier trop long")
+                        if (written + read > model.size) throw IOException("fichier trop long")
                         output.write(buffer, 0, read)
                         written += read
                         bytes = written
@@ -229,7 +234,7 @@ internal object ModelDownload {
                     }
                 }
             }
-            if (written < MailAi.MODEL_SIZE && !stopRequested && onWifi(context)) {
+            if (written < model.size && !stopRequested && onWifi(context)) {
                 // Le serveur a fermé avant la fin : on compte un échec, l'essai suivant reprendra ici.
                 throw IOException("connexion fermée à $written octets")
             }
@@ -241,7 +246,7 @@ internal object ModelDownload {
 
     /** Opens the model URL, following the redirections of Hugging Face, asking only for the missing bytes. */
     private fun open(from: Long): HttpURLConnection {
-        var url = URL(MailAi.MODEL_URL)
+        var url = URL(model.url)
         repeat(6) {
             val connection = (url.openConnection() as HttpURLConnection).apply {
                 instanceFollowRedirects = false

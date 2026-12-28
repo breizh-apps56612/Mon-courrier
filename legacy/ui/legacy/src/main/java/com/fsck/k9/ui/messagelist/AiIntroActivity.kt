@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.fsck.k9.ui.R
 import kotlinx.coroutines.delay
@@ -200,6 +201,10 @@ private fun Installation(install: Install) {
         )
     }
     install.percent?.let { ProgressLine(it) }
+    if (install.active) {
+        val context = LocalContext.current
+        ToolCard("🧠 Puissance de l'IA", AiPower.summary()) { AiPower.show(context) { } }
+    }
     if (!install.ready && install.error.isNotBlank()) ToolCard("Le téléchargement s'est arrêté", install.error)
     if (!install.ready) {
         ToolCard("📦 Environ 2,5 Go", "C'est la place qu'il faut sur ton téléphone. Tu peux la libérer plus tard.")
