@@ -76,6 +76,17 @@ internal object PersonSigns {
     private const val LAST_WORDS = 3
     private val notLetters = Regex("[^a-z0-9]+")
 
+    /** True for « noreply@… »: a machine writes. */
+    fun isAutomatic(address: String): Boolean =
+        automaticAddress.containsMatchIn(MailRulesStore.normalize(address.substringBeforeLast('@')))
+
+    /** « jean dupont » for a mail without a name from « jean.dupont@… ». */
+    private fun nameFrom(address: String): String {
+        val parts = MailRulesStore.normalize(address.substringBeforeLast('@')).split('.', '-', '_')
+        val isName = parts.size in 2..3 && parts.all { part -> part.length >= 2 && part.all { it in 'a'..'z' } }
+        return if (isName) parts.joinToString(" ") else ""
+    }
+
     /** The words of a name long enough to be recognized, without titles. */
     private fun nameWords(name: String): List<String> =
         MailRulesStore.normalize(name).split(notLetters).filter { it.length >= 3 && it !in titles }
@@ -130,7 +141,10 @@ internal object PersonSigns {
             closing.findAll(normalized).any { signs(normalized.substring(it.range.last + 1).take(AFTER_CLOSING)) }
     }
 
-    fun writer(address: String, name: String, subject: String, preview: String, facts: SenderFacts): Writer {
+    fun writer(address: String, shownName: String, subject: String, preview: String, facts: SenderFacts): Writer {
+        val isNameless = shownName.isBlank() || shownName.contains('@')
+        // Sans nom affiché, l'adresse ne prouve une personne que si le mail répond ou est signé.
+        val name = if (isNameless) nameFrom(address) else shownName
         val local = MailRulesStore.normalize(address.substringBeforeLast('@'))
         val host = hostOf(address)
         val who = MailRulesStore.normalize(name)
@@ -138,7 +152,7 @@ internal object PersonSigns {
         val isAutomatic = automaticAddress.containsMatchIn(local)
         val isShared = isAutomatic || sharedAddress.containsMatchIn(local)
         val isPrivate = SenderInfoDialog.registrableDomain(host) in SenderInfoDialog.personalProviders
-        val isTheirs = !isShared && isInTheirName(local, name, brand)
+        val isTheirs = !isShared && !isNameless && isInTheirName(local, name, brand)
         val isReply = reply.containsMatchIn(MailRulesStore.normalize(subject))
         val isBulkText = bulkText.containsMatchIn(MailRulesStore.normalize("$subject $preview"))
         val isBulkHost = host.removeSuffix(SenderInfoDialog.registrableDomain(host)).split('.').any { it in bulkHosts }

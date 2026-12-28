@@ -110,7 +110,7 @@ internal object UnsubscribeProposals {
     private const val TIMEOUT_MS = 15_000
 
     // Une facture ou un suivi de colis peut porter un lien de désabonnement : jamais proposés d'office.
-    private val protectedCategories = setOf(MailCategory.BANK, MailCategory.PARCELS)
+    private val protectedCategories = setOf(MailCategory.BANK, MailCategory.PARCELS, MailCategory.SERVICES)
 
     /** What the person decided about a list. */
     data class Decision(val address: String, val name: String, val isKept: Boolean, val at: Long)

@@ -24,6 +24,7 @@ internal object WidgetPalette {
 internal fun MailCategory?.avatarBackground(): Int = when (this) {
     MailCategory.PARCELS -> R.drawable.widget_avatar_parcels
     MailCategory.BANK -> R.drawable.widget_avatar_bank
+    MailCategory.SERVICES -> R.drawable.widget_avatar_services
     MailCategory.SOCIAL -> R.drawable.widget_avatar_social
     MailCategory.PROMO -> R.drawable.widget_avatar_promo
     MailCategory.PEOPLE, null -> R.drawable.widget_avatar_people
@@ -33,6 +34,7 @@ internal fun MailCategory?.avatarBackground(): Int = when (this) {
 internal fun MailCategory.shortLabel(): String = when (this) {
     MailCategory.PARCELS -> "Colis"
     MailCategory.BANK -> "Banque"
+    MailCategory.SERVICES -> "Services"
     MailCategory.SOCIAL -> "Réseaux"
     MailCategory.PROMO -> "Promos"
     MailCategory.PEOPLE -> "Personnes"

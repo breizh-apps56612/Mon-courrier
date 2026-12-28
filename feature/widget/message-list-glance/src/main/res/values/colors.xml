@@ -16,6 +16,7 @@
     <color name="widget_avatar_people">#FF0F766E</color>
     <color name="widget_avatar_parcels">#FFD97706</color>
     <color name="widget_avatar_bank">#FF2563EB</color>
+    <color name="widget_avatar_services">#FF546E7A</color>
     <color name="widget_avatar_social">#FF7C3AED</color>
     <color name="widget_avatar_promo">#FFDB2777</color>
 </resources>

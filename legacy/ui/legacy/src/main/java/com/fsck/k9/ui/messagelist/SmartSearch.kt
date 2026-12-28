@@ -85,6 +85,7 @@ object SmartSearch {
     private val categoryWords = mapOf(
         MailCategory.BANK to listOf("factures", "facture", "banque", "banques", "impots", "impot", "paiement", "paiements"),
         MailCategory.PARCELS to listOf("colis", "livraison", "livraisons", "commande", "commandes"),
+        MailCategory.SERVICES to listOf("services", "comptes"),
         MailCategory.PROMO to listOf("promos", "promo", "promotions", "promotion", "pub", "pubs", "publicite", "newsletter", "newsletters"),
         MailCategory.SOCIAL to listOf("reseaux", "facebook", "instagram", "linkedin"),
         MailCategory.PEOPLE to listOf("personnes", "personnel", "personnels", "perso"),

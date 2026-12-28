@@ -502,6 +502,7 @@ internal object AssistantBrain {
         return when {
             n.isBlank() -> null
             listOf("promo", "pub", "newsletter", "marketing", "offre", "solde").any { it in n } -> MailCategory.PROMO
+            listOf("service", "securite", "voyage", "sante", "rendez-vous", "administrati").any { it in n } -> MailCategory.SERVICES
             listOf("banque", "factur", "finance", "paiement", "impot", "compte").any { it in n } -> MailCategory.BANK
             listOf("reseau", "social", "facebook", "linkedin", "instagram", "notif").any { it in n } -> MailCategory.SOCIAL
             listOf("colis", "livraison", "commande", "achat", "envoi").any { it in n } -> MailCategory.PARCELS

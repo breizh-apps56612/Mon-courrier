@@ -73,6 +73,7 @@ private val vivid = mapOf(
     MailCategory.PEOPLE to Color(0xFF0F766E),
     MailCategory.BANK to Color(0xFFB45309),
     MailCategory.PARCELS to Color(0xFF1D4ED8),
+    MailCategory.SERVICES to Color(0xFF475569),
     MailCategory.SOCIAL to Color(0xFF6D28D9),
     MailCategory.PROMO to Color(0xFFBE185D),
 )
@@ -81,6 +82,7 @@ private val teal = mapOf(
     MailCategory.PEOPLE to Color(0xFF0B6E66),
     MailCategory.BANK to Color(0xFF0E8278),
     MailCategory.PARCELS to Color(0xFF095C55),
+    MailCategory.SERVICES to Color(0xFF14645C),
     MailCategory.SOCIAL to Color(0xFF12968A),
     MailCategory.PROMO to Color(0xFF07504A),
 )

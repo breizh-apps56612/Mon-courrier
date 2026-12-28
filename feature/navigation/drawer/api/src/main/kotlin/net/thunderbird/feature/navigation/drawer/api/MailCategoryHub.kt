@@ -15,6 +15,7 @@ object MailCategoryHub {
     val entries: List<Entry> = listOf(
         Entry("PARCELS", "Colis"),
         Entry("BANK", "Banque et factures"),
+        Entry("SERVICES", "Services et comptes"),
         Entry("SOCIAL", "Réseaux sociaux"),
         Entry("PROMO", "Promos"),
         Entry("PEOPLE", "Personnes"),

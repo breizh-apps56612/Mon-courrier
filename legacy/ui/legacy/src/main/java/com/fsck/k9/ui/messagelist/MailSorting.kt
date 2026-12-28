@@ -7,6 +7,9 @@ import java.text.Normalizer
 enum class MailCategory(val label: String) {
     PARCELS("Colis"),
     BANK("Banque et factures"),
+
+    /** What a company or an administration says of an account, a trip, an appointment… : not an ad, not a bill. */
+    SERVICES("Services et comptes"),
     SOCIAL("Réseaux sociaux"),
     PROMO("Promos"),
     PEOPLE("Personnes"),
@@ -182,7 +185,7 @@ object MailSorter {
     // Mots cherchés en mots entiers (pluriel en s ou x accepté) : « ameli » ne doit pas attraper « Amélie ».
     // Un mot terminé par * est un début de mot : « expedi* » attrape « expédié » et « expédition ».
     private val parcels = keywords(
-        "colis", "livraison", "expedi*", "suivi de commande", "votre commande", "delivery", "shipped", "parcel",
+        "colis", "livraison", "expedi*", "suivi de commande", "votre commande", "votre livraison", "shipped", "parcel",
         "colissimo", "chronopost", "mondial relay", "point relais", "ups.com", "dhl", "fedex", "amazon.fr/gp",
     )
     private val bank = keywords(
@@ -226,6 +229,7 @@ object MailSorter {
         "Retours" to keywords("retour", "return", "rembourse*"),
     )
     private val bankSubs = listOf(
+        SortSigns.SALARY to keywords("bulletin de salaire", "bulletin de paie", "fiche de paie", "salaire"),
         "Impôts et administration" to keywords(
             "impot*", "dgfip", "impots.gouv", "caf.fr", "caf", "urssaf", "service-public", "ants", "france travail",
             "pole emploi", "amende*",
@@ -243,8 +247,9 @@ object MailSorter {
     ).map { (label, word) -> label to keywords("$word*") }
     private val promoSubs = listOf(
         "Abonnements" to keywords(
-            "netflix", "spotify", "deezer", "disney*", "canal+", "prime video", "apple tv", "abonnement",
+            "netflix", "spotify", "deezer", "disneyplus*", "disney+", "canal+", "prime video", "apple tv", "abonnement",
         ),
+        SortSigns.SURVEYS to keywords("enquete de satisfaction", "votre avis", "questionnaire"),
         "Offres et soldes" to keywords(
             "offre", "promo*", "soldes", "% de reduction", "vente flash", "bon plan", "code reduc*", "black friday",
             "gratuit*", "derniers jours",
@@ -254,21 +259,29 @@ object MailSorter {
     )
     // Troisième niveau des réseaux sociaux : le genre de notification, cherché dans l'objet.
     private val socialKinds = listOf(
-        "Messages" to keywords("message*", "vous a ecrit", "a envoye", "inbox", "discussion*"),
+        // Avant les autres : une offre d'emploi parle aussi de messages et de personnes à suivre.
+        "Emplois" to keywords("emploi*", "job*", "candidature*", "recrut*", "recrute*", "poste", "technicien*", "a pourvoir"),
+        "Messages" to keywords("message*", "vous a ecrit", "a envoye un*", "inbox", "discussion*", "attends votre reponse"),
         "Invitations" to keywords(
-            "invitation*", "veut rejoindre", "veulent rejoindre", "demande d'ami", "demandes d'ami", "connexion*",
+            "invitation*", "demande de connexion", "ajoutez", "connaissez peut-etre", "veut rejoindre", "veulent rejoindre", "demande d'ami", "demandes d'ami", "connexion*",
             "abonne*", "follow*", "suivre",
         ),
         "Réactions" to keywords("comment*", "aime", "reaction*", "mention*", "identifie*", "like*", "partage*"),
-        "Emplois" to keywords("emploi*", "job*", "candidature*", "recrut*", "poste"),
         "Événements" to keywords("evenement*", "event*", "anniversaire*", "live", "en direct"),
+        "Actualités" to keywords(
+            "post", "article", "nouvelle pour vous", "actu", "incontournable", "profil populaire", "jeu de reflexion",
+            "badge*", "parcours",
+        ),
     )
+    private val jobSenders = Regex("^job")
+    private const val JOBS = "Emplois"
     private val replyPrefix = Regex("^(re|fwd?|tr|aw)\\s*:")
 
     /** Labels of the built-in sub-filters, in the order the chips show them. */
     fun builtInSubs(category: MailCategory): List<String> = when (category) {
         MailCategory.PARCELS -> parcelSubs.map { it.first } + OTHERS
         MailCategory.BANK -> bankSubs.map { it.first } + OTHERS
+        MailCategory.SERVICES -> SortSigns.serviceSubs.map { it.first } + OTHERS
         MailCategory.SOCIAL -> socialNetworks.map { it.first }.distinct() + OTHERS
         MailCategory.PROMO -> promoSubs.map { it.first } + OTHERS
         MailCategory.PEOPLE -> listOf(CONVERSATIONS, NEW_MESSAGES, LOCAL)
@@ -280,6 +293,8 @@ object MailSorter {
     private const val LOCAL = "Écoles, clubs et services"
     private const val NEWSLETTERS = "Newsletters"
     private const val NOTIFICATIONS = "Notifications"
+    private const val OFFERS = "Offres et soldes"
+    private val notLetters = Regex("[^a-z0-9]+")
     private const val PAYMENTS = "Paiements"
 
     private fun List<Regex>.foundIn(text: String): Boolean = any { it.containsMatchIn(text) }
@@ -301,7 +316,7 @@ object MailSorter {
     // Noms que l'IA donne parfois au lieu d'un vrai sous-filtre : le nom de la catégorie, en anglais ou en français.
     private val categoryWords = setOf(
         "people", "person", "persons", "personne", "personnes", "contact", "contacts", "humain", "humains",
-        "bank", "banque", "banques", "finance", "finances", "parcels", "parcel", "colis", "social", "reseaux",
+        "services", "service", "comptes", "compte", "services et comptes", "bank", "banque", "banques", "finance", "finances", "parcels", "parcel", "colis", "social", "reseaux",
         "reseaux sociaux", "promo", "promos", "promotion", "promotions", "other", "others", "autre", "autres", "divers",
         "misc", "general", "inbox",
     )
@@ -344,7 +359,7 @@ object MailSorter {
      * answer of the AI (quick) and [result] the corrections of the person.
      */
     private class Cached(
-        val words: MailSort,
+        val words: Words,
         val writer: Writer,
         val base: MailSort,
         val raw: MailSort,
@@ -352,6 +367,9 @@ object MailSorter {
         val aiVersion: Int,
         val sendersVersion: Int,
     )
+
+    /** What the rules and the words say, and how much it can be trusted. */
+    private class Words(val sort: MailSort, val trust: Trust)
 
     private const val CACHE_SIZE = 20_000
     private val cache = HashMap<String, Cached>()
@@ -425,11 +443,14 @@ object MailSorter {
         val words = known?.words ?: compute(sender, name, subject, preview, rules)
         val writer = sameSenders?.writer ?: writer(sender, name, subject, preview)
         val base = sameSenders?.base ?: withWriter(words, writer, sender, name, subject)
-        val raw = if (base.source == MailSort.Source.RULE || writer == Writer.KNOWN) {
-            base
+        val isDecided = base.source == MailSort.Source.RULE || writer == Writer.KNOWN ||
+            words.trust != Trust.GUESS && base.category == words.sort.category
+        val raw = if (isDecided) {
+            withAiDetail(base, sender, name, subject)
         } else {
-            MailAi.lookup(sender, name, subject)?.takeUnless { isMistaken(it, base, writer, sender, name) }?.let { found ->
-                val ai = found.copy(sub = canonicalSub(found.category, found.sub, ownSubs(rules, found.category)))
+            MailAi.lookup(sender, name, subject)?.takeUnless { isMistaken(it, base, writer, subject, preview) }?.let { found ->
+                val sub = canonicalSub(found.category, found.sub, ownSubs(rules, found.category))
+                val ai = found.copy(sub = if (found.category == base.category) closerSub(sub, base.sub) else sub)
                 // Le détail donné par l'IA est le plus précis ; sinon l'expéditeur (ou le genre de notification).
                 when {
                     ai.detail.isNotBlank() -> ai
@@ -455,34 +476,75 @@ object MailSorter {
      * The mails without any known word used to be all « Personnes ». Now they are only when the writer is a person, and
      * someone the person knows stays there whatever they talk about.
      */
-    private fun withWriter(words: MailSort, writer: Writer, sender: String, name: String, subject: String): MailSort {
+    private fun withWriter(found: Words, writer: Writer, sender: String, name: String, subject: String): MailSort {
+        val words = found.sort
         if (words.source == MailSort.Source.RULE) return words
-        if (writer != Writer.KNOWN && words.category != MailCategory.PEOPLE) return words
+        val isPerson = writer == Writer.KNOWN || writer == Writer.PERSON && found.trust != Trust.SURE
+        if (!isPerson && words.category != MailCategory.PEOPLE) return words
+        // Une personne qui parle de facture ou de colis reste une personne, sauf si l'objet ne laisse aucun doute.
         val category = when (writer) {
             Writer.KNOWN, Writer.PERSON, Writer.LOCAL -> MailCategory.PEOPLE
-            Writer.COMPANY, Writer.UNSURE -> MailCategory.PROMO
+            Writer.COMPANY, Writer.UNSURE -> companyPlace(sender, subject)
         }
         val own = subFor(category, sender, name, subject)
         val sub = when {
             writer == Writer.LOCAL -> LOCAL
-            category == MailCategory.PEOPLE || own != OTHERS -> own
+            category != MailCategory.PROMO || own != OTHERS -> own
             SenderMemory.factsOf(sender).isBulk -> NEWSLETTERS
             else -> NOTIFICATIONS
         }
         return MailSort(category, sub, MailSort.Source.SENDER, detailFor(category, sender, name, subject))
     }
 
-    /** The AI took a company for a person, or a purchase without a parcel for a parcel. */
-    private fun isMistaken(ai: MailSort, base: MailSort, writer: Writer, sender: String, name: String): Boolean =
-        when (ai.category) {
-            MailCategory.PEOPLE -> writer == Writer.COMPANY
-            MailCategory.PARCELS ->
-                base.category != MailCategory.PARCELS &&
-                    digitalSellers.foundIn(MailRulesStore.normalize("$sender $name"))
-            else -> false
+    /** A mail sent to many people is an ad or a newsletter; an automatic one sent to one person is about a service. */
+    private fun companyPlace(sender: String, subject: String): MailCategory {
+        val title = MailRulesStore.normalize(subject)
+        val speaksOfService = SortSigns.serviceSubs.any { (_, words) -> words.any { it.containsMatchIn(title) } }
+        val isAutomatic = PersonSigns.isAutomatic(sender)
+        return if ((isAutomatic || speaksOfService) && (speaksOfService || !SenderMemory.factsOf(sender).isBulk)) {
+            MailCategory.SERVICES
+        } else {
+            MailCategory.PROMO
         }
+    }
 
-    private fun compute(sender: String, name: String, subject: String, preview: String, rules: List<MailRule>): MailSort {
+    /** « Autres » says nothing, and a shop whose sale quotes Disney is not a subscription: the words of the mail win. */
+    private fun closerSub(ai: String, base: String): String = when {
+        ai == OTHERS -> base
+        base == OTHERS || base == NOTIFICATIONS -> ai
+        base == NEWSLETTERS && ai == OFFERS -> ai
+        else -> base
+    }
+
+    /** The AI is not asked where these mails go, but it names an address that shows no name (« Impots.gouv »). */
+    private fun withAiDetail(base: MailSort, sender: String, name: String, subject: String): MailSort {
+        val hasName = name.isNotBlank() && !name.contains('@')
+        if (hasName || base.source == MailSort.Source.RULE || base.category == MailCategory.SOCIAL) return base
+        val detail = MailAi.lookup(sender, name, subject)?.detail.orEmpty()
+        // Le nom doit se retrouver dans l'adresse : l'IA donne parfois celui du destinataire.
+        val address = MailRulesStore.normalize(sender)
+        val isInAddress = MailRulesStore.normalize(detail).split(notLetters).any { it.length >= 3 && it in address }
+        return if (isInAddress && !detail.contains('@')) base.copy(detail = detail) else base
+    }
+
+    /** The answer of the AI has nothing in the mail to support it: a company as a person, a parcel without a parcel… */
+    private fun isMistaken(ai: MailSort, base: MailSort, writer: Writer, subject: String, preview: String): Boolean {
+        if (ai.category == base.category) return false
+        val title = MailRulesStore.normalize(subject)
+        val text = "$title ${MailRulesStore.normalize(preview)}"
+        return when (ai.category) {
+            MailCategory.PEOPLE -> writer == Writer.COMPANY
+            MailCategory.PARCELS -> !SortSigns.speaksOfParcel(title, text)
+            MailCategory.SOCIAL -> true // Le réseau social est toujours reconnu à son adresse.
+            // Une publicité parle souvent de factures dans son texte : c'est son objet qui compte.
+            MailCategory.BANK -> !SortSigns.speaksOfMoney(if (base.category == MailCategory.PROMO) title else text)
+            // Prendre un mail utile pour une publicité est l'erreur la plus gênante.
+            MailCategory.PROMO -> base.category != MailCategory.PEOPLE
+            MailCategory.SERVICES -> false
+        }
+    }
+
+    private fun compute(sender: String, name: String, subject: String, preview: String, rules: List<MailRule>): Words {
         val who = MailRulesStore.normalize("$sender $name")
         val title = MailRulesStore.normalize(subject)
         val text = "$who $title"
@@ -492,28 +554,43 @@ object MailSorter {
             ""
         }
         rules.firstOrNull { it.matches(who, title, body) }?.let { rule ->
-            return MailSort(
-                rule.category,
-                rule.sub ?: builtInSub(rule.category, who, title, text),
-                MailSort.Source.RULE,
-                rule.detail ?: detailFor(rule.category, sender, name, subject),
+            return Words(
+                MailSort(
+                    rule.category,
+                    rule.sub ?: builtInSub(rule.category, who, title, text),
+                    MailSort.Source.RULE,
+                    rule.detail ?: detailFor(rule.category, sender, name, subject),
+                ),
+                Trust.SURE,
             )
         }
-        if (parcels.foundIn(text) && digitalSellers.foundIn(who)) {
-            return MailSort(
-                MailCategory.BANK,
-                PAYMENTS,
-                detail = detailFor(MailCategory.BANK, sender, name, subject),
-            )
+        fun place(category: MailCategory, sub: String, trust: Trust, source: MailSort.Source = MailSort.Source.KEYWORDS) =
+            Words(MailSort(category, sub, source, detailFor(category, sender, name, subject)), trust)
+        if (parcels.foundIn(text) && digitalSellers.foundIn(who)) return place(MailCategory.BANK, PAYMENTS, Trust.SURE)
+        val isOldPromo = !parcels.foundIn(text) && !bank.foundIn(text) && !social.foundIn(who) &&
+            (promo.foundIn(text) || automaticSenders.foundIn(who))
+        SortSigns.find(sender, MailRulesStore.normalize(name), title)?.let { found ->
+            val own = builtInSub(found.category, who, title, text)
+            // Une publicité reconnue seulement par les nouveaux signes n'est pas couverte par l'accord donné pour la
+            // suppression automatique : elle porte la source SENDER, que cette suppression ignore.
+            val source = if (found.category == MailCategory.PROMO && !(isOldPromo && own == found.sub)) {
+                MailSort.Source.SENDER
+            } else {
+                MailSort.Source.KEYWORDS
+            }
+            return place(found.category, if (found.sub == OTHERS) own else found.sub, found.trust, source)
         }
         val category = when {
             parcels.foundIn(text) -> MailCategory.PARCELS
             bank.foundIn(text) -> MailCategory.BANK
             social.foundIn(who) -> MailCategory.SOCIAL
-            promo.foundIn(text) || automaticSenders.foundIn(who) -> MailCategory.PROMO
-            else -> MailCategory.PEOPLE
+            promo.foundIn(text) -> MailCategory.PROMO
+            else -> MailCategory.PEOPLE // Aucun mot connu : c'est l'expéditeur qui décide, dans withWriter.
         }
-        return MailSort(category, builtInSub(category, who, title, text), detail = detailFor(category, sender, name, subject))
+        // Une promo qui cite Disney n'est plus un « Abonnement » : même prudence pour la suppression automatique.
+        val isNewPlace = category == MailCategory.PROMO && "disney" in text
+        val source = if (isNewPlace) MailSort.Source.SENDER else MailSort.Source.KEYWORDS
+        return place(category, builtInSub(category, who, title, text), Trust.GUESS, source)
     }
 
     private fun ownSubs(rules: List<MailRule>, category: MailCategory): List<String> =
@@ -523,6 +600,7 @@ object MailSorter {
     internal fun detailFor(category: MailCategory, sender: String, name: String, subject: String): String {
         if (category == MailCategory.SOCIAL) {
             val title = MailRulesStore.normalize(subject)
+            if (jobSenders.containsMatchIn(sender.lowercase())) return JOBS
             return socialKinds.firstOrNull { it.second.foundIn(title) }?.first ?: OTHERS
         }
         return senderLabel(sender, name)
@@ -551,6 +629,8 @@ object MailSorter {
         MailCategory.PARCELS -> parcelSubs.firstOrNull { it.second.foundIn(text) }?.first ?: OTHERS
         MailCategory.BANK -> bankSubs.firstOrNull { it.second.foundIn(text) }?.first ?: OTHERS
         MailCategory.SOCIAL -> socialNetworks.firstOrNull { it.second.foundIn(who) }?.first ?: OTHERS
+        MailCategory.SERVICES ->
+            SortSigns.serviceSubs.firstOrNull { (_, words) -> words.any { it.containsMatchIn(title) } }?.first ?: OTHERS
         MailCategory.PROMO -> promoSubs.firstOrNull { it.second.foundIn(text) }?.first ?: OTHERS
         MailCategory.PEOPLE -> if (replyPrefix.containsMatchIn(title)) CONVERSATIONS else NEW_MESSAGES
     }

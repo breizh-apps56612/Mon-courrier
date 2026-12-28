@@ -69,6 +69,7 @@ private val webmail = setOf(
 private val tints = mapOf(
     MailCategory.PARCELS to (Color(0xFF9FE1CB) to Color(0xFF085041)),
     MailCategory.BANK to (Color(0xFFFAC775) to Color(0xFF854F0B)),
+    MailCategory.SERVICES to (Color(0xFFCFD8DC) to Color(0xFF37474F)),
     MailCategory.SOCIAL to (Color(0xFFCECBF6) to Color(0xFF534AB7)),
     MailCategory.PROMO to (Color(0xFFF5C4B3) to Color(0xFF993C1D)),
     MailCategory.PEOPLE to (Color(0xFFB5D4F4) to Color(0xFF185FA5)),

@@ -258,6 +258,7 @@ private fun AccountContent(
 private val categoryTints = mapOf(
     "PARCELS" to (Color(0xFF9FE1CB) to Color(0xFF04342C)),
     "BANK" to (Color(0xFFFAC775) to Color(0xFF412402)),
+    "SERVICES" to (Color(0xFFCFD8DC) to Color(0xFF1C2B33)),
     "SOCIAL" to (Color(0xFFCECBF6) to Color(0xFF26215C)),
     "PROMO" to (Color(0xFFF5C4B3) to Color(0xFF4A1B0C)),
     "PEOPLE" to (Color(0xFFB5D4F4) to Color(0xFF042C53)),
@@ -267,6 +268,7 @@ private val categoryTints = mapOf(
 private val categoryTintsDark = mapOf(
     "PARCELS" to (Color(0xFF0E4A3F) to Color(0xFF9FE1CB)),
     "BANK" to (Color(0xFF553807) to Color(0xFFFAC775)),
+    "SERVICES" to (Color(0xFF33424A) to Color(0xFFCFD8DC)),
     "SOCIAL" to (Color(0xFF34306B) to Color(0xFFCECBF6)),
     "PROMO" to (Color(0xFF5A2A1A) to Color(0xFFF5C4B3)),
     "PEOPLE" to (Color(0xFF0F3A62) to Color(0xFFB5D4F4)),

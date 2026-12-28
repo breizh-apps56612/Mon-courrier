@@ -32,6 +32,8 @@ class ScamCheckTest {
             "service@mailer.example", "Crédit Agricole", "Votre compte est suspendu",
             "Votre compte a été suspendu. Merci de confirmer vos informations bancaires dans les 24h.",
         ),
+        mail("noreply@sante.example", "Doctolib", "Urgent :", ""),
+        mail("noreply@orange.com", "Doctolib", "important", "Confirmer votre compte"),
         mail("aide.client@gmail.com", "PayPal", "Reçu", "Merci de votre confiance."),
         mail("service@paypa1.com", "Service client", "Votre reçu", "Bonjour"),
         mail(

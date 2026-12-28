@@ -813,7 +813,10 @@ object MailAi {
             leur façon d'écrire : un message adressé à une seule personne, souvent signé d'un prénom ou d'un nom. Une
             marque, un magasin, une association qui demande des dons ou « L'équipe … » n'est jamais PEOPLE, même si le
             mail commence par le prénom du destinataire. PROMO regroupe la publicité, les newsletters, les appels aux
-            dons et les notifications automatiques. Un achat numérique (Google Play, Netflix) n'est jamais PARCELS.
+            dons et les enquêtes. SERVICES est pour ce qu'une entreprise ou une administration écrit à propos d'un
+            compte, d'un contrat, d'un voyage, d'un rendez-vous ou d'un code de sécurité, sans rien vendre. PARCELS
+            est seulement pour un colis ou une commande à recevoir : jamais un billet de train ni une offre d'emploi.
+            Un achat numérique (Google Play, Netflix) n'est jamais PARCELS.
             « Indice », quand il est donné, dit qui écrit : fie-toi à lui pour choisir ou écarter PEOPLE.
             Le sous-filtre est TOUJOURS un nom de la liste, écrit à l'identique, en français. N'invente jamais de
             sous-filtre et n'écris jamais le nom d'une catégorie à sa place. Si rien ne convient, écris « Autres ».
@@ -831,6 +834,7 @@ object MailAi {
             2|PARCELS|En route|Colissimo
             3|SOCIAL|LinkedIn|Invitations
             4|PEOPLE|Nouveaux messages|Maman
+            5|SERVICES|Voyages|SNCF
         """.trimIndent().let { if (knownLine.isEmpty()) it else it + "\n" + knownLine.trim() }
     }
 

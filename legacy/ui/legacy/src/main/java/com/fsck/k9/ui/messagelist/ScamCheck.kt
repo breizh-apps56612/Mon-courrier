@@ -61,6 +61,7 @@ internal object ScamCheck {
             "ameli.fr assurance-maladie.fr cpam.fr",
             setOf("ameli", "cartevitale", "vitale"),
         ),
+        Brand("Doctolib", "doctolib", "doctolib.fr doctolib.com doctolib.de doctolib.it", setOf("doctolib")),
         Brand(
             "les impôts",
             "impots?|impots? gouv|dgfip|finances publiques|direction generale des finances publiques",
@@ -124,7 +125,7 @@ internal object ScamCheck {
         Brand("Caisse d'Épargne", "caisse d'? ?epargne", "caisse-epargne.fr caisse-epargne.com", setOf("caisseepargne")),
         Brand("Banque Populaire", "banque ?populaire", "banquepopulaire.fr banquepopulaire.com", setOf("banquepopulaire")),
         Brand("La Banque Postale", "la banque postale|banque ?postale", "labanquepostale.fr laposte.fr", setOf("labanquepostale", "banquepostale")),
-        Brand("BoursoBank", "bourso ?bank|boursorama", "boursobank.com boursorama.fr boursorama.com", setOf("boursobank", "boursorama")),
+        Brand("BoursoBank", "bourso ?bank|boursorama", "boursobank.com boursobank.info boursorama.fr boursorama.com", setOf("boursobank", "boursorama")),
         Brand("Revolut", "revolut", "revolut.com", setOf("revolut")),
         Brand("Ledger, Binance ou Coinbase", "ledger|binance|coinbase", "ledger.com binance.com coinbase.com", setOf("ledger", "binance", "coinbase")),
     )
@@ -264,6 +265,9 @@ internal object ScamCheck {
         }
     }
 
+    private val bareAlarm = Regex("(?:tres )?(?:urgent|important|alerte|attention)[ :!.]*")
+    private val randomText = Regex("(?<![A-Za-z0-9/_=%-])(?=[a-z]*[0-9])[a-z0-9]{60,}")
+
     /** [known] tells which public list names a host, see [ScamBase]. */
     fun check(mail: ScamMail, known: (String) -> ScamSource? = ScamBase::find): ScamVerdict {
         val found = Found()
@@ -278,13 +282,22 @@ internal object ScamCheck {
         val isOfficial = senderBrand != null && !isPersonal || domain.endsWith("gouv.fr")
 
         // « La Poste » écrit depuis laposte.net, « Orange » depuis orange.fr : la marque a le droit à ce nom.
-        val copied = if (isOfficial) null else brands.firstOrNull { it.pattern.containsMatchIn(name) && !it.owns(domain) }
+        // Une grande entreprise peut aussi être détournée : « Doctolib » n'écrit pas depuis orange.com.
+        val saysItsName = isOfficial && senderBrand?.pattern?.containsMatchIn(name) != false
+        val copied = if (saysItsName) null else brands.firstOrNull { it.pattern.containsMatchIn(name) && !it.owns(domain) }
         if (copied != null && domain.isNotEmpty()) {
             found.add(
                 if (isPersonal) 3 else 2,
                 "Il se présente comme ${copied.label}, mais l'adresse finit par « $domain », qui n'est pas une adresse " +
                     "connue de ${copied.label}.",
             )
+        }
+        // Seuls, ces deux signes ne disent rien ; avec un nom de marque copié, ils suffisent.
+        if (copied != null && bareAlarm.matches(MailRulesStore.normalize(mail.subject))) {
+            found.add(1, "L'objet presse sans rien dire d'autre.")
+        }
+        if (copied != null && randomText.containsMatchIn(mail.text)) {
+            found.add(1, "Le texte est rempli de lettres au hasard, pour tromper les filtres.")
         }
         mailInName.find(name)?.let { match ->
             val shown = SenderInfoDialog.registrableDomain(match.groupValues[1])

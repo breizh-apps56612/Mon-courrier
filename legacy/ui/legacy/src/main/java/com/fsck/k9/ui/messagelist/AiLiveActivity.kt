@@ -474,6 +474,7 @@ private fun categoryColor(category: MailCategory): Color = lookTint(category, Co
 private fun classicColor(category: MailCategory): Color = when (category) {
     MailCategory.PARCELS -> Color(0xFFE08A1E)
     MailCategory.BANK -> Color(0xFF2E7D6B)
+    MailCategory.SERVICES -> Color(0xFF546E7A)
     MailCategory.SOCIAL -> Color(0xFF3F6FD8)
     MailCategory.PROMO -> Color(0xFFC2477A)
     MailCategory.PEOPLE -> Color(0xFF7A5BC7)

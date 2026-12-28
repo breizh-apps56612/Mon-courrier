@@ -62,7 +62,7 @@ internal class LookInbox(sorted: SortedMails, gone: Set<String>) {
         val since = System.currentTimeMillis() - TODO_DAYS * DAY_MS
         return mails.filter {
             it.key in kept ||
-                (it.isUnread && it.item.messageDate >= since && it.sort.category in todoCategories)
+                (it.isUnread && it.item.messageDate >= since && (it.sort.category in todoCategories || it.sort.category == MailCategory.SERVICES && it.sort.sub in todoServices))
         }
     }
 
@@ -72,9 +72,11 @@ internal class LookInbox(sorted: SortedMails, gone: Set<String>) {
             MailCategory.PEOPLE,
             MailCategory.BANK,
             MailCategory.PARCELS,
+            MailCategory.SERVICES,
             MailCategory.SOCIAL,
             MailCategory.PROMO,
         )
+        private val todoServices = setOf(SortSigns.HEALTH, SortSigns.TRAVEL, SortSigns.CONTRACTS)
         private val todoCategories = setOf(MailCategory.PEOPLE, MailCategory.BANK, MailCategory.PARCELS)
     }
 }
