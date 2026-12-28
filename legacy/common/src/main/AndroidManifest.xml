@@ -201,6 +201,11 @@
             />
 
         <activity
+            android:name="com.fsck.k9.ui.messagelist.LifeFoldersActivity"
+            android:label="Les dossiers de ta vie"
+            />
+
+        <activity
             android:name="com.fsck.k9.ui.messagelist.AttachmentsActivity"
             android:label="Pièces jointes"
             />

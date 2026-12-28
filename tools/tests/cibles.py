@@ -859,7 +859,7 @@ RAPPEL_POSE = r"Rappel \w+\.? \d"
 A_FAIRE_BAS = 2300
 
 
-def bouton_de_carte(titre, bouton, pages=12):
+def bouton_de_carte(titre, bouton, pages=26):
     """Descend dans « À faire » jusqu'à la carte « titre » et rend son bouton. Les cartes de l'IA, plus haut, ont
     aussi un « C'est fait » : seul compte le premier bouton placé sous le titre. « bouton » est un motif."""
     for _ in range(pages):
@@ -890,7 +890,7 @@ def liste_a_faire(nom):
     """Tous les textes de l'écran « À faire », lus en faisant défiler jusqu'en bas, puis retour en haut."""
     xml = capture(nom)
     lus, page, pages = textes(xml), textes(xml), 0
-    while pages < 8:
+    while pages < 16:
         defiler()
         pages += 1
         suite = textes(ecran())
@@ -935,17 +935,17 @@ def a_faire():
     else:
         ko("À faire : rappel posé", "aucun rappel proposé sous la facture du garage")
     if toucher_carte("Garage du Port", "C'est fait"):
-        liste_en_haut(12)
+        liste_en_haut(24)
         reste = liste_a_faire("a-faire-facture-faite")
         verifier("186,40" not in reste, "À faire : « C'est fait » retire la facture")
         nom = "À faire : remettre ce qui est fait"
-        fait = outil_visible("Garage du Port : ", pages=12, bas=A_FAIRE_BAS)
+        fait = outil_visible("Garage du Port : ", pages=26, bas=A_FAIRE_BAS)
         if fait is None:
             ko(nom, "la facture n'est pas dans « Déjà fait »")
         else:
             capture("a-faire-deja-fait")
             toucher(fait)
-            liste_en_haut(12)
+            liste_en_haut(24)
             verifier("186,40" in liste_a_faire("a-faire-facture-remise"), nom)
     else:
         ko("À faire : « C'est fait » retire la facture", "bouton introuvable sous la facture du garage")
@@ -953,8 +953,70 @@ def a_faire():
     ouvrir_appli()
 
 
+def jour_j_et_contrats():
+    """« À faire » montre seul le rendez-vous de demain, avec son adresse et ses papiers, et les contrats à surveiller.
+    Les mails fr-23 à fr-28 du compte de test ont des dates calculées à partir d'aujourd'hui."""
+    if not menu_outil("À faire", None):
+        ko("Le jour J", "bouton « À faire » introuvable dans le menu")
+        return
+    attendre("Le jour J", delai=60)
+    tous = liste_a_faire("jour-j")
+    manque = [m for m in ("Demain à 14 h 30", "12 rue des Lilas", "carte Vitale", "carte de mutuelle") if m not in tous]
+    verifier(not manque, "Le jour J : heure, adresse et papiers du rendez-vous de demain", f"manque : {', '.join(manque)}" if manque else "")
+    manque = [m for m in ("Cinoche", "11,99", "Assurances du Large", "412,80", "Pour résilier, écris avant le",
+                          "De 29,99 € à 34,99 €") if m not in tous]
+    verifier(not manque, "Contrats : essai, renouvellement et hausse de prix", f"manque : {', '.join(manque)}" if manque else "")
+    if appuyer("Y aller"):
+        time.sleep(4)
+        capture("jour-j-plan")
+        retour()
+    liste_en_haut(24)
+    if voir_mail("Ton essai gratuit chez Cinoche", pages=16) is not None and appuyer("Je garde"):
+        time.sleep(3)
+        capture("contrat-garde")
+        ok("Contrats : « Je garde » se touche")
+    retour()
+    ouvrir_appli()
+    # Les notifications préparées, et celle du code reçu à l'ajout du compte (Android peut les avoir groupées).
+    notes = adb("shell", "dumpsys", "notification", "--noredact")
+    for nom, motif in (("Le code en un geste", "482 913"), ("Gardien des contrats", "Assurances du Large")):
+        if motif in notes:
+            ok(f"Notification : {nom}")
+        else:
+            info(f"Notification : {nom}", "absente au moment du passage")
+    adb("shell", "cmd", "statusbar", "expand-notifications")
+    time.sleep(3)
+    capture("notifications-ia")
+    adb("shell", "cmd", "statusbar", "collapse")
+
+
+def dossiers_de_vie():
+    """Les dossiers se remplissent seuls : la voiture et la santé du compte de test, avec leurs mails."""
+    if not menu_outil("Outils", "outils"):
+        ko("Dossiers de ta vie", "bouton « Outils » introuvable")
+        return
+    carte = outil_visible("Les dossiers de ta vie", pages=8)
+    if carte is None:
+        ko("Dossiers de ta vie", "carte introuvable dans « Mes outils »")
+        retour()
+        return
+    toucher(carte)
+    fini = attendre("Voiture", delai=90)
+    xml = capture("dossiers")
+    verifier(fini and "Santé" in xml, "Dossiers : voiture et santé remplis seuls")
+    if appuyer("Voiture", exact=False):
+        time.sleep(3)
+        xml = capture("dossier-voiture")
+        verifier("Garage du Port" in xml, "Dossiers : la facture du garage est dans Voiture")
+        retour()
+    retour(2)
+    ouvrir_appli()
+
+
 def zone_outils():
     a_faire()
+    jour_j_et_contrats()
+    dossiers_de_vie()
     if menu_outil("Chercher", None):
         time.sleep(2)
         # Comme un humain : des phrases variées, et on regarde si les BONS mails sortent (et pas les autres).

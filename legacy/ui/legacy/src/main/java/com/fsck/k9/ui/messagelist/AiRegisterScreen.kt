@@ -310,6 +310,11 @@ internal fun AiHowScreen() {
             "Un extrait du texte de chaque mail récent, sauf les publicités et les réseaux sociaux.",
         )
         ToolCard(
+            "🗓 Pour te préparer",
+            "Les mails de rendez-vous, de voyage et de contrats, pour te prévenir le bon jour, et tous tes mails sauf les " +
+                "publicités pour remplir les dossiers de ta vie.",
+        )
+        ToolCard(
             "🔒 Tout reste sur ton téléphone",
             "Seul « Qui est-ce ? » cherche sur Internet, si tu le touches, avec le seul nom de domaine de l'expéditeur.",
         )

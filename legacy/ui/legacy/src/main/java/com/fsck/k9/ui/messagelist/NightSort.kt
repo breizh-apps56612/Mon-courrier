@@ -89,6 +89,7 @@ internal object NightSort {
         note(mails.size, pass, moved)
         readMails(until, stopped)
         val hasCardsLeft = pass.left == 0 && !pass.failed && MailCards.write(context, until, stopped)
+        if (!hasCardsLeft) fillFolders(context, until, stopped)
         return (pass.left > 0 || MailInsight.left > 0 || hasCardsLeft) && !pass.failed && MailAi.mayKeepSorting()
     }
 
@@ -101,6 +102,15 @@ internal object NightSort {
             Thread.sleep(READ_CHECK_MS)
         }
         MailInsight.forgetOld()
+    }
+
+    /** Then it puts the mails in « Les dossiers de ta vie ». Blocking. */
+    private fun fillFolders(context: Context, until: Long, stopped: () -> Boolean) {
+        LifeFolders.refresh(context)
+        Thread.sleep(READ_START_MS)
+        while (LifeFolders.left > 0 && !stopped() && System.currentTimeMillis() < until && MailAi.mayKeepSorting()) {
+            Thread.sleep(READ_CHECK_MS)
+        }
     }
 
     /** Writes the pass in the register, also when there was nothing to read: the person sees that the AI looked. */

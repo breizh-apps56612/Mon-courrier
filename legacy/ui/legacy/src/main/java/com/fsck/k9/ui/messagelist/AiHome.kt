@@ -86,6 +86,11 @@ private fun StatusTile(context: Context) {
             AiAction("À faire", found, LookIcons.Check, AiTint.day) {
                 context.startActivity(Intent(context, TodoActivity::class.java))
             },
+            if (!MailAi.isModelReady) {
+                null // Quatre boutons ne tiendraient pas : les dossiers restent dans « Mes outils ».
+            } else {
+                AiAction("Dossiers", "voiture, santé, école…", lookIcon("folder"), AiTint.reply) { LifeFoldersActivity.open(context) }
+            },
             AiAction("Registre", "ce que l'IA a fait", LookIcons.Clock, AiTint.quiet) {
                 AiLiveActivity.open(context, AiTab.REGISTER)
             },

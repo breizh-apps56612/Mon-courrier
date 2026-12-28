@@ -188,8 +188,12 @@ class ToolsActivity : BaseActivity() {
                     startActivity(Intent(this@ToolsActivity, AttachmentsActivity::class.java))
                 }
 
-                ToolCard("✅ À faire", "Factures à payer, rendez-vous et réponses attendues, repérés dans tes mails") {
+                ToolCard("✅ À faire", "Le jour J, contrats à surveiller, factures, rendez-vous et réponses attendues, repérés dans tes mails") {
                     startActivity(Intent(this@ToolsActivity, TodoActivity::class.java))
+                }
+
+                ToolCard("🗂 Les dossiers de ta vie", "Voiture, santé, école, logement : mails et fichiers réunis par l'IA") {
+                    LifeFoldersActivity.open(this@ToolsActivity)
                 }
 
                 ToolCard("📜 Registre de l'IA", "Quand elle travaille, ce qu'elle lit, comprend et propose, et pourquoi elle s'arrête") {

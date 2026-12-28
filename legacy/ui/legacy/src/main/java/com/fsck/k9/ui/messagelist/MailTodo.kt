@@ -160,6 +160,7 @@ internal object MailTodo {
             .onFailure { Log.w(TAG, "histoires : ${it.javaClass.simpleName}") }
         runCatching { DayPlan.update(context, open) }.onFailure { Log.w(TAG, "jour J : ${it.javaClass.simpleName}") }
         runCatching { ContractGuard.update(context) }.onFailure { Log.w(TAG, "contrats : ${it.javaClass.simpleName}") }
+        LifeFolders.refresh(context)
         runCatching { MailPromises.scan(context) }.onFailure { Log.w(TAG, "promesses : ${it.javaClass.simpleName}") }
         // Après les promesses, publiées sur le fil de l'écran.
         main.post { executor.execute { safely { MailReport.update(context, open, mails.map { it.second }) } } }

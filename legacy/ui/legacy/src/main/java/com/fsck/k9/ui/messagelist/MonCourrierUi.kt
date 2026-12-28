@@ -129,6 +129,9 @@ internal object LocalMails {
     fun scanEverywhere(check: (String) -> Boolean): Set<String> =
         scanRawText(::allFolders) { _, text -> check(MailRulesStore.normalize(text)) }
 
+    /** Same as [scanRawText], in every folder but the bin, the spam and the drafts. */
+    fun scanEverywhereWithKey(check: (String, String) -> Boolean): Set<String> = scanRawText(::allFolders, check)
+
     /** The whole text of these mails, by their reference. Mails that are not downloaded are left out. Blocking. */
     fun fullTexts(references: Set<String>): Map<String, String> {
         val texts = mutableMapOf<String, String>()

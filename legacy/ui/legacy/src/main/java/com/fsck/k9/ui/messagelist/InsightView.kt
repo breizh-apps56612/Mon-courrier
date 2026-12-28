@@ -164,7 +164,7 @@ internal object InsightView {
         }
         val status = MailInsight.status(mail.key)
         val isEmpty = insight.sentence.isBlank() && insight.moves.isEmpty() && insight.risk == null
-        val talk: (@Composable () -> Unit)? = if (MailAi.isActive) ({ Talk(context, mail) }) else null
+        val talk: (@Composable () -> Unit)? = if (MailAi.isActive || LifeFolders.themeOf(mail.key) != null) ({ Footer(context, mail) }) else null
         if (mail.source.isAd) {
             QuietTile("L'IA a rangé ce mail avec les publicités et réseaux. Rien ne t'attend ici.", talk)
             return
@@ -210,17 +210,27 @@ internal object InsightView {
         text, "", emptyList(), Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), AiTint.quiet, footer = footer,
     )
 
-    /** Opens the assistant on this mail: the person asks what they want about it. */
     @Composable
-    private fun Talk(context: Context, mail: Opened) {
+    private fun Footer(context: Context, mail: Opened) {
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            LifeFolders.themeOf(mail.key)?.let { theme ->
+                FooterRow("Dans ton dossier ${theme.label}") { LifeFoldersActivity.open(context, theme) }
+            }
+            // Le mail est ouvert dans l'assistant : la personne demande ce qu'elle veut à son sujet.
+            if (MailAi.isActive) FooterRow("En parler avec l'Assistant") { AssistantActivity.open(context, mail.key) }
+        }
+    }
+
+    @Composable
+    private fun FooterRow(label: String, onClick: () -> Unit) {
         Row(
-            Modifier.fillMaxWidth().background(AiTint.quiet).clickable { AssistantActivity.open(context, mail.key) }
+            Modifier.fillMaxWidth().background(AiTint.quiet).clickable(onClick = onClick)
                 .heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             LookIcon(LookIcons.Spark, AiTint.text, 20.dp)
-            LookText("En parler avec l'Assistant", AiTint.text, Modifier.weight(1f), size = 16, weight = FontWeight.SemiBold)
+            LookText(label, AiTint.text, Modifier.weight(1f), size = 16, weight = FontWeight.SemiBold)
             LookIcon(LookIcons.Next, AiTint.soft, 20.dp)
         }
     }

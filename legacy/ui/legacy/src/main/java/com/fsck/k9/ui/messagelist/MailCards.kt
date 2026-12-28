@@ -27,7 +27,7 @@ internal object MailCards {
     private fun file(context: Context) = File(context.noBackupFilesDir, FILE)
 
     /** Does not change when the mail goes to another folder. */
-    private fun keyOf(mail: MessageListItem): String {
+    fun keyOf(mail: MessageListItem): String {
         val text = "${mail.displayAddress?.address.orEmpty().lowercase()}\u0000${mail.messageDate}\u0000${mail.subject.orEmpty()}"
         return Integer.toHexString(text.hashCode()) + Integer.toHexString(text.reversed().hashCode())
     }
