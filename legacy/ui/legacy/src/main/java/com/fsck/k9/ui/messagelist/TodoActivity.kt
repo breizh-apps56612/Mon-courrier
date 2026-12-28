@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.dp
@@ -31,6 +33,9 @@ import org.koin.android.ext.android.inject
 /** « À faire »: what the mails ask for, with a reminder offered for each. See [MailTodo]. */
 class TodoActivity : BaseActivity() {
     private val themeProvider: FeatureThemeProvider by inject()
+
+    // La lettre demandée par une notification attend que les contrats soient relus : l'appli vient parfois de démarrer.
+    private val letterFor = mutableStateOf<String?>(null)
     private val files by lazy { AttachmentFiles(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,8 +57,9 @@ class TodoActivity : BaseActivity() {
         MailTodo.refreshNow()
     }
 
-    /** « Billet » of a notification: opens the ticket of the mail, or the mail when the ticket is not there. */
+    /** « Billet » of a notification opens the ticket of the mail, or the mail without it. « Résilier » opens the letter. */
     private fun handle(intent: Intent) {
+        letterFor.value = intent.getStringExtra(EXTRA_CONTRACT)
         val ref = intent.getStringExtra(EXTRA_FILE) ?: return
         Thread {
             val mail = LocalMails.load().firstOrNull { it.messageReference.toIdentityString() == ref }
@@ -86,6 +92,12 @@ class TodoActivity : BaseActivity() {
 
     @Composable
     private fun TodoScreen(state: MailTodo.State) {
+        val contract = letterFor.value?.let { ref -> ContractGuard.open.firstOrNull { it.mail.ref == ref } }
+        LaunchedEffect(contract) {
+            if (contract == null) return@LaunchedEffect
+            letterFor.value = null
+            ContractGuard.write(this@TodoActivity, contract)
+        }
         Surface(modifier = Modifier.fillMaxSize(), color = BoltTheme.colors.surface) {
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -93,6 +105,7 @@ class TodoActivity : BaseActivity() {
             ) {
                 Note(intro(state))
                 DayTiles()
+                ContractTiles()
                 AiPlanTile()
                 TodoKind.entries.forEach { kind ->
                     val items = state.items.filter { it.fact.kind == kind }
@@ -204,10 +217,14 @@ class TodoActivity : BaseActivity() {
 
     internal companion object {
         private const val EXTRA_FILE = "fichier"
+        private const val EXTRA_CONTRACT = "contrat"
         private const val FAR_DAYS = 300
         private const val DONE_SHOWN = 5
 
         /** Opens the ticket or the file joined to this mail. */
         fun fileIntent(context: Context, ref: String): Intent = Intent(context, TodoActivity::class.java).putExtra(EXTRA_FILE, ref)
+
+        /** Opens the letter that ends the contract of this mail. */
+        fun contractIntent(context: Context, ref: String): Intent = Intent(context, TodoActivity::class.java).putExtra(EXTRA_CONTRACT, ref)
     }
 }

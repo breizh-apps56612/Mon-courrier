@@ -57,7 +57,7 @@ internal fun AiMenuTile() {
 private fun StatusTile(context: Context) {
     val read = MailInsight.readCount
     val left = MailInsight.left
-    val waiting = MailTodo.state.items.size + MailPromises.open.size + MailStories.open.size
+    val waiting = MailTodo.state.items.size + MailPromises.open.size + MailStories.open.size + ContractGuard.open.size
     val mails = if (read == 1) "1 mail" else "$read mails"
     val found = when (waiting) {
         0 -> "ce que j'ai repéré"

@@ -220,7 +220,7 @@ object MonCourrierNotifications {
     }
 
     /** What the AI prepared for a day or a contract, with the actions that go with it. */
-    fun herald(context: Context, owner: Heralds.Owner, herald: Herald) {
+    internal fun herald(context: Context, owner: Heralds.Owner, herald: Herald) {
         channels(context)
         val reference = MessageReference.parse(herald.ref) ?: return
         val code = herald.key.hashCode()
@@ -235,6 +235,7 @@ object MonCourrierNotifications {
             .setContentIntent(mail)
         if (herald.place.isNotEmpty()) builder.addAction(0, "Y aller", open(context, mapIntent(herald.place), code + 1))
         if (herald.hasFile) builder.addAction(0, "Voir le billet ou fichier", open(context, TodoActivity.fileIntent(context, herald.ref), code + 2))
+        if (herald.contract) builder.addAction(0, "Préparer la résiliation", open(context, TodoActivity.contractIntent(context, herald.ref), code + 3))
         post(context, code, builder)
     }
 
