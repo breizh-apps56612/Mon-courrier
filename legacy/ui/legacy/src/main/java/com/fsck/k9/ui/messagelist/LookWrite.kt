@@ -71,12 +71,13 @@ internal class LookWrite private constructor(
 ) {
     private val isCasiers = LookStore.look == Look.CASIERS
 
-    /** Called each time the top bar is prepared: only the attachment button and the ⋮ menu stay in it. */
+    /** Called each time the top bar is prepared: only the AI button, the attachment button and the ⋮ menu stay in it. */
     fun onMenu(menu: Menu) {
         menu.findItem(R.id.send)?.isVisible = false
         menu.findItem(R.id.send_later)?.isVisible = false
         val tint = ColorStateList.valueOf(header.content.toArgb())
         menu.findItem(R.id.add_attachment)?.let { MenuItemCompat.setIconTintList(it, tint) }
+        menu.findItem(R.id.writing_help)?.let { MenuItemCompat.setIconTintList(it, tint) }
     }
 
     private fun dress() {

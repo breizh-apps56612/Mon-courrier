@@ -1035,6 +1035,7 @@ class MessageViewFragment :
             sender = sender?.personal ?: sender?.address.orEmpty(),
             subject = current.subject.orEmpty(),
             body = body,
+            conversation = { com.fsck.k9.ui.messagelist.Conversations.of(current) },
         )
     }
 

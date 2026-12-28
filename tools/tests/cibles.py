@@ -469,6 +469,36 @@ def zone_ia():
             ko("IA : résumé d'un mail", "bouton « Résumer » absent du mail")
         retour()
     brouillon_dans_mon_style()
+    aide_a_l_ecriture()
+
+
+def aide_a_l_ecriture():
+    """« Écrire avec l'IA » : un mail entier à partir d'une idée, puis la relecture de ce mail."""
+    nom = "IA : écrire un mail à partir d'une idée"
+    ouvrir_appli()
+    if not appuyer("Écrire") or not (time.sleep(3) or appuyer("Écrire avec l'IA")):
+        ko(nom, "bouton « Écrire avec l'IA » introuvable")
+        return
+    time.sleep(2)
+    saisir("demander au plombier un devis pour une fuite sous evier")
+    if not appuyer("Écrire"):
+        ko(nom, "fenêtre de l'idée absente")
+        return
+    fini = attendre("écrit sur ton téléphone", "pas réussi", delai=600)
+    capture("ia-ecrire-idee")
+    accepte = fini and not present("pas réussi") and appuyer("Mettre dans le mail")
+    time.sleep(2)
+    capture("ia-ecrire-idee-posee")
+    verifier(accepte and present("devis"), nom)
+    nom = "IA : corriger les fautes"
+    if not appuyer("Écrire avec l'IA") or not (time.sleep(2) or appuyer("Corriger les fautes")):
+        ko(nom, "choix « Corriger les fautes » introuvable")
+    else:
+        fini = attendre("écrit sur ton téléphone", "pas réussi", delai=600)
+        capture("ia-corriger")
+        verifier(fini and not present("pas réussi"), nom)
+        appuyer("Fermer")
+    ouvrir_appli()
 
 
 def modele_au_travail():

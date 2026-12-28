@@ -3,62 +3,83 @@ package com.fsck.k9.ui.messagelist
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.view.View
 import android.widget.ScrollView
 import android.widget.TextView
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.SamplerConfig
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
- * Sums up one mail with the AI on the phone. The dates, amounts and tracking numbers found in the text are shown
+ * Sums up a mail, or its whole conversation when it has several mails, with the AI on the phone. The dates, amounts and tracking numbers found in the text are shown
  * at once (found without the AI), then the summary is written word by word.
  */
 object MailSummaryDialog {
     private const val MAX_CHARS = 6_000
 
-    fun show(context: Context, sender: String, subject: String, body: String) {
+    /** [conversation] gives the mails of the conversation; it is called away from the screen. */
+    internal fun show(
+        context: Context,
+        sender: String,
+        subject: String,
+        body: String,
+        conversation: () -> List<ConversationMail> = { emptyList() },
+    ) {
         MailRulesStore(context) // Prépare l'IA.
         if (!MailAi.isModelReady) {
             AiIntroActivity.openInstall(context)
             return
         }
         val text = body.replace(Regex("[ \\t]+"), " ").replace(Regex("\\n{3,}"), "\n\n").trim().take(MAX_CHARS)
-        val found = MailFacts.find("$subject\n$text")
         val view = TextView(context).apply {
             setPadding(64, 24, 64, 24)
             textSize = 15f
             setTextIsSelectable(true)
         }
         val scroll = ScrollView(context).apply { addView(view) }
-        val header = buildString {
-            if (found.isNotEmpty()) {
-                appendLine("Repéré dans le mail :")
-                found.forEach { appendLine("• $it") }
-                appendLine()
-            }
-        }
+        var header = header(text = "$subject\n$text")
         view.text = header + "● L'IA lit le mail…"
         val main = Handler(Looper.getMainLooper())
         var open = true
         val started = System.currentTimeMillis()
-        MaterialAlertDialogBuilder(context)
+        val dialog = MaterialAlertDialogBuilder(context)
             .setTitle("Résumé par l'IA")
             .setView(scroll)
             .setPositiveButton("Fermer", null)
+            .setNeutralButton("Ce mail seulement") { _, _ -> show(context, sender, subject, body) }
             .setOnDismissListener { open = false }
             .show()
+        val onlyThis = dialog.getButton(android.content.DialogInterface.BUTTON_NEUTRAL)
+        onlyThis.visibility = View.GONE
         val asker = Any()
         MailAi.takeOver(asker) // Le tri attend : le résumé passe avant.
         MailAi.runOnAiThread {
+            val mails = runCatching(conversation).getOrDefault(emptyList())
+            val day = SimpleDateFormat("d MMMM yyyy", Locale.FRANCE)
+            val digest = if (mails.size > 1) ConversationDigest.of(mails, { day.format(Date(it)) }) else null
+            if (digest != null) {
+                header = header(digest)
+                main.post {
+                    if (!open) return@post
+                    dialog.setTitle("Résumé de la conversation")
+                    onlyThis.visibility = View.VISIBLE
+                    view.text = header + "● L'IA lit la conversation…"
+                }
+            }
             val reply = runCatching {
                 val engine = MailAi.engineForAssistant() ?: error("modèle absent")
                 engine.createConversation(
                     ConversationConfig(
-                        systemInstruction = contentsForModel(PROMPT),
+                        systemInstruction = contentsForModel(if (digest == null) PROMPT else CONVERSATION),
                         samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0),
                     ),
-                ).use { conversation ->
-                    conversation.sendStreaming("De : $sender\nObjet : $subject\n\n$text") { partial ->
+                ).use { talk ->
+                    talk.sendStreaming(
+                        if (digest == null) "De : $sender\nObjet : $subject\n\n$text" else "Objet : $subject\n\n${digest.text}",
+                    ) { partial ->
                         main.post { if (open) view.text = header + partial.trim() + " ▌" }
                     }
                 }
@@ -75,11 +96,32 @@ object MailSummaryDialog {
                 if (!open) return@post
                 view.text = reply.fold(
                     onSuccess = { header + it.trim() + "\n\n(écrit sur ton téléphone en $seconds s)" },
-                    onFailure = { header + "Je n'ai pas réussi à résumer ce mail." },
+                    onFailure = { header + "Je n'ai pas réussi à faire ce résumé." },
                 )
             }
         }
     }
+
+    private fun header(text: String): String {
+        val found = MailFacts.find(text)
+        if (found.isEmpty()) return ""
+        return "Repéré dans le mail :\n" + found.joinToString("") { "• $it\n" } + "\n"
+    }
+
+    private fun header(digest: Digest): String {
+        if (digest.read == digest.total) return "${digest.total} mails lus.\n\n"
+        return "Conversation longue : le premier mail et les derniers sont lus, soit ${digest.read} sur ${digest.total}.\n\n"
+    }
+
+    private val CONVERSATION = """
+        Tu résumes en français une conversation par mail, du plus ancien au plus récent, pour une personne pressée.
+        Écris d'abord en trois phrases au plus où en est la conversation aujourd'hui.
+        Puis, une ligne par personne : ce qu'elle a dit ou demandé d'important.
+        Puis, seulement si c'est le cas, ajoute ces lignes :
+        Décidé : ce qui est d'accord.
+        En attente : la question ou l'action qui reste, et de qui on l'attend.
+        N'invente rien. Pas de titre, pas de markdown.
+    """.trimIndent()
 
     private val PROMPT = """
         Tu résumes un mail en français, pour une personne qui veut aller vite.

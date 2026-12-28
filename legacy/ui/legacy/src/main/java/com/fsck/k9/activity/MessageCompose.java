@@ -1402,6 +1402,10 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
             recipientPresenter.onMenuSetSignOnly(true);
         } else if (id == R.id.openpgp_sign_only_disable) {
             recipientPresenter.onMenuSetSignOnly(false);
+        } else if (id == R.id.writing_help) {
+            java.util.List<com.fsck.k9.mail.Address> to = recipientPresenter.getToAddresses();
+            String first = to.isEmpty() || to.get(0).getAddress() == null ? "" : to.get(0).getAddress();
+            com.fsck.k9.ui.messagelist.WritingHelp.show(this, account, first, subjectView, messageContentView);
         } else if (id == R.id.add_attachment) {
             View attachmentMenuAnchor = findViewById(com.fsck.k9.ui.base.R.id.toolbar).findViewById(R.id.add_attachment);
             showPopupMenu(attachmentMenuAnchor);

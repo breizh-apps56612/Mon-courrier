@@ -4,6 +4,12 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     >
     <item
+        android:id="@+id/writing_help"
+        android:title="@string/writing_help_action"
+        android:icon="@drawable/ic_writing_help"
+        app:showAsAction="always"
+        />
+    <item
         android:id="@+id/add_attachment"
         android:title="@string/add_attachment_action"
         android:icon="@drawable/ic_attachment"
