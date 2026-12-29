@@ -1366,6 +1366,28 @@ def zone_themes():
     choisir_theme("Classique")
 
 
+def toucher_boite_unifiee():
+    """Touche « Boîte unifiée » une fois le menu immobile : la tuile de l'IA, au-dessus, change de hauteur quand son
+    texte arrive, et l'appui tombait sur « Dossiers »."""
+    for _ in range(3):
+        avant = None
+        for _ in range(8):
+            n = chercher(ecran(), "Boîte unifiée")
+            place = n.get("bounds") if n is not None else None
+            if place and place == avant:
+                break
+            avant = place
+            time.sleep(1)
+        appuyer("Boîte unifiée")
+        time.sleep(1)
+        if "MessageHomeActivity" in activite():
+            return
+        log("[banc] INFO le menu a bougé pendant l'appui : retour et nouvel essai")
+        retour()
+        if chercher(ecran(), "Fermer le menu") is None:
+            ouvrir_menu()
+
+
 def boite_unifiee():
     """« Boîte unifiée » : absente du menu avec un seul compte, présente et active dès le deuxième, dans les deux thèmes."""
     if COMPTE_EXISTANT:
@@ -1390,11 +1412,12 @@ def boite_unifiee():
             ouvrir_menu()
         capture(f"{court}-menu-deux-comptes")
         verifier(present("Boîte unifiée") and not present("Affichée"), f"{nom} : « Boîte unifiée » dans le menu, pas encore ouverte")
-        appuyer("Boîte unifiée")
+        toucher_boite_unifiee()
         time.sleep(4)
         capture(f"{court}-boite-unifiee")
         verifier(chercher(ecran(), "Fermer le menu") is None, f"{nom} : le menu se ferme sur la boîte unifiée")
         ouvrir_menu()
+        capture(f"{court}-menu-boite-unifiee")
         verifier(present("Affichée"), f"{nom} : la boîte unifiée est bien celle affichée")
         retour()
 
