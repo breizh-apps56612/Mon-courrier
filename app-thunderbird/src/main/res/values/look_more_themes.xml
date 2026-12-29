@@ -1,0 +1,477 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mon Courrier : fabriqué par tools/apparences/generer.py, ne pas modifier à la main. -->
+<resources>
+    <style name="Theme.Thunderbird.Look.Paysage.PleinSoleil.Light" parent="Theme.Thunderbird.LookPaysage.Light">
+        <item name="colorPrimary">#0F2B3D</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#0F2B3D</item>
+        <item name="colorOnPrimaryContainer">#FFFFFF</item>
+        <item name="colorSecondary">#0F2B3D</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSecondaryContainer">#FFD34E</item>
+        <item name="colorOnSecondaryContainer">#2B2200</item>
+        <item name="colorTertiary">#0F2B3D</item>
+        <item name="colorOnTertiary">#FFFFFF</item>
+        <item name="colorTertiaryContainer">#FFD34E</item>
+        <item name="colorOnTertiaryContainer">#2B2200</item>
+        <item name="colorSurfaceDim">#BFE4F5</item>
+        <item name="colorSurface">#BFE4F5</item>
+        <item name="colorSurfaceBright">#FFFFFF</item>
+        <item name="colorOnSurface">#0F2B3D</item>
+        <item name="colorOnSurfaceVariant">#28495C</item>
+        <item name="colorSurfaceContainerLowest">#BFE4F5</item>
+        <item name="colorSurfaceContainerLow">#FFFFFF</item>
+        <item name="colorSurfaceContainer">#BFE4F5</item>
+        <item name="colorSurfaceContainerHigh">#FFFFFF</item>
+        <item name="colorSurfaceContainerHighest">#A9D6C5</item>
+        <item name="colorSurfaceInverse">#7A2430</item>
+        <item name="colorOnSurfaceInverse">#FFFFFF</item>
+        <item name="colorPrimaryInverse">#FFD34E</item>
+        <item name="colorOutline">#28495C</item>
+        <item name="colorOutlineVariant">#A5CFE2</item>
+        <item name="android:colorBackground">#BFE4F5</item>
+        <item name="colorOnBackground">#0F2B3D</item>
+        <item name="colorSurfaceVariant">#A9D6C5</item>
+        <item name="lookRule">#A5CFE2</item>
+    </style>
+
+    <style name="Theme.Thunderbird.Look.Paysage.PleinSoleil.Dark" parent="Theme.Thunderbird.LookPaysage.Dark">
+        <item name="colorPrimary">#F6E7B8</item>
+        <item name="colorOnPrimary">#2B2200</item>
+        <item name="colorPrimaryContainer">#F6E7B8</item>
+        <item name="colorOnPrimaryContainer">#2B2200</item>
+        <item name="colorSecondary">#F6E7B8</item>
+        <item name="colorOnSecondary">#2B2200</item>
+        <item name="colorSecondaryContainer">#F6E7B8</item>
+        <item name="colorOnSecondaryContainer">#2B2200</item>
+        <item name="colorTertiary">#F6E7B8</item>
+        <item name="colorOnTertiary">#2B2200</item>
+        <item name="colorTertiaryContainer">#F6E7B8</item>
+        <item name="colorOnTertiaryContainer">#2B2200</item>
+        <item name="colorSurfaceDim">#141B3C</item>
+        <item name="colorSurface">#141B3C</item>
+        <item name="colorSurfaceBright">#202A54</item>
+        <item name="colorOnSurface">#F3F0FF</item>
+        <item name="colorOnSurfaceVariant">#C3C6E6</item>
+        <item name="colorSurfaceContainerLowest">#141B3C</item>
+        <item name="colorSurfaceContainerLow">#202A54</item>
+        <item name="colorSurfaceContainer">#141B3C</item>
+        <item name="colorSurfaceContainerHigh">#202A54</item>
+        <item name="colorSurfaceContainerHighest">#2A3566</item>
+        <item name="colorSurfaceInverse">#451738</item>
+        <item name="colorOnSurfaceInverse">#FFFFFF</item>
+        <item name="colorPrimaryInverse">#F6E7B8</item>
+        <item name="colorOutline">#C3C6E6</item>
+        <item name="colorOutlineVariant">#36427A</item>
+        <item name="android:colorBackground">#141B3C</item>
+        <item name="colorOnBackground">#F3F0FF</item>
+        <item name="colorSurfaceVariant">#2A3566</item>
+        <item name="lookRule">#36427A</item>
+    </style>
+
+    <style name="Theme.Thunderbird.Look.Paysage.PleinSoleil" parent="Theme.Thunderbird.Look.Paysage.PleinSoleil.Light" />
+    <style name="Theme.Thunderbird.Look.Paysage.PleinSoleil.Translucent" parent="Theme.Thunderbird.Look.Paysage.PleinSoleil">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Translucent</item>
+    </style>
+
+    <style name="Theme.Thunderbird.Look.Paysage.Rivage.Light" parent="Theme.Thunderbird.LookPaysage.Light">
+        <item name="colorPrimary">#3B1B2E</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#3B1B2E</item>
+        <item name="colorOnPrimaryContainer">#FFFFFF</item>
+        <item name="colorSecondary">#3B1B2E</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSecondaryContainer">#FF8A5C</item>
+        <item name="colorOnSecondaryContainer">#2E0D00</item>
+        <item name="colorTertiary">#3B1B2E</item>
+        <item name="colorOnTertiary">#FFFFFF</item>
+        <item name="colorTertiaryContainer">#FF8A5C</item>
+        <item name="colorOnTertiaryContainer">#2E0D00</item>
+        <item name="colorSurfaceDim">#FFE3CF</item>
+        <item name="colorSurface">#FFE3CF</item>
+        <item name="colorSurfaceBright">#FFFFFF</item>
+        <item name="colorOnSurface">#3B1B2E</item>
+        <item name="colorOnSurfaceVariant">#6A4055</item>
+        <item name="colorSurfaceContainerLowest">#FFE3CF</item>
+        <item name="colorSurfaceContainerLow">#FFFFFF</item>
+        <item name="colorSurfaceContainer">#FFE3CF</item>
+        <item name="colorSurfaceContainerHigh">#FFFFFF</item>
+        <item name="colorSurfaceContainerHighest">#F7C6C7</item>
+        <item name="colorSurfaceInverse">#123C4A</item>
+        <item name="colorOnSurfaceInverse">#FFFFFF</item>
+        <item name="colorPrimaryInverse">#FF8A5C</item>
+        <item name="colorOutline">#6A4055</item>
+        <item name="colorOutlineVariant">#EFC4AE</item>
+        <item name="android:colorBackground">#FFE3CF</item>
+        <item name="colorOnBackground">#3B1B2E</item>
+        <item name="colorSurfaceVariant">#F7C6C7</item>
+        <item name="lookRule">#EFC4AE</item>
+    </style>
+
+    <style name="Theme.Thunderbird.Look.Paysage.Rivage.Dark" parent="Theme.Thunderbird.LookPaysage.Dark">
+        <item name="colorPrimary">#FFD9B8</item>
+        <item name="colorOnPrimary">#2E1400</item>
+        <item name="colorPrimaryContainer">#FFD9B8</item>
+        <item name="colorOnPrimaryContainer">#2E1400</item>
+        <item name="colorSecondary">#FFD9B8</item>
+        <item name="colorOnSecondary">#2E1400</item>
+        <item name="colorSecondaryContainer">#FFD9B8</item>
+        <item name="colorOnSecondaryContainer">#2E1400</item>
+        <item name="colorTertiary">#FFD9B8</item>
+        <item name="colorOnTertiary">#2E1400</item>
+        <item name="colorTertiaryContainer">#FFD9B8</item>
+        <item name="colorOnTertiaryContainer">#2E1400</item>
+        <item name="colorSurfaceDim">#0B2030</item>
+        <item name="colorSurface">#0B2030</item>
+        <item name="colorSurfaceBright">#17344A</item>
+        <item name="colorOnSurface">#EAF6FA</item>
+        <item name="colorOnSurfaceVariant">#A9C6D2</item>
+        <item name="colorSurfaceContainerLowest">#0B2030</item>
+        <item name="colorSurfaceContainerLow">#17344A</item>
+        <item name="colorSurfaceContainer">#0B2030</item>
+        <item name="colorSurfaceContainerHigh">#17344A</item>
+        <item name="colorSurfaceContainerHighest">#1F4358</item>
+        <item name="colorSurfaceInverse">#3A2148</item>
+        <item name="colorOnSurfaceInverse">#FFFFFF</item>
+        <item name="colorPrimaryInverse">#FFD9B8</item>
+        <item name="colorOutline">#A9C6D2</item>
+        <item name="colorOutlineVariant">#28506A</item>
+        <item name="android:colorBackground">#0B2030</item>
+        <item name="colorOnBackground">#EAF6FA</item>
+        <item name="colorSurfaceVariant">#1F4358</item>
+        <item name="lookRule">#28506A</item>
+    </style>
+
+    <style name="Theme.Thunderbird.Look.Paysage.Rivage" parent="Theme.Thunderbird.Look.Paysage.Rivage.Light" />
+    <style name="Theme.Thunderbird.Look.Paysage.Rivage.Translucent" parent="Theme.Thunderbird.Look.Paysage.Rivage">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Translucent</item>
+    </style>
+
+    <style name="Theme.Thunderbird.Look.Cadran.Rose.Light" parent="Theme.Thunderbird.LookCadran.Light">
+        <item name="colorPrimary">#C2185B</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#C2185B</item>
+        <item name="colorOnPrimaryContainer">#FFFFFF</item>
+        <item name="colorSecondary">#C2185B</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSecondaryContainer">#FF7A2F</item>
+        <item name="colorOnSecondaryContainer">#2E1000</item>
+        <item name="colorTertiary">#C2185B</item>
+        <item name="colorOnTertiary">#FFFFFF</item>
+        <item name="colorTertiaryContainer">#FF7A2F</item>
+        <item name="colorOnTertiaryContainer">#2E1000</item>
+        <item name="colorSurfaceDim">#FFD9E5</item>
+        <item name="colorSurface">#FFD9E5</item>
+        <item name="colorSurfaceBright">#FFFFFF</item>
+        <item name="colorOnSurface">#3D0A22</item>
+        <item name="colorOnSurfaceVariant">#7A2F50</item>
+        <item name="colorSurfaceContainerLowest">#FFD9E5</item>
+        <item name="colorSurfaceContainerLow">#FFFFFF</item>
+        <item name="colorSurfaceContainer">#FFD9E5</item>
+        <item name="colorSurfaceContainerHigh">#FFFFFF</item>
+        <item name="colorSurfaceContainerHighest">#F9C4D5</item>
+        <item name="colorSurfaceInverse">#3D0A22</item>
+        <item name="colorOnSurfaceInverse">#FFE9F1</item>
+        <item name="colorPrimaryInverse">#FF7A2F</item>
+        <item name="colorOutline">#7A2F50</item>
+        <item name="colorOutlineVariant">#F3AEC5</item>
+        <item name="android:colorBackground">#FFD9E5</item>
+        <item name="colorOnBackground">#3D0A22</item>
+        <item name="colorSurfaceVariant">#F9C4D5</item>
+        <item name="lookRule">#F3AEC5</item>
+    </style>
+
+    <style name="Theme.Thunderbird.Look.Cadran.Rose.Dark" parent="Theme.Thunderbird.LookCadran.Dark">
+        <item name="colorPrimary">#FF8FB8</item>
+        <item name="colorOnPrimary">#3D0A22</item>
+        <item name="colorPrimaryContainer">#FF8FB8</item>
+        <item name="colorOnPrimaryContainer">#3D0A22</item>
+        <item name="colorSecondary">#FF8FB8</item>
+        <item name="colorOnSecondary">#3D0A22</item>
+        <item name="colorSecondaryContainer">#FF9A5C</item>
+        <item name="colorOnSecondaryContainer">#2E1000</item>
+        <item name="colorTertiary">#FF8FB8</item>
+        <item name="colorOnTertiary">#3D0A22</item>
+        <item name="colorTertiaryContainer">#FF9A5C</item>
+        <item name="colorOnTertiaryContainer">#2E1000</item>
+        <item name="colorSurfaceDim">#1D0714</item>
+        <item name="colorSurface">#1D0714</item>
+        <item name="colorSurfaceBright">#33101F</item>
+        <item name="colorOnSurface">#FFE9F1</item>
+        <item name="colorOnSurfaceVariant">#DDA9BF</item>
+        <item name="colorSurfaceContainerLowest">#1D0714</item>
+        <item name="colorSurfaceContainerLow">#33101F</item>
+        <item name="colorSurfaceContainer">#1D0714</item>
+        <item name="colorSurfaceContainerHigh">#33101F</item>
+        <item name="colorSurfaceContainerHighest">#3A1228</item>
+        <item name="colorSurfaceInverse">#12040C</item>
+        <item name="colorOnSurfaceInverse">#FFE9F1</item>
+        <item name="colorPrimaryInverse">#FF9A5C</item>
+        <item name="colorOutline">#DDA9BF</item>
+        <item name="colorOutlineVariant">#4A1A33</item>
+        <item name="android:colorBackground">#1D0714</item>
+        <item name="colorOnBackground">#FFE9F1</item>
+        <item name="colorSurfaceVariant">#3A1228</item>
+        <item name="lookRule">#4A1A33</item>
+    </style>
+
+    <style name="Theme.Thunderbird.Look.Cadran.Rose" parent="Theme.Thunderbird.Look.Cadran.Rose.Light" />
+    <style name="Theme.Thunderbird.Look.Cadran.Rose.Translucent" parent="Theme.Thunderbird.Look.Cadran.Rose">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Translucent</item>
+    </style>
+
+    <style name="Theme.Thunderbird.Look.Cadran.Menthe.Light" parent="Theme.Thunderbird.LookCadran.Light">
+        <item name="colorPrimary">#0B6B5C</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#0B6B5C</item>
+        <item name="colorOnPrimaryContainer">#FFFFFF</item>
+        <item name="colorSecondary">#0B6B5C</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSecondaryContainer">#FF8A4A</item>
+        <item name="colorOnSecondaryContainer">#2E1000</item>
+        <item name="colorTertiary">#0B6B5C</item>
+        <item name="colorOnTertiary">#FFFFFF</item>
+        <item name="colorTertiaryContainer">#FF8A4A</item>
+        <item name="colorOnTertiaryContainer">#2E1000</item>
+        <item name="colorSurfaceDim">#CFF0E2</item>
+        <item name="colorSurface">#CFF0E2</item>
+        <item name="colorSurfaceBright">#FFFFFF</item>
+        <item name="colorOnSurface">#0B2E2A</item>
+        <item name="colorOnSurfaceVariant">#2F5C54</item>
+        <item name="colorSurfaceContainerLowest">#CFF0E2</item>
+        <item name="colorSurfaceContainerLow">#FFFFFF</item>
+        <item name="colorSurfaceContainer">#CFF0E2</item>
+        <item name="colorSurfaceContainerHigh">#FFFFFF</item>
+        <item name="colorSurfaceContainerHighest">#BCE6D6</item>
+        <item name="colorSurfaceInverse">#0B2E2A</item>
+        <item name="colorOnSurfaceInverse">#E2F7F0</item>
+        <item name="colorPrimaryInverse">#FF8A4A</item>
+        <item name="colorOutline">#2F5C54</item>
+        <item name="colorOutlineVariant">#9CD9C4</item>
+        <item name="android:colorBackground">#CFF0E2</item>
+        <item name="colorOnBackground">#0B2E2A</item>
+        <item name="colorSurfaceVariant">#BCE6D6</item>
+        <item name="lookRule">#9CD9C4</item>
+    </style>
+
+    <style name="Theme.Thunderbird.Look.Cadran.Menthe.Dark" parent="Theme.Thunderbird.LookCadran.Dark">
+        <item name="colorPrimary">#7FE0C4</item>
+        <item name="colorOnPrimary">#06302A</item>
+        <item name="colorPrimaryContainer">#7FE0C4</item>
+        <item name="colorOnPrimaryContainer">#06302A</item>
+        <item name="colorSecondary">#7FE0C4</item>
+        <item name="colorOnSecondary">#06302A</item>
+        <item name="colorSecondaryContainer">#FFA36B</item>
+        <item name="colorOnSecondaryContainer">#2E1000</item>
+        <item name="colorTertiary">#7FE0C4</item>
+        <item name="colorOnTertiary">#06302A</item>
+        <item name="colorTertiaryContainer">#FFA36B</item>
+        <item name="colorOnTertiaryContainer">#2E1000</item>
+        <item name="colorSurfaceDim">#061C19</item>
+        <item name="colorSurface">#061C19</item>
+        <item name="colorSurfaceBright">#0F302B</item>
+        <item name="colorOnSurface">#E2F7F0</item>
+        <item name="colorOnSurfaceVariant">#9CC9BC</item>
+        <item name="colorSurfaceContainerLowest">#061C19</item>
+        <item name="colorSurfaceContainerLow">#0F302B</item>
+        <item name="colorSurfaceContainer">#061C19</item>
+        <item name="colorSurfaceContainerHigh">#0F302B</item>
+        <item name="colorSurfaceContainerHighest">#14382F</item>
+        <item name="colorSurfaceInverse">#03110F</item>
+        <item name="colorOnSurfaceInverse">#E2F7F0</item>
+        <item name="colorPrimaryInverse">#FFA36B</item>
+        <item name="colorOutline">#9CC9BC</item>
+        <item name="colorOutlineVariant">#1D4A42</item>
+        <item name="android:colorBackground">#061C19</item>
+        <item name="colorOnBackground">#E2F7F0</item>
+        <item name="colorSurfaceVariant">#14382F</item>
+        <item name="lookRule">#1D4A42</item>
+    </style>
+
+    <style name="Theme.Thunderbird.Look.Cadran.Menthe" parent="Theme.Thunderbird.Look.Cadran.Menthe.Light" />
+    <style name="Theme.Thunderbird.Look.Cadran.Menthe.Translucent" parent="Theme.Thunderbird.Look.Cadran.Menthe">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Translucent</item>
+    </style>
+
+    <style name="Theme.Thunderbird.Look.Mosaique.Violette.Light" parent="Theme.Thunderbird.LookMosaique.Light">
+        <item name="colorPrimary">#6A45E8</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#6A45E8</item>
+        <item name="colorOnPrimaryContainer">#FFFFFF</item>
+        <item name="colorSecondary">#6A45E8</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSecondaryContainer">#6A45E8</item>
+        <item name="colorOnSecondaryContainer">#FFFFFF</item>
+        <item name="colorTertiary">#6A45E8</item>
+        <item name="colorOnTertiary">#FFFFFF</item>
+        <item name="colorTertiaryContainer">#6A45E8</item>
+        <item name="colorOnTertiaryContainer">#FFFFFF</item>
+        <item name="colorSurfaceDim">#F1EEF8</item>
+        <item name="colorSurface">#F1EEF8</item>
+        <item name="colorSurfaceBright">#FFFFFF</item>
+        <item name="colorOnSurface">#1C1730</item>
+        <item name="colorOnSurfaceVariant">#554F6B</item>
+        <item name="colorSurfaceContainerLowest">#F1EEF8</item>
+        <item name="colorSurfaceContainerLow">#FFFFFF</item>
+        <item name="colorSurfaceContainer">#F1EEF8</item>
+        <item name="colorSurfaceContainerHigh">#FFFFFF</item>
+        <item name="colorSurfaceContainerHighest">#E4DFF3</item>
+        <item name="colorSurfaceInverse">#FFFFFF</item>
+        <item name="colorOnSurfaceInverse">#1C1730</item>
+        <item name="colorPrimaryInverse">#6A45E8</item>
+        <item name="colorOutline">#554F6B</item>
+        <item name="colorOutlineVariant">#D5CFE8</item>
+        <item name="android:colorBackground">#F1EEF8</item>
+        <item name="colorOnBackground">#1C1730</item>
+        <item name="colorSurfaceVariant">#E4DFF3</item>
+        <item name="lookRule">#D5CFE8</item>
+    </style>
+
+    <style name="Theme.Thunderbird.Look.Mosaique.Violette.Dark" parent="Theme.Thunderbird.LookMosaique.Dark">
+        <item name="colorPrimary">#FFD84D</item>
+        <item name="colorOnPrimary">#2B2000</item>
+        <item name="colorPrimaryContainer">#FFD84D</item>
+        <item name="colorOnPrimaryContainer">#2B2000</item>
+        <item name="colorSecondary">#FFD84D</item>
+        <item name="colorOnSecondary">#2B2000</item>
+        <item name="colorSecondaryContainer">#FFD84D</item>
+        <item name="colorOnSecondaryContainer">#2B2000</item>
+        <item name="colorTertiary">#FFD84D</item>
+        <item name="colorOnTertiary">#2B2000</item>
+        <item name="colorTertiaryContainer">#FFD84D</item>
+        <item name="colorOnTertiaryContainer">#2B2000</item>
+        <item name="colorSurfaceDim">#15131C</item>
+        <item name="colorSurface">#15131C</item>
+        <item name="colorSurfaceBright">#2C2840</item>
+        <item name="colorOnSurface">#FFFFFF</item>
+        <item name="colorOnSurfaceVariant">#C9C5D8</item>
+        <item name="colorSurfaceContainerLowest">#15131C</item>
+        <item name="colorSurfaceContainerLow">#2C2840</item>
+        <item name="colorSurfaceContainer">#15131C</item>
+        <item name="colorSurfaceContainerHigh">#2C2840</item>
+        <item name="colorSurfaceContainerHighest">#2C2840</item>
+        <item name="colorSurfaceInverse">#211E2C</item>
+        <item name="colorOnSurfaceInverse">#FFFFFF</item>
+        <item name="colorPrimaryInverse">#FFD84D</item>
+        <item name="colorOutline">#C9C5D8</item>
+        <item name="colorOutlineVariant">#453F61</item>
+        <item name="android:colorBackground">#15131C</item>
+        <item name="colorOnBackground">#FFFFFF</item>
+        <item name="colorSurfaceVariant">#2C2840</item>
+        <item name="lookRule">#453F61</item>
+    </style>
+
+    <style name="Theme.Thunderbird.Look.Mosaique.Violette" parent="Theme.Thunderbird.Look.Mosaique.Violette.Light" />
+    <style name="Theme.Thunderbird.Look.Mosaique.Violette.Translucent" parent="Theme.Thunderbird.Look.Mosaique.Violette">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Translucent</item>
+    </style>
+
+    <style name="Theme.Thunderbird.Look.Mosaique.Sorbet.Light" parent="Theme.Thunderbird.LookMosaique.Light">
+        <item name="colorPrimary">#0F5BD7</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#0F5BD7</item>
+        <item name="colorOnPrimaryContainer">#FFFFFF</item>
+        <item name="colorSecondary">#0F5BD7</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSecondaryContainer">#0F5BD7</item>
+        <item name="colorOnSecondaryContainer">#FFFFFF</item>
+        <item name="colorTertiary">#0F5BD7</item>
+        <item name="colorOnTertiary">#FFFFFF</item>
+        <item name="colorTertiaryContainer">#0F5BD7</item>
+        <item name="colorOnTertiaryContainer">#FFFFFF</item>
+        <item name="colorSurfaceDim">#EAF1FA</item>
+        <item name="colorSurface">#EAF1FA</item>
+        <item name="colorSurfaceBright">#FFFFFF</item>
+        <item name="colorOnSurface">#10203A</item>
+        <item name="colorOnSurfaceVariant">#46587A</item>
+        <item name="colorSurfaceContainerLowest">#EAF1FA</item>
+        <item name="colorSurfaceContainerLow">#FFFFFF</item>
+        <item name="colorSurfaceContainer">#EAF1FA</item>
+        <item name="colorSurfaceContainerHigh">#FFFFFF</item>
+        <item name="colorSurfaceContainerHighest">#DCE6F4</item>
+        <item name="colorSurfaceInverse">#FFFFFF</item>
+        <item name="colorOnSurfaceInverse">#10203A</item>
+        <item name="colorPrimaryInverse">#0F5BD7</item>
+        <item name="colorOutline">#46587A</item>
+        <item name="colorOutlineVariant">#CBD8EA</item>
+        <item name="android:colorBackground">#EAF1FA</item>
+        <item name="colorOnBackground">#10203A</item>
+        <item name="colorSurfaceVariant">#DCE6F4</item>
+        <item name="lookRule">#CBD8EA</item>
+    </style>
+
+    <style name="Theme.Thunderbird.Look.Mosaique.Sorbet.Dark" parent="Theme.Thunderbird.LookMosaique.Dark">
+        <item name="colorPrimary">#FFC247</item>
+        <item name="colorOnPrimary">#2B1A00</item>
+        <item name="colorPrimaryContainer">#FFC247</item>
+        <item name="colorOnPrimaryContainer">#2B1A00</item>
+        <item name="colorSecondary">#FFC247</item>
+        <item name="colorOnSecondary">#2B1A00</item>
+        <item name="colorSecondaryContainer">#FFC247</item>
+        <item name="colorOnSecondaryContainer">#2B1A00</item>
+        <item name="colorTertiary">#FFC247</item>
+        <item name="colorOnTertiary">#2B1A00</item>
+        <item name="colorTertiaryContainer">#FFC247</item>
+        <item name="colorOnTertiaryContainer">#2B1A00</item>
+        <item name="colorSurfaceDim">#0C1420</item>
+        <item name="colorSurface">#0C1420</item>
+        <item name="colorSurfaceBright">#1E2B40</item>
+        <item name="colorOnSurface">#FFFFFF</item>
+        <item name="colorOnSurfaceVariant">#B5C3D8</item>
+        <item name="colorSurfaceContainerLowest">#0C1420</item>
+        <item name="colorSurfaceContainerLow">#1E2B40</item>
+        <item name="colorSurfaceContainer">#0C1420</item>
+        <item name="colorSurfaceContainerHigh">#1E2B40</item>
+        <item name="colorSurfaceContainerHighest">#1E2B40</item>
+        <item name="colorSurfaceInverse">#152031</item>
+        <item name="colorOnSurfaceInverse">#FFFFFF</item>
+        <item name="colorPrimaryInverse">#FFC247</item>
+        <item name="colorOutline">#B5C3D8</item>
+        <item name="colorOutlineVariant">#354766</item>
+        <item name="android:colorBackground">#0C1420</item>
+        <item name="colorOnBackground">#FFFFFF</item>
+        <item name="colorSurfaceVariant">#1E2B40</item>
+        <item name="lookRule">#354766</item>
+    </style>
+
+    <style name="Theme.Thunderbird.Look.Mosaique.Sorbet" parent="Theme.Thunderbird.Look.Mosaique.Sorbet.Light" />
+    <style name="Theme.Thunderbird.Look.Mosaique.Sorbet.Translucent" parent="Theme.Thunderbird.Look.Mosaique.Sorbet">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Translucent</item>
+    </style>
+</resources>

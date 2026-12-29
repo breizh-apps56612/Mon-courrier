@@ -26,6 +26,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -56,12 +58,15 @@ import net.thunderbird.feature.navigation.drawer.dropdown.ui.common.getDisplayAc
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.folder.prettyFolderName
 
 private const val TIGHT = 1.1f
+
+// Les menus dont le bas n'a pas la couleur du haut.
+private val lowGround = setOf(Look.PAYSAGE, Look.CADRAN)
 private val rule = 4.dp
 
 /** One line or tile of the menu. */
-private class MenuEntry(val label: String, val icon: ImageVector, val count: Int = 0, val onClick: () -> Unit)
+internal class MenuEntry(val label: String, val icon: ImageVector, val count: Int = 0, val onClick: () -> Unit)
 
-private class FolderEntry(val label: String, val icon: ImageVector, val folder: DisplayFolder, val isInbox: Boolean)
+internal class FolderEntry(val label: String, val icon: ImageVector, val folder: DisplayFolder, val isInbox: Boolean)
 
 /** The full screen menu of the looks Casiers and Un par un. */
 @Composable
@@ -75,7 +80,6 @@ internal fun LookMenu(state: State, onEvent: (Event) -> Unit, colors: LookColors
         onEvent(Event.OnFolderClick(entry.folder))
     }
     val tools = tools(state, onEvent)
-    val isCasiers = LookStore.look == Look.CASIERS
     val scroll = rememberScrollState()
     LaunchedEffect(LookNav.menuClosings) { scroll.scrollTo(0) }
 
@@ -83,14 +87,19 @@ internal fun LookMenu(state: State, onEvent: (Event) -> Unit, colors: LookColors
         modifier = modifier
             .fillMaxSize()
             .testTag("DrawerContent")
-            .background(if (isCasiers) colors.bg else colors.night)
+            .background(if (LookStore.look.hasNightMenu) colors.night else colors.bg)
+            // Derrière les boutons du téléphone, la couleur du bas du menu.
+            .drawBehind {
+                val ground = colors.menuGround()
+                if (LookStore.look in lowGround) drawRect(ground, Offset(0f, size.height - 60.dp.toPx()))
+            }
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .verticalScroll(scroll),
     ) {
-        if (isCasiers) {
-            CasiersMenu(state, onEvent, colors, main, others, tools, openFolder)
-        } else {
-            UnParUnMenu(state, onEvent, colors, main, others, tools, openFolder)
+        when (LookStore.look) {
+            Look.CASIERS -> CasiersMenu(state, onEvent, colors, main, others, tools, openFolder)
+            Look.UN_PAR_UN -> UnParUnMenu(state, onEvent, colors, main, others, tools, openFolder)
+            else -> MoreLooksMenu(state, onEvent, colors, main, others, tools, openFolder)
         }
     }
 }
@@ -149,22 +158,22 @@ private fun tools(state: State, onEvent: (Event) -> Unit): List<MenuEntry> = bui
     add(MenuEntry("Réglages", LookIcons.Gear) { onEvent(Event.OnSettingsClick) })
 }
 
-private const val UNIFIED_INBOX = "Boîte unifiée"
-private const val UNIFIED_INBOX_DETAIL = "Les mails de tous tes comptes"
+internal const val UNIFIED_INBOX = "Boîte unifiée"
+internal const val UNIFIED_INBOX_DETAIL = "Les mails de tous tes comptes"
 
 /** The unified inbox is only useful from two accounts on. */
-private fun State.hasSeveralAccounts(): Boolean = accounts.count { it is MailDisplayAccount } > 1
+internal fun State.hasSeveralAccounts(): Boolean = accounts.count { it is MailDisplayAccount } > 1
 
-private fun State.isUnifiedSelected(): Boolean =
+internal fun State.isUnifiedSelected(): Boolean =
     accounts.any { it is UnifiedDisplayAccount && it.id == selectedAccountId }
 
-private fun openUnifiedInbox() {
+internal fun openUnifiedInbox() {
     MailCategoryHub.select(null)
     LookNav.page = LookPage.Home
     MailCategoryHub.openUnifiedInbox?.invoke()
 }
 
-private fun DisplayFolder.shownCount(isInbox: Boolean): Int = if (isInbox) unreadMessageCount else 0
+internal fun DisplayFolder.shownCount(isInbox: Boolean): Int = if (isInbox) unreadMessageCount else 0
 
 @Suppress("LongParameterList")
 @Composable
@@ -374,7 +383,7 @@ private fun DisplayAccount.address(): String? = (this as? MailDisplayAccount)?.e
 /** The account in use; a touch shows the others. */
 @Suppress("LongParameterList")
 @Composable
-private fun Accounts(
+internal fun Accounts(
     state: State,
     onEvent: (Event) -> Unit,
     ink: Color,

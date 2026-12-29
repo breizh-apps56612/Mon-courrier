@@ -305,7 +305,7 @@ def menu_outil(libelle, nom=None):
 
 
 def choisir_theme(nom, couleur=None):
-    """Choisit le thème de l'appli (« Un par un », « Casiers » ou « Classique ») dans Apparence, puis revient à l'accueil."""
+    """Choisit le thème de l'appli (« Un par un », « Casiers », « Le paysage »… ou « Classique ») dans Apparence, puis revient à l'accueil."""
     ouvrir_appli()
     ouvrir_menu()
     # Le menu du thème Classique passe par Outils. On n'ouvre pas le menu deux fois : le second appui le changerait.
@@ -321,7 +321,14 @@ def choisir_theme(nom, couleur=None):
         capture("apparence-introuvable")
         return False
     time.sleep(2)
-    if not appuyer(nom):
+    # Six thèmes : la liste dépasse l'écran.
+    for _ in range(6):
+        if appuyer(nom):
+            break
+        adb("shell", "input", "swipe", "540", "1700", "540", "1100", "400")
+        time.sleep(1)
+    else:
+        capture("theme-introuvable")
         return False
     time.sleep(3)
     if couleur:

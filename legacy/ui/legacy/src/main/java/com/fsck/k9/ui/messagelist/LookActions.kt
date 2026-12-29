@@ -10,8 +10,10 @@ import androidx.lifecycle.lifecycleScope
 import com.fsck.k9.activity.compose.MessageActions
 import com.fsck.k9.controller.MessagingController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.feature.navigation.drawer.api.look.LookNav
 import net.thunderbird.feature.navigation.drawer.api.look.LookPage
@@ -43,6 +45,34 @@ internal class LookActions(
         LookKept.remove(mail.key)
         MessageActions.actionReply(activity, mail.item.messageReference, false, null)
         markRead(mail)
+    }
+
+    /** The AI of the phone writes the draft of an answer that says [idea]; it opens to be read and sent by hand. */
+    fun reply(mail: LookMail, idea: String) {
+        MailRulesStore(activity) // Prépare l'IA.
+        if (!MailAi.isModelReady) {
+            reply(mail)
+            return
+        }
+        activity.lifecycleScope.launch {
+            val text = withContext(Dispatchers.IO) {
+                var found = ""
+                LocalMails.scanRawText { key, text ->
+                    if (key == mail.key) found = text
+                    false
+                }
+                found.ifBlank { mail.item.previewText }
+            }
+            QuickReplyDialog.write(
+                context = activity,
+                reference = mail.item.messageReference,
+                sender = mail.who,
+                senderAddress = mail.item.displayAddress?.address.orEmpty(),
+                subject = mail.subject,
+                body = text,
+                idea = idea,
+            )
+        }
     }
 
     fun markRead(mail: LookMail, read: Boolean = true) {

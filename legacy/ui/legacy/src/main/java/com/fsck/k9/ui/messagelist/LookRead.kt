@@ -9,7 +9,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.annotation.FontRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -50,14 +49,13 @@ import com.fsck.k9.ui.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import net.thunderbird.feature.navigation.drawer.api.R as LookR
-import net.thunderbird.feature.navigation.drawer.api.look.Look
 import net.thunderbird.feature.navigation.drawer.api.look.LookColors
 import net.thunderbird.feature.navigation.drawer.api.look.LookIcon
 import net.thunderbird.feature.navigation.drawer.api.look.LookIcons
 import net.thunderbird.feature.navigation.drawer.api.look.LookPair
 import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 import net.thunderbird.feature.navigation.drawer.api.look.LookText
+import net.thunderbird.feature.navigation.drawer.api.look.fontResource
 
 private const val SUBJECT_SP = 30f
 private const val SENDER_SP = 17f
@@ -87,7 +85,7 @@ internal class LookRead private constructor(
     private val colors: LookColors,
     private val actions: LookReadActions,
 ) {
-    private val isCasiers = LookStore.look == Look.CASIERS
+    private val isCasiers = LookStore.look.isSquare
     private var sort: MailSort? by mutableStateOf(null)
     private var facts: List<Pair<String, String>> by mutableStateOf(emptyList())
 
@@ -371,11 +369,6 @@ internal fun TextView.useLookFont(weight: Int) {
         setTypeface(Typeface.SANS_SERIF, if (bold) Typeface.BOLD else Typeface.NORMAL)
         return
     }
-    @FontRes val font = if (LookStore.look == Look.CASIERS) {
-        LookR.font.navigation_drawer_bricolage_grotesque
-    } else {
-        LookR.font.navigation_drawer_schibsted_grotesk
-    }
-    typeface = ResourcesCompat.getFont(context, font)
+    typeface = ResourcesCompat.getFont(context, LookStore.look.fontResource)
     fontVariationSettings = "'wght' $weight"
 }

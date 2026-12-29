@@ -39,7 +39,6 @@ import androidx.core.view.updatePadding
 import app.k9mail.legacy.message.controller.MessageReference
 import com.fsck.k9.ui.R
 import com.google.android.material.appbar.AppBarLayout
-import net.thunderbird.feature.navigation.drawer.api.look.Look
 import net.thunderbird.feature.navigation.drawer.api.look.LookColors
 import net.thunderbird.feature.navigation.drawer.api.look.LookIcon
 import net.thunderbird.feature.navigation.drawer.api.look.LookIcons
@@ -69,7 +68,7 @@ internal class LookWrite private constructor(
     private val onSend: Runnable,
     private val onLater: Runnable,
 ) {
-    private val isCasiers = LookStore.look == Look.CASIERS
+    private val isCasiers = LookStore.look.isSquare
 
     /** Called each time the top bar is prepared: only the AI button, the attachment button and the ⋮ menu stay in it. */
     fun onMenu(menu: Menu) {
@@ -220,7 +219,7 @@ internal class LookWrite private constructor(
         ): LookWrite? {
             val palette = LookStore.palette ?: return null
             val colors = if (isDark) palette.dark else palette.light
-            val header = if (LookStore.look == Look.CASIERS) {
+            val header = if (LookStore.look.isSquare) {
                 val category = answered?.let(LookHome::find)?.sort?.category ?: MailCategory.PEOPLE
                 colors.category(category.name)
             } else {

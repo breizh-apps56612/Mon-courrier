@@ -1,6 +1,7 @@
 package net.thunderbird.feature.navigation.drawer.api.look
 
 import android.os.Build
+import androidx.annotation.FontRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -54,13 +55,30 @@ private fun variableFamily(resource: Int): FontFamily {
 
 private val bricolage by lazy { variableFamily(R.font.navigation_drawer_bricolage_grotesque) }
 private val schibsted by lazy { variableFamily(R.font.navigation_drawer_schibsted_grotesk) }
+private val albert by lazy { variableFamily(R.font.navigation_drawer_albert_sans) }
+private val redHat by lazy { variableFamily(R.font.navigation_drawer_red_hat_display) }
+private val lexend by lazy { variableFamily(R.font.navigation_drawer_lexend) }
 
 /** The font of a look. */
 val Look.fontFamily: FontFamily
     get() = when (this) {
         Look.CASIERS -> bricolage
         Look.UN_PAR_UN -> schibsted
+        Look.PAYSAGE -> albert
+        Look.CADRAN -> redHat
+        Look.MOSAIQUE -> lexend
         Look.CLASSIC -> FontFamily.SansSerif
+    }
+
+/** The same font for the screens in XML. */
+@get:FontRes
+val Look.fontResource: Int
+    get() = when (this) {
+        Look.CASIERS -> R.font.navigation_drawer_bricolage_grotesque
+        Look.PAYSAGE -> R.font.navigation_drawer_albert_sans
+        Look.CADRAN -> R.font.navigation_drawer_red_hat_display
+        Look.MOSAIQUE -> R.font.navigation_drawer_lexend
+        Look.UN_PAR_UN, Look.CLASSIC -> R.font.navigation_drawer_schibsted_grotesk
     }
 
 /** A text in the font of the look in use. [size] follows the text size chosen in the phone settings. */

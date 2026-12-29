@@ -38,7 +38,6 @@ import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.fsck.k9.ui.messagelist.MailCategory
-import net.thunderbird.feature.navigation.drawer.api.look.Look
 import net.thunderbird.feature.navigation.drawer.api.look.LookColors
 import net.thunderbird.feature.navigation.drawer.api.look.LookPair
 import net.thunderbird.feature.navigation.drawer.api.look.LookPalette
@@ -93,7 +92,7 @@ internal fun LookWidget(
         )
         return
     }
-    if (palette.look == Look.CASIERS) {
+    if (palette.look.isSquare) {
         CasiersWidget(colors, data, isLoaded, intents, picker)
     } else {
         UnParUnWidget(colors, data, isLoaded, intents, picker)

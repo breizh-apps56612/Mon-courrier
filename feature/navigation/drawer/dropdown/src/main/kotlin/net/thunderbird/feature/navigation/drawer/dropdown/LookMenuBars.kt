@@ -17,6 +17,7 @@ private const val HALF_OPEN = 0.5f
 internal class LookMenuBars(private val activity: Activity) : DrawerLayout.SimpleDrawerListener() {
     private var before: Pair<Boolean, Boolean>? = null
     private var ours = false
+    private var oursBelow = false
 
     override fun onDrawerSlide(drawerView: View, slideOffset: Float) {
         if (slideOffset > HALF_OPEN) cover() else restore()
@@ -29,10 +30,12 @@ internal class LookMenuBars(private val activity: Activity) : DrawerLayout.Simpl
         val bars = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
         before = bars.isAppearanceLightStatusBars to bars.isAppearanceLightNavigationBars
         val night = activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-        // Le menu d'Un par un est toujours sombre, celui de Casiers suit le mode clair ou sombre.
-        ours = LookStore.look == Look.CASIERS && night != Configuration.UI_MODE_NIGHT_YES
+        // Certains menus sont toujours sombres (Un par un), les autres suivent le mode clair ou sombre.
+        ours = !LookStore.look.hasNightMenu && night != Configuration.UI_MODE_NIGHT_YES
         bars.isAppearanceLightStatusBars = ours
-        bars.isAppearanceLightNavigationBars = ours
+        // Le menu du Paysage finit toujours sur une colline sombre.
+        oursBelow = ours && LookStore.look != Look.PAYSAGE
+        bars.isAppearanceLightNavigationBars = oursBelow
     }
 
     private fun restore() {
@@ -41,6 +44,6 @@ internal class LookMenuBars(private val activity: Activity) : DrawerLayout.Simpl
         val bars = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
         // L'écran du dessous a pu choisir ses propres couleurs entre-temps : on n'y touche pas.
         if (bars.isAppearanceLightStatusBars == ours) bars.isAppearanceLightStatusBars = status
-        if (bars.isAppearanceLightNavigationBars == ours) bars.isAppearanceLightNavigationBars = navigation
+        if (bars.isAppearanceLightNavigationBars == oursBelow) bars.isAppearanceLightNavigationBars = navigation
     }
 }

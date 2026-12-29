@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mon Courrier : fabriqué par tools/apparences/generer.py, ne pas modifier à la main. -->
+<resources>
+    <style name="Theme.Thunderbird.Look.Paysage.PleinSoleil" parent="Theme.Thunderbird.Look.Paysage.PleinSoleil.Dark" />
+    <style name="Theme.Thunderbird.Look.Paysage.Rivage" parent="Theme.Thunderbird.Look.Paysage.Rivage.Dark" />
+    <style name="Theme.Thunderbird.Look.Cadran.Rose" parent="Theme.Thunderbird.Look.Cadran.Rose.Dark" />
+    <style name="Theme.Thunderbird.Look.Cadran.Menthe" parent="Theme.Thunderbird.Look.Cadran.Menthe.Dark" />
+    <style name="Theme.Thunderbird.Look.Mosaique.Violette" parent="Theme.Thunderbird.Look.Mosaique.Violette.Dark" />
+    <style name="Theme.Thunderbird.Look.Mosaique.Sorbet" parent="Theme.Thunderbird.Look.Mosaique.Sorbet.Dark" />
+</resources>

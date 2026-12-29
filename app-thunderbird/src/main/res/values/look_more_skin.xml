@@ -1,0 +1,726 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mon Courrier : fabriqué par tools/apparences/generer.py, ne pas modifier à la main. -->
+<resources>
+    <!-- Paysage -->
+    <style name="TextAppearance.LookPaysage.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge">
+        <item name="fontFamily">@font/look_paysage</item>
+        <item name="android:fontFamily">@font/look_paysage</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.LookPaysage.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium">
+        <item name="fontFamily">@font/look_paysage</item>
+        <item name="android:fontFamily">@font/look_paysage</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.LookPaysage.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="fontFamily">@font/look_paysage</item>
+        <item name="android:fontFamily">@font/look_paysage</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.LookPaysage.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="fontFamily">@font/look_paysage</item>
+        <item name="android:fontFamily">@font/look_paysage</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.LookPaysage.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="fontFamily">@font/look_paysage</item>
+        <item name="android:fontFamily">@font/look_paysage</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.LookPaysage.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">@font/look_paysage</item>
+        <item name="android:fontFamily">@font/look_paysage</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">22sp</item>
+    </style>
+    <style name="TextAppearance.LookPaysage.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/look_paysage</item>
+        <item name="android:fontFamily">@font/look_paysage</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">24sp</item>
+    </style>
+    <style name="TextAppearance.LookPaysage.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/look_paysage</item>
+        <item name="android:fontFamily">@font/look_paysage</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">17sp</item>
+    </style>
+    <style name="TextAppearance.LookPaysage.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="fontFamily">@font/look_paysage</item>
+        <item name="android:fontFamily">@font/look_paysage</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.LookPaysage.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="fontFamily">@font/look_paysage</item>
+        <item name="android:fontFamily">@font/look_paysage</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.LookPaysage.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="fontFamily">@font/look_paysage</item>
+        <item name="android:fontFamily">@font/look_paysage</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.LookPaysage.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="fontFamily">@font/look_paysage</item>
+        <item name="android:fontFamily">@font/look_paysage</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.LookPaysage.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="fontFamily">@font/look_paysage</item>
+        <item name="android:fontFamily">@font/look_paysage</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.LookPaysage.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="fontFamily">@font/look_paysage</item>
+        <item name="android:fontFamily">@font/look_paysage</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.LookPaysage.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="fontFamily">@font/look_paysage</item>
+        <item name="android:fontFamily">@font/look_paysage</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="ShapeAppearance.LookPaysage.ExtraSmall" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+    <style name="ShapeAppearance.LookPaysage.Small" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+    <style name="ShapeAppearance.LookPaysage.Medium" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">16dp</item>
+    </style>
+    <style name="ShapeAppearance.LookPaysage.Large" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">20dp</item>
+    </style>
+    <style name="ShapeAppearance.LookPaysage.ExtraLarge" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">28dp</item>
+    </style>
+    <style name="ShapeAppearance.LookPaysage.Button" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">16dp</item>
+    </style>
+    <style name="Widget.LookPaysage.Button" parent="Widget.Material3.Button">
+        <item name="shapeAppearance">@style/ShapeAppearance.LookPaysage.Button</item>
+        <item name="android:textAppearance">@style/TextAppearance.LookPaysage.LabelLarge</item>
+    </style>
+    <style name="Widget.LookPaysage.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="shapeAppearance">@style/ShapeAppearance.LookPaysage.Button</item>
+        <item name="android:textAppearance">@style/TextAppearance.LookPaysage.LabelLarge</item>
+    </style>
+    <style name="Widget.LookPaysage.Button.Text" parent="Widget.Material3.Button.TextButton">
+        <item name="shapeAppearance">@style/ShapeAppearance.LookPaysage.Button</item>
+        <item name="android:textAppearance">@style/TextAppearance.LookPaysage.LabelLarge</item>
+    </style>
+    <style name="Widget.LookPaysage.Button.DialogText" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="shapeAppearance">@style/ShapeAppearance.LookPaysage.Button</item>
+        <item name="android:textAppearance">@style/TextAppearance.LookPaysage.LabelLarge</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+    <style name="Widget.LookPaysage.Button.DialogMain" parent="Widget.LookPaysage.Button">
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:minWidth">88dp</item>
+    </style>
+
+    <style name="MaterialAlertDialog.LookPaysage" parent="MaterialAlertDialog.Material3">
+        <item name="shapeAppearance">@style/ShapeAppearance.LookPaysage.ExtraLarge</item>
+        <item name="shapeAppearanceOverlay">@null</item>
+    </style>
+    <style name="MaterialAlertDialog.LookPaysage.Title" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:textAppearance">@style/TextAppearance.LookPaysage.HeadlineSmall</item>
+    </style>
+    <style name="ThemeOverlay.LookPaysage.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="alertDialogStyle">@style/MaterialAlertDialog.LookPaysage</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/MaterialAlertDialog.LookPaysage.Title</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.LookPaysage.Button.DialogMain</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.LookPaysage.Button.DialogText</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.LookPaysage.Button.DialogText</item>
+    </style>
+
+    <style name="Widget.LookPaysage.PopupMenu" parent="Widget.Material3.PopupMenu">
+        <item name="android:popupBackground">@drawable/look_un_par_un_popup</item>
+    </style>
+    <style name="Widget.LookPaysage.PopupMenu.Overflow" parent="Widget.Material3.PopupMenu.Overflow">
+        <item name="android:popupBackground">@drawable/look_un_par_un_popup</item>
+    </style>
+
+    <style name="Widget.LookPaysage.Switch" parent="Widget.AppCompat.CompoundButton.Switch">
+        <item name="android:thumb">@drawable/look_un_par_un_switch_thumb</item>
+        <item name="track">@drawable/look_un_par_un_switch_track</item>
+        <item name="thumbTint">@null</item>
+        <item name="trackTint">@null</item>
+        <item name="switchMinWidth">48dp</item>
+        <item name="android:background">@null</item>
+    </style>
+
+    <style name="PreferenceThemeOverlay.LookPaysage" parent="PreferenceThemeOverlay">
+        <item name="preferenceCategoryTitleTextAppearance">@style/TextAppearance.LookPaysage.TitleMedium</item>
+        <item name="preferenceCategoryTitleTextColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="Theme.Thunderbird.LookPaysage.Light" parent="Theme.Thunderbird.Light">
+        <item name="android:fontFamily">@font/look_paysage</item>
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.LookPaysage.DisplayLarge</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.LookPaysage.DisplayMedium</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.LookPaysage.DisplaySmall</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.LookPaysage.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.LookPaysage.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.LookPaysage.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.LookPaysage.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.LookPaysage.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.LookPaysage.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.LookPaysage.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.LookPaysage.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.LookPaysage.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.LookPaysage.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.LookPaysage.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.LookPaysage.LabelSmall</item>
+        <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.LookPaysage.ExtraSmall</item>
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.LookPaysage.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.LookPaysage.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.LookPaysage.Large</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.LookPaysage.ExtraLarge</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.LookPaysage.Small</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.LookPaysage.Medium</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.LookPaysage.Large</item>
+        <item name="dialogCornerRadius">28dp</item>
+        <item name="materialButtonStyle">@style/Widget.LookPaysage.Button</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.LookPaysage.Button.Outlined</item>
+        <item name="borderlessButtonStyle">@style/Widget.LookPaysage.Button.Text</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.LookPaysage.AlertDialog</item>
+        <item name="popupMenuStyle">@style/Widget.LookPaysage.PopupMenu</item>
+        <item name="actionOverflowMenuStyle">@style/Widget.LookPaysage.PopupMenu.Overflow</item>
+        <item name="switchStyle">@style/Widget.LookPaysage.Switch</item>
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay.LookPaysage</item>
+    </style>
+
+    <style name="Theme.Thunderbird.LookPaysage.Dark" parent="Theme.Thunderbird.Dark">
+        <item name="android:fontFamily">@font/look_paysage</item>
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.LookPaysage.DisplayLarge</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.LookPaysage.DisplayMedium</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.LookPaysage.DisplaySmall</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.LookPaysage.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.LookPaysage.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.LookPaysage.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.LookPaysage.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.LookPaysage.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.LookPaysage.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.LookPaysage.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.LookPaysage.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.LookPaysage.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.LookPaysage.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.LookPaysage.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.LookPaysage.LabelSmall</item>
+        <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.LookPaysage.ExtraSmall</item>
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.LookPaysage.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.LookPaysage.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.LookPaysage.Large</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.LookPaysage.ExtraLarge</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.LookPaysage.Small</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.LookPaysage.Medium</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.LookPaysage.Large</item>
+        <item name="dialogCornerRadius">28dp</item>
+        <item name="materialButtonStyle">@style/Widget.LookPaysage.Button</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.LookPaysage.Button.Outlined</item>
+        <item name="borderlessButtonStyle">@style/Widget.LookPaysage.Button.Text</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.LookPaysage.AlertDialog</item>
+        <item name="popupMenuStyle">@style/Widget.LookPaysage.PopupMenu</item>
+        <item name="actionOverflowMenuStyle">@style/Widget.LookPaysage.PopupMenu.Overflow</item>
+        <item name="switchStyle">@style/Widget.LookPaysage.Switch</item>
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay.LookPaysage</item>
+    </style>
+
+    <!-- Cadran -->
+    <style name="TextAppearance.LookCadran.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge">
+        <item name="fontFamily">@font/look_cadran</item>
+        <item name="android:fontFamily">@font/look_cadran</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.LookCadran.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium">
+        <item name="fontFamily">@font/look_cadran</item>
+        <item name="android:fontFamily">@font/look_cadran</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.LookCadran.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="fontFamily">@font/look_cadran</item>
+        <item name="android:fontFamily">@font/look_cadran</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.LookCadran.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="fontFamily">@font/look_cadran</item>
+        <item name="android:fontFamily">@font/look_cadran</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.LookCadran.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="fontFamily">@font/look_cadran</item>
+        <item name="android:fontFamily">@font/look_cadran</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.LookCadran.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">@font/look_cadran</item>
+        <item name="android:fontFamily">@font/look_cadran</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">22sp</item>
+    </style>
+    <style name="TextAppearance.LookCadran.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/look_cadran</item>
+        <item name="android:fontFamily">@font/look_cadran</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">24sp</item>
+    </style>
+    <style name="TextAppearance.LookCadran.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/look_cadran</item>
+        <item name="android:fontFamily">@font/look_cadran</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">17sp</item>
+    </style>
+    <style name="TextAppearance.LookCadran.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="fontFamily">@font/look_cadran</item>
+        <item name="android:fontFamily">@font/look_cadran</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.LookCadran.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="fontFamily">@font/look_cadran</item>
+        <item name="android:fontFamily">@font/look_cadran</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.LookCadran.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="fontFamily">@font/look_cadran</item>
+        <item name="android:fontFamily">@font/look_cadran</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.LookCadran.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="fontFamily">@font/look_cadran</item>
+        <item name="android:fontFamily">@font/look_cadran</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.LookCadran.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="fontFamily">@font/look_cadran</item>
+        <item name="android:fontFamily">@font/look_cadran</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.LookCadran.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="fontFamily">@font/look_cadran</item>
+        <item name="android:fontFamily">@font/look_cadran</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.LookCadran.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="fontFamily">@font/look_cadran</item>
+        <item name="android:fontFamily">@font/look_cadran</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="ShapeAppearance.LookCadran.ExtraSmall" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+    <style name="ShapeAppearance.LookCadran.Small" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+    <style name="ShapeAppearance.LookCadran.Medium" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">16dp</item>
+    </style>
+    <style name="ShapeAppearance.LookCadran.Large" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">20dp</item>
+    </style>
+    <style name="ShapeAppearance.LookCadran.ExtraLarge" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">28dp</item>
+    </style>
+    <style name="ShapeAppearance.LookCadran.Button" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">16dp</item>
+    </style>
+    <style name="Widget.LookCadran.Button" parent="Widget.Material3.Button">
+        <item name="shapeAppearance">@style/ShapeAppearance.LookCadran.Button</item>
+        <item name="android:textAppearance">@style/TextAppearance.LookCadran.LabelLarge</item>
+    </style>
+    <style name="Widget.LookCadran.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="shapeAppearance">@style/ShapeAppearance.LookCadran.Button</item>
+        <item name="android:textAppearance">@style/TextAppearance.LookCadran.LabelLarge</item>
+    </style>
+    <style name="Widget.LookCadran.Button.Text" parent="Widget.Material3.Button.TextButton">
+        <item name="shapeAppearance">@style/ShapeAppearance.LookCadran.Button</item>
+        <item name="android:textAppearance">@style/TextAppearance.LookCadran.LabelLarge</item>
+    </style>
+    <style name="Widget.LookCadran.Button.DialogText" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="shapeAppearance">@style/ShapeAppearance.LookCadran.Button</item>
+        <item name="android:textAppearance">@style/TextAppearance.LookCadran.LabelLarge</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+    <style name="Widget.LookCadran.Button.DialogMain" parent="Widget.LookCadran.Button">
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:minWidth">88dp</item>
+    </style>
+
+    <style name="MaterialAlertDialog.LookCadran" parent="MaterialAlertDialog.Material3">
+        <item name="shapeAppearance">@style/ShapeAppearance.LookCadran.ExtraLarge</item>
+        <item name="shapeAppearanceOverlay">@null</item>
+    </style>
+    <style name="MaterialAlertDialog.LookCadran.Title" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:textAppearance">@style/TextAppearance.LookCadran.HeadlineSmall</item>
+    </style>
+    <style name="ThemeOverlay.LookCadran.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="alertDialogStyle">@style/MaterialAlertDialog.LookCadran</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/MaterialAlertDialog.LookCadran.Title</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.LookCadran.Button.DialogMain</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.LookCadran.Button.DialogText</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.LookCadran.Button.DialogText</item>
+    </style>
+
+    <style name="Widget.LookCadran.PopupMenu" parent="Widget.Material3.PopupMenu">
+        <item name="android:popupBackground">@drawable/look_un_par_un_popup</item>
+    </style>
+    <style name="Widget.LookCadran.PopupMenu.Overflow" parent="Widget.Material3.PopupMenu.Overflow">
+        <item name="android:popupBackground">@drawable/look_un_par_un_popup</item>
+    </style>
+
+    <style name="Widget.LookCadran.Switch" parent="Widget.AppCompat.CompoundButton.Switch">
+        <item name="android:thumb">@drawable/look_un_par_un_switch_thumb</item>
+        <item name="track">@drawable/look_un_par_un_switch_track</item>
+        <item name="thumbTint">@null</item>
+        <item name="trackTint">@null</item>
+        <item name="switchMinWidth">48dp</item>
+        <item name="android:background">@null</item>
+    </style>
+
+    <style name="PreferenceThemeOverlay.LookCadran" parent="PreferenceThemeOverlay">
+        <item name="preferenceCategoryTitleTextAppearance">@style/TextAppearance.LookCadran.TitleMedium</item>
+        <item name="preferenceCategoryTitleTextColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="Theme.Thunderbird.LookCadran.Light" parent="Theme.Thunderbird.Light">
+        <item name="android:fontFamily">@font/look_cadran</item>
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.LookCadran.DisplayLarge</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.LookCadran.DisplayMedium</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.LookCadran.DisplaySmall</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.LookCadran.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.LookCadran.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.LookCadran.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.LookCadran.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.LookCadran.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.LookCadran.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.LookCadran.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.LookCadran.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.LookCadran.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.LookCadran.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.LookCadran.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.LookCadran.LabelSmall</item>
+        <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.LookCadran.ExtraSmall</item>
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.LookCadran.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.LookCadran.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.LookCadran.Large</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.LookCadran.ExtraLarge</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.LookCadran.Small</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.LookCadran.Medium</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.LookCadran.Large</item>
+        <item name="dialogCornerRadius">28dp</item>
+        <item name="materialButtonStyle">@style/Widget.LookCadran.Button</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.LookCadran.Button.Outlined</item>
+        <item name="borderlessButtonStyle">@style/Widget.LookCadran.Button.Text</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.LookCadran.AlertDialog</item>
+        <item name="popupMenuStyle">@style/Widget.LookCadran.PopupMenu</item>
+        <item name="actionOverflowMenuStyle">@style/Widget.LookCadran.PopupMenu.Overflow</item>
+        <item name="switchStyle">@style/Widget.LookCadran.Switch</item>
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay.LookCadran</item>
+    </style>
+
+    <style name="Theme.Thunderbird.LookCadran.Dark" parent="Theme.Thunderbird.Dark">
+        <item name="android:fontFamily">@font/look_cadran</item>
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.LookCadran.DisplayLarge</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.LookCadran.DisplayMedium</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.LookCadran.DisplaySmall</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.LookCadran.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.LookCadran.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.LookCadran.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.LookCadran.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.LookCadran.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.LookCadran.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.LookCadran.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.LookCadran.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.LookCadran.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.LookCadran.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.LookCadran.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.LookCadran.LabelSmall</item>
+        <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.LookCadran.ExtraSmall</item>
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.LookCadran.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.LookCadran.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.LookCadran.Large</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.LookCadran.ExtraLarge</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.LookCadran.Small</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.LookCadran.Medium</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.LookCadran.Large</item>
+        <item name="dialogCornerRadius">28dp</item>
+        <item name="materialButtonStyle">@style/Widget.LookCadran.Button</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.LookCadran.Button.Outlined</item>
+        <item name="borderlessButtonStyle">@style/Widget.LookCadran.Button.Text</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.LookCadran.AlertDialog</item>
+        <item name="popupMenuStyle">@style/Widget.LookCadran.PopupMenu</item>
+        <item name="actionOverflowMenuStyle">@style/Widget.LookCadran.PopupMenu.Overflow</item>
+        <item name="switchStyle">@style/Widget.LookCadran.Switch</item>
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay.LookCadran</item>
+    </style>
+
+    <!-- Mosaique -->
+    <style name="TextAppearance.LookMosaique.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge">
+        <item name="fontFamily">@font/look_mosaique</item>
+        <item name="android:fontFamily">@font/look_mosaique</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.LookMosaique.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium">
+        <item name="fontFamily">@font/look_mosaique</item>
+        <item name="android:fontFamily">@font/look_mosaique</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.LookMosaique.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="fontFamily">@font/look_mosaique</item>
+        <item name="android:fontFamily">@font/look_mosaique</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.LookMosaique.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="fontFamily">@font/look_mosaique</item>
+        <item name="android:fontFamily">@font/look_mosaique</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.LookMosaique.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="fontFamily">@font/look_mosaique</item>
+        <item name="android:fontFamily">@font/look_mosaique</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.LookMosaique.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">@font/look_mosaique</item>
+        <item name="android:fontFamily">@font/look_mosaique</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">22sp</item>
+    </style>
+    <style name="TextAppearance.LookMosaique.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/look_mosaique</item>
+        <item name="android:fontFamily">@font/look_mosaique</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">24sp</item>
+    </style>
+    <style name="TextAppearance.LookMosaique.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/look_mosaique</item>
+        <item name="android:fontFamily">@font/look_mosaique</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">17sp</item>
+    </style>
+    <style name="TextAppearance.LookMosaique.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="fontFamily">@font/look_mosaique</item>
+        <item name="android:fontFamily">@font/look_mosaique</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.LookMosaique.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="fontFamily">@font/look_mosaique</item>
+        <item name="android:fontFamily">@font/look_mosaique</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.LookMosaique.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="fontFamily">@font/look_mosaique</item>
+        <item name="android:fontFamily">@font/look_mosaique</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.LookMosaique.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="fontFamily">@font/look_mosaique</item>
+        <item name="android:fontFamily">@font/look_mosaique</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.LookMosaique.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="fontFamily">@font/look_mosaique</item>
+        <item name="android:fontFamily">@font/look_mosaique</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.LookMosaique.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="fontFamily">@font/look_mosaique</item>
+        <item name="android:fontFamily">@font/look_mosaique</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.LookMosaique.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="fontFamily">@font/look_mosaique</item>
+        <item name="android:fontFamily">@font/look_mosaique</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="ShapeAppearance.LookMosaique.ExtraSmall" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+    <style name="ShapeAppearance.LookMosaique.Small" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+    <style name="ShapeAppearance.LookMosaique.Medium" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">16dp</item>
+    </style>
+    <style name="ShapeAppearance.LookMosaique.Large" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">20dp</item>
+    </style>
+    <style name="ShapeAppearance.LookMosaique.ExtraLarge" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">28dp</item>
+    </style>
+    <style name="ShapeAppearance.LookMosaique.Button" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">16dp</item>
+    </style>
+    <style name="Widget.LookMosaique.Button" parent="Widget.Material3.Button">
+        <item name="shapeAppearance">@style/ShapeAppearance.LookMosaique.Button</item>
+        <item name="android:textAppearance">@style/TextAppearance.LookMosaique.LabelLarge</item>
+    </style>
+    <style name="Widget.LookMosaique.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="shapeAppearance">@style/ShapeAppearance.LookMosaique.Button</item>
+        <item name="android:textAppearance">@style/TextAppearance.LookMosaique.LabelLarge</item>
+    </style>
+    <style name="Widget.LookMosaique.Button.Text" parent="Widget.Material3.Button.TextButton">
+        <item name="shapeAppearance">@style/ShapeAppearance.LookMosaique.Button</item>
+        <item name="android:textAppearance">@style/TextAppearance.LookMosaique.LabelLarge</item>
+    </style>
+    <style name="Widget.LookMosaique.Button.DialogText" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="shapeAppearance">@style/ShapeAppearance.LookMosaique.Button</item>
+        <item name="android:textAppearance">@style/TextAppearance.LookMosaique.LabelLarge</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+    <style name="Widget.LookMosaique.Button.DialogMain" parent="Widget.LookMosaique.Button">
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:minWidth">88dp</item>
+    </style>
+
+    <style name="MaterialAlertDialog.LookMosaique" parent="MaterialAlertDialog.Material3">
+        <item name="shapeAppearance">@style/ShapeAppearance.LookMosaique.ExtraLarge</item>
+        <item name="shapeAppearanceOverlay">@null</item>
+    </style>
+    <style name="MaterialAlertDialog.LookMosaique.Title" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:textAppearance">@style/TextAppearance.LookMosaique.HeadlineSmall</item>
+    </style>
+    <style name="ThemeOverlay.LookMosaique.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="alertDialogStyle">@style/MaterialAlertDialog.LookMosaique</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/MaterialAlertDialog.LookMosaique.Title</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.LookMosaique.Button.DialogMain</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.LookMosaique.Button.DialogText</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.LookMosaique.Button.DialogText</item>
+    </style>
+
+    <style name="Widget.LookMosaique.PopupMenu" parent="Widget.Material3.PopupMenu">
+        <item name="android:popupBackground">@drawable/look_un_par_un_popup</item>
+    </style>
+    <style name="Widget.LookMosaique.PopupMenu.Overflow" parent="Widget.Material3.PopupMenu.Overflow">
+        <item name="android:popupBackground">@drawable/look_un_par_un_popup</item>
+    </style>
+
+    <style name="Widget.LookMosaique.Switch" parent="Widget.AppCompat.CompoundButton.Switch">
+        <item name="android:thumb">@drawable/look_un_par_un_switch_thumb</item>
+        <item name="track">@drawable/look_un_par_un_switch_track</item>
+        <item name="thumbTint">@null</item>
+        <item name="trackTint">@null</item>
+        <item name="switchMinWidth">48dp</item>
+        <item name="android:background">@null</item>
+    </style>
+
+    <style name="PreferenceThemeOverlay.LookMosaique" parent="PreferenceThemeOverlay">
+        <item name="preferenceCategoryTitleTextAppearance">@style/TextAppearance.LookMosaique.TitleMedium</item>
+        <item name="preferenceCategoryTitleTextColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="Theme.Thunderbird.LookMosaique.Light" parent="Theme.Thunderbird.Light">
+        <item name="android:fontFamily">@font/look_mosaique</item>
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.LookMosaique.DisplayLarge</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.LookMosaique.DisplayMedium</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.LookMosaique.DisplaySmall</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.LookMosaique.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.LookMosaique.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.LookMosaique.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.LookMosaique.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.LookMosaique.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.LookMosaique.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.LookMosaique.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.LookMosaique.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.LookMosaique.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.LookMosaique.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.LookMosaique.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.LookMosaique.LabelSmall</item>
+        <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.LookMosaique.ExtraSmall</item>
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.LookMosaique.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.LookMosaique.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.LookMosaique.Large</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.LookMosaique.ExtraLarge</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.LookMosaique.Small</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.LookMosaique.Medium</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.LookMosaique.Large</item>
+        <item name="dialogCornerRadius">28dp</item>
+        <item name="materialButtonStyle">@style/Widget.LookMosaique.Button</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.LookMosaique.Button.Outlined</item>
+        <item name="borderlessButtonStyle">@style/Widget.LookMosaique.Button.Text</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.LookMosaique.AlertDialog</item>
+        <item name="popupMenuStyle">@style/Widget.LookMosaique.PopupMenu</item>
+        <item name="actionOverflowMenuStyle">@style/Widget.LookMosaique.PopupMenu.Overflow</item>
+        <item name="switchStyle">@style/Widget.LookMosaique.Switch</item>
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay.LookMosaique</item>
+    </style>
+
+    <style name="Theme.Thunderbird.LookMosaique.Dark" parent="Theme.Thunderbird.Dark">
+        <item name="android:fontFamily">@font/look_mosaique</item>
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.LookMosaique.DisplayLarge</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.LookMosaique.DisplayMedium</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.LookMosaique.DisplaySmall</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.LookMosaique.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.LookMosaique.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.LookMosaique.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.LookMosaique.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.LookMosaique.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.LookMosaique.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.LookMosaique.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.LookMosaique.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.LookMosaique.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.LookMosaique.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.LookMosaique.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.LookMosaique.LabelSmall</item>
+        <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.LookMosaique.ExtraSmall</item>
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.LookMosaique.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.LookMosaique.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.LookMosaique.Large</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.LookMosaique.ExtraLarge</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.LookMosaique.Small</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.LookMosaique.Medium</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.LookMosaique.Large</item>
+        <item name="dialogCornerRadius">28dp</item>
+        <item name="materialButtonStyle">@style/Widget.LookMosaique.Button</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.LookMosaique.Button.Outlined</item>
+        <item name="borderlessButtonStyle">@style/Widget.LookMosaique.Button.Text</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.LookMosaique.AlertDialog</item>
+        <item name="popupMenuStyle">@style/Widget.LookMosaique.PopupMenu</item>
+        <item name="actionOverflowMenuStyle">@style/Widget.LookMosaique.PopupMenu.Overflow</item>
+        <item name="switchStyle">@style/Widget.LookMosaique.Switch</item>
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay.LookMosaique</item>
+    </style>
+</resources>

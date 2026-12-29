@@ -1362,8 +1362,60 @@ def zone_themes():
         verifier(present("Dernier courrier", "non lus"), "Casiers : retour à l'accueil")
     verifier_ecriture("Casiers", "casiers")
     visiter_ecrans("Casiers", "casiers")
+    for nom, court, dans_l_accueil in NOUVEAUX_THEMES:
+        verifier_nouveau_theme(nom, court, dans_l_accueil)
+    choisir_theme("Casiers")
     boite_unifiee()
     choisir_theme("Classique")
+
+
+# Nom, début du nom des captures, et un mot que seul cet accueil affiche.
+NOUVEAUX_THEMES = [
+    ("Le paysage", "paysage", "Paysage"),
+    ("Le cadran", "cadran", "Tes jours qui viennent"),
+    ("La mosaïque", "mosaique", "à savoir"),
+]
+
+
+def verifier_nouveau_theme(nom, court, dans_l_accueil):
+    """Accueil (haut et bas), menu, sombre, une catégorie, lecture, écriture et quelques écrans d'une des trois apparences."""
+    if not verifier_theme(nom, court):
+        return
+    verifier(present(dans_l_accueil, exact=False), f"{nom} : son accueil s'affiche", " | ".join(textes(ecran())[:12]))
+    adb("shell", "input", "swipe", "540", "1800", "540", "600", "400")
+    time.sleep(1)
+    capture(f"{court}-accueil-bas")
+    trouve = False
+    for _ in range(12):
+        if appuyer("Voir tous mes mails"):
+            trouve = True
+            break
+        adb("shell", "input", "swipe", "540", "1800", "540", "500", "300")
+        time.sleep(1)
+    verifier(trouve, f"{nom} : accès à la liste complète")
+    time.sleep(1)
+    capture(f"{court}-liste")
+    if voir_mail("Repas de Noël") is not None and appuyer("Repas de Noël", exact=False):
+        time.sleep(3)
+        capture(f"{court}-lecture")
+        for bouton in ("Résumer", "Qui est-ce ?", "Répondre", "Archiver", "Plus tard", "Jeter"):
+            verifier(present(bouton), f"{nom}, lecture : bouton « {bouton} »")
+        retour()
+        time.sleep(1)
+    else:
+        ko(f"{nom} : lecture", "« Repas de Noël » introuvable dans la liste")
+    retour()
+    time.sleep(1)
+    verifier_ecriture(nom, court)
+    for image, classe in (("apparence", "messagelist.LookActivity"), ("outils", "messagelist.ToolsActivity"),
+                          ("reglages", "settings.SettingsActivity")):
+        adb("shell", "su", "0", "am", "start", "-n", f"{PKG}/com.fsck.k9.ui.{classe}")
+        time.sleep(4)
+        capture(f"{court}-ecran-{image}")
+        verifier(classe.rsplit(".", 1)[-1] in activite(), f"{nom} : écran {image}")
+        retour()
+        time.sleep(1)
+    ouvrir_appli()
 
 
 def boite_unifiee():

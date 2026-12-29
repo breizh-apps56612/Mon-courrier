@@ -26,7 +26,6 @@ import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import net.thunderbird.feature.navigation.drawer.api.look.Look
 import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 
 /**
@@ -95,7 +94,7 @@ internal object ScamView {
         val density = alert.resources.displayMetrics.density
         alert.background = GradientDrawable().apply {
             setColor(if (verdict.isLikelyScam) LIKELY_PAPER else WATCH_PAPER)
-            cornerRadius = if (LookStore.look == Look.CASIERS) 0f else CORNER_DP * density
+            cornerRadius = if (LookStore.look.isSquare) 0f else CORNER_DP * density
         }
         alert.setTextColor(if (verdict.isLikelyScam) LIKELY_INK else WATCH_INK)
         alert.text = buildString {
