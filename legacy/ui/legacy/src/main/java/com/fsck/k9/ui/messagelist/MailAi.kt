@@ -1,7 +1,6 @@
 package com.fsck.k9.ui.messagelist
 
 import android.app.ActivityManager
-import android.app.ApplicationExitInfo
 import android.app.DownloadManager
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -52,6 +51,8 @@ object MailAi {
     private const val KEY_STRONG = "strong_model"
     private const val KEY_STRONG_DOWNLOAD = "strong_download"
     private const val KEY_STRONG_TRYING = "strong_trying"
+    private const val KEY_STRONG_AT = "strong_trying_at"
+    private const val KEY_STRONG_CUT = "strong_cut"
 
     private var appContext: Context? = null
     private var engine: Engine? = null
@@ -468,7 +469,8 @@ object MailAi {
         // Noté avant, effacé après : si le moteur arrête l'appli ici, la prochaine ouverture sera plus prudente.
         p?.edit()?.putLong(KEY_OPENING_INSTALL, install)?.putInt(KEY_OPENING_CRASHES, crashes + 1)?.commit()
         try {
-            if (crashes >= 1 && isStrongUsed) {
+            // Un arrêt pendant l'essai du modèle fort est jugé par loadStrong, qui en connaît la raison.
+            if (crashes >= 1 && isStrongUsed && p?.getBoolean(KEY_STRONG_TRYING, false) != true) {
                 // D'abord revenir au modèle habituel, avant de mettre en cause la puce graphique.
                 closeEngine()
                 p?.edit()?.putBoolean(KEY_STRONG, false)?.commit()
@@ -863,29 +865,48 @@ object MailAi {
 
     /**
      * Loads the strong model on the graphics chip, the only place where it is fast enough and fits in memory. Returns
-     * null, and goes back to the usual model for good, when it does not start or stopped the app the last time.
+     * null, and goes back to the usual model, when it does not start or stopped the app the last time. The trial is
+     * written down before the start and erased at the first words of the model. An app closed or updated during the
+     * trial proves nothing: it is tried again, [MAX_GPU_CUTS] times at most.
      */
     private fun loadStrong(): Engine? {
         val p = prefs ?: return null
         val file = modelFile(AiModel.STRONG) ?: return null
-        val stoppedApp = p.getBoolean(KEY_STRONG_TRYING, false)
-        if (!stoppedApp) {
-            // Noté avant, effacé après : si le moteur arrête l'appli ici, le prochain départ se fait sans ce modèle.
-            p.edit().putBoolean(KEY_STRONG_TRYING, true).commit()
-            val loaded = runCatching { Engine(engineConfig(file, Backend.GPU())).also { it.initialize() } }
-            p.edit().putBoolean(KEY_STRONG_TRYING, false).commit()
-            loaded.onSuccess {
-                backendName = "GPU"
-                Log.i("MonCourrierIA", "modèle fort chargé sur la puce graphique")
-                return it
+        if (p.getBoolean(KEY_STRONG_TRYING, false)) {
+            val stop = appContext?.let { AppStops.last(it, since = p.getLong(KEY_STRONG_AT, 0L)) }
+            val cuts = p.getInt(KEY_STRONG_CUT, 0) + 1
+            if (stop?.closed != true || cuts > MAX_GPU_CUTS) {
+                setStrongAside(
+                    "l'appli s'est arrêtée pendant son essai (${stop?.why ?: "Android n'a pas gardé la raison"})",
+                    listOfNotNull(stop?.takeIf { it.usedMb > 0 }?.let { "Mémoire utilisée à l'arrêt : ${it.usedMb} Mo" }),
+                )
+                return null
             }
-            Log.w("MonCourrierIA", "modèle fort indisponible : ${loaded.exceptionOrNull()?.javaClass?.simpleName}")
+            p.edit().putInt(KEY_STRONG_CUT, cuts).commit()
         }
-        val reason = if (stoppedApp) "l'appli s'est arrêtée pendant son démarrage" else "elle n'a pas pu démarrer"
-        p.edit().putBoolean(KEY_STRONG, false).putBoolean(KEY_STRONG_TRYING, false).commit()
-        setError("L'IA plus forte est mise de côté : $reason. L'IA habituelle a repris sa place.")
-        AiRegister.add(AiRegister.Kind.ERROR, "IA plus forte mise de côté : $reason")
+        // Noté avant, effacé aux premiers mots : si le moteur arrête l'appli, le prochain départ se fait sans ce modèle.
+        p.edit().putBoolean(KEY_STRONG_TRYING, true).putLong(KEY_STRONG_AT, System.currentTimeMillis()).commit()
+        val loaded = runCatching { Engine(engineConfig(file, Backend.GPU())).also { it.initialize() } }
+        loaded.onSuccess {
+            strongOnTrial = true
+            backendName = "GPU"
+            Log.i("MonCourrierIA", "modèle fort chargé sur la puce graphique")
+            return it
+        }
+        Log.w("MonCourrierIA", "modèle fort indisponible : ${loaded.exceptionOrNull()?.javaClass?.simpleName}")
+        setStrongAside("elle n'a pas pu démarrer")
         return null
+    }
+
+    // Le modèle fort est chargé, mais n'a encore rien écrit.
+    @Volatile
+    private var strongOnTrial = false
+
+    private fun setStrongAside(reason: String, lines: List<String> = emptyList()) {
+        strongOnTrial = false
+        prefs?.edit()?.putBoolean(KEY_STRONG, false)?.putBoolean(KEY_STRONG_TRYING, false)?.remove(KEY_STRONG_CUT)?.commit()
+        prefs?.edit()?.putString(KEY_LAST_ERROR, "L'IA plus forte est mise de côté : $reason. L'IA habituelle a repris sa place.")?.apply()
+        AiRegister.add(AiRegister.Kind.ERROR, "IA plus forte mise de côté : $reason", lines)
     }
 
     /** Which part of the phone runs the AI: "GPU" (graphics chip, much faster) or "CPU". */
@@ -910,6 +931,10 @@ object MailAi {
 
     /** The graphics chip wrote something, or the model was closed normally: the trial is over. */
     internal fun gpuWorks() {
+        if (strongOnTrial) {
+            strongOnTrial = false
+            prefs?.edit()?.putBoolean(KEY_STRONG_TRYING, false)?.remove(KEY_STRONG_CUT)?.apply()
+        }
         if (!gpuOnTrial) return
         gpuOnTrial = false
         prefs?.edit()?.putBoolean(KEY_GPU_TRYING, false)?.remove(KEY_GPU_CUT)?.apply()
@@ -920,8 +945,9 @@ object MailAi {
      * A sorting stopped on purpose is not an error. Called on the thread of the AI.
      */
     internal fun gpuFailed() {
-        if (!gpuOnTrial || AiMeasure.wasStopped || (sortConversation != null && (yielded || assistantActive))) return
-        setGpuAside("elle n'a rien pu écrire")
+        if (!gpuOnTrial && !strongOnTrial) return
+        if (AiMeasure.wasStopped || (sortConversation != null && (yielded || assistantActive))) return
+        if (strongOnTrial) setStrongAside("elle n'a rien pu écrire") else setGpuAside("elle n'a rien pu écrire")
         executor.execute { closeEngine() } // Après la fermeture de la conversation en cours.
     }
 
@@ -938,24 +964,8 @@ object MailAi {
     }
 
     /** True when the app was last closed by the person or by Android for a reason that is not the AI. */
-    private fun closedNormally(): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false
-        val stop = runCatching {
-            appContext?.getSystemService(ActivityManager::class.java)
-                ?.getHistoricalProcessExitReasons(null, 0, 1)?.firstOrNull()
-        }.getOrNull() ?: return false
-        return when (stop.reason) {
-            ApplicationExitInfo.REASON_USER_REQUESTED, ApplicationExitInfo.REASON_USER_STOPPED -> true
-            REASON_PACKAGE_STATE_CHANGE, REASON_PACKAGE_UPDATED -> true
-            ApplicationExitInfo.REASON_LOW_MEMORY ->
-                stop.importance > ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE
-            else -> false
-        }
-    }
-
-    // Constantes d'Android 14, écrites ici pour les versions plus anciennes.
-    private const val REASON_PACKAGE_STATE_CHANGE = 15
-    private const val REASON_PACKAGE_UPDATED = 16
+    private fun closedNormally(): Boolean =
+        appContext?.let { AppStops.last(it) }?.let { it.closed || (it.lowMemory && it.background) } == true
 
     /**
      * Whether the graphics chip may be tried. It is set aside when it failed since the last update of the app, or when

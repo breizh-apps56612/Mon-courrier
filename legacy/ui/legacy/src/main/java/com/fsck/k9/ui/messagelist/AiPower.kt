@@ -27,6 +27,13 @@ internal object AiPower {
     // En dessous, le grand modèle ne tient pas en mémoire. Un téléphone vendu avec 8 Go en annonce un peu plus de 7.
     private const val MIN_MEMORY = 6_800_000_000L
 
+    // Le modèle prend à lui seul environ 4 Go (estimation) : avec 8 Go, Android et les autres applis n'ont plus la place.
+    private const val TIGHT_MEMORY = 10_000_000_000L
+
+    private fun advice(context: Context): String = if (totalMemory(context) >= TIGHT_MEMORY) "" else
+        "\n\nDéconseillée sur ce téléphone : elle demande environ 4 Go de mémoire libre (estimation), et l'appli peut " +
+            "s'arrêter. Si cela arrive, l'IA habituelle reprend sa place et le Registre donne la raison."
+
     fun summary(): String = when {
         MailAi.isStrongUsed -> "IA plus forte utilisée. Touche pour revenir à l'IA habituelle"
         MailAi.isStrongDownloading -> "IA plus forte : ${MailAi.downloadProgress() ?: 0} % téléchargés"
@@ -34,10 +41,12 @@ internal object AiPower {
         else -> "IA habituelle utilisée. Tu peux en essayer une plus forte (3,5 Go)"
     }
 
-    private fun hasEnoughMemory(context: Context): Boolean {
+    private fun hasEnoughMemory(context: Context): Boolean = totalMemory(context) >= MIN_MEMORY
+
+    private fun totalMemory(context: Context): Long {
         val memory = ActivityManager.MemoryInfo()
         context.getSystemService(ActivityManager::class.java)?.getMemoryInfo(memory)
-        return memory.totalMem >= MIN_MEMORY
+        return memory.totalMem
     }
 
     fun show(context: Context, onChanged: () -> Unit) {
@@ -68,7 +77,7 @@ internal object AiPower {
                     onChanged()
                 }
             strongReady -> dialog
-                .setMessage("L'IA plus forte est sur ton téléphone, mais c'est l'IA habituelle qui travaille.$error")
+                .setMessage("L'IA plus forte est sur ton téléphone, mais c'est l'IA habituelle qui travaille.$error${advice(context)}")
                 .setPositiveButton("IA plus forte") { _, _ -> change(true, onChanged) }
                 .setNegativeButton("Fermer", null)
                 .setNeutralButton("Supprimer (3,5 Go)") { _, _ ->
@@ -84,7 +93,7 @@ internal object AiPower {
                         "entièrement sur ton téléphone.\n\n" +
                         "Elle demande 3,5 Go de plus et répond environ deux fois plus lentement. Elle peut aussi faire " +
                         "chauffer le téléphone. L'IA habituelle reste installée : si la plus forte ne démarre pas, " +
-                        "l'appli y revient toute seule.$error",
+                        "l'appli y revient toute seule.$error${advice(context)}",
                 )
                 .setPositiveButton("Télécharger") { _, _ ->
                     MailAi.enabled = true
