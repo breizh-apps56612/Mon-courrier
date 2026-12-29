@@ -4,13 +4,22 @@ import android.app.ActivityManager
 import android.content.Context
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
-/** The models the app can run. All of them work on the phone only. */
-internal enum class AiModel(val file: String, val size: Long, private val repository: String) {
-    LIGHT("gemma-4-E2B-it.litertlm", 2_481_831_936L, "gemma-4-E2B-it-litert-lm"),
-    STRONG("gemma-4-E4B-it.litertlm", 3_486_040_064L, "gemma-4-E4B-it-litert-lm"),
+/**
+ * The models the app can run. All of them work on the phone only. The test benches (tests.yml, feuille.yml) read the
+ * first address of this file: keep it whole, on one line, and the usual model first.
+ */
+internal enum class AiModel(val size: Long, val url: String) {
+    LIGHT(
+        2_481_831_936L,
+        "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it.litertlm",
+    ),
+    STRONG(
+        3_486_040_064L,
+        "https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm/resolve/main/gemma-4-E4B-it.litertlm",
+    ),
     ;
 
-    val url: String get() = "https://huggingface.co/litert-community/$repository/resolve/main/$file"
+    val file: String = url.substringAfterLast('/')
 }
 
 /** « Puissance de l'IA » : chooses between the usual model and a bigger one, slower but better at understanding. */
