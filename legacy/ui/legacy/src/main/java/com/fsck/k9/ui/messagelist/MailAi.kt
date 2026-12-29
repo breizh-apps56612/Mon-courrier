@@ -1,6 +1,7 @@
 package com.fsck.k9.ui.messagelist
 
 import android.app.ActivityManager
+import android.app.ApplicationExitInfo
 import android.app.DownloadManager
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -44,6 +45,9 @@ object MailAi {
     private const val KEY_WANT_DOWNLOAD = "want_download"
     private const val KEY_GPU_TRYING = "gpu_trying"
     private const val KEY_GPU_BROKEN = "gpu_broken"
+    private const val KEY_GPU_BROKEN_INSTALL = "gpu_broken_install"
+    private const val KEY_GPU_CUT = "gpu_cut"
+    private const val MAX_GPU_CUTS = 2
 
     private const val KEY_STRONG = "strong_model"
     private const val KEY_STRONG_DOWNLOAD = "strong_download"
@@ -84,6 +88,7 @@ object MailAi {
             }
             prefs = p
             AiRegister.init(context)
+            AiMeasure.init(context)
             watchScreen(context.applicationContext)
         }
     }
@@ -385,6 +390,7 @@ object MailAi {
     /** [asker] needs the AI now: the batch being sorted is stopped at once. Always followed by [giveBack]. */
     fun takeOver(asker: Any) {
         synchronized(askers) { askers.add(asker) }
+        if (asker !== AiMeasure) AiMeasure.stop() // Une vraie demande passe avant une mesure.
         stopConversation()
     }
 
@@ -404,6 +410,36 @@ object MailAi {
     private fun stopConversation() = synchronized(conversationLock) {
         runCatching { sortConversation?.cancelProcess() }
         Unit
+    }
+
+    // La conversation d'essai de [AiMeasure], sous le même verrou.
+    private var measureConversation: com.google.ai.edge.litertlm.Conversation? = null
+
+    /** Stops the answer of the test of [AiMeasure]. */
+    internal fun stopMeasure() = synchronized(conversationLock) {
+        runCatching { measureConversation?.cancelProcess() }
+        Unit
+    }
+
+    /** Frees the model, so that its loading can be timed. Call it only from [runOnAiThread]. */
+    internal fun unloadForMeasure() = closeEngine()
+
+    /** Asks one question for the test of [AiMeasure]. Call it only from [runOnAiThread]. */
+    internal fun askForMeasure(instructions: String, question: String, onText: (String) -> Unit): String {
+        val model = loadEngine() ?: error("le modèle n'est pas sur le téléphone")
+        return model.createConversation(
+            ConversationConfig(
+                systemInstruction = contentsForModel(instructions),
+                samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0),
+            ),
+        ).use { conversation ->
+            synchronized(conversationLock) { measureConversation = conversation }
+            try {
+                conversation.sendStreaming(question, onText)
+            } finally {
+                synchronized(conversationLock) { measureConversation = null }
+            }
+        }
     }
 
     private fun forgetConversation() = synchronized(conversationLock) { sortConversation = null }
@@ -426,7 +462,7 @@ object MailAi {
         closeAssistantConversation()
         val p = prefs
         // Le compte des arrêts pendant l'ouverture repart de zéro à chaque nouvelle version de l'appli.
-        val install = appContext?.let { runCatching { it.packageManager.getPackageInfo(it.packageName, 0).lastUpdateTime }.getOrNull() } ?: 0L
+        val install = installTime()
         val crashes = if (p?.getLong(KEY_OPENING_INSTALL, 0L) == install) p.getInt(KEY_OPENING_CRASHES, 0) else 0
         check(crashes < 3) { "L'IA a arrêté l'appli plusieurs fois, l'Assistant l'a mise de côté. Regarde le Registre" }
         // Noté avant, effacé après : si le moteur arrête l'appli ici, la prochaine ouverture sera plus prudente.
@@ -440,7 +476,7 @@ object MailAi {
             }
             if (crashes >= 2 && backendName != "CPU") {
                 closeEngine()
-                p?.edit()?.putBoolean(KEY_GPU_BROKEN, true)?.commit()
+                setGpuAside("l'appli s'est arrêtée plusieurs fois à l'ouverture de l'Assistant")
             }
             val model = loadEngine() ?: error("Le modèle n'est pas sur le téléphone")
             return model.createConversation(config(crashes >= 1)).also { assistantConversation = it }
@@ -792,15 +828,25 @@ object MailAi {
         closeAssistantConversation() // Jamais après le modèle : la bibliothèque planterait.
         runCatching { engine?.close() }
         engine = null
+        gpuWorks() // Fermé normalement : la puce graphique n'a pas arrêté l'appli.
     }
 
     private fun loadEngine(): Engine? {
         engine?.let { return it }
+        try {
+            return openEngine()
+        } finally {
+            AiLive.loadingOver(paused = assistantActive && waitingCount > 0)
+        }
+    }
+
+    private fun openEngine(): Engine? {
         val loadStarted = System.currentTimeMillis()
         if (activeModel == AiModel.STRONG) {
             AiLive.loading()
             loadStrong()?.let {
                 AiLive.loaded(System.currentTimeMillis() - loadStarted)
+                AiMeasure.loaded(System.currentTimeMillis() - loadStarted)
                 engine = it
                 return it
             }
@@ -809,6 +855,7 @@ object MailAi {
         AiLive.loading()
         val created = createEngine(file)
         AiLive.loaded(System.currentTimeMillis() - loadStarted)
+        AiMeasure.loaded(System.currentTimeMillis() - loadStarted)
         engine = created
         return created
     }
@@ -845,28 +892,108 @@ object MailAi {
     var backendName: String = ""
         private set
 
+    /** True when the graphics chip failed with this version of the app: the processor is used. */
+    internal val isGpuAside: Boolean
+        get() = prefs?.let {
+            it.getBoolean(KEY_GPU_BROKEN, false) && it.getLong(KEY_GPU_BROKEN_INSTALL, 0L) == installTime()
+        } == true
+
+    /** Changes each time the app is installed or updated. */
+    private fun installTime(): Long = appContext?.let {
+        runCatching { it.packageManager.getPackageInfo(it.packageName, 0).lastUpdateTime }.getOrNull()
+    } ?: 0L
+
+    // Le modèle est sur la puce graphique, mais n'a encore rien écrit : si l'appli s'arrête, c'est peut-être sa faute.
+    @Volatile
+    private var gpuOnTrial = false
+
+    /** The graphics chip wrote something, or the model was closed normally: the trial is over. */
+    internal fun gpuWorks() {
+        if (!gpuOnTrial) return
+        gpuOnTrial = false
+        prefs?.edit()?.putBoolean(KEY_GPU_TRYING, false)?.remove(KEY_GPU_CUT)?.apply()
+    }
+
     /**
-     * Tries the graphics chip first, then the processor. If the app stopped while starting on the graphics chip
-     * (a crash inside the driver), the next start goes straight to the processor.
+     * The model stopped on an error before its first words on the graphics chip: the next loading uses the processor.
+     * A sorting stopped on purpose is not an error. Called on the thread of the AI.
+     */
+    internal fun gpuFailed() {
+        if (!gpuOnTrial || AiMeasure.wasStopped || (sortConversation != null && (yielded || assistantActive))) return
+        setGpuAside("elle n'a rien pu écrire")
+        executor.execute { closeEngine() } // Après la fermeture de la conversation en cours.
+    }
+
+    /** The processor is used until the next update of the app. Written at once: the app may stop right after. */
+    private fun setGpuAside(reason: String) {
+        gpuOnTrial = false
+        prefs?.edit()?.putBoolean(KEY_GPU_TRYING, false)?.remove(KEY_GPU_CUT)
+            ?.putBoolean(KEY_GPU_BROKEN, true)?.putLong(KEY_GPU_BROKEN_INSTALL, installTime())?.commit()
+        AiRegister.add(
+            AiRegister.Kind.ERROR,
+            "Puce graphique mise de côté jusqu'à la prochaine mise à jour : $reason",
+            listOf("L'IA habituelle travaille sur le processeur, plus lent"),
+        )
+    }
+
+    /** True when the app was last closed by the person or by Android for a reason that is not the AI. */
+    private fun closedNormally(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false
+        val stop = runCatching {
+            appContext?.getSystemService(ActivityManager::class.java)
+                ?.getHistoricalProcessExitReasons(null, 0, 1)?.firstOrNull()
+        }.getOrNull() ?: return false
+        return when (stop.reason) {
+            ApplicationExitInfo.REASON_USER_REQUESTED, ApplicationExitInfo.REASON_USER_STOPPED -> true
+            REASON_PACKAGE_STATE_CHANGE, REASON_PACKAGE_UPDATED -> true
+            ApplicationExitInfo.REASON_LOW_MEMORY ->
+                stop.importance > ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE
+            else -> false
+        }
+    }
+
+    // Constantes d'Android 14, écrites ici pour les versions plus anciennes.
+    private const val REASON_PACKAGE_STATE_CHANGE = 15
+    private const val REASON_PACKAGE_UPDATED = 16
+
+    /**
+     * Whether the graphics chip may be tried. It is set aside when it failed since the last update of the app, or when
+     * the app stopped during its trial. An app closed normally during the trial proves nothing: it is tried again,
+     * [MAX_GPU_CUTS] times at most, in case the person closed it because it was stuck.
+     */
+    private fun mayTryGpu(): Boolean {
+        val p = prefs ?: return true
+        if (p.getBoolean(KEY_GPU_BROKEN, false) && p.getLong(KEY_GPU_BROKEN_INSTALL, 0L) == installTime()) return false
+        if (!p.getBoolean(KEY_GPU_TRYING, false)) return true
+        val cuts = p.getInt(KEY_GPU_CUT, 0) + 1
+        if (closedNormally() && cuts <= MAX_GPU_CUTS) {
+            p.edit().putInt(KEY_GPU_CUT, cuts).commit()
+            return true
+        }
+        setGpuAside("l'appli s'est arrêtée pendant son essai")
+        return false
+    }
+
+    /**
+     * Tries the graphics chip first, then the processor. The trial is written down before the start and erased at the
+     * first words of the model: a crash inside the driver stops the app once, then the processor is used until the
+     * next update.
      */
     private fun createEngine(file: File): Engine {
-        val p = prefs
-        val gpuBroken = p?.getBoolean(KEY_GPU_BROKEN, false) == true || p?.getBoolean(KEY_GPU_TRYING, false) == true
-        if (!gpuBroken) {
-            p?.edit()?.putBoolean(KEY_GPU_TRYING, true)?.commit()
+        if (mayTryGpu()) {
+            prefs?.edit()?.putBoolean(KEY_GPU_TRYING, true)?.commit()
             val gpu = runCatching {
                 Engine(engineConfig(file, Backend.GPU())).also { it.initialize() }
             }
-            p?.edit()?.putBoolean(KEY_GPU_TRYING, false)?.apply()
             gpu.onSuccess {
+                gpuOnTrial = true
+                prefs?.edit()?.putBoolean(KEY_GPU_BROKEN, false)?.apply()
                 backendName = "GPU"
                 Log.i("MonCourrierIA", "modèle chargé sur la puce graphique")
                 return it
             }
             Log.i("MonCourrierIA", "puce graphique indisponible : ${gpu.exceptionOrNull()?.javaClass?.simpleName}")
-            p?.edit()?.putBoolean(KEY_GPU_BROKEN, true)?.apply()
-        } else if (p?.getBoolean(KEY_GPU_TRYING, false) == true) {
-            p.edit().putBoolean(KEY_GPU_TRYING, false).putBoolean(KEY_GPU_BROKEN, true).apply()
+            setGpuAside("elle n'a pas pu démarrer")
         }
         val cpu = Engine(engineConfig(file, Backend.CPU()))
         cpu.initialize()

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mon Courrier, l’appli mail aux deux visages</title>
-<meta name="description" content="Mon Courrier est une appli de mail pour Android qui trie ton courrier toute seule. Essaie ses deux thèmes, Casiers et Un par un, directement sur cette page.">
+<title>Mon Courrier, l’appli mail aux cinq visages</title>
+<meta name="description" content="Mon Courrier est une appli de mail pour Android qui trie ton courrier toute seule. Essaie ses cinq apparences directement sur cette page.">
 <meta property="og:title" content="Mon Courrier">
-<meta property="og:description" content="Une appli de mail pour Android, deux façons de lire son courrier. Essaie-les sur la page.">
+<meta property="og:description" content="Une appli de mail pour Android, cinq façons de lire son courrier. Essaie-les sur la page.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta name="theme-color" content="#10211D">
@@ -21,21 +21,20 @@
 <header class="top">
   <a class="brand" href="#contenu"><img src="icone.svg" alt="" width="36" height="36">Mon Courrier</a>
   <nav aria-label="Sections"><a href="#fonctions">Fonctions</a><a href="#ia">L’IA</a><a href="#installer">Installer</a></nav>
-  <div class="switch" role="group" aria-label="Thème du site et de la démo">
-    <button type="button" data-set-look="casiers">Casiers</button>
-    <button type="button" data-set-look="unparun">Un par un</button>
-  </div>
+  <select class="switch" id="look" aria-label="Apparence du site et de la démo">
+    <option value="casiers">Casiers</option><option value="unparun">Un par un</option><option value="paysage">Le paysage</option><option value="cadran">Le cadran</option><option value="mosaique">La mosaïque</option>
+  </select>
 </header>
 
 <main id="contenu">
   <section class="hero" aria-label="Présentation">
     <div class="say">
-      <h1>Une boîte mail, deux façons de la lire</h1>
+      <h1>Une boîte mail, cinq façons de la lire</h1>
       <p>Mon Courrier est une appli de mail pour Android. Elle trie ton courrier toute seule, et tu choisis comment il s’affiche.</p>
       <div class="cta"><a class="btn" href="#installer">Installer l’appli</a><a class="btn ghost" href="#fonctions">Voir les fonctions</a></div>
     </div>
 
-    <div class="picks" role="group" aria-label="Choisir un thème">
+    <div class="picks" role="group" aria-label="Choisir une apparence">
       <button type="button" class="pick" data-set-look="casiers">
         <svg viewBox="0 0 72 56" aria-hidden="true"><rect width="72" height="24" fill="var(--k1)"/><rect y="27" width="34.500" height="29" fill="var(--k2)"/><rect x="37.500" y="27" width="34.500" height="29" fill="var(--k3)"/></svg>
         <span><b>Casiers</b><small>Tout voir d’un coup, un bloc de couleur par catégorie.</small></span>
@@ -43,6 +42,18 @@
       <button type="button" class="pick" data-set-look="unparun">
         <svg viewBox="0 0 72 56" aria-hidden="true"><rect x="16" y="26" width="40" height="30" rx="8" fill="var(--u3)"/><rect x="9" y="18" width="54" height="32" rx="8" fill="var(--u2)"/><rect x="2" y="0" width="68" height="43" rx="9" fill="var(--u1)"/><rect x="10" y="9" width="24" height="8" rx="4" fill="var(--u4)"/></svg>
         <span><b>Un par un</b><small>Un seul mail à la fois, tu décides, puis le suivant.</small></span>
+      </button>
+      <button type="button" class="pick more" data-set-look="paysage">
+        <svg viewBox="0 0 72 56" aria-hidden="true"><rect width="72" height="56" fill="var(--p-bg)"/><circle cx="56" cy="13" r="8" fill="var(--p-accent)"/><path d="M0 20q18-9 36-2t36-3v41H0z" fill="var(--p-S0)"/><path d="M0 26q18 6 36-1t36 2v29H0z" fill="var(--p-S1)"/><path d="M0 34q18-8 36-2t36-2v26H0z" fill="var(--p-S2)"/><path d="M0 40q18 6 36-1t36 2v15H0z" fill="var(--p-S3)"/><path d="M0 49q18-8 36-2t36-2v11H0z" fill="var(--p-S5)"/></svg>
+        <span><b>Le paysage</b><small>Le plus urgent devant toi, le reste à l’horizon.</small></span>
+      </button>
+      <button type="button" class="pick more" data-set-look="cadran">
+        <svg viewBox="0 0 72 56" aria-hidden="true"><rect width="72" height="56" fill="var(--c-bg)"/><circle cx="36" cy="28" r="19" fill="none" stroke="var(--c-back2)" stroke-width="3"/><circle cx="36" cy="9" r="4" fill="var(--c-ink)"/><circle cx="49" cy="15" r="7" fill="var(--c-PARCELS)"/><circle cx="55" cy="28" r="4" fill="var(--c-back1)"/><circle cx="49" cy="41" r="7" fill="var(--c-PEOPLE)"/><circle cx="36" cy="47" r="4" fill="var(--c-back1)"/><circle cx="23" cy="41" r="4" fill="var(--c-back1)"/><circle cx="17" cy="28" r="7" fill="var(--c-BANK)"/><circle cx="23" cy="15" r="7" fill="var(--c-SERVICES)"/></svg>
+        <span><b>Le cadran</b><small>Tes jours qui viennent, en cercle.</small></span>
+      </button>
+      <button type="button" class="pick more" data-set-look="mosaique">
+        <svg viewBox="0 0 72 56" aria-hidden="true"><rect width="72" height="56" fill="var(--m-bg)"/><rect x="4" y="4" width="64" height="14" rx="4" fill="var(--m-S0)"/><rect x="4" y="21" width="30.500" height="14" rx="4" fill="var(--m-BANK)"/><rect x="37.500" y="21" width="30.500" height="14" rx="4" fill="var(--m-PARCELS)"/><rect x="4" y="38" width="30.500" height="14" rx="4" fill="var(--m-PEOPLE)"/><rect x="37.500" y="38" width="30.500" height="14" rx="4" fill="var(--m-card)"/></svg>
+        <span><b>La mosaïque</b><small>Des tuiles à retourner pour agir.</small></span>
       </button>
     </div>
 
@@ -90,7 +101,7 @@
     <div class="why"><h3>Elle est gratuite</h3><p>Pas d’abonnement, pas de compte à créer, pas de nombre de questions limité. Le calcul utilise ta batterie, alors elle travaille surtout pendant la charge.</p></div>
     <div class="stay">
       <h3>Reste dans ton téléphone</h3>
-      <ul><li>Le tri des mails, et ce que l’IA comprend de chacun</li><li>Les résumés de mails longs</li><li>Les brouillons écrits dans ton style, que tu relis avant d’envoyer</li><li>Tes échanges avec l’Assistant</li></ul>
+      <ul><li>Le tri des mails, les dossiers, et ce que l’IA comprend de chaque mail</li><li>Les résumés de mails longs</li><li>Les brouillons écrits dans ton style, que tu relis avant d’envoyer</li><li>Tes échanges avec l’Assistant</li></ul>
     </div>
     <div class="leave">
       <h3>Sort seulement si tu touches « Qui est-ce ? »</h3>
@@ -100,9 +111,9 @@
     <div class="limits">
       <h3>Ses limites</h3>
       <ul>
-        <li><b>Moins puissante</b> qu’une grande IA en ligne. Elle peut se tromper : relis ce qu’elle écrit.</li>
+        <li><b>Moins puissante</b> qu’une grande IA en ligne. Elle peut se tromper : relis ce qu’elle écrit. Une IA plus forte existe en option, plus lente.</li>
         <li><b>Plus lente.</b> La première réponse de l’Assistant peut prendre une vingtaine de secondes, parfois plus.</li>
-        <li><b>Environ 2,5 Go</b> à télécharger une seule fois, en Wi-Fi, sur un téléphone récent.</li>
+        <li><b>Environ 2,5 Go</b> à télécharger une seule fois, en Wi-Fi, sur un téléphone récent. L’IA plus forte demande 3,5 Go de plus et 8 Go de mémoire.</li>
         <li><b>Facultative.</b> Sans elle, l’appli trie avec des mots-clés et tes propres règles.</li>
       </ul>
     </div>
@@ -119,7 +130,7 @@
     </div>
     <ol>
       <li><b>Ouvre le fichier téléchargé</b><span>Il vient de GitHub, pas du Play Store. Android te demande donc d’autoriser l’installation.</span></li>
-      <li><b>Choisis ton thème</b><span>C’est le premier écran de l’appli. Tu peux en changer quand tu veux dans Menu, puis Apparence.</span></li>
+      <li><b>Choisis ton thème</b><span>C’est le premier écran de l’appli. Un par un ou Casiers pour commencer. Les trois autres t’attendent dans Menu, puis Apparence.</span></li>
       <li><b>Ajoute ton adresse mail</b><span>L’appli accepte les messageries IMAP et POP3, plusieurs comptes si tu veux. Elle te propose ensuite d’installer l’IA.</span></li>
     </ol>
   </section>
@@ -127,7 +138,7 @@
 
 <footer>
   <p><b>Un projet indépendant.</b> Mon Courrier est une version modifiée de Thunderbird pour Android, un logiciel libre sous licence Apache 2.0. Ce n’est pas un produit de Mozilla ni de Thunderbird, qui ne l’ont ni approuvé ni vérifié. Thunderbird et Mozilla sont des marques de leurs propriétaires.</p>
-  <p class="links"><a href="https://github.com/breizh-apps56612/Mon-courrier">Code source</a><a href="https://github.com/breizh-apps56612/Mon-courrier/blob/dev/LICENSE">Licence Apache 2.0</a><a href="https://github.com/thunderbird/thunderbird-android">Projet d’origine</a><a href="polices/BricolageGrotesque-OFL.txt">Police Bricolage Grotesque</a><a href="polices/SchibstedGrotesk-OFL.txt">Police Schibsted Grotesk</a></p>
+  <p class="links"><a href="https://github.com/breizh-apps56612/Mon-courrier">Code source</a><a href="https://github.com/breizh-apps56612/Mon-courrier/blob/dev/LICENSE">Licence Apache 2.0</a><a href="https://github.com/thunderbird/thunderbird-android">Projet d’origine</a><a href="polices/BricolageGrotesque-OFL.txt">Police Bricolage Grotesque</a><a href="polices/SchibstedGrotesk-OFL.txt">Police Schibsted Grotesk</a><a href="polices/AlbertSans-OFL.txt">Police Albert Sans</a><a href="polices/RedHatDisplay-OFL.txt">Police Red Hat Display</a><a href="polices/Lexend-OFL.txt">Police Lexend</a></p>
 </footer>
 
 <script src="palettes.js"></script>
