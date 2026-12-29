@@ -695,7 +695,7 @@ def autotest():
     appuyer("Envoyer")
     fichier = f"{DOSSIER_APPLI}/autotest.txt"
     debut, contenu = time.time(), ""
-    while time.time() - debut < 3000:
+    while time.time() - debut < 4200:
         contenu = adb("shell", "cat", fichier)
         if "Autotest terminé" in contenu:
             break

@@ -68,5 +68,22 @@ class AssistantToolsTest : RobolectricTest() {
         assertThat(AssistantTools.folderNamed("", folders)).isNull()
     }
 
+    @Test
+    fun `a setting written another way by the AI is understood`() {
+        listOf(
+            """{"action":"regler","reglage":"theme","valeur":"Casiers"}""",
+            """{"action":"theme","valeur":"Casiers"}""",
+            """{"action":"theme","nom":"Casiers"}""",
+            """{"action":"regler","theme":"Casiers"}""",
+        ).forEach { assertThat(card(it)?.title).isEqualTo("Thème « Casiers »") }
+    }
+
+    @Test
+    fun `the AI is only reminded of the functions that were asked`() {
+        assertThat("zalando" in AssistantBrain.examplesFor("fais moi des filtres")).isEqualTo(false)
+        assertThat("deplacer" in AssistantBrain.examplesFor("déplace le mail de maman dans Famille")).isTrue()
+        assertThat("creer_filtre" in AssistantBrain.examplesFor("mets le thème Casiers")).isEqualTo(false)
+    }
+
     private fun card(json: String) = AssistantTools.fromJson(JSONObject(json), emptyList(), null)
 }

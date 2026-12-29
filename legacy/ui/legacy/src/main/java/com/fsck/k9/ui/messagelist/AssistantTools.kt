@@ -118,6 +118,8 @@ internal object AssistantTools {
     /** The card for this action, or null when it is not one of these functions. [current] is the mail being discussed. */
     fun fromJson(json: JSONObject, mails: List<MessageListItem>, current: MessageListItem?): ProposedAction? {
         val action = key(json.optString("action"))
+        // Le petit modèle écrit parfois le réglage à la place de l'action : {"action":"theme","valeur":"Casiers"}.
+        if (action in settingNames) return setting(JSONObject(json.toString()).put("reglage", action))
         return when (action) {
             "ecran", "ouvrir_ecran" -> openScreen(json.optString("nom"))
             "regler", "reglage" -> setting(json)
@@ -481,8 +483,13 @@ internal object AssistantTools {
         else -> null
     }
 
+    private val settingNames =
+        setOf("notifications", "heure_resume", "prevenir", "clair_sombre", "theme", "imiter_mon_style")
+
     private fun setting(json: JSONObject): ProposedAction? {
-        val value = json.optString("valeur")
+        // … ou le réglage comme nom de champ : {"action":"regler","theme":"Casiers"}.
+        val name = key(json.optString("reglage")).ifEmpty { settingNames.firstOrNull { json.has(it) }.orEmpty() }
+        val value = listOf("valeur", name, "nom").map { json.optString(it) }.firstOrNull { it.isNotBlank() }.orEmpty()
         fun change(title: String, apply: (Context) -> Unit, back: (Context) -> Unit) = card(
             title,
             AppTool("Changer", "C'est changé.") {
@@ -492,7 +499,7 @@ internal object AssistantTools {
                 { back(app) }
             },
         )
-        return when (key(json.optString("reglage"))) {
+        return when (name) {
             "notifications" -> yes(value)?.let { on ->
                 change(
                     "Notifications intelligentes : " + if (on) "activées" else "désactivées (une par mail)",
