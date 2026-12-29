@@ -214,7 +214,12 @@ private fun AiLiveScreen() {
 private fun PhaseCard(state: AiLive.State, now: Long, waiting: Int) {
     val seconds = if (state.batchStarted > 0) (now - state.batchStarted) / 1000 else 0
     val (icon, title, detail) = when (state.phase) {
-        AiLive.Phase.LOADING -> Triple("📦", "Chargement du modèle en mémoire", "Environ 1 Go à charger, quelques secondes.")
+        AiLive.Phase.LOADING -> Triple(
+            "📦",
+            "Chargement du modèle en mémoire",
+            (if (MailAi.isStrongUsed) "Quelques secondes." else "Environ 2,5 Go à charger, quelques secondes.") +
+                " La première fois peut être plus longue.",
+        )
         AiLive.Phase.READING -> Triple(
             "👀",
             "Lecture de ${state.batch.size} mails",

@@ -823,7 +823,8 @@ object MailAi {
         }, IDLE_CLOSE_MS)
     }
 
-    // Toujours appelé sur le fil de l'IA : le modèle occupe environ 1 Go de mémoire tant qu'il est chargé.
+    // Toujours appelé sur le fil de l'IA : tant qu'il est chargé, l'appli occupe environ 2,5 Go de plus
+    // (Pixel 8a, IA habituelle, puce graphique).
     private fun closeEngine() {
         closeAssistantConversation() // Jamais après le modèle : la bibliothèque planterait.
         runCatching { engine?.close() }
