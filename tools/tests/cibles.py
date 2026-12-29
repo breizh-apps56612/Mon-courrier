@@ -799,10 +799,12 @@ def zone_assistant():
             # Exigence : toute suppression va dans la corbeille d'attente et se restaure.
             retour()
             ouvrir_appli()
+            liste_en_haut()  # les pastilles défilent avec la liste
             if pastille("À supprimer"):
                 capture("corbeille-attente")
                 verifier(appuyer("Tout restaurer", nom="corbeille-restauree"), "Corbeille d'attente : tout restaurer")
             else:
+                capture("corbeille-sans-pastille")
                 ko("Corbeille d'attente", "pastille « À supprimer » absente après la suppression")
             ouvrir_assistant()
         else:
