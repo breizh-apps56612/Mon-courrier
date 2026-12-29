@@ -14,7 +14,9 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -22,10 +24,12 @@ import androidx.compose.ui.unit.dp
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.delay
 import net.thunderbird.components.ui.bolt.atom.text.TextBodySmall
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
 
 private const val OLDER_SHOWN = 5
+private const val MODEL_REFRESH_MS = 3_000L
 
 /** The numbers of the AI on this phone: a test on demand, and the real use. Nothing moves here during the test. */
 @Composable
@@ -37,6 +41,15 @@ internal fun AiMeasureScreen() {
     val register by AiRegister.entries.collectAsState()
     val isRunning = progress.step != null
     LaunchedEffect(Unit) { AiMeasure.open() }
+    var refresh by remember { mutableIntStateOf(0) }
+    LaunchedEffect(isRunning) {
+        // Suit un téléchargement ou un changement de modèle, jamais pendant l'essai.
+        while (!isRunning) {
+            refresh++
+            delay(MODEL_REFRESH_MS)
+        }
+    }
+    val chosen = remember(refresh) { chosenText() }
     DisposableEffect(isRunning) {
         view.keepScreenOn = isRunning
         onDispose { view.keepScreenOn = false }
@@ -58,6 +71,7 @@ internal fun AiMeasureScreen() {
                 "Environ une minute, plus si l'IA est sur le processeur. Débranche le téléphone pour mesurer aussi la " +
                     "batterie. L'IA lit un mail inventé, jamais les tiens.",
             )
+            ToolCard("🧠 Modèle qui sera mesuré", chosen) { AiPower.show(context) { refresh++ } }
             ToolPill("Mesurer maintenant", filled = true) { AiMeasure.start() }
             if (progress.message.isNotBlank()) Note(progress.message)
         }
@@ -88,7 +102,7 @@ internal fun AiMeasureScreen() {
                 Note(
                     "${date(test.at)} : chargement ${AiMeasureText.seconds(test.loadMs)}, " +
                         "${AiMeasureText.charsPerSecond(test.chars, test.writeMs)} caractères par seconde, " +
-                        "sur ${AiMeasureText.chip(test.backend)}.",
+                        "${if (test.strong) "IA plus forte" else "IA habituelle"}, sur ${AiMeasureText.chip(test.backend)}.",
                 )
             }
         }
@@ -108,6 +122,18 @@ internal fun AiMeasureScreen() {
 
 @Composable
 private fun Note(text: String) = TextBodySmall(text = text, color = BoltTheme.colors.onSurfaceVariant)
+
+/** The model the test will load, and why it is not the strong one. */
+private fun chosenText(): String {
+    val error = MailAi.lastError.takeIf { it.isNotBlank() }?.let { "\n⚠ $it" }.orEmpty()
+    return when {
+        MailAi.isStrongUsed -> "L'IA plus forte. Touche pour changer."
+        MailAi.isStrongDownloading ->
+            "L'IA habituelle : la plus forte se télécharge encore (${MailAi.downloadProgress() ?: 0} %). Attends la fin pour la mesurer."
+        MailAi.isReady(AiModel.STRONG) -> "L'IA habituelle. La plus forte est sur ton téléphone : touche pour la choisir."
+        else -> "L'IA habituelle. La plus forte n'est pas sur ton téléphone : touche pour la télécharger (3,5 Go)."
+    } + error
+}
 
 private fun chipText(test: AiMeasure.Test): String = when {
     test.backend == "GPU" -> "L'IA tourne sur la puce graphique, la plus rapide."
