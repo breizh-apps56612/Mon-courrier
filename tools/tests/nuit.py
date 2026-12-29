@@ -27,6 +27,7 @@ from banc import (  # noqa: E402
     DOSSIER_APPLI, PKG, activite, adb, appuyer, attendre, capture, chercher, choisir_theme, ecran, info, log, noeuds,
     ouvrir_appli, plantages, preparer, retour, saisir, textes, toucher,
 )
+from cibles import voir_mail  # noqa: E402
 from feuille import MODELE, MODELE_NOM, MOI, OUT, SMTP, boite_serveur, dossiers_serveur, ouvrir_mail  # noqa: E402
 
 RESULTATS = []
@@ -78,6 +79,11 @@ def essai(nom):
 # ---------------------------------------------------------------- Assistant
 
 def ouvrir_assistant(nouvelle=True):
+    # Une carte peut avoir laissé une fenêtre ouverte (brouillon, choix de l'heure) : on la ferme d'abord.
+    for _ in range(2):
+        if not appuyer("Fermer", "Non merci", "Annuler"):
+            break
+        time.sleep(1)
     if "AssistantActivity" not in activite() and not feuille.ouvrir_assistant():
         return False
     if nouvelle:
@@ -124,7 +130,9 @@ def demande_avec_carte(nom, question, verifier_effet=None, confirmer=True):
     reponse = "\n".join(apres)
     carte = bouton(xml, *CONFIRMER)
     if carte is None:
-        note(nom, "KO", f"pas de carte à confirmer ({duree} s)", reponse)
+        vide = "Aucun mail ne correspond" in reponse
+        note(nom, "KO", (f"carte proposée mais vide, « Aucun mail ne correspond » ({duree} s)" if vide
+                         else f"pas de carte à confirmer ({duree} s)"), reponse)
         return None
     libelle = (carte.get("text") or "").strip()
     if not confirmer:
@@ -308,8 +316,11 @@ def b1():
     time.sleep(90)  # le modèle se ferme après 60 s sans usage
     plus_tard = etat_ia() or []
     fige = any("Chargement" in t for t in plus_tard)
-    note(nom, "KO" if fige else ("OK" if plus_tard else "non vérifié"),
-         f"réponse en {duree} s ; 90 s après, « Chargement » {'encore affiché' if fige else 'absent'}",
+    identique = bool(plus_tard) and plus_tard == juste_apres and any("En attente" in t for t in plus_tard)
+    statut = "KO" if fige else ("bizarre" if identique else ("OK" if plus_tard else "non vérifié"))
+    note(nom, statut,
+         f"réponse en {duree} s ; 90 s après, « Chargement » {'encore affiché' if fige else 'absent'}"
+         + (" ; écran « IA en direct » identique à la seconde près 90 s plus tard (tri figé ?)" if identique else ""),
          "Réponse : " + "\n".join(apres) + "\n\nIA en direct juste après :\n" + "\n".join(juste_apres[:25])
          + "\n\nIA en direct 90 s après :\n" + "\n".join(plus_tard[:25]))
     # Recharge après déchargement : une deuxième question doit encore avoir une réponse.
@@ -355,6 +366,13 @@ def c1():
         note(nom, "non vérifié", "conversation introuvable dans la liste")
         return
     capture("c1-conversation")
+    if chercher(ecran(), "Résumer", exact=False) is None:
+        # Fil regroupé : la liste des quatre mails s'affiche d'abord ; on ouvre le dernier.
+        mails = [n for n in noeuds(ecran()) if "Organisation du reveillon" in (n.get("text") or "")]
+        if len(mails) > 1:
+            toucher(mails[1])
+            time.sleep(3)
+            capture("c1-dernier-mail")
     if not appuyer("Résumer", "✨ Résumer", exact=False):
         retour()
         # Sinon, on le demande à l'Assistant.
@@ -402,7 +420,7 @@ def d():
         for _ in range(8):
             if appuyer("Voir tous mes mails"):
                 time.sleep(2)
-                n = chercher(ecran(), "Repas de No", exact=False)
+                n = voir_mail("Repas de No")
                 if n is not None:
                     toucher(n)
                     time.sleep(3)
