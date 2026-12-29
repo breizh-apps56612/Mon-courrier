@@ -59,10 +59,11 @@ import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 import net.thunderbird.core.ui.theme.api.FeatureThemeProvider
 import org.koin.android.ext.android.inject
 
-/** The three parts of the screen of the AI. */
+/** The parts of the screen of the AI. */
 internal enum class AiTab(val label: String) {
     LIVE("En direct"),
     REGISTER("Registre"),
+    MEASURE("Mesures"),
     HOW("Comment ça marche"),
 }
 
@@ -79,8 +80,8 @@ class AiLiveActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         setLayout(R.layout.activity_cleanup)
         title = "Ce que fait l'IA"
-        tab.value = savedInstanceState?.getString(EXTRA_REGISTER)?.let(AiTab::valueOf)
-            ?: if (intent.getBooleanExtra(EXTRA_REGISTER, false)) AiTab.REGISTER else AiTab.LIVE
+        tab.value = savedInstanceState?.getString(EXTRA_TAB)?.let(AiTab::valueOf)
+            ?: intent.getStringExtra(EXTRA_TAB)?.let(AiTab::valueOf) ?: AiTab.LIVE
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.setHomeActionContentDescription(com.fsck.k9.ui.R.string.mon_courrier_navigation_back)
         MailRulesStore(this) // Prépare l'IA.
@@ -98,12 +99,13 @@ class AiLiveActivity : BaseActivity() {
     override fun onStop() {
         isShown = false
         MailAi.unwatch(this)
+        AiMeasure.stop()
         super.onStop()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putString(EXTRA_REGISTER, tab.value.name)
+        outState.putString(EXTRA_TAB, tab.value.name)
     }
 
     override fun onUserInteraction() {
@@ -114,6 +116,7 @@ class AiLiveActivity : BaseActivity() {
     /** The AI works under the eyes of the person only in « En direct » : elsewhere it leaves the screen smooth. */
     private fun showTab(chosen: AiTab) {
         tab.value = chosen
+        if (chosen != AiTab.MEASURE) AiMeasure.stop()
         if (chosen == AiTab.LIVE && isShown) MailAi.watch(this) else MailAi.unwatch(this)
     }
 
@@ -123,12 +126,11 @@ class AiLiveActivity : BaseActivity() {
     }
 
     companion object {
-        /** True to open the screen on the register. */
-        const val EXTRA_REGISTER = "registre"
+        private const val EXTRA_TAB = "onglet"
 
         internal fun open(context: Context, tab: AiTab) {
             context.startActivity(
-                Intent(context, AiLiveActivity::class.java).putExtra(EXTRA_REGISTER, tab == AiTab.REGISTER),
+                Intent(context, AiLiveActivity::class.java).putExtra(EXTRA_TAB, tab.name),
             )
         }
     }
@@ -148,6 +150,7 @@ private fun AiScreen(tab: AiTab, onTab: (AiTab) -> Unit) {
                 when (tab) {
                     AiTab.LIVE -> AiLiveScreen()
                     AiTab.REGISTER -> AiRegisterScreen()
+                    AiTab.MEASURE -> AiMeasureScreen()
                     AiTab.HOW -> AiHowScreen()
                 }
             }
@@ -211,7 +214,12 @@ private fun AiLiveScreen() {
 private fun PhaseCard(state: AiLive.State, now: Long, waiting: Int) {
     val seconds = if (state.batchStarted > 0) (now - state.batchStarted) / 1000 else 0
     val (icon, title, detail) = when (state.phase) {
-        AiLive.Phase.LOADING -> Triple("📦", "Chargement du modèle en mémoire", "Environ 1 Go à charger, quelques secondes.")
+        AiLive.Phase.LOADING -> Triple(
+            "📦",
+            "Chargement du modèle en mémoire",
+            (if (MailAi.isStrongUsed) "Quelques secondes." else "Environ 2,5 Go à charger, quelques secondes.") +
+                " La première fois peut être plus longue.",
+        )
         AiLive.Phase.READING -> Triple(
             "👀",
             "Lecture de ${state.batch.size} mails",

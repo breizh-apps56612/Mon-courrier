@@ -200,6 +200,10 @@ class ToolsActivity : BaseActivity() {
                     AiLiveActivity.open(this@ToolsActivity, AiTab.REGISTER)
                 }
 
+                ToolCard("⏱ Mesures de l'IA", "Vitesse, mémoire, batterie et température, mesurées sur ce téléphone") {
+                    AiLiveActivity.open(this@ToolsActivity, AiTab.MEASURE)
+                }
+
                 ToolCard("🎨 Apparence", "Thème de l'appli, couleurs, clair ou sombre") {
                     startActivity(Intent(this@ToolsActivity, LookActivity::class.java))
                 }

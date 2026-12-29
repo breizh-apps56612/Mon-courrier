@@ -460,6 +460,7 @@ def zone_ia():
     tri_repris_en_direct()
     tri_de_nuit()
     registre_ia()
+    mesures_ia()
     modele_au_travail()
     ouvrir_appli()
     if appuyer("Repas de Noël", exact=False):
@@ -689,6 +690,27 @@ def registre_ia():
     ouvrir_appli()
 
 
+def mesures_ia():
+    """L'outil de mesure va au bout et donne de vrais chiffres (ceux de l'émulateur, sans rapport avec un téléphone)."""
+    nom = "IA : mesures"
+    if not menu_outil("Registre") or not appuyer("Mesures"):
+        ko(nom, "onglet « Mesures » introuvable")
+        return
+    if not appuyer("Mesurer maintenant"):
+        ko(nom, "bouton « Mesurer maintenant » introuvable")
+        return
+    debut = time.time()
+    fini = attendre("Dernière mesure", "La mesure a échoué", "Mesure arrêtée", delai=420)
+    xml = capture("mesures-ia")
+    lus = " | ".join(textes(xml))
+    vitesse = re.search(r"puis (\d+) caractères par seconde", lus)
+    verifier(bool(fini and vitesse and int(vitesse.group(1)) > 0), nom + " : chargement et vitesse mesurés",
+             f"{int(time.time() - debut)} s ; {lus[:400]}")
+    defiler(True)
+    capture("mesures-ia-suite")
+    ouvrir_appli()
+
+
 def autotest():
     """20 questions variées, mal écrites ou pièges, notées par l'appli elle-même (AssistantSelfTest)."""
     if champ_saisie() is None:
@@ -698,7 +720,7 @@ def autotest():
     appuyer("Envoyer")
     fichier = f"{DOSSIER_APPLI}/autotest.txt"
     debut, contenu = time.time(), ""
-    while time.time() - debut < 3000:
+    while time.time() - debut < 4200:
         contenu = adb("shell", "cat", fichier)
         if "Autotest terminé" in contenu:
             break

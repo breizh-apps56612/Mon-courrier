@@ -63,6 +63,7 @@ internal object AssistantTools {
         "a_faire" to screen("À faire", TodoActivity::class.java),
         "dossiers" to Screen("Les dossiers de ta vie") { LifeFoldersActivity.open(it) },
         "registre" to Screen("Registre de l'IA") { AiLiveActivity.open(it, AiTab.REGISTER) },
+        "mesures" to Screen("Mesures de l'IA (vitesse, mémoire, batterie)") { AiLiveActivity.open(it, AiTab.MEASURE) },
         "journal" to Screen("Journal des actions") { it.showJournal() },
         "apparence" to screen("Apparence (thème, couleurs, clair ou sombre)", LookActivity::class.java),
         "desabonnements" to Screen("Désabonnements") { UnsubscribeActivity.open(it) },
@@ -90,7 +91,7 @@ internal object AssistantTools {
         "rappels" to "outils", "notifications" to "outils", "sauvegarde" to "outils", "envois" to "outils",
         "theme" to "apparence", "comptes" to "reglages", "parametres" to "reglages", "fichiers" to "pieces_jointes",
         "a_supprimer" to "corbeille", "confiance" to "liste_confiance", "desabonnement" to "desabonnements",
-        "suppression_automatique" to "suppression_auto",
+        "suppression_automatique" to "suppression_auto", "mesure" to "mesures", "batterie" to "mesures", "vitesse" to "mesures",
     )
 
     /** What the AI reads about these functions. Kept short: each line is read again at every new conversation. */
@@ -118,6 +119,8 @@ internal object AssistantTools {
     /** The card for this action, or null when it is not one of these functions. [current] is the mail being discussed. */
     fun fromJson(json: JSONObject, mails: List<MessageListItem>, current: MessageListItem?): ProposedAction? {
         val action = key(json.optString("action"))
+        // Le petit modèle écrit parfois le réglage à la place de l'action : {"action":"theme","valeur":"Casiers"}.
+        if (action in settingNames) return setting(JSONObject(json.toString()).put("reglage", action))
         return when (action) {
             "ecran", "ouvrir_ecran" -> openScreen(json.optString("nom"))
             "regler", "reglage" -> setting(json)
@@ -154,15 +157,35 @@ internal object AssistantTools {
 
     /** The mail the person speaks of: the newest one that fits, or the one being discussed when nothing is named. */
     fun choose(json: JSONObject, mails: List<MessageListItem>, current: MessageListItem?): MessageListItem? {
-        val from = plain(json.optString("de"))
+        val from = json.optString("de").trim()
         val subject = plain(json.optString("objet"))
-        fun fits(mail: MessageListItem) = (from.isEmpty() || from in plain(mail.displayName.toString()) ||
-            from in plain(mail.displayAddress?.address.orEmpty())) &&
-            (subject.isEmpty() || subject in plain(mail.subject.orEmpty()))
-        if (current != null && fits(current)) return current
-        if (from.isEmpty() && subject.isEmpty()) return null
-        return mails.filter(::fits).maxByOrNull { it.messageDate }
+        fun among(list: List<MessageListItem>) = fromSender(from, list)
+            .filter { subject.isEmpty() || subject in plain(it.subject.orEmpty()) }
+        if (current != null && among(listOf(current)).isNotEmpty()) return current
+        if (plain(from).isEmpty() && subject.isEmpty()) return null
+        return among(mails).maxByOrNull { it.messageDate }
     }
+
+    /** The mails of the sender [asked], all of them when nobody is named. */
+    fun fromSender(asked: String, mails: List<MessageListItem>) =
+        fromSender(asked, mails, { it.displayName.toString() }, { it.displayAddress?.address.orEmpty() })
+
+    /**
+     * What the AI writes for a sender is a name, an address, or both as in the list it reads: « Fnac <offres@fnac.com> ».
+     * The whole address decides first, then the name.
+     */
+    fun <T> fromSender(asked: String, items: List<T>, nameOf: (T) -> String, addressOf: (T) -> String): List<T> {
+        if (asked.isBlank()) return items
+        val address = writtenAddress.find(asked)?.value
+        if (address != null) {
+            items.filter { addressOf(it).equals(address, ignoreCase = true) }.ifEmpty { null }?.let { return it }
+        }
+        val name = plain(if (address == null) asked else asked.replace(address, ""))
+        if (name.isEmpty()) return emptyList()
+        return items.filter { name in plain(nameOf(it)) || name in plain(addressOf(it)) }
+    }
+
+    private val writtenAddress = Regex("[^\\s<>(),;:\"«»]+@[^\\s<>(),;:\"«»]+")
 
     private fun plain(text: String) = MailRulesStore.normalize(text).filter { it.isLetterOrDigit() }
 
@@ -247,10 +270,9 @@ internal object AssistantTools {
 
     private fun write(json: JSONObject, mails: List<MessageListItem>): ProposedAction {
         val to = json.optString("a").trim()
-        val named = plain(to)
-        val known = mails.takeIf { named.length > 1 }.orEmpty().filter { named in plain(it.displayName.toString()) }
+        val known = mails.takeIf { plain(to).length > 1 }?.let { fromSender(to, it) }.orEmpty()
             .maxByOrNull { it.messageDate }?.displayAddress?.address
-        val address = to.takeIf { Regex("[^\\s@<>]+@[^\\s@<>]+\\.[^\\s@<>]+").matches(it) } ?: known.orEmpty()
+        val address = writtenAddress.find(to)?.value?.takeIf { '.' in it.substringAfter('@') } ?: known.orEmpty()
         val subject = json.optString("objet").trim()
         val text = json.optString("texte").trim()
         val who = address.ifEmpty { "destinataire à compléter" }
@@ -442,11 +464,9 @@ internal object AssistantTools {
     }
 
     private fun restore(json: JSONObject): ProposedAction {
-        val from = plain(json.optString("de"))
         val subject = plain(json.optString("objet"))
-        val found = DeferredTrash.entries().filter {
-            (from.isEmpty() || from in plain(it.who)) && (subject.isEmpty() || subject in plain(it.subject))
-        }
+        val found = fromSender(json.optString("de"), DeferredTrash.entries(), { it.who }, { "" })
+            .filter { subject.isEmpty() || subject in plain(it.subject) }
         if (found.isEmpty()) {
             return ProposedAction(ActionKind.TOOL, "Restaurer", problem = "Aucun mail ne correspond dans « À supprimer ».")
         }
@@ -481,8 +501,13 @@ internal object AssistantTools {
         else -> null
     }
 
+    private val settingNames =
+        setOf("notifications", "heure_resume", "prevenir", "clair_sombre", "theme", "imiter_mon_style")
+
     private fun setting(json: JSONObject): ProposedAction? {
-        val value = json.optString("valeur")
+        // … ou le réglage comme nom de champ : {"action":"regler","theme":"Casiers"}.
+        val name = key(json.optString("reglage")).ifEmpty { settingNames.firstOrNull { json.has(it) }.orEmpty() }
+        val value = listOf("valeur", name, "nom").map { json.optString(it) }.firstOrNull { it.isNotBlank() }.orEmpty()
         fun change(title: String, apply: (Context) -> Unit, back: (Context) -> Unit) = card(
             title,
             AppTool("Changer", "C'est changé.") {
@@ -492,7 +517,7 @@ internal object AssistantTools {
                 { back(app) }
             },
         )
-        return when (key(json.optString("reglage"))) {
+        return when (name) {
             "notifications" -> yes(value)?.let { on ->
                 change(
                     "Notifications intelligentes : " + if (on) "activées" else "désactivées (une par mail)",

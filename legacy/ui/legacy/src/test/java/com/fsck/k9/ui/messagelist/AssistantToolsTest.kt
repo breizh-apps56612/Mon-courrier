@@ -68,5 +68,39 @@ class AssistantToolsTest : RobolectricTest() {
         assertThat(AssistantTools.folderNamed("", folders)).isNull()
     }
 
+    @Test
+    fun `a setting written another way by the AI is understood`() {
+        listOf(
+            """{"action":"regler","reglage":"theme","valeur":"Casiers"}""",
+            """{"action":"theme","valeur":"Casiers"}""",
+            """{"action":"theme","nom":"Casiers"}""",
+            """{"action":"regler","theme":"Casiers"}""",
+        ).forEach { assertThat(card(it)?.title).isEqualTo("Thème « Casiers »") }
+    }
+
+    @Test
+    fun `the AI is only reminded of the functions that were asked`() {
+        assertThat("zalando" in AssistantBrain.examplesFor("fais moi des filtres")).isEqualTo(false)
+        assertThat("deplacer" in AssistantBrain.examplesFor("déplace le mail de maman dans Famille")).isTrue()
+        assertThat("creer_filtre" in AssistantBrain.examplesFor("mets le thème Casiers")).isEqualTo(false)
+    }
+
+    @Test
+    fun `a sender is found by name, by address or by both`() {
+        val senders = listOf("Infolettre Exemple" to "infos@lettre.example", "Camille" to "camille@exemple.test", "Infolettre" to "autre@x.example")
+        fun found(asked: String) = AssistantTools.fromSender(asked, senders, { it.first }, { it.second }).map { it.second }
+        listOf(
+            "Infolettre Exemple",
+            "infos@lettre.example",
+            "Infolettre Exemple <infos@lettre.example>",
+            "Infolettre <INFOS@lettre.example>",
+            "Infolettre Exemple <faux@lettre.example>",
+        ).forEach { assertThat(found(it)).isEqualTo(listOf("infos@lettre.example")) }
+        assertThat(found("Sophie <sophie@exemple.test>")).isEqualTo(emptyList())
+        assertThat(found("inconnu@exemple.test")).isEqualTo(emptyList())
+        // Un nom illisible ne doit jamais viser toute la boîte.
+        assertThat(found("...")).isEqualTo(emptyList())
+    }
+
     private fun card(json: String) = AssistantTools.fromJson(JSONObject(json), emptyList(), null)
 }

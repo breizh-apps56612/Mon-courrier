@@ -42,6 +42,43 @@ internal object AppStops {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) noteNew(context)
     }
 
+    /** Why the app stopped the last time: [closed] by the person or for an update, or on a real problem. */
+    data class Stop(val closed: Boolean, val lowMemory: Boolean, val background: Boolean, val why: String, val usedMb: Long)
+
+    /** The last stop of the app after [since], as Android tells it, or null when it kept nothing. */
+    fun last(context: Context, since: Long = 0L): Stop? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+        val stop = runCatching {
+            context.getSystemService(ActivityManager::class.java)
+                ?.getHistoricalProcessExitReasons(null, 0, 1)?.firstOrNull()
+        }.getOrNull()?.takeIf { it.timestamp >= since } ?: return null
+        val closed = stop.reason in setOf(
+            ApplicationExitInfo.REASON_USER_REQUESTED,
+            ApplicationExitInfo.REASON_USER_STOPPED,
+            REASON_PACKAGE_STATE_CHANGE,
+            REASON_PACKAGE_UPDATED,
+        )
+        val why = when (stop.reason) {
+            ApplicationExitInfo.REASON_LOW_MEMORY -> "le téléphone n'avait plus assez de mémoire"
+            ApplicationExitInfo.REASON_CRASH_NATIVE -> "le moteur de l'IA a planté"
+            ApplicationExitInfo.REASON_CRASH -> "une erreur de l'appli"
+            ApplicationExitInfo.REASON_ANR -> "l'écran ne répondait plus"
+            ApplicationExitInfo.REASON_SIGNALED -> "arrêt forcé par Android (signal ${stop.status})"
+            else -> if (closed) "l'appli a été fermée ou mise à jour" else "arrêt par Android (code ${stop.reason})"
+        }
+        return Stop(
+            closed = closed,
+            lowMemory = stop.reason == ApplicationExitInfo.REASON_LOW_MEMORY,
+            background = stop.importance > ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE,
+            why = why,
+            usedMb = stop.rss / 1024,
+        )
+    }
+
+    // Constantes d'Android 14, écrites ici pour les versions plus anciennes.
+    private const val REASON_PACKAGE_STATE_CHANGE = 15
+    private const val REASON_PACKAGE_UPDATED = 16
+
     @RequiresApi(Build.VERSION_CODES.R)
     private fun noteNew(context: Context) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

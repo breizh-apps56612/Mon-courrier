@@ -176,6 +176,9 @@ internal object AssistantActions {
         )
     }
 
+    // « de:Fnac <offres@fnac.com> » : l'adresse suffit, et le filtre ne comprend qu'elle.
+    private val nameAndAddress = Regex("de:[^&|<]*<([^<>&|\\s]+@[^<>&|\\s]+)>")
+
     private fun rule(json: JSONObject): ProposedAction? {
         // Le petit modèle oublie parfois « regle » mais donne « de » ou « objet » : on s'en sert.
         val condition = json.optString("regle").substringBefore("=").trim().ifBlank {
@@ -183,7 +186,7 @@ internal object AssistantActions {
                 json.optString("de").takeIf { it.isNotBlank() }?.let { "de:$it" },
                 json.optString("objet").takeIf { it.isNotBlank() }?.let { "objet:$it" },
             ).joinToString(" & ")
-        }
+        }.replace(nameAndAddress, "de:$1")
         val category = AssistantBrain.category(json.optString("categorie")) ?: return null
         if (condition.isBlank() || MailRulesStore.parseTerms(MailRulesStore.normalize(condition)).isEmpty()) return null
         val sub = json.optString("sous_filtre").substringAfterLast("/").replace("=", " ").trim()
@@ -198,7 +201,6 @@ internal object AssistantActions {
     }
 
     private fun select(json: JSONObject, mails: List<MessageListItem>, rules: List<MailRule>): List<MessageListItem> {
-        val from = MailRulesStore.normalize(json.optString("de"))
         val subject = MailRulesStore.normalize(json.optString("objet"))
         val text = MailRulesStore.normalize(json.optString("texte"))
         val category = json.optString("categorie").takeIf { it.isNotBlank() }?.let { AssistantBrain.category(it) }
@@ -207,11 +209,9 @@ internal object AssistantActions {
         val readOnly = json.optBoolean("lus", false)
         val days = json.optInt("jours", 0)
         val limit = System.currentTimeMillis() - days * DAY_MS
-        return mails.filter { mail ->
-            val who = MailRulesStore.normalize("${mail.displayAddress?.address.orEmpty()} ${mail.displayName}")
+        return AssistantTools.fromSender(json.optString("de"), mails).filter { mail ->
             val sort by lazy { MailSorter.sort(mail, rules) }
-            (from.isEmpty() || who.contains(from)) &&
-                (subject.isEmpty() || MailRulesStore.normalize(mail.subject.orEmpty()).contains(subject)) &&
+            (subject.isEmpty() || MailRulesStore.normalize(mail.subject.orEmpty()).contains(subject)) &&
                 (text.isEmpty() || MailRulesStore.normalize(mail.previewText).contains(text)) &&
                 (!unreadOnly || !mail.isRead) &&
                 (!readOnly || mail.isRead) &&

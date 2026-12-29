@@ -31,9 +31,12 @@ internal object AssistantBrain {
         RegexOption.IGNORE_CASE,
     )
     private val wantsDoing = Regex(
-        "d[eé]sabonn|d[eé]sinscri|unsubscribe|\\br[eé]pond(s|re)\\b|\\brappelle|\\btransf[eè]re|restaure|liste noire|ind[eé]sirable|\\bspam|fai[st] confiance|[eé]toile",
+        "d[eé]sabonn|d[eé]sinscri|unsubscribe|\\br[eé]pond(s|re)\\b|\\brappelle|\\btransf[eè]re|restaure|d[eé]place|th[eè]me|liste noire|ind[eé]sirable|\\bspam|fai[st] confiance|[eé]toile",
         RegexOption.IGNORE_CASE,
     )
+
+    // « Mets le thème Casiers » ou « déplace ce mail » ne demandent pas de filtre : pas de liste de filtres en secours.
+    private val namesFilters = Regex("filtr|r[eè]gle\\b|range|\\btri(e|er)\\b|\\bclasser?\\b", RegexOption.IGNORE_CASE)
     private val wantsSearch = Regex("\\b(re)?(cherch|trouv)|\\bmontre", RegexOption.IGNORE_CASE)
     private val wantsCleanup = Regex("supprim|efface|enl[eè]ve|nettoi|nettoy|m[eé]nage", RegexOption.IGNORE_CASE)
 
@@ -80,7 +83,7 @@ internal object AssistantBrain {
         firstTool(question, intent, reply, mailbox)?.let {
             return answerWith(it, conversation, question, reply, mailbox, onSaid, onText)
         }
-        var parsed = parse(reply, mails, rules, current)
+        var parsed = usable(parse(reply, mails, rules, current), intent)
         val needsActions = (wantsActions.containsMatchIn(intent) && !justTalking.containsMatchIn(question)) ||
             parsed.dangling || parsed.actionLines > 0
         var repaired = false
@@ -93,7 +96,7 @@ internal object AssistantBrain {
             val again = runCatching { conversation.sendStreaming(repairPrompt(intent, mails), onText) }.getOrNull()
             if (again != null) {
                 raw += "\n--- relance ---\n$again"
-                val second = parse(again, mails, rules, current)
+                val second = usable(parse(again, mails, rules, current), intent)
                 if (second.actions.isNotEmpty()) parsed = second.copy(text = parsed.text.ifBlank { second.text })
             }
         }
@@ -103,7 +106,7 @@ internal object AssistantBrain {
         }
         // Toujours rien d'utilisable : réponse calculée sans l'IA, ou invitation claire à reformuler.
         val fallback = when {
-            wantsFilters.containsMatchIn(intent) -> InstantAnswers.filters(mails, rules, minMails = 2)
+            namesFilters.containsMatchIn(intent) -> InstantAnswers.filters(mails, rules, minMails = 2)
             wantsCleanup.containsMatchIn(intent) -> InstantAnswers.cleanup(mails, rules)
             else -> null
         }
@@ -117,6 +120,24 @@ internal object AssistantBrain {
                 "Colis », « Marque les promos comme lues » ou « Trouve les mails de Maman ».",
         )
         return Outcome(entry, parsed.actionLines, repaired, fallback = fallback != null, raw = raw)
+    }
+
+    /**
+     * Leaves out the actions that do not answer: a deletion, an archiving… that was not asked, or a mere search when the
+     * person asked to do something. The AI is then asked again, with the right function.
+     */
+    private fun usable(parsed: Parsed, intent: String): Parsed {
+        val isDoing = wantsDoing.containsMatchIn(intent) && !wantsSearch.containsMatchIn(intent) && '?' !in intent
+        return parsed.copy(actions = parsed.actions.filter { isAsked(it.kind, intent) && !(isDoing && it.kind == ActionKind.SEARCH) })
+    }
+
+    private fun isAsked(kind: ActionKind, intent: String) = when (kind) {
+        ActionKind.DELETE -> deleteVerb.containsMatchIn(intent)
+        ActionKind.ARCHIVE -> archiveVerb.containsMatchIn(intent)
+        ActionKind.MARK_READ -> markVerb.containsMatchIn(intent)
+        // « What can you do? » : pas de liste de filtres quand on n'en demande pas.
+        ActionKind.RULE -> wantsActions.containsMatchIn(intent)
+        else -> true
     }
 
     private sealed interface Tool {
@@ -281,17 +302,7 @@ internal object AssistantBrain {
         val askedMark = markVerb.containsMatchIn(intent)
         var text = parsed.text
         var settled = false
-        val wantsSomething = wantsActions.containsMatchIn(intent)
-        var actions = parsed.actions.filter {
-            when (it.kind) {
-                ActionKind.DELETE -> askedDelete
-                ActionKind.ARCHIVE -> askedArchive
-                ActionKind.MARK_READ -> askedMark
-                // « What can you do? » : pas de liste de filtres quand on n'en demande pas.
-                ActionKind.RULE -> wantsSomething
-                else -> true
-            }
-        }
+        var actions = parsed.actions.filter { isAsked(it.kind, intent) }
         val massRequest = (askedDelete || askedArchive) && everything.containsMatchIn(question) &&
             fromQuestion(question, ActionKind.DELETE, mails, rules) == null
         if (massRequest) {
@@ -535,17 +546,38 @@ internal object AssistantBrain {
         return """
             Ta réponse ne contient aucune action utilisable pour : « $question ».
             Réécris seulement les actions, une par ligne, sans autre texte, au format exact :
-            ACTION {"action":"creer_filtre","regle":"de:amazon","categorie":"Colis","sous_filtre":"Amazon"}
-            ACTION {"action":"marquer_lu","categorie":"Promos","non_lus":true}
-            ACTION {"action":"supprimer","categorie":"Promos","lus":true,"jours":30}
-            ACTION {"action":"chercher","de":"maman"}
-            ACTION {"action":"se_desabonner","de":"zalando"}
-            ACTION {"action":"repondre","de":"maman","idee":"dire oui"}
-            ACTION {"action":"rappeler","de":"maman","quand":"2027-01-15 09:00"}
-            ACTION {"action":"ecran","nom":"reglages"}
+EXEMPLES
             "categorie" doit être une de : $categories.
             Si la demande nomme un expéditeur, ne parle que de lui. Sinon, utilise de vrais expéditeurs de la boîte, par
             exemple : $senders.
-        """.trimIndent()
+        """.trimIndent().replace("EXEMPLES", examplesFor(question))
+    }
+
+    // Seulement les exemples utiles à la demande : le petit modèle recopie ceux qui n'ont rien à voir.
+    private val examples = listOf(
+        "d[eé]sabonn|d[eé]sinscri|unsubscribe" to """{"action":"se_desabonner","de":"expéditeur"}""",
+        "r[eé]pond" to """{"action":"repondre","de":"expéditeur","idee":"ce qu'il faut dire"}""",
+        "rappel" to """{"action":"rappeler","de":"expéditeur","quand":"AAAA-MM-JJ HH:MM"}""",
+        "d[eé]place" to """{"action":"deplacer","de":"expéditeur","dossier":"nom du dossier"}""",
+        "ind[eé]sirable|\\bspam" to """{"action":"indesirable","de":"expéditeur"}""",
+        "transf[eè]r" to """{"action":"transferer","de":"expéditeur"}""",
+        "restaure" to """{"action":"restaurer","de":"expéditeur"}""",
+        "[eé]toile" to """{"action":"etoile","de":"expéditeur"}""",
+        "liste noire" to """{"action":"liste_noire","de":"expéditeur"}""",
+        "confiance" to """{"action":"confiance","de":"expéditeur"}""",
+        "th[eè]me" to """{"action":"regler","reglage":"theme","valeur":"nom du thème"}""",
+        "sombre|clair" to """{"action":"regler","reglage":"clair_sombre","valeur":"sombre"}""",
+    ).map { (words, json) -> Regex(words, RegexOption.IGNORE_CASE) to json }
+
+    internal fun examplesFor(question: String): String {
+        val wanted = examples.filter { (words, _) -> words.containsMatchIn(question) }.map { it.second }
+        return wanted.ifEmpty {
+            listOf(
+                """{"action":"creer_filtre","regle":"de:amazon","categorie":"Colis","sous_filtre":"Amazon"}""",
+                """{"action":"marquer_lu","categorie":"Promos","non_lus":true}""",
+                """{"action":"supprimer","categorie":"Promos","lus":true,"jours":30}""",
+                """{"action":"chercher","de":"maman"}""",
+            )
+        }.joinToString("\n") { "ACTION $it" }
     }
 }

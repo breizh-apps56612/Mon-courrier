@@ -1,5 +1,6 @@
 package com.fsck.k9.ui.messagelist
 
+import android.os.SystemClock
 import com.google.ai.edge.litertlm.Conversation
 import com.google.ai.edge.litertlm.Message
 import com.google.ai.edge.litertlm.MessageCallback
@@ -103,12 +104,15 @@ internal fun Conversation.sendStreaming(text: String, onText: (String) -> Unit):
     val done = CountDownLatch(1)
     var failure: Throwable? = null
     var lastShown = 0L
+    val asked = SystemClock.elapsedRealtime()
+    var firstAt = 0L
     sendMessageStream(
         text.forModel(),
         object : MessageCallback {
             override fun onMessage(message: Message) {
                 val chunk = message.toString()
                 if (chunk.isEmpty()) return
+                if (firstAt == 0L) firstAt = SystemClock.elapsedRealtime()
                 MailAi.gpuWorks()
                 val snapshot = synchronized(reply) {
                     reply.append(chunk)
@@ -140,6 +144,7 @@ internal fun Conversation.sendStreaming(text: String, onText: (String) -> Unit):
         throw it
     }
     val all = synchronized(reply) { reply.toString() }
+    if (firstAt > 0) AiMeasure.answered(firstAt - asked, SystemClock.elapsedRealtime() - firstAt, all.length)
     onText(all)
     return all
 }
