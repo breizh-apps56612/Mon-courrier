@@ -87,7 +87,7 @@ class LookActivity : BaseActivity() {
                         recreateCompat()
                     }
                 }
-                ChoiceRow("Voir les deux thèmes côte à côte", selected = false) {
+                ChoiceRow("Voir Un par un et Casiers côte à côte", selected = false) {
                     startActivity(Intent(this@LookActivity, LookFirstActivity::class.java))
                 }
                 val palettes = LookStore.palettes(LookStore.look)
@@ -188,6 +188,7 @@ private fun Preview(look: Look) {
     when {
         look == Look.CASIERS && colors != null -> Rack(colors, Modifier.height(84.dp))
         look == Look.UN_PAR_UN && colors != null -> Pile(colors, Modifier.height(84.dp))
+        colors != null -> MoreLooksPreview(look, colors, Modifier.height(84.dp))
         else -> Column(
             modifier = Modifier.fillMaxWidth().height(84.dp).background(BoltTheme.colors.surfaceContainerHighest)
                 .padding(8.dp),
@@ -239,10 +240,10 @@ private fun PaletteChoice(palette: LookPalette, selected: Boolean, modifier: Mod
     Column(modifier) {
         Column(Modifier.choice(selected, onClick).padding(10.dp)) {
             Box(Modifier.clip(lookShape(8.dp))) {
-                if (palette.look == Look.CASIERS) {
-                    Rack(palette.light, Modifier.height(72.dp))
-                } else {
-                    Pile(palette.light, Modifier.height(72.dp))
+                when (palette.look) {
+                    Look.CASIERS -> Rack(palette.light, Modifier.height(72.dp))
+                    Look.UN_PAR_UN -> Pile(palette.light, Modifier.height(72.dp))
+                    else -> MoreLooksPreview(palette.look, palette.light, Modifier.height(72.dp))
                 }
             }
             Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {

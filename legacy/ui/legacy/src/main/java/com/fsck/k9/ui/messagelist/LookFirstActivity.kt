@@ -98,7 +98,7 @@ private fun SideBySide(showClassic: Boolean, onTake: (Look) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             LookText(
-                "Touche celui que tu préfères. Tu pourras en changer quand tu veux dans Menu > Apparence.",
+                "Touche celui que tu préfères. Tu pourras en changer quand tu veux dans Menu > Apparence, où cinq autres t'attendent.",
                 ink,
                 size = 17,
             )

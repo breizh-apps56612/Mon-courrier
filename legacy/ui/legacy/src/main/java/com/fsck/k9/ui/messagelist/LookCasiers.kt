@@ -40,6 +40,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import net.thunderbird.components.ui.bolt.molecule.PullToRefreshBox
+import net.thunderbird.feature.navigation.drawer.api.look.Look
 import net.thunderbird.feature.navigation.drawer.api.look.LookColors
 import net.thunderbird.feature.navigation.drawer.api.look.LookIcon
 import net.thunderbird.feature.navigation.drawer.api.look.LookIconButton
@@ -47,12 +48,13 @@ import net.thunderbird.feature.navigation.drawer.api.look.LookIcons
 import net.thunderbird.feature.navigation.drawer.api.look.LookNav
 import net.thunderbird.feature.navigation.drawer.api.look.LookPage
 import net.thunderbird.feature.navigation.drawer.api.look.LookPair
+import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 import net.thunderbird.feature.navigation.drawer.api.look.LookText
 
 private const val LATEST = 12
 private const val TIGHT = 0.95f
 private const val TITLE = 1.05f
-private val rule = 4.dp
+internal val casiersRule = 4.dp
 
 internal fun casiersBars(page: LookPage, colors: LookColors): LookBars = when (page) {
     is LookPage.Mails -> LookBars(colors.header(page).background, colors.bg)
@@ -126,8 +128,8 @@ private fun CasiersHome(inbox: LookInbox?, colors: LookColors, actions: LookActi
             }
         }
         Row(
-            modifier = Modifier.fillMaxWidth().background(colors.rule).padding(top = rule),
-            horizontalArrangement = Arrangement.spacedBy(rule),
+            modifier = Modifier.fillMaxWidth().background(colors.rule).padding(top = casiersRule),
+            horizontalArrangement = Arrangement.spacedBy(casiersRule),
         ) {
             BarButton("Assistant", LookIcons.Spark, colors, Modifier.weight(1f), actions::assistant)
             BarButton("Écrire", LookIcons.Pen, colors, Modifier.weight(1f), actions::write)
@@ -136,7 +138,7 @@ private fun CasiersHome(inbox: LookInbox?, colors: LookColors, actions: LookActi
 }
 
 @Composable
-private fun BarButton(
+internal fun BarButton(
     label: String,
     icon: ImageVector,
     colors: LookColors,
@@ -157,15 +159,15 @@ private fun BarButton(
 @Composable
 private fun Casiers(inbox: LookInbox?, colors: LookColors) {
     Column(
-        modifier = Modifier.fillMaxWidth().background(colors.rule).padding(vertical = rule),
-        verticalArrangement = Arrangement.spacedBy(rule),
+        modifier = Modifier.fillMaxWidth().background(colors.rule).padding(vertical = casiersRule),
+        verticalArrangement = Arrangement.spacedBy(casiersRule),
     ) {
         LatestCasier(inbox, colors)
         BigCasier(MailCategory.PEOPLE, inbox, colors)
         LookInbox.categories.drop(1).chunked(2).forEach { pair ->
             Row(
                 modifier = Modifier.height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.spacedBy(rule),
+                horizontalArrangement = Arrangement.spacedBy(casiersRule),
             ) {
                 pair.forEach { SmallCasier(it, inbox, colors, Modifier.weight(1f)) }
             }
@@ -310,7 +312,7 @@ private fun Hair(colors: LookColors) {
 }
 
 @Composable
-private fun CasierMails(inbox: LookInbox?, page: LookPage.Mails, colors: LookColors, actions: LookActions) {
+internal fun CasierMails(inbox: LookInbox?, page: LookPage.Mails, colors: LookColors, actions: LookActions) {
     val category = MailCategory.entries.firstOrNull { it.name == page.category }
     val pair = if (category == null) LookPair(colors.night, colors.onNight) else colors.category(category.name)
     val mails = remember(inbox, page) { inbox?.filtered(category, page.sub, page.detail).orEmpty() }
@@ -370,7 +372,7 @@ private fun CasierMails(inbox: LookInbox?, page: LookPage.Mails, colors: LookCol
                 if (mails.isEmpty()) {
                     item(key = "vide") {
                         LookText(
-                            text = if (inbox == null) "Chargement de tes mails…" else "Ce casier est vide.",
+                            text = if (inbox == null) "Chargement de tes mails…" else if (LookStore.look == Look.CASIERS) "Ce casier est vide." else "Rien ici pour le moment.",
                             color = colors.soft,
                             modifier = Modifier.padding(horizontal = 20.dp, vertical = 24.dp),
                         )

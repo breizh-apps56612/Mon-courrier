@@ -59,9 +59,9 @@ private const val TIGHT = 1.1f
 private val rule = 4.dp
 
 /** One line or tile of the menu. */
-private class MenuEntry(val label: String, val icon: ImageVector, val count: Int = 0, val onClick: () -> Unit)
+internal class MenuEntry(val label: String, val icon: ImageVector, val count: Int = 0, val onClick: () -> Unit)
 
-private class FolderEntry(val label: String, val icon: ImageVector, val folder: DisplayFolder, val isInbox: Boolean)
+internal class FolderEntry(val label: String, val icon: ImageVector, val folder: DisplayFolder, val isInbox: Boolean)
 
 /** The full screen menu of the looks Casiers and Un par un. */
 @Composable
@@ -75,7 +75,6 @@ internal fun LookMenu(state: State, onEvent: (Event) -> Unit, colors: LookColors
         onEvent(Event.OnFolderClick(entry.folder))
     }
     val tools = tools(state, onEvent)
-    val isCasiers = LookStore.look == Look.CASIERS
     val scroll = rememberScrollState()
     LaunchedEffect(LookNav.menuClosings) { scroll.scrollTo(0) }
 
@@ -83,14 +82,14 @@ internal fun LookMenu(state: State, onEvent: (Event) -> Unit, colors: LookColors
         modifier = modifier
             .fillMaxSize()
             .testTag("DrawerContent")
-            .background(if (isCasiers) colors.bg else colors.night)
+            .background(if (LookStore.look.hasNightMenu) colors.night else colors.bg)
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .verticalScroll(scroll),
     ) {
-        if (isCasiers) {
-            CasiersMenu(state, onEvent, colors, main, others, tools, openFolder)
-        } else {
-            UnParUnMenu(state, onEvent, colors, main, others, tools, openFolder)
+        when (LookStore.look) {
+            Look.CASIERS -> CasiersMenu(state, onEvent, colors, main, others, tools, openFolder)
+            Look.UN_PAR_UN -> UnParUnMenu(state, onEvent, colors, main, others, tools, openFolder)
+            else -> MoreLooksMenu(state, onEvent, colors, main, others, tools, openFolder)
         }
     }
 }
@@ -149,7 +148,7 @@ private fun tools(state: State, onEvent: (Event) -> Unit): List<MenuEntry> = bui
     add(MenuEntry("Réglages", LookIcons.Gear) { onEvent(Event.OnSettingsClick) })
 }
 
-private fun DisplayFolder.shownCount(isInbox: Boolean): Int = if (isInbox) unreadMessageCount else 0
+internal fun DisplayFolder.shownCount(isInbox: Boolean): Int = if (isInbox) unreadMessageCount else 0
 
 @Suppress("LongParameterList")
 @Composable
@@ -330,7 +329,7 @@ private fun DisplayAccount.address(): String? = (this as? MailDisplayAccount)?.e
 /** The account in use; a touch shows the others. */
 @Suppress("LongParameterList")
 @Composable
-private fun Accounts(
+internal fun Accounts(
     state: State,
     onEvent: (Event) -> Unit,
     ink: Color,

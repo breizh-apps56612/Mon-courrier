@@ -306,7 +306,7 @@ private enum class Pick { CATEGORY, SUB, DETAIL }
 
 /** The inbox, filtered with a sentence: « Montre-moi Banque et factures, rayon Factures, puis tout ». */
 @Composable
-private fun BoxMails(inbox: LookInbox?, page: LookPage.Mails, colors: LookColors, actions: LookActions) {
+internal fun BoxMails(inbox: LookInbox?, page: LookPage.Mails, colors: LookColors, actions: LookActions) {
     val category = MailCategory.entries.firstOrNull { it.name == page.category }
     val mails = remember(inbox, page) { inbox?.filtered(category, page.sub, page.detail).orEmpty() }
     val subs = remember(inbox, category) { if (category == null) emptyList() else inbox?.subs(category).orEmpty() }
@@ -462,12 +462,18 @@ private fun BoxRow(mail: LookMail, colors: LookColors, actions: LookActions) {
 }
 
 @Composable
-private fun BottomNav(page: LookPage, colors: LookColors, actions: LookActions) {
+internal fun BottomNav(
+    page: LookPage,
+    colors: LookColors,
+    actions: LookActions,
+    home: String = "À traiter",
+    homeIcon: ImageVector = LookIcons.Check,
+) {
     Row(
         modifier = Modifier.fillMaxWidth().background(colors.night).padding(horizontal = 4.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        NavItem("À traiter", LookIcons.Check, page is LookPage.Home, colors, Modifier.weight(1f)) {
+        NavItem(home, homeIcon, page is LookPage.Home, colors, Modifier.weight(1f)) {
             LookNav.page = LookPage.Home
         }
         NavItem("Boîte", LookIcons.Inbox, page is LookPage.Mails, colors, Modifier.weight(1f)) {

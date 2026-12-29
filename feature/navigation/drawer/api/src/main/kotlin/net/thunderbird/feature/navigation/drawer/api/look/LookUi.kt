@@ -1,6 +1,7 @@
 package net.thunderbird.feature.navigation.drawer.api.look
 
 import android.os.Build
+import androidx.annotation.FontRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -54,13 +55,36 @@ private fun variableFamily(resource: Int): FontFamily {
 
 private val bricolage by lazy { variableFamily(R.font.navigation_drawer_bricolage_grotesque) }
 private val schibsted by lazy { variableFamily(R.font.navigation_drawer_schibsted_grotesk) }
+private val besley by lazy { variableFamily(R.font.navigation_drawer_besley) }
+private val sofia by lazy { variableFamily(R.font.navigation_drawer_sofia_sans_condensed) }
+private val familjen by lazy { variableFamily(R.font.navigation_drawer_familjen_grotesk) }
+private val gabarito by lazy { variableFamily(R.font.navigation_drawer_gabarito) }
+private val piazzolla by lazy { variableFamily(R.font.navigation_drawer_piazzolla) }
 
 /** The font of a look. */
 val Look.fontFamily: FontFamily
     get() = when (this) {
         Look.CASIERS -> bricolage
         Look.UN_PAR_UN -> schibsted
+        Look.JOURNAL -> besley
+        Look.ARRIVEES -> sofia
+        Look.FIL -> familjen
+        Look.BULLES -> gabarito
+        Look.TIMBRES -> piazzolla
         Look.CLASSIC -> FontFamily.SansSerif
+    }
+
+/** The same font for the screens in XML. */
+@get:FontRes
+val Look.fontResource: Int
+    get() = when (this) {
+        Look.CASIERS -> R.font.navigation_drawer_bricolage_grotesque
+        Look.JOURNAL -> R.font.navigation_drawer_besley
+        Look.ARRIVEES -> R.font.navigation_drawer_sofia_sans_condensed
+        Look.FIL -> R.font.navigation_drawer_familjen_grotesk
+        Look.BULLES -> R.font.navigation_drawer_gabarito
+        Look.TIMBRES -> R.font.navigation_drawer_piazzolla
+        Look.UN_PAR_UN, Look.CLASSIC -> R.font.navigation_drawer_schibsted_grotesk
     }
 
 /** A text in the font of the look in use. [size] follows the text size chosen in the phone settings. */

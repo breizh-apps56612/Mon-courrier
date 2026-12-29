@@ -12,9 +12,57 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 
 /** The looks of Mon Courrier. [CLASSIC] is the look the app had before, kept as it was. */
-enum class Look(val key: String, val label: String, val description: String) {
-    UN_PAR_UN("un_par_un", "Un par un", "Une carte à la fois : tu réponds, tu ranges, et la suivante arrive."),
-    CASIERS("casiers", "Casiers", "Un casier de couleur par catégorie, avec le nombre de mails non lus."),
+enum class Look(
+    val key: String,
+    val label: String,
+    val description: String,
+    /** Square corners and thick icons, with a band of the colour of the category, as in Casiers. Else as Un par un. */
+    val isSquare: Boolean = false,
+    /** The menu is written in white on the darkest colour, in light mode too. */
+    val hasNightMenu: Boolean = false,
+) {
+    UN_PAR_UN(
+        "un_par_un",
+        "Un par un",
+        "Une carte à la fois : tu réponds, tu ranges, et la suivante arrive.",
+        hasNightMenu = true,
+    ),
+    CASIERS(
+        "casiers",
+        "Casiers",
+        "Un casier de couleur par catégorie, avec le nombre de mails non lus.",
+        isSquare = true,
+    ),
+    JOURNAL(
+        "journal",
+        "Le journal",
+        "Ta boîte en une de journal : le mail important en gros titre, puis les rubriques.",
+        isSquare = true,
+    ),
+    ARRIVEES(
+        "arrivees",
+        "Arrivées",
+        "Un tableau de gare : l'heure, qui arrive, et sur quelle ligne.",
+        isSquare = true,
+        hasNightMenu = true,
+    ),
+    FIL(
+        "fil_du_jour",
+        "Le fil du jour",
+        "Tes mails au moment où ils sont arrivés : matin, après-midi, soir, nuit.",
+        hasNightMenu = true,
+    ),
+    BULLES(
+        "bulles",
+        "Bulles",
+        "Les gens d'abord : une bulle par expéditeur, plus grosse s'il t'a beaucoup écrit.",
+    ),
+    TIMBRES(
+        "timbres",
+        "Timbres",
+        "Un album de timbres : chaque mail est un timbre, oblitéré quand tu l'as lu.",
+        isSquare = true,
+    ),
     CLASSIC("classique", "Classique", "La liste de mails d'avant, avec les pastilles de tri."),
 }
 
@@ -43,6 +91,8 @@ data class LookColors(
     val back1: Color,
     val back2: Color,
     val categories: Map<String, LookPair>,
+    /** Night, morning, afternoon and evening, for Le fil du jour only. */
+    val moments: List<LookPair> = emptyList(),
 ) {
     /** The colours of a mail category, by the name used in `MailCategoryHub`. */
     fun category(key: String?): LookPair = categories[key] ?: LookPair(fill, ink)
@@ -85,7 +135,8 @@ object LookStore {
         }.toMap()
     }
 
-    fun palettes(look: Look): List<LookPalette> = lookPalettes.filter { it.look == look }
+    fun palettes(look: Look): List<LookPalette> =
+        (lookPalettes + lookPalettesMore).filter { it.look == look }
 
     fun paletteOf(look: Look): LookPalette? {
         val choices = palettes(look)
