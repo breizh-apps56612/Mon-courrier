@@ -82,6 +82,8 @@ internal object AssistantPrompt {
               Propose-la dès que la personne ne veut plus recevoir les mails d'une boutique, d'un site ou d'une newsletter,
               quels que soient ses mots. Si elle parle du mail ouvert, "de" est l'expéditeur de ce mail.
               Exemple, « j'en ai marre des pubs de Zalando » : ACTION {"action":"se_desabonner","de":"Zalando"}
+            Tu peux utiliser toutes les autres fonctions de l'appli :
+AUTRES_FONCTIONS
             Quand on te demande des filtres, propose 2 à 5 actions creer_filtre utiles d'après les expéditeurs ci-dessous.
             Règles d'or :
             - Si tu annonces des propositions, écris-les vraiment en lignes ACTION juste après, jamais une liste vide.
@@ -106,7 +108,7 @@ internal object AssistantPrompt {
             $recent
             Règles déjà écrites par la personne :
             ${rulesText.take(800).ifBlank { "(aucune)" }}
-        """.trimIndent()
+        """.trimIndent().replace("AUTRES_FONCTIONS", AssistantTools.prompt)
     }
 }
 
@@ -114,7 +116,7 @@ internal object AssistantPrompt {
 internal object AssistantActions {
     private const val DAY_MS = 86_400_000L
 
-    fun fromJson(json: JSONObject, mails: List<MessageListItem>, rules: List<MailRule>): ProposedAction? {
+    fun fromJson(json: JSONObject, mails: List<MessageListItem>, rules: List<MailRule>, current: MessageListItem? = null): ProposedAction? {
         val kind = when (MailRulesStore.normalize(json.optString("action"))) {
             "chercher", "rechercher", "search" -> ActionKind.SEARCH
             "marquer_lu", "marquer lu", "lu" -> ActionKind.MARK_READ
@@ -122,10 +124,10 @@ internal object AssistantActions {
             "supprimer", "delete" -> ActionKind.DELETE
             "creer_filtre", "filtre", "regle" -> ActionKind.RULE
             "se_desabonner", "se desabonner", "desabonner", "desabonnement", "unsubscribe" -> ActionKind.UNSUBSCRIBE
-            else -> return null
+            else -> return AssistantTools.fromJson(json, mails, current)
         }
         if (kind == ActionKind.RULE) return rule(json)
-        if (kind == ActionKind.UNSUBSCRIBE) return unsubscribe(json, mails)
+        if (kind == ActionKind.UNSUBSCRIBE) return unsubscribe(json, mails, current)
 
         val what = describe(json)
         // Sans aucun critère, une action viserait toute la boîte : on ne la propose pas.
@@ -136,7 +138,7 @@ internal object AssistantActions {
             ActionKind.MARK_READ -> "Marquer comme lus"
             ActionKind.ARCHIVE -> "Archiver"
             ActionKind.DELETE -> "Supprimer"
-            ActionKind.RULE, ActionKind.UNSUBSCRIBE -> ""
+            ActionKind.RULE, ActionKind.UNSUBSCRIBE, ActionKind.TOOL -> ""
         }
         val count = "${selected.size} mail${if (selected.size > 1) "s" else ""}"
         val query = listOf("texte", "objet", "de").map { json.optString(it) }.filter { it.isNotBlank() }.joinToString(" ")
@@ -147,13 +149,10 @@ internal object AssistantActions {
     }
 
     /** The sender is chosen among the real ones of the mailbox: the AI only gives a name. Blocking. */
-    private fun unsubscribe(json: JSONObject, mails: List<MessageListItem>): ProposedAction? {
-        fun plain(text: String) = MailRulesStore.normalize(text).filter { it.isLetterOrDigit() }
+    private fun unsubscribe(json: JSONObject, mails: List<MessageListItem>, current: MessageListItem?): ProposedAction? {
         val from = json.optString("de").trim()
-        val wanted = plain(from)
-        if (wanted.length < 2) return null
-        val latest = mails.filter { wanted in plain(it.displayName.toString()) || wanted in plain(it.displayAddress?.address.orEmpty()) }
-            .maxByOrNull { it.messageDate }
+        if (from.isEmpty() && current == null) return null
+        val latest = AssistantTools.choose(JSONObject().put("de", from), mails, current)
             ?: return ProposedAction(ActionKind.UNSUBSCRIBE, "Se désabonner de « $from »")
         return leave(latest, mails)
     }

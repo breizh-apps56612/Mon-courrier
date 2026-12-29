@@ -328,7 +328,16 @@ class AssistantActivity : BaseActivity() {
         }
     }
 
-    private fun showJournal() {
+    /** Leaves the model to another writing (a draft): it holds one conversation at a time. The next question goes on. */
+    internal fun freeAi() {
+        recap = AssistantHistory.recap(historyLines())
+        MailAi.runOnAiThread {
+            runCatching { conversation?.close() }
+            conversation = null
+        }
+    }
+
+    internal fun showJournal() {
         val journal = ActionJournal.all(this)
         if (journal.isEmpty()) {
             com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
@@ -578,6 +587,7 @@ class AssistantActivity : BaseActivity() {
             isSuspicious = ScamStore::isSuspicious,
             cardOf = { MailCards.get(applicationContext, it) },
             memory = memory,
+            see = { AssistantTools.facts(applicationContext, it) },
         )
     }
 
@@ -789,6 +799,11 @@ class AssistantActivity : BaseActivity() {
         try {
             when (action.kind) {
                 ActionKind.SEARCH, ActionKind.UNSUBSCRIBE -> Unit
+                ActionKind.TOOL -> {
+                    val tool = action.tool ?: return
+                    action.undo = tool.run(this)
+                    if (tool.staysOpen) return
+                }
                 ActionKind.RULE -> {
                     val store = MailRulesStore(this)
                     val line = action.ruleLine ?: return
@@ -866,7 +881,7 @@ class AssistantActivity : BaseActivity() {
     }
 }
 
-internal enum class ActionKind { SEARCH, RULE, MARK_READ, ARCHIVE, DELETE, UNSUBSCRIBE }
+internal enum class ActionKind { SEARCH, RULE, MARK_READ, ARCHIVE, DELETE, UNSUBSCRIBE, TOOL }
 
 internal enum class ActionState { PROPOSED, SENDING, DONE, UNDONE, CANCELLED, FAILED }
 
@@ -888,6 +903,8 @@ internal class ProposedAction(
     /** The list to leave, for a request to unsubscribe. When it is not possible, [problem] says why. */
     val leaving: NeverReadList? = null,
     val problem: String = "",
+    /** The function of the app to use, for [ActionKind.TOOL]. */
+    val tool: AppTool? = null,
 ) {
     var state by mutableStateOf(if (kind == ActionKind.SEARCH) ActionState.DONE else ActionState.PROPOSED)
     var undo: (() -> Unit)? = null
@@ -1055,16 +1072,19 @@ private fun ActionCard(
             )
         }
         FoundFiles(action, onOpenMail, onOpenFile)
+        action.tool?.details?.takeIf { it.isNotEmpty() }?.let {
+            TextBodySmall(text = it, color = BoltTheme.colors.onSurfaceVariant)
+        }
         if (listed.size > 5) {
             TextBodySmall(text = "… et ${listed.size - 5} autres", color = BoltTheme.colors.onSurfaceVariant)
         }
-        val canAct = action.kind == ActionKind.RULE || action.mails.isNotEmpty()
+        val canAct = action.kind == ActionKind.RULE || action.tool != null || action.mails.isNotEmpty()
         when (action.state) {
             ActionState.PROPOSED -> if (action.problem.isNotEmpty()) {
                 TextBodySmall(text = action.problem, color = BoltTheme.colors.onSurfaceVariant)
             } else if (canAct) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Pill(confirmLabel(action.kind), filled = true) { onConfirm(action) }
+                    Pill(action.tool?.confirm ?: confirmLabel(action.kind), filled = true) { onConfirm(action) }
                     Pill("Non merci", filled = false) { onCancel(action) }
                 }
             } else {
@@ -1073,7 +1093,7 @@ private fun ActionCard(
             ActionState.SENDING -> TextBodySmall(text = "Demande en cours…", color = BoltTheme.colors.onSurfaceVariant)
             ActionState.DONE -> if (action.kind != ActionKind.SEARCH) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    TextBodySmall(text = doneLabel(action.kind), color = BoltTheme.colors.primary)
+                    TextBodySmall(text = action.tool?.done ?: doneLabel(action.kind), color = BoltTheme.colors.primary)
                     if (action.undo != null) Pill("Annuler", filled = false) { onUndo(action) }
                 }
             }
@@ -1130,6 +1150,7 @@ private fun confirmLabel(kind: ActionKind) = when (kind) {
     ActionKind.DELETE -> "Supprimer"
     ActionKind.SEARCH -> "OK"
     ActionKind.UNSUBSCRIBE -> "Se désabonner"
+    ActionKind.TOOL -> "OK"
 }
 
 private fun doneLabel(kind: ActionKind) = when (kind) {
@@ -1139,6 +1160,7 @@ private fun doneLabel(kind: ActionKind) = when (kind) {
     ActionKind.DELETE -> "Mis dans « À supprimer » : rien n'est effacé tant que tu ne la vides pas."
     ActionKind.SEARCH -> ""
     ActionKind.UNSUBSCRIBE -> "Demande envoyée. Des mails peuvent encore arriver quelques jours."
+    ActionKind.TOOL -> "C'est fait."
 }
 
 @Composable
@@ -1189,6 +1211,7 @@ private fun LiveReply(streaming: String?, askedAt: Long, readingLabel: String) {
                     !line.contains("ACTION") -> line
                     line.contains("consulter") -> "🔎 Je cherche dans tes mails…"
                     line.contains("ouvrir") -> "📖 Je lis le mail en entier…"
+                    line.contains("\"voir\"") -> "🔎 Je regarde dans l'appli…"
                     line.contains("calculer") -> "🧮 Je calcule…"
                     else -> "⚙ Je prépare une action à te proposer…"
                 }

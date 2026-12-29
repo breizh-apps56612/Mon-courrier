@@ -28,7 +28,7 @@ internal object WritingStyle {
     fun isEnabled(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ENABLED, true)
 
-    private fun setEnabled(context: Context, value: Boolean) =
+    fun setEnabled(context: Context, value: Boolean) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ENABLED, value).apply()
 
     private fun accounts(): List<LegacyAccount> = getKoin().get<LegacyAccountManager>().findAll()

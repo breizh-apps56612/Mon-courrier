@@ -43,6 +43,8 @@ internal object AssistantMailFacts {
         val isSuspicious: (MessageListItem) -> Boolean = { false },
         val cardOf: (MessageListItem) -> MailCard? = { null },
         val memory: Memory = Memory(),
+        /** What the app knows besides the mails: see [AssistantTools.facts]. */
+        val see: (String) -> String = { "" },
     )
 
     /**

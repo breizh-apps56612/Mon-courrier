@@ -30,7 +30,10 @@ internal object AssistantBrain {
         "filtr|r[eè]gle|range|ranger|trie|trier|class|mets |met |d[eé]place|aill(e|ent) (dans|vers)",
         RegexOption.IGNORE_CASE,
     )
-    private val wantsLeave = Regex("d[eé]sabonn|d[eé]sinscri|unsubscribe", RegexOption.IGNORE_CASE)
+    private val wantsDoing = Regex(
+        "d[eé]sabonn|d[eé]sinscri|unsubscribe|\\br[eé]pond(s|re)\\b|\\brappelle|\\btransf[eè]re|restaure|liste noire|fai[st] confiance|[eé]toile",
+        RegexOption.IGNORE_CASE,
+    )
     private val wantsSearch = Regex("\\b(re)?(cherch|trouv)|\\bmontre", RegexOption.IGNORE_CASE)
     private val wantsCleanup = Regex("supprim|efface|enl[eè]ve|nettoi|nettoy|m[eé]nage", RegexOption.IGNORE_CASE)
 
@@ -72,11 +75,12 @@ internal object AssistantBrain {
         onText: (String) -> Unit,
     ): Outcome {
         val intent = intentOf(question, previous)
+        val current = mailbox.memory.shown.singleOrNull()
         val reply = conversation.sendStreaming(modelText, onText)
         firstTool(question, intent, reply, mailbox)?.let {
             return answerWith(it, conversation, question, reply, mailbox, onSaid, onText)
         }
-        var parsed = parse(reply, mails, rules)
+        var parsed = parse(reply, mails, rules, current)
         val needsActions = (wantsActions.containsMatchIn(intent) && !justTalking.containsMatchIn(question)) ||
             parsed.dangling || parsed.actionLines > 0
         var repaired = false
@@ -89,7 +93,7 @@ internal object AssistantBrain {
             val again = runCatching { conversation.sendStreaming(repairPrompt(intent, mails), onText) }.getOrNull()
             if (again != null) {
                 raw += "\n--- relance ---\n$again"
-                val second = parse(again, mails, rules)
+                val second = parse(again, mails, rules, current)
                 if (second.actions.isNotEmpty()) parsed = second.copy(text = parsed.text.ifBlank { second.text })
             }
         }
@@ -119,6 +123,9 @@ internal object AssistantBrain {
         class Look(val request: AssistantMailFacts.Request) : Tool
         class Open(val number: Int) : Tool
         class Compute(val expression: String) : Tool
+
+        /** What the app already knows: things to do, reminders, bin, settings. */
+        class See(val what: String) : Tool
     }
 
     /** What the AI asks the app to do before it answers: look in the mails, open one, or compute. */
@@ -128,16 +135,19 @@ internal object AssistantBrain {
             "consulter", "lire", "compter" -> AssistantMailFacts.fromAi(json, question)?.let { Tool.Look(it) }
             // Une recherche par expéditeur se fait dans tous les mails, pas seulement ceux de la liste.
             "chercher" -> if (json.optString("de").isBlank()) null else AssistantMailFacts.fromAi(json, question)?.let { Tool.Look(it) }
-            "ouvrir" -> Tool.Open(json.optInt("numero", 1))
+            "voir" -> Tool.See(json.optString("quoi"))
+            // « ouvrir » avec un nom : le petit modèle veut un écran, pas un mail.
+            "ouvrir" -> if (json.has("nom")) null else Tool.Open(json.optInt("numero", 1))
             "calculer" -> json.optString("operation").takeIf { it.isNotBlank() }?.let { Tool.Compute(it) }
             else -> null
         }
     }
 
     private fun firstTool(question: String, intent: String, reply: String, mailbox: AssistantMailFacts.Mailbox): Tool? {
+        (toolIn(reply, question) as? Tool.See)?.let { return it }
         if (FileTerms.asksOtherWork(intent) || wantsFilters.containsMatchIn(intent)) return null
-        // Se désabonner est une action : chercher d'abord les mails la ferait perdre.
-        if (wantsLeave.containsMatchIn(intent) && !justTalking.containsMatchIn(question)) return null
+        // « Réponds à Sophie », « désabonne-moi » : une action. Chercher d'abord les mails la ferait perdre.
+        if (wantsDoing.containsMatchIn(intent) && !justTalking.containsMatchIn(question) && '?' !in question) return null
         toolIn(reply, question)?.let { return it }
         // L'IA a répondu sans regarder, alors que la question nomme un expéditeur : l'appli regarde pour elle.
         if (split(reply).second.isNotEmpty()) return null
@@ -166,6 +176,7 @@ internal object AssistantBrain {
         var found: AssistantMailFacts.Found? = null
         val results = mutableListOf<String>()
         val looks = mutableListOf<AssistantMailFacts.Request>()
+        val seen = mutableSetOf<String>()
         var steps = 0
         while (steps < MAX_STEPS) {
             val current = tool ?: break
@@ -176,6 +187,7 @@ internal object AssistantBrain {
                 if (asked.isNotEmpty() && said.isNotBlank() && !(counts && said.any { it.isDigit() })) onSaid(said)
             }
             onText("")
+            if (current is Tool.See) seen += current.what
             val result = when (current) {
                 is Tool.Look -> AssistantMailFacts.find(current.request, question, mailbox).let {
                     looks += current.request
@@ -183,10 +195,11 @@ internal object AssistantBrain {
                     it.facts
                 }
                 is Tool.Open -> AssistantMailFacts.open(current.number, mailbox)
+                is Tool.See -> mailbox.see(current.what).also { results += it }
                 is Tool.Compute -> compute(current.expression).also { results += it }
             }
             reply = conversation.sendStreaming("$result\n\n${nextStep(question, isLast = steps == MAX_STEPS)}", onText)
-            tool = toolIn(reply, question)?.takeUnless { it is Tool.Look && it.request in looks }
+            tool = toolIn(reply, question)?.takeUnless { (it is Tool.Look && it.request in looks) || (it is Tool.See && it.what in seen) }
         }
         if (split(reply).second.isNotEmpty() && toolIn(reply, question) != null) {
             // L'IA redemande ce qu'elle a déjà : elle a seulement annoncé une recherche, il manque sa réponse.
@@ -335,7 +348,7 @@ internal object AssistantBrain {
         }
         val searchOnly = wantsSearch.containsMatchIn(intent) && !askedDelete && !askedArchive && !askedMark &&
             !wantsFilters.containsMatchIn(intent)
-        if (searchOnly && actions.none { it.kind == ActionKind.SEARCH }) {
+        if (searchOnly && actions.none { it.kind == ActionKind.SEARCH || it.kind == ActionKind.TOOL }) {
             // « trouve les mails de maman » : la recherche est faite même quand l'IA propose autre chose.
             searchFromQuestion(intent, mails, rules)?.let { deduced ->
                 actions = listOf(deduced)
@@ -459,7 +472,7 @@ internal object AssistantBrain {
             var depth = buffer.count { it == '{' } - buffer.count { it == '}' }
             while (depth > 0 && i + 1 < lines.size) {
                 i++
-                buffer.append(' ').append(lines[i])
+                buffer.append('\n').append(lines[i])
                 depth = buffer.count { it == '{' } - buffer.count { it == '}' }
             }
             val start = buffer.indexOf("{")
@@ -470,10 +483,10 @@ internal object AssistantBrain {
         return text.toString().replace(Regex("\n{3,}"), "\n\n").trim() to jsons
     }
 
-    fun parse(reply: String, mails: List<MessageListItem>, rules: List<MailRule>): Parsed {
+    fun parse(reply: String, mails: List<MessageListItem>, rules: List<MailRule>, current: MessageListItem? = null): Parsed {
         val (shown, jsons) = split(reply)
         val actions = jsons.mapNotNull { lenient(it) }
-            .mapNotNull { AssistantActions.fromJson(it, mails, rules) }
+            .mapNotNull { AssistantActions.fromJson(it, mails, rules, current) }
             .distinctBy { it.title }
         val dangling = shown.endsWith(":") && actions.isEmpty()
         val finalText = if (dangling) shown.lines().dropLast(1).joinToString("\n").trim() else shown
@@ -526,6 +539,9 @@ internal object AssistantBrain {
             ACTION {"action":"supprimer","categorie":"Promos","lus":true,"jours":30}
             ACTION {"action":"chercher","de":"maman"}
             ACTION {"action":"se_desabonner","de":"zalando"}
+            ACTION {"action":"repondre","de":"maman","idee":"dire oui"}
+            ACTION {"action":"rappeler","de":"maman","quand":"2027-01-15 09:00"}
+            ACTION {"action":"ecran","nom":"reglages"}
             "categorie" doit être une de : $categories.
             Si la demande nomme un expéditeur, ne parle que de lui. Sinon, utilise de vrais expéditeurs de la boîte, par
             exemple : $senders.
