@@ -60,7 +60,7 @@ internal fun lookShape(size: Dp): Shape = when {
 }
 
 private val emojiIcons = mapOf(
-    "🔎" to "search", "📎" to "attachment", "🎨" to "palette", "⏰" to "clock", "🕘" to "clock", "📤" to "send",
+    "🔎" to "search", "📎" to "attachment", "🎨" to "palette", "⏰" to "clock", "⏱" to "clock", "🕘" to "clock", "📤" to "send",
     "💤" to "moon", "🔔" to "notifications", "💾" to "save", "🧪" to "flask", "🧭" to "compass", "🧾" to "receipt",
     "🎫" to "ticket", "📄" to "description", "🖼" to "image", "📦" to "box", "👀" to "eye", "👁" to "eye",
     "✍️" to "edit", "⏸" to "pause", "⏳" to "hourglass", "✅" to "check_circle", "✓" to "check", "👋" to "mail",

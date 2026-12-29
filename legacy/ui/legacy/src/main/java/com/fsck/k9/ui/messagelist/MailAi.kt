@@ -88,6 +88,7 @@ object MailAi {
             }
             prefs = p
             AiRegister.init(context)
+            AiMeasure.init(context)
             watchScreen(context.applicationContext)
         }
     }
@@ -389,6 +390,7 @@ object MailAi {
     /** [asker] needs the AI now: the batch being sorted is stopped at once. Always followed by [giveBack]. */
     fun takeOver(asker: Any) {
         synchronized(askers) { askers.add(asker) }
+        if (asker !== AiMeasure) AiMeasure.stop() // Une vraie demande passe avant une mesure.
         stopConversation()
     }
 
@@ -408,6 +410,36 @@ object MailAi {
     private fun stopConversation() = synchronized(conversationLock) {
         runCatching { sortConversation?.cancelProcess() }
         Unit
+    }
+
+    // La conversation d'essai de [AiMeasure], sous le même verrou.
+    private var measureConversation: com.google.ai.edge.litertlm.Conversation? = null
+
+    /** Stops the answer of the test of [AiMeasure]. */
+    internal fun stopMeasure() = synchronized(conversationLock) {
+        runCatching { measureConversation?.cancelProcess() }
+        Unit
+    }
+
+    /** Frees the model, so that its loading can be timed. Call it only from [runOnAiThread]. */
+    internal fun unloadForMeasure() = closeEngine()
+
+    /** Asks one question for the test of [AiMeasure]. Call it only from [runOnAiThread]. */
+    internal fun askForMeasure(instructions: String, question: String, onText: (String) -> Unit): String {
+        val model = loadEngine() ?: error("le modèle n'est pas sur le téléphone")
+        return model.createConversation(
+            ConversationConfig(
+                systemInstruction = contentsForModel(instructions),
+                samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0),
+            ),
+        ).use { conversation ->
+            synchronized(conversationLock) { measureConversation = conversation }
+            try {
+                conversation.sendStreaming(question, onText)
+            } finally {
+                synchronized(conversationLock) { measureConversation = null }
+            }
+        }
     }
 
     private fun forgetConversation() = synchronized(conversationLock) { sortConversation = null }
@@ -814,6 +846,7 @@ object MailAi {
             AiLive.loading()
             loadStrong()?.let {
                 AiLive.loaded(System.currentTimeMillis() - loadStarted)
+                AiMeasure.loaded(System.currentTimeMillis() - loadStarted)
                 engine = it
                 return it
             }
@@ -822,6 +855,7 @@ object MailAi {
         AiLive.loading()
         val created = createEngine(file)
         AiLive.loaded(System.currentTimeMillis() - loadStarted)
+        AiMeasure.loaded(System.currentTimeMillis() - loadStarted)
         engine = created
         return created
     }
@@ -858,6 +892,12 @@ object MailAi {
     var backendName: String = ""
         private set
 
+    /** True when the graphics chip failed with this version of the app: the processor is used. */
+    internal val isGpuAside: Boolean
+        get() = prefs?.let {
+            it.getBoolean(KEY_GPU_BROKEN, false) && it.getLong(KEY_GPU_BROKEN_INSTALL, 0L) == installTime()
+        } == true
+
     /** Changes each time the app is installed or updated. */
     private fun installTime(): Long = appContext?.let {
         runCatching { it.packageManager.getPackageInfo(it.packageName, 0).lastUpdateTime }.getOrNull()
@@ -879,7 +919,7 @@ object MailAi {
      * A sorting stopped on purpose is not an error. Called on the thread of the AI.
      */
     internal fun gpuFailed() {
-        if (!gpuOnTrial || (sortConversation != null && (yielded || assistantActive))) return
+        if (!gpuOnTrial || AiMeasure.wasStopped || (sortConversation != null && (yielded || assistantActive))) return
         setGpuAside("elle n'a rien pu écrire")
         executor.execute { closeEngine() } // Après la fermeture de la conversation en cours.
     }

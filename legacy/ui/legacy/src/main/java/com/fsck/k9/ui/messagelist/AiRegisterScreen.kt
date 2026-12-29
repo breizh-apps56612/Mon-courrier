@@ -247,7 +247,7 @@ private fun openReference(context: Context, ref: String) {
     context.startActivity(MessageHomeActivity.actionDisplayMessageIntent(context, reference))
 }
 
-private fun startOfDay(time: Long): Long = Calendar.getInstance().apply {
+internal fun startOfDay(time: Long): Long = Calendar.getInstance().apply {
     timeInMillis = time
     set(Calendar.HOUR_OF_DAY, 0)
     set(Calendar.MINUTE, 0)
