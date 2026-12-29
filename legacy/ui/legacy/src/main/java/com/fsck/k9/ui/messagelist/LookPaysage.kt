@@ -38,7 +38,7 @@ import net.thunderbird.feature.navigation.drawer.api.look.hill
 
 private const val HILLS = 4
 private const val CALM = 3
-private const val LONG_TITLE = 75
+private const val LONG_TITLE = 45
 
 // Taille du nom, de l'objet, et hauteur de chaque colline, de la plus lointaine à la plus proche.
 private val sizes = listOf(Triple(18, 15, 78), Triple(20, 15, 82), Triple(23, 16, 90), Triple(28, 18, 100))
@@ -95,7 +95,7 @@ private fun Sky(inbox: LookInbox?, mail: LookMail?, waiting: Int, colors: LookCo
                 stars.forEach { (x, y) -> drawCircle(colors.soft, 1.5.dp.toPx(), Offset(size.width * x, size.height * y)) }
             }
             // La place du soleil.
-            .padding(bottom = 100.dp),
+            .padding(bottom = 74.dp),
     ) {
         Row(Modifier.padding(start = 24.dp, end = 8.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             val weather = when {
@@ -123,7 +123,7 @@ private fun Sky(inbox: LookInbox?, mail: LookMail?, waiting: Int, colors: LookCo
                 if (sentence.length > LONG_TITLE) 22 else 27,
                 FontWeight.Bold,
                 1.2f,
-                5,
+                4,
             )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 val quiet = LookPair(Color.Transparent, colors.ink)
@@ -132,8 +132,8 @@ private fun Sky(inbox: LookInbox?, mail: LookMail?, waiting: Int, colors: LookCo
                     actions.open(mail)
                 }
                 if (mail.sort.category == MailCategory.PEOPLE) LookPill("Répondre", quiet) { actions.reply(mail) }
+                // « Plus tard » est dans le menu de l'appui long : une ligne de plus cacherait la colline la plus proche.
                 LookPill("Archiver", quiet) { actions.archive(mail) }
-                LookPill("Plus tard", quiet) { actions.later(mail) }
             }
         }
     }
