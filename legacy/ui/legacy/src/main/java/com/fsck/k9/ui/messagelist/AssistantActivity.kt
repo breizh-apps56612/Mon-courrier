@@ -875,6 +875,10 @@ class AssistantActivity : BaseActivity() {
     }
 
     private fun undo(action: ProposedAction) {
+        action.tool?.takeBack?.let {
+            takeBack(action, it)
+            return
+        }
         val undo = action.undo ?: return
         try {
             undo()
@@ -882,6 +886,22 @@ class AssistantActivity : BaseActivity() {
         } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
             action.state = ActionState.FAILED
         }
+    }
+
+    private fun takeBack(action: ProposedAction, work: () -> Boolean) {
+        if (action.state != ActionState.DONE) return
+        action.state = ActionState.SENDING
+        val app = applicationContext
+        Thread {
+            val isBack = runCatching(work).getOrDefault(false)
+            main.post {
+                action.state = if (isBack) ActionState.UNDONE else ActionState.DONE
+                if (!isBack) {
+                    val text = "Le serveur n'a pas encore confirmé le déplacement. Réessaie dans un instant."
+                    android.widget.Toast.makeText(app, text, android.widget.Toast.LENGTH_LONG).show()
+                }
+            }
+        }.start()
     }
 
     private fun setRead(mails: List<MessageListItem>, read: Boolean) {
@@ -1118,7 +1138,7 @@ private fun ActionCard(
             ActionState.DONE -> if (action.kind != ActionKind.SEARCH) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     TextBodySmall(text = action.tool?.done ?: doneLabel(action.kind), color = BoltTheme.colors.primary)
-                    if (action.undo != null) Pill("Annuler", filled = false) { onUndo(action) }
+                    if (action.undo != null || action.tool?.takeBack != null) Pill("Annuler", filled = false) { onUndo(action) }
                 }
             }
             ActionState.UNDONE -> TextBodySmall(text = "Annulé.", color = BoltTheme.colors.onSurfaceVariant)

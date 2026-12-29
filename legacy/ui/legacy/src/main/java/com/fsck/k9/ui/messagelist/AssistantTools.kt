@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import app.k9mail.legacy.message.controller.MessageReference
 import com.fsck.k9.activity.MessageCompose
 import com.fsck.k9.activity.compose.MessageActions
 import com.fsck.k9.controller.MessagingController
@@ -16,6 +17,7 @@ import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.core.preference.AppTheme
 import net.thunderbird.core.preference.GeneralSettingsManager
 import net.thunderbird.core.preference.update
+import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.navigation.drawer.api.MailCategoryHub
@@ -35,6 +37,8 @@ internal class AppTool(
     val done: String = "",
     val details: String = "",
     val staysOpen: Boolean = false,
+    /** Undoes it when that takes time: runs outside the main thread, and says whether it worked. */
+    val takeBack: (() -> Boolean)? = null,
     val run: (AssistantActivity) -> (() -> Unit)?,
 )
 
@@ -46,6 +50,8 @@ internal class AppTool(
  */
 internal object AssistantTools {
     private const val MAX_LISTED = 12
+    private const val MOVE_TRIES = 15
+    private const val MOVE_WAIT_MS = 1_000L
 
     private class Screen(val label: String, val open: (AssistantActivity) -> Unit)
 
@@ -329,20 +335,53 @@ internal object AssistantTools {
         return moveCard(title, "Indésirable", mail, "Indésirables" to folder)
     }
 
-    // Déplacé, un mail change de référence sur le serveur : pas de bouton « Annuler » qui ne marcherait pas.
-    private fun moveCard(title: String, confirm: String, mail: MessageListItem, folder: Pair<String, FolderId>) = card(
-        title,
-        AppTool(
-            confirm,
-            "Le mail part dans « ${folder.first} ».",
-            "Il reste dans ta messagerie. Pour revenir en arrière, il faudra le remettre à la main depuis ce dossier.",
-        ) {
-            controller().moveMessages(mail.account.id, mail.folderId, listOf(mail.messageReference), folder.second)
-            ActionJournal.add(it, ActionJournal.Kind.INFO, "Déplacé vers ${folder.first} : ${mail.displayName.toString().cut(40)}")
-            null
-        },
-        listOf(mail),
-    )
+    private fun moveCard(title: String, confirm: String, mail: MessageListItem, folder: Pair<String, FolderId>): ProposedAction {
+        val source = mail.folderId
+        // Déplacé, un mail change de référence sur le serveur : pour le remettre, on le retrouve par son Message-ID.
+        val messageId = messageIdOf(mail.messageReference)
+        return card(
+            title,
+            AppTool(
+                confirm,
+                "Le mail part dans « ${folder.first} ».",
+                if (messageId == null) "Ce mail n'a pas d'identifiant : il faudra le remettre à la main si tu changes d'avis." else "",
+                takeBack = messageId?.let { id -> { moveBack(mail.account.id, id, from = folder.second, to = source) } },
+            ) {
+                controller().moveMessages(mail.account.id, source, listOf(mail.messageReference), folder.second)
+                ActionJournal.add(it, ActionJournal.Kind.INFO, "Déplacé vers ${folder.first} : ${mail.displayName.toString().cut(40)}")
+                null
+            },
+            listOf(mail),
+        )
+    }
+
+    private fun messageIdOf(reference: MessageReference): String? = runCatching {
+        getKoin().get<LocalStoreProvider>().getInstance(reference.accountId).database.execute(false) { db ->
+            db.rawQuery(
+                "SELECT message_id FROM messages WHERE folder_id = ? AND uid = ?",
+                arrayOf(LegacyFolderIdFactory.toLegacyId(reference.folderId).toString(), reference.uid),
+            ).use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+        }
+    }.getOrNull()?.takeIf { it.isNotBlank() }
+
+    /** Puts the mail back. Waits a little for the server, which gives the moved mail its new number. Blocking. */
+    private fun moveBack(account: AccountId, messageId: String, from: FolderId, to: FolderId): Boolean {
+        repeat(MOVE_TRIES) { attempt ->
+            if (attempt > 0) Thread.sleep(MOVE_WAIT_MS)
+            val uid = getKoin().get<LocalStoreProvider>().getInstance(account).database.execute(false) { db ->
+                db.rawQuery(
+                    "SELECT uid FROM messages WHERE folder_id = ? AND message_id = ? AND deleted = 0 AND empty = 0 ORDER BY id DESC LIMIT 1",
+                    arrayOf(LegacyFolderIdFactory.toLegacyId(from).toString(), messageId),
+                ).use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+            }
+            val moved = uid?.let { MessageReference(account, from, it) }
+            if (moved != null && controller().isMoveCapable(moved)) {
+                controller().moveMessages(account, from, listOf(moved), to)
+                return true
+            }
+        }
+        return false
+    }
 
     private fun remind(mail: MessageListItem, at: Long?): ProposedAction {
         val who = mail.displayName.toString()
