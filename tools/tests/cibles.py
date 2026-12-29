@@ -479,7 +479,8 @@ def aide_a_l_ecriture():
     """« Écrire avec l'IA » : un mail entier à partir d'une idée, puis la relecture de ce mail."""
     nom = "IA : écrire un mail à partir d'une idée"
     ouvrir_appli()
-    if not appuyer("Écrire") or not (time.sleep(3) or appuyer("Écrire avec l'IA")):
+    # « Rédiger » : le bouton rond de la liste Classique ; « Écrire » dans les deux autres thèmes.
+    if not appuyer("Écrire", "Rédiger") or not (time.sleep(3) or appuyer("Écrire avec l'IA")):
         ko(nom, "bouton « Écrire avec l'IA » introuvable")
         return
     time.sleep(2)
@@ -571,6 +572,9 @@ def brouillon_dans_mon_style():
 
 def ouvrir_assistant():
     """Bouton flottant de la boîte, sinon entrée du menu ; vérifie que l'écran s'ouvre vraiment."""
+    # La pastille défile avec les mails : une étape précédente a pu laisser la liste plus bas.
+    if chercher(ecran(), "✨ Assistant") is None:
+        liste_en_haut()
     if not appuyer("✨ Assistant") and not menu_outil("Assistant"):
         return False
     time.sleep(3)
