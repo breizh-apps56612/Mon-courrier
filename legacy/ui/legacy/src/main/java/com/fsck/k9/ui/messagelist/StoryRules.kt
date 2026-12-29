@@ -4,7 +4,7 @@ import java.util.Calendar
 
 /**
  * A mail that may belong to a story. [isPerson] is true for the mails of the « Personnes » box, which also holds schools,
- * surgeries and what the AI put there. [isSomeone] is true only when the signs of the mail tell a real person.
+ * surgeries and what the AI put there. [isSomeone] is true only when the address itself shows a real person.
  */
 internal data class StoryMail(
     val ref: String,

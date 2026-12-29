@@ -70,7 +70,8 @@ internal object MailStories {
                 val category = MailSorter.sort(mail, rules).category
                 val letter = StoryMail(
                     reference, mail.displayName.toString(), mail.subject.orEmpty(), text.cut(MAX_TEXT),
-                    mail.messageDate, category == MailCategory.PEOPLE, mail.hasAttachments, isSomeone(mail),
+                    mail.messageDate, category == MailCategory.PEOPLE, mail.hasAttachments,
+                    PersonSigns.isSomeone(mail.displayAddress?.address.orEmpty(), mail.displayName.toString()),
                 )
                 when {
                     category != MailCategory.PROMO && category != MailCategory.SOCIAL -> found += letter
@@ -86,13 +87,6 @@ internal object MailStories {
         if (old.isNotEmpty()) p.edit().apply { old.forEach { remove(it) } }.apply()
         gather()
         askNext()
-    }
-
-    private fun isSomeone(mail: MessageListItem): Boolean {
-        val writer = MailSorter.writer(
-            mail.displayAddress?.address.orEmpty(), mail.displayName.toString(), mail.subject.orEmpty(), mail.previewText,
-        )
-        return writer == Writer.KNOWN || writer == Writer.PERSON
     }
 
     private fun apartKey(story: Story, step: StoryStep) = "$APART${story.key}|${step.mail.ref}"

@@ -1201,7 +1201,7 @@ def suppression_auto():
     verifier(chercher(xml, "Accord donné le", exact=False) is not None, "Suppression automatique : accord affiché avec sa date")
     retour(2)
     ouvrir_appli()
-    verifier(voir_mail("friteuse") is None, "Suppression automatique : la vieille promo a quitté la liste")
+    verifier(voir_mail("friteuse", pages=16) is None, "Suppression automatique : la vieille promo a quitté la liste")
     liste_en_haut()
     if not ouvrir():
         ko("Suppression automatique : retour sur l'écran")
@@ -1217,7 +1217,7 @@ def suppression_auto():
     verifier(present("Désactivée", exact=True), "Suppression automatique : de nouveau désactivée")
     retour(2)
     ouvrir_appli()
-    verifier(voir_mail("friteuse") is not None, "Suppression automatique : la promo est revenue dans la liste")
+    verifier(voir_mail("friteuse", pages=16) is not None, "Suppression automatique : la promo est revenue dans la liste")
     liste_en_haut()
 
 

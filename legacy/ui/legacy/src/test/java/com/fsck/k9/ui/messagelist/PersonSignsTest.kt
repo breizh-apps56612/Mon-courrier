@@ -41,6 +41,13 @@ class PersonSignsTest {
     }
 
     @Test
+    fun `a company that signs with its name is not someone`() {
+        assertThat(PersonSigns.isSomeone("contrats@assurances.example", "Assurances du Large")).isFalse()
+        assertThat(PersonSigns.isSomeone("amelie.legoff@gmail.com", "Amélie Le Goff")).isTrue()
+        assertThat(PersonSigns.isSomeone("jean.dupont@travaux.example", "Jean Dupont")).isTrue()
+    }
+
+    @Test
     fun `someone already known stays a person, their newsletters do not`() {
         val known = SenderFacts(isKnown = true)
 

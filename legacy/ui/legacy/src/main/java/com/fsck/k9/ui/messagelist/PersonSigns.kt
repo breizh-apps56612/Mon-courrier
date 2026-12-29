@@ -175,6 +175,13 @@ internal object PersonSigns {
         }
     }
 
+    /**
+     * True when the address alone shows a person. A signature proves nothing here: a company also ends its letters with
+     * its name, and the person may have answered it.
+     */
+    fun isSomeone(address: String, shownName: String): Boolean =
+        writer(address, shownName, subject = "", preview = "", SenderFacts()) == Writer.PERSON
+
     /** What the AI is told of the writer, or an empty text. */
     fun hint(writer: Writer): String = when (writer) {
         Writer.KNOWN -> "quelqu'un que la personne connaît"
