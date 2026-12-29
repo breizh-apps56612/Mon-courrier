@@ -44,12 +44,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import net.thunderbird.components.ui.bolt.molecule.PullToRefreshBox
+import net.thunderbird.feature.navigation.drawer.api.look.Look
 import net.thunderbird.feature.navigation.drawer.api.look.LookColors
 import net.thunderbird.feature.navigation.drawer.api.look.LookIcon
 import net.thunderbird.feature.navigation.drawer.api.look.LookIconButton
 import net.thunderbird.feature.navigation.drawer.api.look.LookIcons
 import net.thunderbird.feature.navigation.drawer.api.look.LookNav
 import net.thunderbird.feature.navigation.drawer.api.look.LookPage
+import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 import net.thunderbird.feature.navigation.drawer.api.look.LookText
 
 private const val TITLE = 1.1f
@@ -507,7 +509,12 @@ private fun NavItem(
     description: String? = null,
     onClick: () -> Unit,
 ) {
-    val color = if (selected) colors.accent else colors.onNight
+    val color = when {
+        !selected -> colors.onNight
+        // Bulles en clair : l'accent est trop sombre sur la barre, la couleur du fond se lit mieux
+        LookStore.look == Look.BULLES && !colors.isDark -> colors.bg
+        else -> colors.accent
+    }
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(buttonRadius))
