@@ -20,7 +20,7 @@ from email.utils import formatdate
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "banc"))
 import banc  # noqa: E402
 from banc import (  # noqa: E402
-    DOSSIER_APPLI, PKG, activite, adb, appuyer, attendre, capture, centre, champ_saisie, chercher, choisir_theme, configurer_compte, defiler, ecran,
+    DOSSIER_APPLI, PKG, activite, adb, appuyer, attendre, attendre_immobile, capture, centre, champ_saisie, chercher, choisir_theme, configurer_compte, defiler, ecran,
     ecrire_resume, info, ko, log, menu_outil, noeuds, ok, ouvrir_appli, ouvrir_menu, pastille, pastilles_au_debut, plantages, preparer,
     present, retour, saisir, taper, textes, toucher, verifier,
 )
@@ -1083,6 +1083,10 @@ def zone_outils():
     dossiers_de_vie()
     if menu_outil("Chercher", None):
         time.sleep(2)
+        if champ_saisie() is None:  # le menu a bougé pendant l'appui : un autre écran s'est ouvert
+            log("la recherche ne s'est pas ouverte : nouvel essai")
+            menu_outil("Chercher", None)
+            time.sleep(2)
         # Comme un humain : des phrases variées, et on regarde si les BONS mails sortent (et pas les autres).
         # Le texte tapé reste dans la case : seuls les textes sous la case comptent comme résultats.
         for phrase, voulus, interdits in RECHERCHES:
@@ -1367,22 +1371,14 @@ def zone_themes():
 
 
 def toucher_boite_unifiee():
-    """Touche « Boîte unifiée » une fois le menu immobile : la tuile de l'IA, au-dessus, change de hauteur quand son
-    texte arrive, et l'appui tombait sur « Dossiers »."""
+    """Touche « Boîte unifiée » une fois le menu immobile ; si l'appui est tombé sur un autre bouton, recommence."""
     for _ in range(3):
-        avant = None
-        for _ in range(8):
-            n = chercher(ecran(), "Boîte unifiée")
-            place = n.get("bounds") if n is not None else None
-            if place and place == avant:
-                break
-            avant = place
-            time.sleep(1)
+        attendre_immobile("Boîte unifiée")
         appuyer("Boîte unifiée")
         time.sleep(1)
         if "MessageHomeActivity" in activite():
             return
-        log("[banc] INFO le menu a bougé pendant l'appui : retour et nouvel essai")
+        log("le menu a bougé pendant l'appui : retour et nouvel essai")
         retour()
         if chercher(ecran(), "Fermer le menu") is None:
             ouvrir_menu()
