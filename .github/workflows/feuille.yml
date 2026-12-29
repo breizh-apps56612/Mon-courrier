@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: ["claude/project-thread-mm1wu6"]
-    paths: ["tools/tests/feuille.py", "tools/tests/feuille.sh", ".github/workflows/feuille.yml"]
+    paths: ["tools/tests/feuille.py", "tools/tests/feuille.sh", ".github/workflows/feuille.yml", "tools/tests/nuit/declencheur.txt"]
 
 permissions:
   contents: read

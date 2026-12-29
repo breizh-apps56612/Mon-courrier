@@ -50,6 +50,7 @@ if [ "$OPTION" = --ancienne-ok ]; then
     sleep 60
   fi
 fi
-timeout 6000 python3 tools/tests/feuille.py "$APK" "$OUT/feuille" $OPTION "$@"
+SCRIPT=${FEUILLE_SCRIPT:-tools/tests/feuille.py}   # nuit.py pour le passage approfondi de nuit
+timeout 6000 python3 "$SCRIPT" "$APK" "$OUT/$(basename "$SCRIPT" .py)" $OPTION "$@"
 timeout 60 adb logcat -d -b crash > "$OUT/plantages.txt"
 exit 0

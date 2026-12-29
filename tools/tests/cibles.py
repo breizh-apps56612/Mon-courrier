@@ -121,7 +121,10 @@ def socle_debut():
         verifier(taille == str(MODELE_TAILLE), "Modèle d'IA copié dans l'appli", f"{taille} octets en {int(time.time() - debut)} s")
     adb("logcat", "-c")
     adb("logcat", "-c", "-b", "crash")
-    ouvrir_appli()
+    # Premier lancement : pas encore d'écran d'accueil. ouvrir_appli() appuierait sur « retour » et pourrait
+    # fermer le choix du thème (vu sur la build-288 : appli revenue au bureau, tout le socle en échec).
+    adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+    time.sleep(6)
     verifier(PKG in adb("shell", "pidof", PKG) or PKG in adb("shell", "ps", "-A"), "Lancement de l'appli")
     verifier(configurer_compte(), "Compte démo configuré (demo@example.com)")
     images = sorted(os.listdir(OUT))

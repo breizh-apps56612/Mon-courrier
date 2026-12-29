@@ -23,8 +23,8 @@ RIEN = [
     r".*\.md$", r"^docs/", r"^images/", r"^LICENSE", r"^NOTICE$", r"^\.github/ISSUE_TEMPLATE/",
     r"^\.github/workflows/(build-apk|thunderbird-correctifs|veille)\.yml$", r"^\.github/dependabot",
     r"^site/", r"^tools/apparences/", r"^tools/emulateur/", r"^tools/banc/explorateur\.py$", r"^tools/banc/histogramme_hprof\.py$", r"^tools/banc/ecran[-_]direct", r"^tools/banc/LISEZMOI",
-    r"^tools/tests/(continu\.sh|compte_imap\.py|serveur_mails\.py|mon-courrier\.toml|ma_boite\.py|approfondi\.py|feuille\.py|feuille\.sh)$",
-    r"^\.github/workflows/(banc-continu|feuille)\.yml$",
+    r"^tools/tests/(continu\.sh|compte_imap\.py|serveur_mails\.py|mon-courrier\.toml|ma_boite\.py|approfondi\.py|feuille\.py|feuille\.sh|nuit\.py|nuit/declencheur\.txt)$",
+    r"^\.github/workflows/(banc-continu|feuille|nuit-approfondie)\.yml$",
 ]
 
 # Premier motif qui correspond = zones de ce fichier.
