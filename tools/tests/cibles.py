@@ -22,7 +22,7 @@ import banc  # noqa: E402
 from banc import (  # noqa: E402
     DOSSIER_APPLI, PKG, activite, adb, appuyer, attendre, capture, centre, champ_saisie, chercher, choisir_theme, configurer_compte, defiler, ecran,
     ecrire_resume, info, ko, log, menu_outil, noeuds, ok, ouvrir_appli, ouvrir_menu, pastille, pastilles_au_debut, plantages, preparer,
-    present, retour, saisir, textes, toucher, verifier,
+    present, retour, saisir, taper, textes, toucher, verifier,
 )
 
 APK, OUT, ZONES = sys.argv[1], sys.argv[2], [z for z in sys.argv[3].split(",") if z]
