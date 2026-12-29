@@ -2,7 +2,10 @@ package com.fsck.k9.ui.messagelist
 
 import java.util.Calendar
 
-/** A mail that may belong to a story. [isPerson] is true when a real person wrote it. */
+/**
+ * A mail that may belong to a story. [isPerson] is true for the mails of the « Personnes » box, which also holds schools,
+ * surgeries and what the AI put there. [isSomeone] is true only when the signs of the mail tell a real person.
+ */
 internal data class StoryMail(
     val ref: String,
     val sender: String,
@@ -11,6 +14,7 @@ internal data class StoryMail(
     val sent: Long,
     val isPerson: Boolean,
     val hasFiles: Boolean = false,
+    val isSomeone: Boolean = isPerson,
 )
 
 /** One dated step told by a mail. [place] is where it leads or takes place, empty when the mail does not say. */

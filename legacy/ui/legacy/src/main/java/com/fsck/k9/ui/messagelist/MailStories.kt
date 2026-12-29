@@ -39,6 +39,11 @@ internal object MailStories {
     /** The mails of the last months with their text, without the adverts. For the other readings of « À faire ». */
     val letters: List<StoryMail> get() = mails
 
+    /** The adverts whose words announce the end of a trial or a price rise: such a mail often looks like an advert. */
+    @Volatile
+    var contractAds: List<StoryMail> = emptyList()
+        private set
+
     @Volatile
     private var stories: List<Story> = emptyList()
 
@@ -59,24 +64,35 @@ internal object MailStories {
         val byReference = LocalMails.load().filter { now - it.messageDate < MAX_AGE_DAYS * TodoRules.DAY_MS && !ScamStore.isSuspicious(it) }
             .associateBy { it.messageReference.toIdentityString() }
         val found = mutableListOf<StoryMail>()
+        val ads = mutableListOf<StoryMail>()
         LocalMails.scanRawText { reference, text ->
             byReference[reference]?.let { mail ->
                 val category = MailSorter.sort(mail, rules).category
-                if (category != MailCategory.PROMO && category != MailCategory.SOCIAL) {
-                    found += StoryMail(
-                        reference, mail.displayName.toString(), mail.subject.orEmpty(), text.cut(MAX_TEXT),
-                        mail.messageDate, category == MailCategory.PEOPLE, mail.hasAttachments,
-                    )
+                val letter = StoryMail(
+                    reference, mail.displayName.toString(), mail.subject.orEmpty(), text.cut(MAX_TEXT),
+                    mail.messageDate, category == MailCategory.PEOPLE, mail.hasAttachments, isSomeone(mail),
+                )
+                when {
+                    category != MailCategory.PROMO && category != MailCategory.SOCIAL -> found += letter
+                    category == MailCategory.PROMO && ContractRules.find(ContractRules.sourceOf(letter, isAd = true)) != null -> ads += letter
                 }
             }
             false
         }
         mails = found
+        contractAds = ads
         seen = signature
         val old = p.all.filter { (_, value) -> kotlin.math.abs(value as? Long ?: 0L) in 1 until now - KEEP_DAYS * TodoRules.DAY_MS }.keys
         if (old.isNotEmpty()) p.edit().apply { old.forEach { remove(it) } }.apply()
         gather()
         askNext()
+    }
+
+    private fun isSomeone(mail: MessageListItem): Boolean {
+        val writer = MailSorter.writer(
+            mail.displayAddress?.address.orEmpty(), mail.displayName.toString(), mail.subject.orEmpty(), mail.previewText,
+        )
+        return writer == Writer.KNOWN || writer == Writer.PERSON
     }
 
     private fun apartKey(story: Story, step: StoryStep) = "$APART${story.key}|${step.mail.ref}"

@@ -34,6 +34,7 @@ internal class DemoDataLoader(
     /**
      * Mon Courrier : « {{JOUR+1}} » devient la date de demain (« 5 janvier 2027 ») et « {{RECU-3}} » la date d'un mail
      * reçu il y a trois jours, pour que les fonctions du jour J et des contrats aient toujours quelque chose à montrer.
+     * Ces mails sont datés d'environ cent jours : plus récents, ils pousseraient hors de l'écran ceux que le banc cherche.
      */
     private fun withCurrentDates(input: InputStream): InputStream {
         val bytes = input.readBytes()

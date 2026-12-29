@@ -58,8 +58,9 @@ internal object ContractGuard {
         appContext = context.applicationContext
         val p = prefs ?: context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).also { prefs = it }
         val now = System.currentTimeMillis()
-        candidates = MailStories.letters.filter { !it.isPerson }.mapNotNull { mail ->
-            val source = TodoSource(mail.subject, mail.text, mail.sent, isPerson = false, isAd = false, isNoReply = false)
+        val letters = MailStories.letters.map { it to false } + MailStories.contractAds.map { it to true }
+        candidates = letters.mapNotNull { (mail, isAd) ->
+            val source = ContractRules.sourceOf(mail, isAd)
             val rule = ContractRules.find(source)
             if (rule == null && !ContractRules.mayMatter(source)) null else Candidate(mail, source, rule)
         }

@@ -88,7 +88,7 @@ internal object DayRules {
 
     fun isAhead(event: DayEvent, now: Long) = if (event.hasTime) event.at > now else TodoRules.startOfDay(event.at) >= TodoRules.startOfDay(now)
 
-    private fun meetingTitle(mail: StoryMail) = if (mail.isPerson) "${mail.sender} : ${mail.subject.trim()}" else mail.sender
+    private fun meetingTitle(mail: StoryMail) = if (mail.isSomeone) "${mail.sender} : ${mail.subject.trim()}" else mail.sender
 
     /** A ticket gives the way out and, when it holds one, the way back. */
     private fun trips(mail: StoryMail): List<DayEvent> {

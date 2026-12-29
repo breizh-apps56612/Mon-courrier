@@ -69,6 +69,10 @@ internal object ContractRules {
     private val inDays = Regex("\\bdans (\\d{1,2}) jours?\\b")
     private val may = Regex("$CONTRACT|essai|resili|renouvel|reconduc|tarif")
 
+    /** The box of the mail does not count: only a real person is left out. */
+    fun sourceOf(mail: StoryMail, isAd: Boolean) =
+        TodoSource(mail.subject, mail.text, mail.sent, isPerson = mail.isSomeone, isAd = isAd, isNoReply = false)
+
     /** A mail the AI should read even when the words found nothing. */
     fun mayMatter(source: TodoSource): Boolean = !source.isAd && !source.isPerson &&
         may.findAll(TodoRules.plain(source.subject + "\n" + TodoRules.ownText(source.text))).map { it.value }.distinct().count() >= 2

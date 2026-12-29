@@ -19,10 +19,12 @@ import email
 import glob
 import os
 import random
+import re
 import smtplib
 import sys
 import time
 import zlib
+from datetime import datetime, timedelta
 from email.message import EmailMessage
 from email.utils import formatdate
 
@@ -35,6 +37,20 @@ HOTE = sys.argv[1] if len(sys.argv) > 1 else "127.0.0.1"
 PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 3025
 A = sys.argv[3] if len(sys.argv) > 3 else "testeur@banc.test"
 RACINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+
+
+MOIS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre")
+
+
+def dates_du_jour(octets):
+    """« {{JOUR+1}} » et « {{RECU-3}} » deviennent de vraies dates, comme dans DemoDataLoader.kt."""
+    if b"{{" not in octets:
+        return octets
+
+    def date(m):
+        jour = datetime.now() + timedelta(days=int(m[2]), minutes=-2 if m[1] == "RECU" else 0)
+        return formatdate(jour.timestamp(), localtime=True) if m[1] == "RECU" else f"{jour.day} {MOIS[jour.month - 1]} {jour.year}"
+    return re.sub(r"\{\{(JOUR|RECU)([+-]\d+)\}\}", date, octets.decode("utf-8")).encode("utf-8")
 
 
 def pdf(titre, taille):
@@ -225,7 +241,7 @@ def main():
             envoyes += grosse_boite(smtp, GROS)
             envoyes += infolettres(smtp)
         for chemin in sorted(glob.glob(os.path.join(RACINE, "backend/demo/src/main/resources/mailbox/inbox/fr-*.eml"))):
-            msg = email.message_from_bytes(open(chemin, "rb").read())
+            msg = email.message_from_bytes(dates_du_jour(open(chemin, "rb").read()))
             del msg["To"]
             msg["To"] = A
             smtp.sendmail(msg.get("From", "demo@example.com"), [A], msg.as_bytes())

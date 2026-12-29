@@ -213,7 +213,7 @@ internal object LifeFolders {
                     Triple(
                         day.format(Date(known.mail.messageDate)),
                         known.mail.displayName.toString().cut(40),
-                        "${known.mail.subject.orEmpty()}. ${gistOf(known.mail).ifBlank { known.mail.previewText }}",
+                        "${known.mail.subject.orEmpty()}. ${gistOf(known.mail)} ${known.mail.previewText}",
                     )
                 },
             )

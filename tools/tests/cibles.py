@@ -10,9 +10,12 @@ Chaque vérification donne une ligne OK / ECHEC / INFO (journal + resume.md). Co
 import imaplib
 import os
 import re
+import smtplib
 import sys
 import time
 import tomllib
+from email.message import EmailMessage
+from email.utils import formatdate
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "banc"))
 import banc  # noqa: E402
@@ -977,17 +980,57 @@ def jour_j_et_contrats():
         ok("Contrats : « Je garde » se touche")
     retour()
     ouvrir_appli()
-    # Les notifications préparées, et celle du code reçu à l'ajout du compte (Android peut les avoir groupées).
-    notes = adb("shell", "dumpsys", "notification", "--noredact")
-    for nom, motif in (("Le code en un geste", "482 913"), ("Gardien des contrats", "contrats à surveiller")):
-        if motif in notes:
-            ok(f"Notification : {nom}")
-        else:
-            info(f"Notification : {nom}", "absente au moment du passage")
+    # Entre 20 h et 9 h, les contrats attendent le matin : l'absence n'est pas un défaut.
+    vue = "contrats à surveiller" in adb("shell", "dumpsys", "notification", "--noredact")
+    info("Notification : Gardien des contrats", "vue" if vue else "absente au moment du passage")
     adb("shell", "cmd", "statusbar", "expand-notifications")
     time.sleep(3)
     capture("notifications-ia")
     adb("shell", "cmd", "statusbar", "collapse")
+
+
+def code_en_un_geste():
+    """Un vrai mail de code arrive pendant que l'appli est fermée : la notification le montre, « Copier » le copie."""
+    nom = "Le code en un geste"
+    msg = EmailMessage()
+    msg["From"], msg["To"] = "Portail Exemple <securite@portail.example>", "testeur@banc.test"
+    msg["Subject"], msg["Date"] = "Votre code de connexion", formatdate(localtime=True)
+    msg.set_content("Bonjour,\n\nVotre code de vérification est 735204. Il est valable 10 minutes.\nNe le communiquez à personne.\n")
+    adb("shell", "input", "keyevent", "KEYCODE_HOME")
+    try:
+        with smtplib.SMTP("127.0.0.1", 3025, timeout=30) as smtp:
+            smtp.send_message(msg)
+    except (OSError, smtplib.SMTPException) as e:
+        info(nom, f"défaut du banc : mail non envoyé, {e!r}")
+        ouvrir_appli()
+        return
+    debut, notes = time.time(), ""
+    while time.time() - debut < 480 and "735 204" not in notes:
+        time.sleep(15)
+        notes = adb("shell", "dumpsys", "notification", "--noredact", timeout=60)
+    adb("shell", "cmd", "statusbar", "expand-notifications")
+    time.sleep(3)
+    capture("code-notification")
+    verifier("735 204" in notes, f"{nom} : le code est dans la notification", f"attente {int(time.time() - debut)} s")
+    if "735 204" in notes:
+        verifier("Copier 735 204" in notes, f"{nom} : la notification a son bouton « Copier »")
+        touche = appuyer("Copier 735 204", exact=False)
+        time.sleep(2)
+        adb("shell", "cmd", "statusbar", "collapse")
+        ouvrir_appli()
+        if not touche:
+            info(f"{nom} : copie", "bouton replié dans le volet, non touché")
+        elif menu_outil("Chercher", None):
+            time.sleep(2)
+            champ = champ_saisie()
+            if champ is not None:
+                toucher(champ)
+                adb("shell", "input", "keyevent", "KEYCODE_PASTE")
+                time.sleep(2)
+                verifier("735204" in capture("code-colle"), f"{nom} : le code copié se colle")
+            retour(2)
+    adb("shell", "cmd", "statusbar", "collapse")
+    ouvrir_appli()
 
 
 def dossiers_de_vie():
@@ -1016,6 +1059,8 @@ def dossiers_de_vie():
 def zone_outils():
     a_faire()
     jour_j_et_contrats()
+    if COMPTE_EXISTANT:  # le compte démo ne reçoit jamais de nouveau mail
+        code_en_un_geste()
     dossiers_de_vie()
     if menu_outil("Chercher", None):
         time.sleep(2)

@@ -38,6 +38,16 @@ class ContractRulesTest {
     }
 
     @Test
+    fun `a trial that looks like an advert and a company filed among people are kept`() {
+        val text = "Votre essai gratuit se termine le 2 janvier 2027. Votre abonnement sera ensuite facturé 11,99 € par mois."
+        val trial = StoryMail("ref", "Cinoche", "Votre essai gratuit se termine bientôt", text, now - TodoRules.DAY_MS, false)
+        assertEquals(ContractKind.TRIAL, ContractRules.find(ContractRules.sourceOf(trial, isAd = true))?.kind)
+        val filed = trial.copy(isPerson = true, isSomeone = false)
+        assertEquals(ContractKind.TRIAL, ContractRules.find(ContractRules.sourceOf(filed, isAd = false))?.kind)
+        assertNull(ContractRules.find(ContractRules.sourceOf(filed.copy(isSomeone = true), isAd = false)))
+    }
+
+    @Test
     fun `a renewal is told before the notice`() {
         val found = contract(renewal)
         assertEquals(ContractFact(ContractKind.RENEWAL, day(6, Calendar.FEBRUARY), 30, newPrice = "412,80 €"), found.fact)

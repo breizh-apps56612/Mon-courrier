@@ -18,7 +18,7 @@ internal object FolderRules {
     private const val STRONG = 3
     private const val MAX_TEXT = 350
     private const val MAX_LINES = 12
-    private const val LINE = 200
+    private const val LINE = 320
 
     private val words: Map<LifeTheme, Regex> = mapOf(
         LifeTheme.CAR to "garage|voiture|vehicule|automobile|assurance auto|controle technique|carte grise|revision|vidange|pneus?|" +
@@ -92,7 +92,8 @@ internal object FolderRules {
     val STORY = """
         Tu racontes à une personne où en est un dossier de sa vie, à partir de la liste de ses mails, du plus récent au plus
         ancien. Écris en français, en la tutoyant, deux phrases courtes : d'abord ce qui est en cours ou à prévoir, puis ce
-        qui est réglé. Cite seulement ce qui est dans la liste : n'invente aucun nom, aucune date, aucun montant.
+        qui est réglé. Dis précisément de quoi il s'agit, avec le jour, l'heure, le lieu ou le montant quand la liste les
+        donne : « Tu vas chez le dentiste le 5 mars à 10h », pas « Tu as un rendez-vous à venir ». Cite seulement ce qui est dans la liste : n'invente aucun nom, aucune date, aucun montant.
         Pas de liste, pas de titre, pas d'emoji. Réponds seulement par le texte.
     """.trimIndent()
 

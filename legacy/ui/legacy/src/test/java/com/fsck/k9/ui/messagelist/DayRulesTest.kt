@@ -45,6 +45,13 @@ class DayRulesTest {
     }
 
     @Test
+    fun `a surgery filed among people keeps its own name`() {
+        val filed = dentist.copy(isPerson = true, isSomeone = false)
+        val meeting = filed to TodoFact(TodoKind.MEETING, at(5, 14, 30), true)
+        assertEquals("Cabinet des Halles", DayRules.events(listOf(filed), listOf(meeting), emptyMap(), now).single().title)
+    }
+
+    @Test
     fun `an early train is announced the evening before, and so is the way back`() {
         val (out, back) = events().filter { it.kind == StoryStep.Kind.TRAVEL }
         assertEquals("Trajet vers Rennes", out.title)
