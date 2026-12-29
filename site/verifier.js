@@ -17,15 +17,17 @@ const assert = require('assert');
     const wide = async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'la page déborde');
 
     await page.goto(`${url}?theme=casiers`);
-    assert.equal(await text('h3'), '7 non lus');
+    assert.equal(await text('h3'), '8 non lus');
     await wide();
     await tap('[data-a=menu]');
-    assert.match(await text('.ai'), /3 choses t’attendent/);
+    assert.match(await text('.ai'), /6 choses t’attendent/);
     await tap('[data-a=todo]');
+    assert.match(await text('.todo'), /Le jour J[^]*Le gardien des contrats[^]*Si tu as 5 minutes[^]*Rendez-vous \(2\)/);
+    await tap('[data-a=keep]');
     await tap('.ai [data-a=done]');
-    assert.match(await text('.ai'), /2 choses/);
+    assert.match(await text('.todo'), /Tu peux|De quoi tout régler/);
     await tap('[data-a=menu]');
-    assert.match(await text('.ai'), /2 choses t’attendent/);
+    assert.match(await text('.ai'), /4 choses t’attendent/);
     await tap('[data-a=home]');
     await tap('[data-v=BANK]');
     const tabs = await page.locator('#demo .tabs button').allInnerTexts();
@@ -43,9 +45,9 @@ const assert = require('assert');
     await tap('[data-a=look]');
     await page.waitForTimeout(700);
     assert.equal(await page.evaluate(() => document.documentElement.dataset.look), 'unparun');
-    assert.equal(await text('h3'), '5 mails t’attendent');
+    assert.equal(await text('h3'), '6 mails t’attendent');
     await wide();
-    for (let i = 0; i < 5; i += 1) await tap('[data-a=seen]');
+    for (let i = 0; i < 6; i += 1) await tap('[data-a=seen]');
     assert.equal(await text('h3'), 'Tout est traité.');
     await page.click('#next');
     assert.equal(await page.locator('#card h3').innerText(), 'Cherche avec tes mots');
@@ -56,6 +58,29 @@ const assert = require('assert');
     await page.click('#net');
     assert.match(await page.locator('#out-away').innerText(), /^Résumé prêt/);
     await wide();
+
+    // Les trois autres apparences : accueil, geste propre à chacune, menu, puis la suivante.
+    for (const [look, title, gesture, after] of [
+      ['paysage', /Repas de famille/, '.h0', /Volt Énergie/],
+      ['cadran', /Tes jours qui viennent/, '.disc[data-v="6"]', /64,20/],
+      ['mosaique', /6 choses à savoir/, '.mts .mt', /Archiver/],
+    ]) {
+      await page.goto(`${url}?theme=${look}`);
+      await page.waitForTimeout(300);
+      assert.match(await text('h3'), title);
+      await wide();
+      if (process.env.CAPTURES) await page.locator('.phone').screenshot({ path: `${process.env.CAPTURES}/${width}-${look}.png` });
+      await tap(gesture);
+      assert.match(await text('.scroll'), after);
+      await tap('[data-a=menu]');
+      assert.equal(await page.locator('#demo .folders button').count(), 6);
+      if (process.env.CAPTURES) await page.locator('.phone').screenshot({ path: `${process.env.CAPTURES}/${width}-${look}-menu.png` });
+      await tap('.folders button');
+      await tap('[data-a=cat]');
+      assert.equal(await page.locator('#demo .row').count(), 15);
+      await tap('.row');
+      await tap('[data-a=close]');
+    }
 
     const info = page.locator('#apk-info');
     await info.scrollIntoViewIfNeeded();

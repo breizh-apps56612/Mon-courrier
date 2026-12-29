@@ -1,4 +1,5 @@
-/* La démo de l'appli : mêmes écrans que LookCasiers.kt, LookUnParUn.kt, LookRead.kt, LookMenu.kt, AiHome.kt et InsightView.kt. */
+/* La démo de l'appli : mêmes écrans que LookCasiers.kt, LookUnParUn.kt, LookRead.kt, LookMenu.kt, AiHome.kt, InsightView.kt,
+   LookPaysage.kt, LookCadran.kt, LookMosaique.kt et LookMoreMenu.kt. */
 const ICONS = {
   menu: 'M4 7h16M4 12h16M4 17h10', search: 'M4.5 11a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0M16 16l4.500 4.500',
   back: 'M20 12H5m6-6.500L4.500 12l6.500 6.500', pen: 'M4 20l1-4.500L16.500 4a2 2 0 0 1 3 3L8.500 19z',
@@ -14,38 +15,50 @@ const ICONS = {
   tools: 'M4 9h16v10.500H4zM8.500 9V5.500h7V9M4 13.500h16M10 12v3M14 12v3', palette: 'M12 3.5a8.5 8.5 0 1 0 0 17c1.5 0 2-1 1.5-2.2-0.6-1.5.3-2.8 2-2.8h2c1.8 0 3-1.2 3-3.2C20.5 7.2 16.7 3.5 12 3.5zM8 11v0.3M11 7.5v0.3M15.5 8.5v0.3',
   done: 'M3.500 12a8.500 8.500 0 1 0 17 0a8.500 8.500 0 1 0 -17 0M8.500 12.500l2.500 2.500 4.500-5.500',
   ticket: 'M3.500 6.500h17V10a2 2 0 0 0 0 4v3.500h-17V14a2 2 0 0 0 0-4zM14 7v2M14 11v2M14 15v2', copy: 'M8.500 8.500h11v11h-11zM15.500 8.500v-4h-11v11h4',
+  folder: 'M3.5 5.5h6l2 2.5h9v11h-17z', image: 'M4 4.5h16v15H4zM4 16l4.5-4.5 4 4 3-3L20 17M15 8.5v0.3', compass: 'M12 3.5c4 0 6.500 2.800 6.500 6.300C18.500 14.500 12 20.500 12 20.500S5.500 14.500 5.500 9.800C5.500 6.300 8 3.500 12 3.500zM9.800 9.800a2.200 2.200 0 1 0 4.400 0a2.200 2.200 0 1 0 -4.400 0', shield: 'M12 3.500l7.500 2.500v5.500c0 4.500-3 7.500-7.500 9-4.500-1.500-7.500-4.500-7.500-9V6z',
   bell: 'M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4', grid: 'M4 4h7v7H4zM13.500 4H20v4h-6.500zM13.500 10.500H20V20h-6.500zM4 13.500h7V20H4z',
 };
 const icon = (name, size = 22, label) => `<svg class="i" width="${size}" height="${size}" viewBox="0 0 24 24" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><path d="${ICONS[name]}"/></svg>`;
 
+const LOOKS = ['casiers', 'unparun', 'paysage', 'cadran', 'mosaique'];
 const Demo = (() => {
-  const CATS = [['PEOPLE', 'Personnes'], ['BANK', 'Banque et factures'], ['PARCELS', 'Colis'], ['SOCIAL', 'Réseaux sociaux'], ['PROMO', 'Promos']];
+  const CATS = [['PEOPLE', 'Personnes'], ['BANK', 'Banque et factures'], ['PARCELS', 'Colis'], ['SERVICES', 'Services et comptes'], ['SOCIAL', 'Réseaux sociaux'], ['PROMO', 'Promos']];
   const NAME = Object.fromEntries(CATS);
   const TODO = ['PEOPLE', 'BANK', 'PARCELS'];
+  const TODO_SERVICES = ['Santé et rendez-vous', 'Voyages', 'Contrats et abonnements'];
+  // Les dates suivent le jour de la visite, pour que la démo reste juste toute l'année.
+  const day = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
+  const say = (n, how) => day(n).toLocaleDateString('fr-FR', how).replace(/^1 /, '1er ');
+  const week = (n) => say(n, { weekday: 'long' }), date = (n) => say(n, { day: 'numeric', month: 'long' }), short = (n) => say(n, { day: 'numeric', month: 'short' }), full = (n) => `${week(n)} ${date(n)}`;
+  const month = say(0, { month: 'long' }), ofMonth = (/^[ao]/.test(month) ? 'd’' : 'de ') + month, cap = (t) => t[0].toUpperCase() + t.slice(1);
+  const dayWord = (n) => (n === 0 ? 'Aujourd’hui' : n === 1 ? 'Demain' : n < 7 ? cap(week(n)) : date(n));
   // Les gestes proposés par l'IA sous un mail : nom, détail, icône, couleur, ce qu'ils font.
   const YES = ['Dire oui', 'réponse à relire', 'reply', 'reply', 'Dans l’appli, l’IA écrit la réponse et tu la relis.'];
   const NO = ['Dire non', 'avec un mot gentil', 'reply', 'quiet', 'Dans l’appli, l’IA écrit la réponse et tu la relis.'];
   const REMIND = (when) => ['Rappel', when, 'clock', 'clock', `Dans l’appli, un rappel arrive ${when}.`];
   const AGENDA = (day) => ['Agenda', day, 'ticket', 'day', 'Dans l’appli, ton agenda s’ouvre déjà rempli.'];
   const START = [
-    { who: 'Maman', subj: 'Repas de Noël', prev: 'On se retrouve le 24 à 19 h à la maison. Tu peux apporter le dessert ?', time: '08:30', cat: 'PEOPLE', sub: 'Famille', unread: 1, label: 'Réponse attendue', task: ['Répondre à Maman', 1], ai: 'Repas de Noël le 24 à 19 h, à la maison. Maman te demande d’apporter le dessert.', moves: [YES, NO, AGENDA('le 24 à 19 h')], body: ['Coucou,', 'On se retrouve le 24 à 19 h à la maison. Tu peux apporter le dessert ? Ta tante vient avec les enfants, on sera neuf.', 'Bisous, Maman'] },
+    { who: 'Maman', subj: 'Repas de famille', prev: `On se retrouve ${week(3)} à 19 h à la maison. Tu peux apporter le dessert ?`, time: '08:30', cat: 'PEOPLE', sub: 'Famille', unread: 1, label: 'Réponse attendue', task: ['Répondre à Maman', 1], due: [3, 'MEETING', '19 h'], ai: `Repas de famille ${week(3)} à 19 h, à la maison. Maman te demande d’apporter le dessert.`, replies: 1, moves: [YES, NO, AGENDA(`${week(3)} à 19 h`)], body: ['Coucou,', `On se retrouve ${week(3)} à 19 h à la maison. Tu peux apporter le dessert ? Ta tante vient avec les enfants, on sera neuf.`, 'Bisous, Maman'] },
     { who: 'Relais du Bourg', subj: 'Ton colis t’attend', prev: 'Il est arrivé au point relais. Pense à prendre une pièce d’identité.', time: '08:05', cat: 'PARCELS', sub: 'À retirer', unread: 1, ai: 'Ton colis est au point relais. Il te faudra une pièce d’identité.', moves: [REMIND('demain à 9 h')] },
-    { who: 'Volt Énergie', subj: 'Ta facture de décembre', prev: 'Montant : 64,20 €, à régler avant le 5 janvier. La facture est en pièce jointe.', time: '07:12', cat: 'BANK', sub: 'Factures', detail: 'Énergie', unread: 1, file: 1, facts: [['Montant', '64,20 €']], label: 'À payer avant le 5 janv.', task: ['Payer 64,20 € à Volt Énergie', 3], ai: '64,20 € à payer avant le 5 janvier.', moves: [REMIND('le 3 à 9 h'), AGENDA('5 janvier'), ['C’est payé', 'ne plus en parler', 'check', 'quiet']],
-      risk: ['8 € de frais de retard s’ajoutent.', 'Passé ce délai, des frais de retard de 8 € s’appliquent.'], body: ['Bonjour,', 'Montant : 64,20 €, à régler avant le 5 janvier. La facture est en pièce jointe.', 'Passé ce délai, des frais de retard de 8 € s’appliquent.', 'À bientôt, Volt Énergie'] },
-    { who: 'Colis Express', subj: 'Livraison prévue demain', prev: 'Ton colis sera livré demain entre 9 h et 13 h.', time: '06:40', cat: 'PARCELS', sub: 'En livraison', unread: 1, facts: [['Numéro de suivi', 'CE 0000 1234']], ai: 'Ton colis arrive demain entre 9 h et 13 h.', moves: [['Copier', 'le n° de suivi', 'copy', 'reply', 'Dans l’appli, le numéro de suivi est copié.']] },
-    { who: 'Boutique Lilas', subj: '20 % sur la maison avant Noël', prev: 'Dernière semaine pour en profiter.', time: '06:00', cat: 'PROMO', sub: 'Offres et soldes', unread: 1 },
+    { who: 'Cabinet du Lac', subj: 'Rappel de ton rendez-vous', prev: `Chez le dentiste ${full(2)} à 14 h 30.`, time: '07:50', cat: 'SERVICES', sub: 'Santé et rendez-vous', unread: 1, folder: 'Santé', label: `Rendez-vous le ${short(2)}`, due: [2, 'MEETING', '14 h 30'], facts: [['Rendez-vous', `${cap(full(2))} à 14 h 30`]], ai: `Rendez-vous chez le dentiste ${week(2)} à 14 h 30.`, moves: [['Y aller', 'ouvrir le plan', 'compass', 'say', 'Dans l’appli, ton appli de plan s’ouvre sur cette adresse.'], AGENDA(`${week(2)} à 14 h 30`)],
+      body: ['Bonjour,', `Nous t’attendons ${full(2)} à 14 h 30, au 12 rue des Lilas.`, 'Pense à prendre ta carte Vitale.', 'À bientôt, Cabinet du Lac'] },
+    { who: 'Volt Énergie', subj: `Ta facture ${ofMonth}`, prev: `Montant : 64,20 €, à régler avant le ${date(6)}. La facture est en pièce jointe.`, time: '07:12', cat: 'BANK', sub: 'Factures', detail: 'Énergie', unread: 1, file: 1, facts: [['Montant', '64,20 €']], folder: 'Logement', amount: '64,20 €', due: [6, 'PAY'], label: `À payer avant le ${short(6)}`, task: ['Payer 64,20 € à Volt Énergie', 3], ai: `64,20 € à payer avant le ${date(6)}.`, moves: [REMIND(`${week(4)} à 9 h`), AGENDA(date(6)), ['C’est payé', 'ne plus en parler', 'check', 'quiet']],
+      risk: ['8 € de frais de retard s’ajoutent.', 'Passé ce délai, des frais de retard de 8 € s’appliquent.'], body: ['Bonjour,', `Montant : 64,20 €, à régler avant le ${date(6)}. La facture est en pièce jointe.`, 'Passé ce délai, des frais de retard de 8 € s’appliquent.', 'À bientôt, Volt Énergie'] },
+    { who: 'Colis Express', subj: 'Livraison prévue demain', prev: 'Ton colis sera livré demain entre 9 h et 13 h.', time: '06:40', cat: 'PARCELS', sub: 'En livraison', unread: 1, due: [1, 'PARCEL'], facts: [['Numéro de suivi', 'CE 0000 1234']], ai: 'Ton colis arrive demain entre 9 h et 13 h.', moves: [['Copier', 'le n° de suivi', 'copy', 'reply', 'Dans l’appli, le numéro de suivi est copié.']] },
+    { who: 'Boutique Lilas', subj: '20 % sur la maison', prev: 'Dernière semaine pour en profiter.', time: '06:00', cat: 'PROMO', sub: 'Offres et soldes', unread: 1 },
     { who: 'Réseau Pro', subj: '2 personnes ont vu ton profil', prev: 'Découvre qui s’intéresse à toi.', time: '05:30', cat: 'SOCIAL', sub: 'Réseau Pro', unread: 1 },
-    { who: 'Nolwenn', subj: 'Photos de la randonnée', prev: 'Voici les photos de dimanche. On remet ça en janvier ?', time: 'Hier', cat: 'PEOPLE', sub: 'Amis', unread: 1, file: 1, label: 'Réponse attendue', task: ['Répondre à Nolwenn', 1], ai: 'Nolwenn envoie les photos de dimanche et propose une autre randonnée en janvier.', moves: [YES, NO] },
-    { who: 'Club de foot', subj: 'Entraînements de janvier', prev: 'Reprise début janvier à 18 h 30, au stade.', time: 'Hier', cat: 'PEOPLE', sub: 'Associations', ai: 'Les entraînements reprennent début janvier, à 18 h 30.' },
-    { who: 'Fibre Ouest', subj: 'Facture internet de décembre', prev: 'Prélèvement de 29,99 € le 28 décembre.', time: 'Hier', cat: 'BANK', sub: 'Factures', detail: 'Internet', file: 1, facts: [['Montant', '29,99 €']], ai: '29,99 € seront prélevés le 28 décembre.' },
+    { who: 'Nolwenn', subj: 'Photos de la randonnée', prev: 'Voici les photos de dimanche. On remet ça le mois prochain ?', time: 'Hier', cat: 'PEOPLE', sub: 'Amis', unread: 1, file: 1, label: 'Réponse attendue', task: ['Répondre à Nolwenn', 1], ai: 'Nolwenn envoie les photos de dimanche et propose une autre randonnée le mois prochain.', replies: 1, moves: [YES, NO] },
+    { who: 'Ciné Maison', subj: 'Ton essai gratuit se termine bientôt', prev: `Il se termine le ${date(5)}. Ensuite, 9,99 € par mois.`, time: 'Hier', cat: 'SERVICES', sub: 'Contrats et abonnements', contract: ['Fin d’essai gratuit', `Ton essai gratuit chez Ciné Maison se termine le ${date(5)}.`, '💶 Ensuite, 9,99 € par mois'], ai: `Ton essai gratuit se termine le ${date(5)}, puis l’abonnement coûte 9,99 € par mois.`, moves: [REMIND(`${week(4)} à 9 h`), AGENDA(date(5))] },
+    { who: 'Club de foot', subj: 'Entraînements du mois prochain', prev: 'Reprise le mois prochain à 18 h 30, au stade.', time: 'Hier', cat: 'PEOPLE', sub: 'Associations', ai: 'Les entraînements reprennent le mois prochain, à 18 h 30.' },
+    { who: 'Fibre Ouest', subj: `Facture internet ${ofMonth}`, prev: `Prélèvement de 29,99 € le ${date(9)}.`, time: 'Hier', cat: 'BANK', sub: 'Factures', detail: 'Internet', file: 1, folder: 'Logement', facts: [['Montant', '29,99 €']], ai: `29,99 € seront prélevés le ${date(9)}.` },
     { who: 'Boutique Lilas', subj: 'Merci pour ta commande', prev: 'On prépare ton colis.', time: 'Hier', cat: 'PARCELS', sub: 'Commandes' },
-    { who: 'Banque du Port', subj: 'Ton relevé de décembre', prev: 'Il est disponible dans ton espace.', time: 'Hier', cat: 'BANK', sub: 'Comptes et virements' },
-    { who: 'Mutuelle Armor', subj: 'Remboursement de 23 €', prev: 'Le virement arrive sous 3 jours.', time: 'Hier', cat: 'BANK', sub: 'Santé et assurance', facts: [['Montant', '23 €']], ai: '23 € te sont remboursés, le virement arrive sous 3 jours.' },
+    { who: 'Banque du Port', subj: `Ton relevé ${ofMonth}`, prev: 'Il est disponible dans ton espace.', time: 'Hier', cat: 'BANK', sub: 'Comptes et virements' },
+    { who: 'Mutuelle Armor', subj: 'Remboursement de 23 €', prev: 'Le virement arrive sous 3 jours.', time: 'Hier', cat: 'BANK', sub: 'Santé et assurance', folder: 'Santé', facts: [['Montant', '23 €']], ai: '23 € te sont remboursés, le virement arrive sous 3 jours.' },
     { who: 'Cinéma Le Phare', subj: 'Les films de la semaine', prev: 'Quatre sorties à ne pas manquer.', time: 'Hier', cat: 'PROMO', sub: 'Newsletters' },
   ];
   const root = document.getElementById('demo');
   let look = 'casiers', mails, s;
-  const reset = () => { mails = START.map((m, id) => ({ ...m, id })); s = { page: 'home', cat: null, sub: null, detail: null, mail: null, from: 'home', pick: null, toast: null, undo: null, lists: 1 }; };
+  const reset = () => { mails = START.map((m, id) => ({ ...m, id })); s = { page: 'home', cat: null, sub: null, detail: null, mail: null, from: 'home', pick: null, toast: null, undo: null, lists: 1, hill: null, day: null, turn: 0, tile: null }; };
   reset();
 
   const here = () => mails.filter((m) => !m.gone);
@@ -63,11 +76,14 @@ const Demo = (() => {
   /* Ce que l'IA dit d'elle-même : AiHome.kt et InsightView.kt */
   const tile = (label, sentence, moves = [], more = '', tint = 'say', foot = '') => `<div class="ai"><div class="t-${tint}"><small>${icon('spark', 16)}${label}</small>${sentence ? `<p>${sentence}</p>` : ''}</div>${more}
     ${moves.length ? `<div class="moves">${moves.map(([t, d, i, c, a]) => `<button class="t-${c}" ${a}>${icon(i)}<span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div>` : ''}${foot}</div>`;
+  const contracts = () => here().filter((m) => m.contract && !m.settled), meetings = () => here().filter((m) => m.due && m.due[1] === 'MEETING' && !m.met);
+  const waiting = () => tasks().length + contracts().length + meetings().length;
   const tasks = () => here().filter((m) => m.task && !m.done);
   const aiMenu = () => {
-    const n = here().filter((m) => !['PROMO', 'SOCIAL'].includes(m.cat)).length, left = tasks().length;
+    const n = here().filter((m) => !['PROMO', 'SOCIAL'].includes(m.cat)).length, left = waiting();
     return tile('L’IA de ton téléphone', `J’ai lu ${n} mails. ${!left ? 'Rien ne t’attend, aucune promesse en retard.' : left === 1 ? 'Une seule chose t’attend.' : `${left} choses t’attendent.`}`, [
-      ['À faire', !left ? 'ce que j’ai repéré' : left === 1 ? '1 chose repérée' : `${left} choses repérées`, 'check', 'day', act('todo')], ['Registre', 'ce que l’IA a fait', 'clock', 'quiet', act('say', 'Dans l’appli, le registre de l’IA s’ouvre ici.')]]);
+      ['À faire', !left ? 'ce que j’ai repéré' : left === 1 ? '1 chose repérée' : `${left} choses repérées`, 'check', 'day', act('todo')],
+      ['Dossiers', 'voiture, santé, école…', 'folder', 'reply', act('say', 'Dans l’appli, tes mails et leurs fichiers sont réunis par sujet.')], ['Registre', 'ce que l’IA a fait', 'clock', 'quiet', act('say', 'Dans l’appli, le registre de l’IA s’ouvre ici.')]]);
   };
   const plan = () => {
     const all = tasks(), list = all.filter((m) => !m.skip), first = list[0];
@@ -76,15 +92,22 @@ const Demo = (() => {
       ['J’y vais', 'par la première', 'next', 'reply', act('open', first.id)], ['C’est réglé', 'passer à la suite', 'check', 'day', act('done', first.id)], ['Passer', 'pas celle-là', 'clock', 'quiet', act('skip', first.id)],
     ], `<div class="t-quiet steps">${list.map((m) => `<button ${act('open', m.id)}><b>${m.task[0]}</b><small>environ ${m.task[1]} min</small></button>`).join('')}</div>`);
   };
-  /* À faire : TodoActivity.kt */
+  const lines = (list) => `<div class="t-quiet facts2">${list.map((x) => `<p>${x}</p>`).join('')}</div>`;
+  const dayTiles = () => meetings().filter((m) => m.cat === 'SERVICES').map((m) => tile('Le jour J', `${cap(full(m.due[0]))} à ${m.due[2]} : ${m.subj}`, [
+    ['Y aller', 'ouvrir le plan', 'compass', 'say', act('say', 'Dans l’appli, ton appli de plan s’ouvre sur cette adresse.')], ['Agenda', 'l’y noter', 'ticket', 'reply', act('say', 'Dans l’appli, ton agenda s’ouvre déjà rempli.')], ['Mail', 'le relire', 'next', 'quiet', act('open', m.id)],
+  ], lines(['📍 12 rue des Lilas', '🎒 À prendre : carte Vitale']), 'day')).join('');
+  const contractTiles = () => contracts().map((m) => tile(`Le gardien des contrats · ${m.contract[0]}`, m.contract[1], [
+    ['Résilier', 'la lettre est prête à relire', 'reply', 'reply', act('say', 'Dans l’appli, l’IA écrit la lettre et tu la relis avant de l’envoyer.')], ['Mail', 'le relire', 'next', 'quiet', act('open', m.id)], ['Je garde', 'ne plus en parler', 'check', 'day', act('keep', m.id)],
+  ], lines([m.contract[2], '✉️ Vérifie à qui part la lettre : certaines entreprises ne lisent pas les réponses à leurs mails.']), 'clock')).join('');
+  /* À faire : TodoActivity.kt, DayPlan.kt et ContractGuard.kt */
   const todoPage = () => {
-    const part = (title, name, list) => (list.length ? `<h4>${icon(name)}${title} (${list.length})</h4>${list.map((m) => `<button class="job" ${act('open', m.id)}><b>${m.who}</b><span>${m.ai}</span><span>${m.subj}</span></button><div class="pills"><button class="main" ${act('say', 'Dans l’appli, un rappel arrive par une notification.')}>Me le rappeler</button><button ${act('done', m.id)}>C’est fait</button></div>`).join('')}` : '');
-    const all = tasks(), pay = (m) => m.cat === 'BANK';
-    return `<div class="r-top">${ib('back', 'Retour', act('menu'))}<span>À faire</span></div><div class="scroll todo"><p class="intro">${all.length ? 'Repéré dans ta boîte de réception. Touche une ligne pour ouvrir le mail.' : 'Rien à faire repéré dans ta boîte de réception.'}<br>Vérifié par l’IA sur ton téléphone. Elle peut se tromper ou en oublier.</p>${plan()}
-      ${part('Factures à payer', 'draft', all.filter(pay))}${part('Réponses attendues', 'reply', all.filter((m) => !pay(m)))}</div>`;
+    const part = (title, name, list) => (list.length ? `<h4>${icon(name)}${title} (${list.length})</h4>${list.map((m) => `<button class="job" ${act('open', m.id)}><b>${m.who}</b><span>${m.ai}</span><span>${m.subj}</span></button><div class="pills"><button class="main" ${act('say', 'Dans l’appli, un rappel arrive par une notification.')}>Me le rappeler</button><button ${act(name === 'clock' ? 'met' : 'done', m.id)}>C’est fait</button></div>`).join('')}` : '');
+    const all = tasks(), met = meetings(), pay = (m) => m.cat === 'BANK';
+    return `<div class="r-top">${ib('back', 'Retour', act('menu'))}<span>À faire</span></div><div class="scroll todo"><p class="intro">${all.length + met.length ? 'Repéré dans ta boîte de réception. Touche une ligne pour ouvrir le mail.' : 'Rien à faire repéré dans ta boîte de réception.'}<br>Vérifié par l’IA sur ton téléphone. Elle peut se tromper ou en oublier.</p>${dayTiles()}${contractTiles()}${plan()}
+      ${part('Factures à payer', 'draft', all.filter(pay))}${part('Rendez-vous', 'clock', met)}${part('Réponses attendues', 'reply', all.filter((m) => !pay(m)))}</div>`;
   };
   const aiMail = (m) => {
-    const talk = `<button class="talk t-quiet" ${act('say', 'Dans l’appli, l’Assistant s’ouvre avec ce mail.')}>${icon('spark', 20)}<b>En parler avec l’Assistant</b>${icon('next', 20)}</button>`;
+    const talk = `${m.folder ? `<button class="talk t-quiet" ${act('say', `Dans l’appli, le dossier ${m.folder} s’ouvre, avec ses mails et ses fichiers.`)}><b>Dans ton dossier ${m.folder}</b>${icon('next', 20)}</button>` : ''}<button class="talk t-quiet" ${act('say', 'Dans l’appli, l’Assistant s’ouvre avec ce mail.')}>${icon('spark', 20)}<b>En parler avec l’Assistant</b>${icon('next', 20)}</button>`;
     if (['PROMO', 'SOCIAL'].includes(m.cat)) return tile('L’IA a rangé ce mail avec les publicités et réseaux. Rien ne t’attend ici.', '', [], '', 'quiet', talk);
     if (!m.ai || m.done) return tile('L’IA a lu ce mail. Il ne te demande rien.', '', [], '', 'quiet', talk);
     return tile('L’IA a lu ce mail', m.ai, (m.moves || []).map(([t, d, i, c, say]) => [t, d, i, c, say ? act('say', say) : act('done', m.id)]),
@@ -96,9 +119,9 @@ const Demo = (() => {
   const tabs = (labels, selected, name) => `<div class="tabs">${[['', 'Tout'], ...labels].map(([v, t]) => `<button ${act(name, v)} aria-pressed="${(selected || '') === v}">${t}</button>`).join('')}</div>`;
   const cHome = () => {
     const all = here(), first = all[0];
-    const date = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    const today = cap(full(0));
     const cell = ([k, t], i) => { const l = of(k); return `<button class="cell ${i ? '' : 'big'}" style="${pal(k)}" ${act('cat', k)}><b>${t}</b><span class="who">${l[0] ? l[0].who : 'Aucun mail'}${!i && l[0] ? `<em>${l[0].subj}</em>` : ''}</span><strong aria-label="${unread(l)} non lus">${unread(l)}</strong></button>`; };
-    return `<div class="scroll"><div class="c-title"><div><small>${date[0].toUpperCase() + date.slice(1)}</small><h3>${unread(all)} non lus</h3></div>${ib('search', 'Chercher', act('say', 'Dans l’appli, tu cherches ici avec tes mots.'))}${ib('menu', 'Ouvrir le menu', act('menu'), 28)}</div>
+    return `<div class="scroll"><div class="c-title"><div><small>${today}</small><h3>${unread(all)} non lus</h3></div>${ib('search', 'Chercher', act('say', 'Dans l’appli, tu cherches ici avec tes mots.'))}${ib('menu', 'Ouvrir le menu', act('menu'), 28)}</div>
       <div class="cells"><button class="cell last" ${act('cat')}><b>Derniers reçus</b><span class="who">${first ? `${first.who}, ${first.subj}` : 'Aucun mail'}</span>${icon('next', 28)}</button>${CATS.map(cell).join('')}</div>${listsCard()}
       <h4>Dernier courrier</h4>${all.map((m) => `<button class="lrow ${m.unread ? 'new' : ''}" ${act('open', m.id)}><i style="${pal(m.cat)}">${m.time}</i><span><b>${m.who}</b><em>${m.subj}</em></span></button>`).join('')}</div>
       <div class="c-bar"><button ${act('say', 'Dans l’appli, l’Assistant s’ouvre ici.')}>${icon('spark')}Assistant</button><button ${act('say', 'Dans l’appli, tu écris ton mail ici.')}>${icon('pen')}Écrire</button></div>`;
@@ -114,7 +137,7 @@ const Demo = (() => {
   const row = (m) => `<button class="row ${m.unread ? 'new' : ''}" ${act('open', m.id)}><span class="line"><b>${m.who}</b>${m.file ? icon('clip', 16, 'Pièce jointe') : ''}<time>${m.time}</time></span><span class="subj">${m.subj}</span>${m.ai ? `<em class="got">✦ ${m.ai}</em>` : `<em>${m.prev}</em>`}</button>`;
 
   /* Un par un */
-  const todo = () => here().filter((m) => m.kept || (m.unread && TODO.includes(m.cat)));
+  const todo = () => here().filter((m) => m.kept || (m.unread && (TODO.includes(m.cat) || TODO_SERVICES.includes(m.sub))));
   const why = (m) => (m.label && !m.done ? m.label : !m.unread ? 'Déjà lu, à ranger' : m.cat === 'PEOPLE' ? 'Quelqu’un t’écrit' : m.sub);
   const uHome = () => {
     const t = todo(), m = t[0];
@@ -134,9 +157,66 @@ const Demo = (() => {
       ${s.pick ? `<div class="opts">${[['', 'Tout'], ...opts].map(([v, t]) => { const on = (s[s.pick] || '') === v; return `<button ${act(s.pick, v)} aria-pressed="${on}">${t}${on ? icon('check') : ''}</button>`; }).join('')}</div>` : ''}
       <div class="scroll sheet">${shown().map((m) => row(m)).join('') || '<p class="empty">Rien ici pour le moment.</p>'}</div>`;
   };
+  /* Ce que les trois autres apparences ont en commun : LookMore.kt */
+  const HOME = { unparun: ['check', 'À traiter'], paysage: ['image', 'Paysage'], cadran: ['clock', 'Mes jours'], mosaique: ['rows', 'Mosaïque'] };
+  const rank = (m) => (m.due && m.due[1] !== 'PARCEL' && m.due[0] <= 3) || (m.cat === 'PEOPLE' && (m.unread || (m.task && !m.done))) ? 0 : m.due && m.due[1] !== 'PARCEL' ? 1 : 2;
+  const important = (limit) => {
+    const first = here().filter((m) => todo().includes(m) || (m.task && !m.done) || (m.due && m.due[1] !== 'PARCEL'));
+    first.sort((a, b) => rank(a) - rank(b) || a.id - b.id);
+    return [...first, ...here().filter((m) => !first.includes(m)).sort((a, b) => (b.unread || 0) - (a.unread || 0) || a.id - b.id)].slice(0, limit);
+  };
+  const buttons = () => `<div class="tb">${ib('search', 'Chercher', act('say', 'Dans l’appli, tu cherches ici avec tes mots.'))}${ib('menu', 'Ouvrir le menu', act('menu'), 28)}</div>`;
+  const unreadText = () => { const n = unread(here()); return !n ? 'Tout est lu' : n === 1 ? '1 non lu' : `${n} non lus`; };
+  const pill = (t, a, main) => `<button class="pill ${main || ''}" ${a}>${t}</button>`;
+  const whole = () => `<button class="whole" ${act('cat')}><b>Voir tous mes mails</b><b>${here().length}</b>${icon('next', 20)}</button>`;
+  const again = () => (here().length ? '' : pill('Recommencer la démo', act('reset'), 'main'));
+  const YESNO = (m, two) => (m.replies ? pill('Dire oui', act('say', YES[4]), 'main') + (two ? pill('Dire non', act('say', NO[4]), 'second') : '') : '');
+
+  /* Le paysage */
+  const WAVES = ['M0 0C60-32 140-32 200-9.600C260 12.800 330 9.600 390-16V20H0z', 'M0-14C80 16.600 150 7.600 220-14C290-35.600 340-32 390 4V20H0z'];
+  const hill = (i, n, a, inner, cls = '') => `<button class="hill ${cls}" style="--h:var(--S${i});color:var(--S${i}t)" ${a}><svg viewBox="0 -36 390 56" preserveAspectRatio="none" aria-hidden="true"><path d="${WAVES[n % 2]}"/></svg>${inner}</button>`;
+  const pHome = () => {
+    const list = important(4), m = list.find((x) => x.id === s.hill) || list[0], n = todo().length, text = m && (m.ai || m.subj);
+    const ground = [1, 2, 3, 5];
+    return `<div class="scroll land"><div class="sky"><div class="line"><b class="wind">${unreadText()}, ${!n ? 'grand beau temps' : n <= 3 ? 'temps calme' : 'le vent se lève'}</b>${buttons()}</div>
+      ${m ? `<p class="from2">${m.who}, ${why(m).replace(/^./, (x) => x.toLowerCase())}</p><h3 class="${text.length > 75 ? 'long' : ''}">${text}</h3><div class="flow">${pill('Ouvrir', act('open', m.id), 'main')}${m.cat === 'PEOPLE' ? pill('Répondre', act('answer', m.id)) : ''}${pill('Archiver', act('archive', m.id))}${pill('Plus tard', act('later', m.id))}</div>` : `<h3>Rien à l’horizon.</h3>${again()}`}</div>
+      <div class="hills"><i class="sun"></i>${hill(0, 0, act('cat'), `<b>Voir tous mes mails</b><b>${here().length}</b>${icon('next', 20)}`, 'far')}
+      ${list.slice().reverse().map((x, i) => { const p = i + 4 - list.length; return hill(ground[p], p + 1, act('hill', x.id), `<span><b>${x.who}</b><em>${x.subj}</em></span>${x === m ? '<i class="dot"></i>' : ''}`, `h${p}`); }).join('')}
+      ${s.lists ? `<div class="near">${listsCard()}</div>` : ''}</div></div>`;
+  };
+
+  /* Le cadran */
+  const RING = { PARCEL: ['PARCELS', 'Ton colis'], PAY: ['BANK', 'À payer'], MEETING: ['SERVICES', 'Rendez-vous'] };
+  const spot = (i, n, r) => `--x:${(r * Math.sin(2 * Math.PI * i / n)).toFixed(2)};--y:${(-r * Math.cos(2 * Math.PI * i / n)).toFixed(2)}`;
+  const events = () => here().filter((m) => m.due && !m.met && !m.done && m.due[0] < 9).sort((a, b) => a.due[0] - b.due[0] || a.id - b.id);
+  const dHome = () => {
+    const ev = events(), at = s.day ?? (ev[0] ? ev[0].due[0] : 0), all = ev.filter((m) => m.due[0] === at), m = all[s.turn % (all.length || 1)];
+    const word = m ? m.amount || RING[m.due[1]][1] : 'Rien de prévu', left = important(5 + ev.length).filter((x) => !ev.includes(x)).slice(0, 5);
+    const disc = (_, i) => { const e = ev.find((x) => x.due[0] === i), d = day(i); return `<button class="disc ${e ? 'busy' : i ? '' : 'today'}" style="${spot(i, 9, 1)};${e ? pal(RING[e.due[1]][0]) : ''}" ${act('day', i)} aria-pressed="${i === at}" aria-label="${cap(full(i))}${e ? `, ${RING[e.due[1]][1]}` : ''}"><b>${d.getDate()}</b><small>${i ? say(i, { weekday: 'short' }) : 'auj.'}</small></button>`; };
+    return `<div class="scroll dial"><div><div class="line top2"><h3>Tes jours qui viennent</h3>${buttons()}</div>
+      <div class="ring">${[...Array(9)].map(disc).join('')}<div class="mid" aria-live="polite"><small>${dayWord(at)}</small><strong class="${word.length > 9 ? 'long' : ''}">${word}</strong>${m ? `<b>${m.who}${m.due[2] ? `, ${m.due[2]}` : ''}</b>` : ''}${all.length > 1 ? `<small>${s.turn % all.length + 1} sur ${all.length}</small>` : ''}</div></div>
+      ${m ? `<div class="flow mid2">${YESNO(m)}${pill('Lire', act('open', m.id), m.replies ? '' : 'main')}${pill('Me le rappeler', act('later', m.id))}</div>` : ''}</div>
+      <div class="undated">${left.length ? '<small>Sans date</small>' : again()}${left.map((x) => `<button class="u-row ${x.unread ? 'new' : ''}" ${act('open', x.id)}><i style="${pal(x.cat)}"></i><span><b>${x.who}</b><em>${x.ai || x.subj}</em></span></button>`).join('')}${whole()}${listsCard()}</div></div>`;
+  };
+
+  /* La mosaïque */
+  const mHome = () => {
+    const list = important(6), m = list[0], text = m && (m.ai || m.subj);
+    const head = (x) => (!x.due || x.met || x.done ? null : x.due[1] === 'PAY' ? [x.amount, `à payer, ${dayWord(x.due[0]).toLowerCase()}`] : x.due[1] === 'MEETING' ? [dayWord(x.due[0]), `rendez-vous, ${x.due[2]}`] : [dayWord(x.due[0]), 'arrivée de ton colis']);
+    const small = (x) => {
+      const h = head(x), t = x.ai || x.subj;
+      if (s.tile === x.id) return `<div class="mt" style="${pal(x.cat)}"><button ${act('tile', x.id)}>${x.who}</button><div>${[['Ouvrir', 'open'], x.cat === 'PEOPLE' ? ['Répondre', 'answer'] : ['Plus tard', 'later'], ['Archiver', 'archive']].map(([l, a]) => `<button class="ta" ${act(a, x.id)}>${l}</button>`).join('')}</div></div>`;
+      return `<button class="mt" style="${pal(x.cat)}" ${act('tile', x.id)}><small>${x.who}</small>${h ? `<strong class="${h[0].length > 9 ? 'long' : ''}">${h[0]}</strong><small>${h[1]}</small>` : `<b class="${t.length > 60 ? 'long' : ''}">${t}</b><small>${x.time}</small>`}</button>`;
+    };
+    return `<div class="scroll mosaic"><div class="line top2"><h3>${!m ? 'Rien à savoir' : list.length === 1 ? '1 chose à savoir' : `${list.length} choses à savoir`}</h3>${buttons()}</div>
+      ${m ? `<div class="mw"><button ${act('open', m.id)}><small>${m.who}, ${m.time.toLowerCase()}</small><b class="${text.length > 60 ? 'long' : ''}">${text}</b></button><div class="flow">${m.replies ? YESNO(m, 1) : pill('Répondre', act('answer', m.id), 'main') + pill('Archiver', act('archive', m.id), 'second')}</div></div>` : again()}
+      <div class="mts">${list.slice(1).map(small).join('')}<button class="mt every" ${act('cat')}><small>${unreadText()}</small><strong>${here().length}</strong><b>Voir tous mes mails</b></button></div>${listsCard()}</div>
+      <div class="m-bar"><button ${act('say', 'Dans l’appli, l’Assistant s’ouvre ici.')}>${icon('spark')}Demande ce que tu veux</button><button class="write" aria-label="Écrire" ${act('say', 'Dans l’appli, tu écris ton mail ici.')}>${icon('pen', 24)}</button></div>`;
+  };
+
   const nav = () => {
     const it = (a, n, l, on) => `<button ${a} ${on ? 'aria-current="page"' : ''}>${icon(n)}${l}</button>`;
-    return `<div class="u-nav">${it(act('home'), 'check', 'À traiter', s.page === 'home')}${it(act('cat'), 'inbox', 'Boîte', s.page === 'list')}<button class="write" aria-label="Écrire" ${act('say', 'Dans l’appli, tu écris ton mail ici.')}>${icon('pen', 24)}</button>${it(act('say', 'Dans l’appli, l’Assistant s’ouvre ici.'), 'spark', 'Assistant')}${it(act('menu'), 'menu', 'Menu')}</div>`;
+    return `<div class="u-nav">${it(act('home'), ...HOME[look], s.page === 'home')}${it(act('cat'), 'inbox', 'Boîte', s.page === 'list')}<button class="write" aria-label="Écrire" ${act('say', 'Dans l’appli, tu écris ton mail ici.')}>${icon('pen', 24)}</button>${it(act('say', 'Dans l’appli, l’Assistant s’ouvre ici.'), 'spark', 'Assistant')}${it(act('menu'), 'menu', 'Menu')}</div>`;
   };
 
   /* Lecture et menu */
@@ -145,7 +225,7 @@ const Demo = (() => {
     unparun: { sum: 'M4 6h16M4 11.500h8M4 17h6M17 11.500l1.300 3.700 3.700 1.300-3.700 1.300-1.300 3.700-1.300-3.700-3.700-1.300 3.700-1.300z', who: 'M4.500 8a3.500 3.500 0 1 0 7 0a3.500 3.500 0 1 0 -7 0M2.500 19.500a5.500 5.500 0 0 1 11 0M15.800 8.500a2.500 2.500 0 1 1 3.600 2.200c-0.800 0.400-1.100 0.900-1.100 1.800M18.300 15.500v0.200', ans: 'M8.500 4.500L3.500 9.500l5 5M4 9.500h8.500a4 4 0 0 1 2.500 0.900M11.500 20.500l0.700-3.300 6.300-6.300a1.800 1.800 0 0 1 2.600 2.600l-6.300 6.300z' },
   };
   const chips = () => [['sum', 'Résumer', 'Dans l’appli, l’IA du téléphone résume ce mail.'], ['who', 'Qui est-ce ?', 'Dans l’appli, seul le nom de domaine est cherché sur le web.'], ['ans', 'Répondre avec l’IA', 'Dans l’appli, l’IA prépare un brouillon à relire.']]
-    .map(([k, t, say]) => `<button ${act('say', say)}><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="${AI[look][k]}"/></svg>${t}</button>`).join('');
+    .map(([k, t, say]) => `<button ${act('say', say)}><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="${AI[look === 'casiers' ? look : 'unparun'][k]}"/></svg>${t}</button>`).join('');
   const read = () => {
     const m = mails[s.mail], path = [NAME[m.cat], m.sub, m.detail].filter(Boolean).join(' › ');
     const body = m.body || ['Bonjour,', m.prev, `À bientôt, ${m.who}`];
@@ -160,16 +240,16 @@ const Demo = (() => {
     const folders = [['inbox', 'Réception', n], ['send', 'Envoyés'], ['draft', 'Brouillons'], ['archive', 'Archives'], ['spam', 'Indésirables'], ['trash', 'Corbeille']];
     const tools = [['search', 'Chercher'], ['clip', 'Fichiers'], ['spark', 'Assistant'], ['spark', 'L’IA'], ['broom', 'Ménage'], ['tools', 'Outils'], ['rows', 'Règles et IA'], ['palette', 'Apparence'], ['gear', 'Réglages']];
     return `<div class="scroll menu"><div class="m-top"><h3>Menu</h3>${ib('close', 'Fermer le menu', act('home'), 28)}</div><p class="acc">moi@exemple.fr</p><div class="ai-top">${aiMenu()}</div>
-      <div class="folders">${folders.map(([i, t, c], k) => `<button ${k ? act('say', `Dans l’appli, le dossier ${t} s’ouvre.`) : act('home')}>${icon(i, 26)}<b>${t}</b>${c ? `<strong>${c}</strong>` : ''}</button>`).join('')}</div>
+      <div class="folders">${look === 'cadran' ? `<div class="mid"><strong>${n}</strong><b>${n > 1 ? 'non lus' : 'non lu'}</b></div>` : ''}${folders.map(([i, t, c], k) => `<button style="${look === 'paysage' ? `--h:var(--S${k});color:var(--S${k}t)` : look === 'cadran' ? `${spot(k, 6, 1)};${pal(['PEOPLE', 'PARCELS', 'PROMO', 'SERVICES', 'BANK', 'SOCIAL'][k])}` : look === 'mosaique' && k < 4 ? pal(['S0', 'BANK', 'PARCELS', 'PEOPLE'][k]) : ''}" ${k ? act('say', `Dans l’appli, le dossier ${t} s’ouvre.`) : act('home')}>${look === 'paysage' ? `<svg viewBox="0 -36 390 56" preserveAspectRatio="none" aria-hidden="true"><path d="${WAVES[k % 2]}"/></svg>` : ''}${icon(i, 26)}<b>${t}</b>${c ? `<strong>${c}</strong>` : ''}</button>`).join('')}</div>
       <div class="tools">${tools.map(([i, t]) => `<button ${t === 'Apparence' ? act('look') : act('say', `Dans l’appli, ${t} s’ouvre ici.`)}>${icon(i)}<span>${t}</span></button>`).join('')}</div></div>`;
   };
 
   function draw(keep) {
     const old = root.querySelector('.scroll'), y = keep && old ? old.scrollTop : 0;
     const c = look === 'casiers';
-    const view = s.page === 'home' ? (c ? cHome() : uHome()) : s.page === 'list' ? (c ? cList() : uList()) : s.page === 'read' ? read() : s.page === 'todo' ? todoPage() : menu();
-    root.className = `screen ${look} p-${s.page}`;
-    root.innerHTML = view + (!c && (s.page === 'home' || s.page === 'list') ? nav() : '') + `<div class="toast" role="status" ${s.toast ? '' : 'hidden'}><span>${s.toast || ''}</span>${s.undo !== null ? `<button ${act('undo')}>Annuler</button>` : ''}</div>`;
+    const view = s.page === 'home' ? { casiers: cHome, unparun: uHome, paysage: pHome, cadran: dHome, mosaique: mHome }[look]() : s.page === 'list' ? (c ? cList() : uList()) : s.page === 'read' ? read() : s.page === 'todo' ? todoPage() : menu();
+    root.className = `screen ${c ? 'casiers' : look === 'unparun' ? 'unparun solo' : `unparun ${look}`} p-${s.page}`;
+    root.innerHTML = view + (!c && (s.page === 'list' || (s.page === 'home' && look !== 'mosaique')) ? nav() : '') + `<div class="toast" role="status" ${s.toast ? '' : 'hidden'}><span>${s.toast || ''}</span>${s.undo !== null ? `<button ${act('undo')}>Annuler</button>` : ''}</div>`;
     if (y) root.querySelector('.scroll').scrollTop = y;
   }
   let timer;
@@ -190,10 +270,15 @@ const Demo = (() => {
     seen: (v) => { const m = mails[v]; toast('Marqué comme lu.', { id: m.id, was: { ...m } }); m.unread = 0; m.kept = 0; },
     archive: away('Mail archivé.'), later: away('Il reviendra plus tard.'), trash: away('Mis dans « À supprimer ».'),
     done: (v) => { mails[v].done = 1; toast('C’est noté, retiré de « À faire ».'); },
+    keep: (v) => { mails[v].settled = 1; toast('C’est noté, je n’en parlerai plus.'); },
+    met: (v) => { mails[v].met = 1; toast('C’est noté, retiré de « À faire ».'); },
+    hill: (v) => { s.hill = +v; },
+    day: (v) => { s.turn = s.day === +v || (s.day === null && events()[0]?.due[0] === +v) ? s.turn + 1 : 0; s.day = +v; },
+    tile: (v) => { s.tile = s.tile === +v ? null : +v; },
     skip: (v) => { mails[v].skip = 1; },
     lists: () => { s.lists = 0; },
     undo: () => { mails[s.undo.id] = s.undo.was; s.toast = null; s.undo = null; },
-    look: () => { s.page = 'home'; setLook(look === 'casiers' ? 'unparun' : 'casiers'); return true; },
+    look: () => { s.page = 'home'; setLook(LOOKS[(LOOKS.indexOf(look) + 1) % LOOKS.length]); return true; },
     reset: () => reset(),
   };
   root.addEventListener('click', (e) => {
@@ -202,7 +287,7 @@ const Demo = (() => {
     const { a, v } = b.dataset, was = s.page, typed = e.detail === 0;
     if (actions[a](v) === true) return;
     if (was !== s.page && !['archive', 'later', 'trash'].includes(a)) { s.toast = null; s.undo = null; }
-    draw(was === s.page && ['say', 'answer', 'pick', 'done', 'skip', 'lists'].includes(a));
+    draw(was === s.page && ['say', 'answer', 'pick', 'done', 'skip', 'lists', 'keep', 'met', 'hill', 'day', 'tile'].includes(a));
     if (typed) { // au clavier, garder la place
       const same = [...root.querySelectorAll('[data-a]')].find((x) => x.dataset.a === a && x.dataset.v === v);
       (same || root.querySelector('button')).focus();
