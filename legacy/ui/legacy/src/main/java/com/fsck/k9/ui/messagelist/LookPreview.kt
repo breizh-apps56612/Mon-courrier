@@ -30,7 +30,7 @@ import net.thunderbird.feature.navigation.drawer.api.look.Look
 import net.thunderbird.feature.navigation.drawer.api.look.LookColors
 
 private const val SMALL_DAYS = 8
-private val smallRadius = 28.dp
+private val smallRadius = 21.dp
 
 /** A tiny drawing of the home screen of the looks added in December 2026, for « Apparence ». */
 @Composable
@@ -81,7 +81,7 @@ private fun SmallRing(colors: LookColors) {
             }
             Box(
                 Modifier.offset(smallRadius * cos(angle).toFloat(), smallRadius * sin(angle).toFloat())
-                    .size(if (category != null) 17.dp else 11.dp).clip(CircleShape).background(color),
+                    .size(if (category != null) 15.dp else 9.dp).clip(CircleShape).background(color),
             )
         }
     }

@@ -189,14 +189,15 @@ private fun MailTile(
             LookText(word, pair.content, size = if (word.length > LONG_WORD) 23 else 29, weight = FontWeight.Bold, lineHeight = 1.15f, maxLines = 2)
             LookText(detail, pair.content, size = 15, weight = FontWeight.Medium, lineHeight = 1.25f, maxLines = 2)
         } else {
+            val sentence = mail.understood() ?: mail.shownSubject
             LookText(
-                mail.understood() ?: mail.shownSubject,
+                sentence,
                 pair.content,
                 Modifier.padding(vertical = 8.dp),
-                18,
+                if (sentence.length > LONG_TITLE) 16 else 18,
                 FontWeight.Bold,
                 1.25f,
-                5,
+                6,
             )
             LookText(remember(mail) { lookTime(mail.item.messageDate) }, pair.content, size = 15, weight = FontWeight.Medium, maxLines = 1)
         }

@@ -42,6 +42,8 @@ import net.thunderbird.feature.navigation.drawer.api.look.Look
 import net.thunderbird.feature.navigation.drawer.api.look.LookColors
 import net.thunderbird.feature.navigation.drawer.api.look.LookIcon
 import net.thunderbird.feature.navigation.drawer.api.look.LookIcons
+import net.thunderbird.feature.navigation.drawer.api.look.LookNav
+import net.thunderbird.feature.navigation.drawer.api.look.LookPage
 import net.thunderbird.feature.navigation.drawer.api.look.LookPalette
 import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 import net.thunderbird.feature.navigation.drawer.api.look.LookText
@@ -82,6 +84,8 @@ class LookActivity : BaseActivity() {
                 LookText("Thème de l'appli", ink, size = 20, weight = FontWeight.Bold)
                 Look.entries.forEach { look ->
                     LookChoice(look, look == LookStore.look) {
+                        // Une nouvelle apparence se découvre par son accueil, pas par la liste restée ouverte.
+                        if (look != LookStore.look) LookNav.page = LookPage.Home
                         LookStore.choose(look)
                         MailCategoryHub.notifyRulesChanged()
                         recreateCompat()
