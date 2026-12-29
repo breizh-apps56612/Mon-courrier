@@ -31,7 +31,7 @@ internal object AssistantBrain {
         RegexOption.IGNORE_CASE,
     )
     private val wantsDoing = Regex(
-        "d[eé]sabonn|d[eé]sinscri|unsubscribe|\\br[eé]pond(s|re)\\b|\\brappelle|\\btransf[eè]re|restaure|liste noire|fai[st] confiance|[eé]toile",
+        "d[eé]sabonn|d[eé]sinscri|unsubscribe|\\br[eé]pond(s|re)\\b|\\brappelle|\\btransf[eè]re|restaure|liste noire|ind[eé]sirable|\\bspam|fai[st] confiance|[eé]toile",
         RegexOption.IGNORE_CASE,
     )
     private val wantsSearch = Regex("\\b(re)?(cherch|trouv)|\\bmontre", RegexOption.IGNORE_CASE)
@@ -316,7 +316,8 @@ internal object AssistantBrain {
                 }
             }
         }
-        if (wantsFilters.containsMatchIn(intent) && !askedDelete) {
+        // « déplace le mail de Sophie dans Famille » : l'IA a compris un vrai dossier, pas un filtre.
+        if (wantsFilters.containsMatchIn(intent) && !askedDelete && actions.none { it.kind == ActionKind.TOOL }) {
             // « mets les newsletters dans promos » : si les filtres de l'IA ne parlent pas des newsletters, on les remplace.
             ruleFromQuestion(intent, mails)?.let { deduced ->
                 val keyword = deduced.ruleLine.orEmpty().substringBefore("=").substringAfter(":").trim()

@@ -59,5 +59,14 @@ class AssistantToolsTest : RobolectricTest() {
         assertThat(card.problem.isNotEmpty()).isTrue()
     }
 
+    @Test
+    fun `a folder is chosen only when its name is clear`() {
+        val folders = listOf("Famille" to 1, "Famille Noël" to 2, "Travail" to 3)
+        assertThat(AssistantTools.folderNamed("famille", folders)?.second).isEqualTo(1)
+        assertThat(AssistantTools.folderNamed("noel", folders)?.second).isEqualTo(2)
+        assertThat(AssistantTools.folderNamed("fam", folders)).isNull()
+        assertThat(AssistantTools.folderNamed("", folders)).isNull()
+    }
+
     private fun card(json: String) = AssistantTools.fromJson(JSONObject(json), emptyList(), null)
 }

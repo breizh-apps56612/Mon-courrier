@@ -105,6 +105,9 @@ class AssistantActivity : BaseActivity() {
         ScamStore.init(this)
         MailAi.takeOver(this)
 
+        // Passer en clair ou en sombre recrée l'écran : la discussion et ses cartes continuent.
+        if (savedInstanceState != null) kept?.let(::goOnFrom)
+        kept = null
         if (entries.isEmpty()) entries.add(greeting())
         warmUp()
         intent.getStringExtra(EXTRA_MAIL)?.let { if (savedInstanceState == null) talkAbout(it) }
@@ -424,8 +427,26 @@ class AssistantActivity : BaseActivity() {
 
     override fun onDestroy() {
         stopped = true
+        if (isChangingConfigurations) kept = Kept(entries.toList(), historyId, memory, aboutItem, aboutMail)
         leaveAi()
         super.onDestroy()
+    }
+
+    private class Kept(
+        val entries: List<ChatEntry>,
+        val historyId: Long,
+        val memory: AssistantMailFacts.Memory,
+        val aboutItem: MessageListItem?,
+        val aboutMail: String,
+    )
+
+    private fun goOnFrom(old: Kept) {
+        entries.addAll(old.entries)
+        historyId = old.historyId
+        memory = old.memory
+        aboutItem = old.aboutItem
+        aboutMail = old.aboutMail
+        recap = AssistantHistory.recap(historyLines())
     }
 
     override fun onSupportNavigateUp(): Boolean {
@@ -873,6 +894,9 @@ class AssistantActivity : BaseActivity() {
         private const val DAY_MS = 24L * 60 * 60 * 1000
         private const val LEAVE_AI_MS = 30_000L
         private const val EXTRA_MAIL = "mail"
+
+        // Seulement le temps de recréer l'écran.
+        private var kept: Kept? = null
 
         /** Opens the assistant to talk about one mail, given by its reference. */
         fun open(context: android.content.Context, reference: String) = context.startActivity(

@@ -7,11 +7,17 @@ import android.widget.Toast
 import com.fsck.k9.activity.MessageCompose
 import com.fsck.k9.activity.compose.MessageActions
 import com.fsck.k9.controller.MessagingController
+import com.fsck.k9.mailstore.LocalStoreProvider
 import com.fsck.k9.ui.settings.SettingsActivity
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import net.thunderbird.core.common.mail.Flag
+import net.thunderbird.core.preference.AppTheme
+import net.thunderbird.core.preference.GeneralSettingsManager
+import net.thunderbird.core.preference.update
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.navigation.drawer.api.MailCategoryHub
 import net.thunderbird.feature.navigation.drawer.api.look.Look
 import net.thunderbird.feature.navigation.drawer.api.look.LookNav
@@ -88,12 +94,13 @@ internal object AssistantTools {
         |- Sur UN mail (sans "de" : le mail dont vous parlez ; sinon "de" et "objet" facultatif) :
         |  "repondre" (avec "idee" : ce qu'il faut dire), "transferer", "rappeler" (avec "quand" : "AAAA-MM-JJ HH:MM"), "marquer_non_lu",
         |  "etoile", "sans_etoile", "fait" (chose à faire terminée), "restaurer" (sort de la corbeille), "qui_est_ce",
-        |  "confiance" ou "liste_noire" (l'expéditeur).
+        |  "confiance" ou "liste_noire" (l'expéditeur), "indesirable" (dossier des indésirables),
+        |  "deplacer" (avec "dossier" : un vrai dossier du compte ; pour une catégorie de l'appli, c'est "creer_filtre").
         |  Exemple, « réponds à Sophie que c'est bon » : ACTION {"action":"repondre","de":"Sophie","idee":"dire que c'est bon"}
         |- "ecrire" : prépare un nouveau mail. Champs : "a", "objet", "texte" (le mail entier). Rien ne part : la personne relit et envoie.
         |- "relever" : va chercher les nouveaux mails.
         |- "regler" : "reglage" et "valeur" : "notifications" (oui/non), "heure_resume" (0 à 23), "prevenir" (oui/non, avec "categorie"),
-        |  "theme" (${Look.entries.joinToString(", ") { it.label }}), "imiter_mon_style" (oui/non).
+        |  "clair_sombre" (clair, sombre, téléphone), "theme" (${Look.entries.joinToString(", ") { it.label }}), "imiter_mon_style" (oui/non).
         |  Exemple : ACTION {"action":"regler","reglage":"heure_resume","valeur":"20"}
         |- "ecran" : ouvre un écran. "nom" : ${screens.keys.joinToString(", ")}. Vider la corbeille et la suppression
         |  automatique se font seulement par la personne, dans leur écran.
@@ -188,6 +195,8 @@ internal object AssistantTools {
                     null
                 },
             )
+            "deplacer" -> move(mail, json.optString("dossier").trim())
+            "indesirable", "spam" -> spam(mail)
             "confiance" -> list(mail, ScamStore.Listed.TRUSTED)
             "liste_noire" -> list(mail, ScamStore.Listed.BLOCKED)
             else -> remind(mail, dateOf(json.optString("quand")))
@@ -196,7 +205,7 @@ internal object AssistantTools {
 
     private val mailActions = setOf(
         "repondre", "transferer", "marquer_non_lu", "non_lu", "etoile", "sans_etoile", "qui_est_ce", "confiance", "liste_noire",
-        "rappeler", "rappel", "plus_tard",
+        "deplacer", "indesirable", "spam", "rappeler", "rappel", "plus_tard",
     )
 
     private fun reply(mail: MessageListItem, idea: String) = card(
@@ -257,6 +266,83 @@ internal object AssistantTools {
         val format = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.FRANCE).apply { isLenient = false }
         return runCatching { format.parse(written)?.time }.getOrNull()?.takeIf { it > now }
     }
+
+    /**
+     * The real folders where a mail can go, by name. Never the bin of the mailbox: a deletion goes through « À supprimer ».
+     * Blocking.
+     */
+    private fun foldersOf(mail: MessageListItem): List<Pair<String, FolderId>> {
+        val account = mail.account
+        val hidden = listOfNotNull(account.trashFolderId, account.draftsFolderId, account.sentFolderId, mail.folderId)
+        val usual = listOfNotNull(
+            account.inboxFolderId?.let { "Boîte de réception" to it },
+            account.archiveFolderId?.let { "Archives" to it },
+            account.spamFolderId?.let { "Indésirables" to it },
+        )
+        val others = runCatching {
+            getKoin().get<LocalStoreProvider>().getInstance(account.id).database.execute(false) { db ->
+                db.rawQuery("SELECT id, name FROM folders WHERE local_only = 0", null).use { cursor ->
+                    buildList {
+                        while (cursor.moveToNext()) {
+                            add(cursor.getString(1).orEmpty() to LegacyFolderIdFactory.of(account.id.value, cursor.getLong(0)))
+                        }
+                    }
+                }
+            }
+        }.getOrDefault(emptyList()).filter { (_, id) -> usual.none { it.second == id } }
+        return (usual + others).filter { (_, id) -> id !in hidden }
+    }
+
+    /** The folder the person named: its exact name first, then the only one that holds these words. */
+    fun <T> folderNamed(name: String, folders: List<Pair<String, T>>): Pair<String, T>? {
+        val asked = plain(name)
+        if (asked.isEmpty()) return null
+        return folders.firstOrNull { plain(it.first) == asked } ?: folders.filter { asked in plain(it.first) }.singleOrNull()
+    }
+
+    private fun canMove(mail: MessageListItem) =
+        controller().isMoveCapable(mail.account.id) && controller().isMoveCapable(mail.messageReference)
+
+    private fun move(mail: MessageListItem, name: String): ProposedAction {
+        val title = "Déplacer le mail de ${mail.displayName}"
+        if (!canMove(mail)) return ProposedAction(ActionKind.TOOL, title, problem = "Ce compte ne permet pas de déplacer ce mail.")
+        val folders = foldersOf(mail)
+        val folder = folderNamed(name, folders)
+            ?: return ProposedAction(
+                ActionKind.TOOL,
+                title,
+                problem = "Quel dossier ? " + folders.take(MAX_LISTED).joinToString(", ") { it.first }.ifEmpty { "Je n'en trouve aucun." },
+            )
+        return moveCard("$title vers « ${folder.first} »", "Déplacer", mail, folder)
+    }
+
+    private fun spam(mail: MessageListItem): ProposedAction {
+        val title = "Signaler comme indésirable : ${mail.displayName}"
+        val folder = mail.account.spamFolderId
+            ?: return ProposedAction(
+                ActionKind.TOOL,
+                title,
+                problem = "Ce compte n'a pas de dossier Indésirables : choisis-le dans Réglages > ton compte > Dossiers.",
+            )
+        if (folder == mail.folderId) return ProposedAction(ActionKind.TOOL, title, problem = "Ce mail est déjà dans Indésirables.")
+        if (!canMove(mail)) return ProposedAction(ActionKind.TOOL, title, problem = "Ce compte ne permet pas de déplacer ce mail.")
+        return moveCard(title, "Indésirable", mail, "Indésirables" to folder)
+    }
+
+    // Déplacé, un mail change de référence sur le serveur : pas de bouton « Annuler » qui ne marcherait pas.
+    private fun moveCard(title: String, confirm: String, mail: MessageListItem, folder: Pair<String, FolderId>) = card(
+        title,
+        AppTool(
+            confirm,
+            "Le mail part dans « ${folder.first} ».",
+            "Il reste dans ta messagerie. Pour revenir en arrière, il faudra le remettre à la main depuis ce dossier.",
+        ) {
+            controller().moveMessages(mail.account.id, mail.folderId, listOf(mail.messageReference), folder.second)
+            ActionJournal.add(it, ActionJournal.Kind.INFO, "Déplacé vers ${folder.first} : ${mail.displayName.toString().cut(40)}")
+            null
+        },
+        listOf(mail),
+    )
 
     private fun remind(mail: MessageListItem, at: Long?): ProposedAction {
         val who = mail.displayName.toString()
@@ -396,6 +482,14 @@ internal object AssistantTools {
                     )
                 }
             }
+            "clair_sombre" -> lightOf(value)?.let { (theme, label) ->
+                val settings = getKoin().get<GeneralSettingsManager>()
+                val before = settings.getConfig().display.coreSettings.appTheme
+                fun set(to: AppTheme) = settings.update {
+                    it.copy(display = it.display.copy(coreSettings = it.display.coreSettings.copy(appTheme = to)))
+                }
+                change("Affichage : $label", { set(theme) }, { set(before) })
+            }
             "theme" -> themeOf(value)?.let { look ->
                 val before = LookStore.look
                 fun set(to: Look) {
@@ -412,6 +506,16 @@ internal object AssistantTools {
                     { WritingStyle.setEnabled(it, !on) },
                 )
             }
+            else -> null
+        }
+    }
+
+    fun lightOf(name: String): Pair<AppTheme, String>? {
+        val asked = plain(name)
+        return when {
+            "sombre" in asked || "nuit" in asked -> AppTheme.DARK to "sombre"
+            "clair" in asked || "jour" in asked -> AppTheme.LIGHT to "clair"
+            "telephone" in asked || "auto" in asked || "systeme" in asked -> AppTheme.FOLLOW_SYSTEM to "comme le téléphone"
             else -> null
         }
     }
