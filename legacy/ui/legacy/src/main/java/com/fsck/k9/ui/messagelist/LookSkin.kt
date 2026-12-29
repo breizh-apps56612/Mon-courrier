@@ -204,7 +204,8 @@ internal fun Modifier.lookPillBorder(filled: Boolean): Modifier {
 internal fun lookTint(category: MailCategory, classic: Pair<Color, Color>): Pair<Color, Color> {
     val colors = currentLookColors() ?: return classic
     return if (LookStore.look.isSquare) {
-        val strong = colors.category(category.name).background
+        // Sans couleur à elle, la catégorie prenait celle du fond des cartes : barre et point invisibles.
+        val strong = colors.categories[category.name]?.background ?: colors.soft
         strong.copy(alpha = HALF) to strong
     } else {
         colors.back2 to colors.primary
@@ -217,7 +218,7 @@ internal fun lookTintText(category: MailCategory, on: Boolean): Color {
     val colors = currentLookColors() ?: return if (on) Color.White else Color(0xFF13201C)
     return when {
         !on -> colors.ink
-        LookStore.look.isSquare -> colors.category(category.name).content
+        LookStore.look.isSquare -> colors.categories[category.name]?.content ?: colors.bg
         else -> colors.onPrimary
     }
 }
