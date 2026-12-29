@@ -148,6 +148,21 @@ private fun tools(state: State, onEvent: (Event) -> Unit): List<MenuEntry> = bui
     add(MenuEntry("Réglages", LookIcons.Gear) { onEvent(Event.OnSettingsClick) })
 }
 
+internal const val UNIFIED_INBOX = "Boîte unifiée"
+internal const val UNIFIED_INBOX_DETAIL = "Les mails de tous tes comptes"
+
+/** The unified inbox is only useful from two accounts on. */
+internal fun State.hasSeveralAccounts(): Boolean = accounts.count { it is MailDisplayAccount } > 1
+
+internal fun State.isUnifiedSelected(): Boolean =
+    accounts.any { it is UnifiedDisplayAccount && it.id == selectedAccountId }
+
+internal fun openUnifiedInbox() {
+    MailCategoryHub.select(null)
+    LookNav.page = LookPage.Home
+    MailCategoryHub.openUnifiedInbox?.invoke()
+}
+
 internal fun DisplayFolder.shownCount(isInbox: Boolean): Int = if (isInbox) unreadMessageCount else 0
 
 @Suppress("LongParameterList")
@@ -179,6 +194,26 @@ private fun CasiersMenu(
         modifier = Modifier.fillMaxWidth().background(colors.rule).padding(vertical = rule),
         verticalArrangement = Arrangement.spacedBy(rule),
     ) {
+        if (state.hasSeveralAccounts()) {
+            val pair = colors.category("PEOPLE")
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(pair.background)
+                    .clickable(onClick = ::openUnifiedInbox)
+                    .heightIn(min = 72.dp)
+                    .padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                LookIcon(LookIcons.Rows, pair.content, 26.dp)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    LookText(UNIFIED_INBOX, pair.content, size = 18, weight = FontWeight.Bold, maxLines = 1)
+                    LookText(UNIFIED_INBOX_DETAIL, pair.content, size = 15, maxLines = 1)
+                }
+                if (state.isUnifiedSelected()) LookIcon(LookIcons.Check, pair.content, 24.dp, "Affichée")
+            }
+        }
         main.chunked(FOLDERS_IN_A_ROW).forEach { line ->
             Row(horizontalArrangement = Arrangement.spacedBy(rule)) {
                 line.forEach { entry ->
@@ -266,6 +301,15 @@ private fun UnParUnMenu(
     }
     Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 28.dp)) {
         Box(Modifier.padding(top = 4.dp, bottom = 16.dp)) { LookNav.aiTile?.invoke() }
+        if (state.hasSeveralAccounts()) {
+            Row(
+                modifier = Modifier.fillMaxWidth().clickable(onClick = ::openUnifiedInbox).heightIn(min = 54.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                LookText(UNIFIED_INBOX, colors.accent, Modifier.weight(1f), 32, FontWeight.Bold, TIGHT, 1)
+                if (state.isUnifiedSelected()) LookIcon(LookIcons.Check, colors.accent, 26.dp, "Affichée")
+            }
+        }
         main.forEach { entry ->
             val color = if (entry.isInbox) colors.accent else colors.onNight
             Row(

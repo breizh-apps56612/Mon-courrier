@@ -53,6 +53,7 @@ import com.fsck.k9.ui.settings.SettingsActivity
 import com.fsck.k9.view.ViewSwitcher
 import com.fsck.k9.view.ViewSwitcher.OnSwitchCompleteListener
 import com.google.android.material.textview.MaterialTextView
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.LegacyAccount
@@ -65,6 +66,7 @@ import net.thunderbird.core.preference.SplitViewMode
 import net.thunderbird.core.preference.interaction.PostMarkAsUnreadNavigation
 import net.thunderbird.core.preference.interaction.PostRemoveNavigation
 import net.thunderbird.core.preference.storage.StorageProvider
+import net.thunderbird.core.preference.update
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.UnifiedAccountId
@@ -784,6 +786,10 @@ open class MessageHomeActivity :
             startActivity(android.content.Intent(this, target))
             navigationDrawer?.close()
         }
+        net.thunderbird.feature.navigation.drawer.api.MailCategoryHub.openUnifiedInbox = {
+            showUnifiedInbox()
+            navigationDrawer?.close()
+        }
         net.thunderbird.feature.navigation.drawer.api.look.LookNav.aiTile = {
             com.fsck.k9.ui.messagelist.AiMenuTile()
         }
@@ -842,6 +848,30 @@ open class MessageHomeActivity :
         messageListFragment!!.setFullyActive()
 
         onMessageListDisplayed()
+    }
+
+    /** Mon Courrier : ouvre la boîte unifiée, et coche d'abord son réglage s'il est décoché. */
+    private fun showUnifiedInbox() {
+        if (generalSettingsManager.getConfig().display.inboxSettings.isShowUnifiedInbox) {
+            openUnifiedFolder(FolderRole.INBOX)
+            return
+        }
+        generalSettingsManager.update { settings ->
+            settings.copy(
+                display = settings.display.copy(
+                    inboxSettings = settings.display.inboxSettings.copy(isShowUnifiedInbox = true),
+                ),
+            )
+        }
+        lifecycleScope.launch {
+            // L'enregistrement est différé : sans attendre, l'écran suivant rouvrirait le compte par défaut.
+            generalSettingsManager.getConfigFlow().first { it.display.inboxSettings.isShowUnifiedInbox }
+            recreateMessageList(
+                this@MessageHomeActivity,
+                LocalMessageSearch.createUnifiedSearch(FolderRole.INBOX),
+                noThreading = false,
+            )
+        }
     }
 
     private fun openUnifiedFolder(role: FolderRole) {

@@ -65,6 +65,27 @@ internal fun MoreLooksMenu(
     }
     Accounts(state, onEvent, ink, quiet, line, if (look.hasNightMenu) colors.accent else ink, 20)
     Box(Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 16.dp)) { LookNav.aiTile?.invoke() }
+    if (state.hasSeveralAccounts()) {
+        Row(
+            Modifier
+                .padding(start = 12.dp, end = 12.dp, bottom = 12.dp)
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(if (look.isSquare) 0.dp else 20.dp))
+                .background(colors.accent)
+                .clickable(onClick = ::openUnifiedInbox)
+                .heightIn(min = 72.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            LookIcon(LookIcons.Rows, colors.onAccent, 26.dp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                LookText(UNIFIED_INBOX, colors.onAccent, size = 19, weight = FontWeight.Bold, maxLines = 1)
+                LookText(UNIFIED_INBOX_DETAIL, colors.onAccent, size = 15, maxLines = 1)
+            }
+            if (state.isUnifiedSelected()) LookIcon(LookIcons.Check, colors.onAccent, 24.dp, "Affichée")
+        }
+    }
     when (look) {
         Look.JOURNAL -> Contents(main, colors, openFolder)
         Look.ARRIVEES -> Platforms(main, colors, openFolder)
