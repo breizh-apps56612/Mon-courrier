@@ -43,6 +43,18 @@ internal object AiLive {
 
     fun loaded(ms: Long) = update { it.copy(lastLoadMs = ms) }
 
+    /**
+     * The loading is over, done or failed. Only the sorting has a batch to read: a loading asked by the assistant or a
+     * summary goes back to rest, otherwise « Chargement » stayed on the screen for ever.
+     */
+    fun loadingOver(paused: Boolean) = update {
+        when {
+            it.phase != Phase.LOADING -> it
+            it.batch.isNotEmpty() -> it.copy(phase = Phase.READING)
+            else -> it.copy(phase = if (paused) Phase.PAUSED else Phase.IDLE)
+        }
+    }
+
     fun idle(paused: Boolean) = update { it.copy(phase = if (paused) Phase.PAUSED else Phase.IDLE, batch = emptyList()) }
 
     fun batchStarted(mails: List<MailAi.MailForAi>) = update {
@@ -97,6 +109,7 @@ internal fun Conversation.sendStreaming(text: String, onText: (String) -> Unit):
             override fun onMessage(message: Message) {
                 val chunk = message.toString()
                 if (chunk.isEmpty()) return
+                MailAi.gpuWorks()
                 val snapshot = synchronized(reply) {
                     reply.append(chunk)
                     reply.toString()
@@ -122,7 +135,10 @@ internal fun Conversation.sendStreaming(text: String, onText: (String) -> Unit):
         runCatching { cancelProcess() }
         error("pas de réponse après 10 minutes")
     }
-    failure?.let { throw it }
+    failure?.let {
+        MailAi.gpuFailed()
+        throw it
+    }
     val all = synchronized(reply) { reply.toString() }
     onText(all)
     return all

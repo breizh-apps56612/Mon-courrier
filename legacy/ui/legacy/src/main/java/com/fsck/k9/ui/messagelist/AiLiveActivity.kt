@@ -313,7 +313,7 @@ private fun Counters(totalSorted: Int, waiting: Int, state: AiLive.State) {
             TextBodySmall(
                 text = "${totalSorted * 100 / total} % des mails vus sont rangés par l'IA" +
                     if (state.lastLoadMs > 0) {
-                        " · modèle chargé en ${state.lastLoadMs / 1000} s" +
+                        " · modèle chargé en " + (if (state.lastLoadMs < 1000) "moins d'une seconde" else "${state.lastLoadMs / 1000} s") +
                             when (MailAi.backendName) {
                                 "GPU" -> " sur la puce graphique"
                                 "CPU" -> " sur le processeur"
