@@ -156,15 +156,35 @@ internal object AssistantTools {
 
     /** The mail the person speaks of: the newest one that fits, or the one being discussed when nothing is named. */
     fun choose(json: JSONObject, mails: List<MessageListItem>, current: MessageListItem?): MessageListItem? {
-        val from = plain(json.optString("de"))
+        val from = json.optString("de").trim()
         val subject = plain(json.optString("objet"))
-        fun fits(mail: MessageListItem) = (from.isEmpty() || from in plain(mail.displayName.toString()) ||
-            from in plain(mail.displayAddress?.address.orEmpty())) &&
-            (subject.isEmpty() || subject in plain(mail.subject.orEmpty()))
-        if (current != null && fits(current)) return current
-        if (from.isEmpty() && subject.isEmpty()) return null
-        return mails.filter(::fits).maxByOrNull { it.messageDate }
+        fun among(list: List<MessageListItem>) = fromSender(from, list)
+            .filter { subject.isEmpty() || subject in plain(it.subject.orEmpty()) }
+        if (current != null && among(listOf(current)).isNotEmpty()) return current
+        if (plain(from).isEmpty() && subject.isEmpty()) return null
+        return among(mails).maxByOrNull { it.messageDate }
     }
+
+    /** The mails of the sender [asked], all of them when nobody is named. */
+    fun fromSender(asked: String, mails: List<MessageListItem>) =
+        fromSender(asked, mails, { it.displayName.toString() }, { it.displayAddress?.address.orEmpty() })
+
+    /**
+     * What the AI writes for a sender is a name, an address, or both as in the list it reads: « Fnac <offres@fnac.com> ».
+     * The whole address decides first, then the name.
+     */
+    fun <T> fromSender(asked: String, items: List<T>, nameOf: (T) -> String, addressOf: (T) -> String): List<T> {
+        if (asked.isBlank()) return items
+        val address = writtenAddress.find(asked)?.value
+        if (address != null) {
+            items.filter { addressOf(it).equals(address, ignoreCase = true) }.ifEmpty { null }?.let { return it }
+        }
+        val name = plain(if (address == null) asked else asked.replace(address, ""))
+        if (name.isEmpty()) return emptyList()
+        return items.filter { name in plain(nameOf(it)) || name in plain(addressOf(it)) }
+    }
+
+    private val writtenAddress = Regex("[^\\s<>(),;:\"«»]+@[^\\s<>(),;:\"«»]+")
 
     private fun plain(text: String) = MailRulesStore.normalize(text).filter { it.isLetterOrDigit() }
 
@@ -249,10 +269,9 @@ internal object AssistantTools {
 
     private fun write(json: JSONObject, mails: List<MessageListItem>): ProposedAction {
         val to = json.optString("a").trim()
-        val named = plain(to)
-        val known = mails.takeIf { named.length > 1 }.orEmpty().filter { named in plain(it.displayName.toString()) }
+        val known = mails.takeIf { plain(to).length > 1 }?.let { fromSender(to, it) }.orEmpty()
             .maxByOrNull { it.messageDate }?.displayAddress?.address
-        val address = to.takeIf { Regex("[^\\s@<>]+@[^\\s@<>]+\\.[^\\s@<>]+").matches(it) } ?: known.orEmpty()
+        val address = writtenAddress.find(to)?.value?.takeIf { '.' in it.substringAfter('@') } ?: known.orEmpty()
         val subject = json.optString("objet").trim()
         val text = json.optString("texte").trim()
         val who = address.ifEmpty { "destinataire à compléter" }
@@ -444,11 +463,9 @@ internal object AssistantTools {
     }
 
     private fun restore(json: JSONObject): ProposedAction {
-        val from = plain(json.optString("de"))
         val subject = plain(json.optString("objet"))
-        val found = DeferredTrash.entries().filter {
-            (from.isEmpty() || from in plain(it.who)) && (subject.isEmpty() || subject in plain(it.subject))
-        }
+        val found = fromSender(json.optString("de"), DeferredTrash.entries(), { it.who }, { "" })
+            .filter { subject.isEmpty() || subject in plain(it.subject) }
         if (found.isEmpty()) {
             return ProposedAction(ActionKind.TOOL, "Restaurer", problem = "Aucun mail ne correspond dans « À supprimer ».")
         }
