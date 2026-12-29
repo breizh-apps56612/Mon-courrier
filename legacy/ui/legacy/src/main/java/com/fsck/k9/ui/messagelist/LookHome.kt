@@ -200,16 +200,16 @@ internal object LookHome {
         val sorted = adapter.sorted
         val inbox = remember(sorted, actions.gone) { sorted?.let { LookInbox(it, actions.gone) } }
         val page = LookNav.page
-        val bars = homeBars(page, colors)
+        val bars = if (LookStore.look == Look.CASIERS) casiersBars(page, colors) else LookBars(colors.bg, colors.night)
         LaunchedEffect(bars, isListVisible) { onBars(bars) }
         LaunchedEffect(sorted) { LookNav.binCount = DeferredTrash.count }
         RefreshUnsubscribeProposals(LocalContext.current, sorted?.items?.size ?: 0)
 
         Box(Modifier.fillMaxSize().background(colors.bg)) {
-            when {
-                LookStore.look == Look.CASIERS -> CasiersScreen(inbox, page, colors, actions)
-                LookStore.look == Look.UN_PAR_UN -> UnParUnScreen(inbox, page, colors, actions)
-                else -> MoreLooksScreen(inbox, page, colors, actions)
+            if (LookStore.look == Look.CASIERS) {
+                CasiersScreen(inbox, page, colors, actions)
+            } else {
+                UnParUnScreen(inbox, page, colors, actions)
             }
             NoticeBar(actions, colors, Modifier.align(Alignment.BottomCenter))
         }
@@ -300,7 +300,7 @@ private fun NoticeBar(actions: LookActions, colors: LookColors, modifier: Modifi
         modifier = modifier
             .padding(start = 16.dp, end = 16.dp, bottom = 88.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(if (LookStore.look.isSquare) 0.dp else 18.dp))
+            .clip(RoundedCornerShape(if (LookStore.look == Look.CASIERS) 0.dp else 18.dp))
             .background(background)
             .heightIn(min = 52.dp)
             .padding(start = 18.dp),

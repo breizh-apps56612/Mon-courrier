@@ -46,7 +46,7 @@ private val rackRule = 4.dp
 /** Mon Courrier: the welcome screen drawn in the look chosen just before (Casiers or Un par un). */
 @Composable
 internal fun LookWelcome(colors: LookColors, onStartClick: () -> Unit, onImportClick: () -> Unit) {
-    val isCasiers = LookStore.look.isSquare
+    val isCasiers = LookStore.look == Look.CASIERS
     val shape = if (isCasiers) RectangleShape else RoundedCornerShape(18.dp)
     Column(Modifier.fillMaxSize().background(colors.bg).systemBarsPadding()) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {

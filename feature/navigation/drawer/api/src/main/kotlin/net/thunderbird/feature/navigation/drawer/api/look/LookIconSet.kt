@@ -16,9 +16,9 @@ fun lookIcon(name: String): ImageVector? {
     return synchronized(namedIcons) { namedIcons.getOrPut(name) { lineIcon(name, *paths.toTypedArray()) } }
 }
 
-/** The same drawing in the hand of [look]: thick and square for Casiers and its like, else thin and round. */
+/** The same drawing in the hand of [look]: thick and square for Casiers, thin and round for Un par un. */
 fun ImageVector.drawnFor(look: Look): ImageVector {
-    if (!look.isSquare) return this
+    if (look != Look.CASIERS) return this
     return synchronized(squaredIcons) {
         squaredIcons.getOrPut(name) {
             val builder = ImageVector.Builder(name, defaultWidth, defaultHeight, viewportWidth, viewportHeight)

@@ -29,8 +29,8 @@ internal class LookMenuBars(private val activity: Activity) : DrawerLayout.Simpl
         val bars = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
         before = bars.isAppearanceLightStatusBars to bars.isAppearanceLightNavigationBars
         val night = activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-        // Certains menus sont toujours sombres (Un par un), les autres suivent le mode clair ou sombre.
-        ours = !LookStore.look.hasNightMenu && night != Configuration.UI_MODE_NIGHT_YES
+        // Le menu d'Un par un est toujours sombre, celui de Casiers suit le mode clair ou sombre.
+        ours = LookStore.look == Look.CASIERS && night != Configuration.UI_MODE_NIGHT_YES
         bars.isAppearanceLightStatusBars = ours
         bars.isAppearanceLightNavigationBars = ours
     }

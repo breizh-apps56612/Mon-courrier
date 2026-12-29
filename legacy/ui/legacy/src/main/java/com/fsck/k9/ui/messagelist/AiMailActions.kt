@@ -8,6 +8,7 @@ import android.util.TypedValue
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipDrawable
 import com.google.android.material.shape.ShapeAppearanceModel
+import net.thunderbird.feature.navigation.drawer.api.look.Look
 import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 
 /**
@@ -26,8 +27,8 @@ object AiMailActions {
         // Icône dessinée pour chaque thème (trait épais et angles droits pour Casiers, fin et arrondi sinon),
         // teintée avec la couleur principale du jeu de couleurs choisi.
         val look = LookStore.look
-        val prefix = if (look.isSquare) "look_casiers_ia_" else "look_unparun_ia_"
-        val corner = if (look.isSquare) 0f else 18f
+        val prefix = if (look == Look.CASIERS) "look_casiers_ia_" else "look_unparun_ia_"
+        val corner = if (look == Look.CASIERS) 0f else 18f
         val buttons = listOf(
             Triple("Résumer", "resumer", actions.onSummary) to "✨",
             Triple("Qui est-ce ?", "qui", actions.onWhoIsIt) to "🔎",

@@ -44,14 +44,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import net.thunderbird.components.ui.bolt.molecule.PullToRefreshBox
-import net.thunderbird.feature.navigation.drawer.api.look.Look
 import net.thunderbird.feature.navigation.drawer.api.look.LookColors
 import net.thunderbird.feature.navigation.drawer.api.look.LookIcon
 import net.thunderbird.feature.navigation.drawer.api.look.LookIconButton
 import net.thunderbird.feature.navigation.drawer.api.look.LookIcons
 import net.thunderbird.feature.navigation.drawer.api.look.LookNav
 import net.thunderbird.feature.navigation.drawer.api.look.LookPage
-import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 import net.thunderbird.feature.navigation.drawer.api.look.LookText
 
 private const val TITLE = 1.1f
@@ -308,7 +306,7 @@ private enum class Pick { CATEGORY, SUB, DETAIL }
 
 /** The inbox, filtered with a sentence: « Montre-moi Banque et factures, rayon Factures, puis tout ». */
 @Composable
-internal fun BoxMails(inbox: LookInbox?, page: LookPage.Mails, colors: LookColors, actions: LookActions) {
+private fun BoxMails(inbox: LookInbox?, page: LookPage.Mails, colors: LookColors, actions: LookActions) {
     val category = MailCategory.entries.firstOrNull { it.name == page.category }
     val mails = remember(inbox, page) { inbox?.filtered(category, page.sub, page.detail).orEmpty() }
     val subs = remember(inbox, category) { if (category == null) emptyList() else inbox?.subs(category).orEmpty() }
@@ -464,18 +462,12 @@ private fun BoxRow(mail: LookMail, colors: LookColors, actions: LookActions) {
 }
 
 @Composable
-internal fun BottomNav(
-    page: LookPage,
-    colors: LookColors,
-    actions: LookActions,
-    home: String = "À traiter",
-    homeIcon: ImageVector = LookIcons.Check,
-) {
+private fun BottomNav(page: LookPage, colors: LookColors, actions: LookActions) {
     Row(
         modifier = Modifier.fillMaxWidth().background(colors.night).padding(horizontal = 4.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        NavItem(home, homeIcon, page is LookPage.Home, colors, Modifier.weight(1f)) {
+        NavItem("À traiter", LookIcons.Check, page is LookPage.Home, colors, Modifier.weight(1f)) {
             LookNav.page = LookPage.Home
         }
         NavItem("Boîte", LookIcons.Inbox, page is LookPage.Mails, colors, Modifier.weight(1f)) {
@@ -509,12 +501,7 @@ private fun NavItem(
     description: String? = null,
     onClick: () -> Unit,
 ) {
-    val color = when {
-        !selected -> colors.onNight
-        // Bulles en clair : l'accent est trop sombre sur la barre, la couleur du fond se lit mieux
-        LookStore.look == Look.BULLES && !colors.isDark -> colors.bg
-        else -> colors.accent
-    }
+    val color = if (selected) colors.accent else colors.onNight
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(buttonRadius))

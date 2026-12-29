@@ -31,6 +31,7 @@ import net.thunderbird.components.ui.bolt.atom.Surface
 import net.thunderbird.components.ui.bolt.atom.text.TextBodyLarge
 import net.thunderbird.components.ui.bolt.atom.text.TextHeadlineSmall
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
+import net.thunderbird.feature.navigation.drawer.api.look.Look
 import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 import net.thunderbird.core.ui.theme.api.FeatureThemeProvider
 import org.koin.android.ext.android.inject
@@ -138,7 +139,7 @@ private fun TourScreen(onDone: () -> Unit) {
                         Modifier
                             .padding(horizontal = 4.dp)
                             .size(if (i == index) 10.dp else 7.dp)
-                            .clip(if (LookStore.look.isSquare) RectangleShape else CircleShape)
+                            .clip(if (LookStore.look == Look.CASIERS) RectangleShape else CircleShape)
                             .background(if (i == index) BoltTheme.colors.primary else BoltTheme.colors.outlineVariant),
                     )
                 }

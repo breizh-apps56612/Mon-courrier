@@ -48,8 +48,8 @@ private const val HALF = 0.45f
 /** The corners of the look: none for Casiers, softer than the original for Un par un. */
 @Composable
 internal fun lookShape(size: Dp): Shape = when {
-    LookStore.look.isSquare -> RectangleShape
-    LookStore.look != Look.CLASSIC -> RoundedCornerShape(
+    LookStore.look == Look.CASIERS -> RectangleShape
+    LookStore.look == Look.UN_PAR_UN -> RoundedCornerShape(
         when {
             size.value >= PILL_DP -> pillCorner
             size.value < pillCorner.value -> size
@@ -137,7 +137,7 @@ internal fun LookToolCard(
     onClick: (() -> Unit)? = null,
 ) {
     val (icon, label) = splitIcon(title)
-    val isCasiers = LookStore.look.isSquare
+    val isCasiers = LookStore.look == Look.CASIERS
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -172,7 +172,7 @@ internal fun LookToolCard(
 internal fun LookUnsubscribeCard(colors: LookColors, actions: LookActions, modifier: Modifier = Modifier) {
     val lists = UnsubscribeProposals.onHome
     if (lists.isEmpty()) return
-    val isCasiers = LookStore.look.isSquare
+    val isCasiers = LookStore.look == Look.CASIERS
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -195,7 +195,7 @@ internal fun LookUnsubscribeCard(colors: LookColors, actions: LookActions, modif
 @Composable
 internal fun Modifier.lookPillBorder(filled: Boolean): Modifier {
     val colors = currentLookColors()
-    if (filled || colors == null || !LookStore.look.isSquare) return this
+    if (filled || colors == null || LookStore.look != Look.CASIERS) return this
     return border(1.dp, colors.hair)
 }
 
@@ -203,7 +203,7 @@ internal fun Modifier.lookPillBorder(filled: Boolean): Modifier {
 @Composable
 internal fun lookTint(category: MailCategory, classic: Pair<Color, Color>): Pair<Color, Color> {
     val colors = currentLookColors() ?: return classic
-    return if (LookStore.look.isSquare) {
+    return if (LookStore.look == Look.CASIERS) {
         val strong = colors.category(category.name).background
         strong.copy(alpha = HALF) to strong
     } else {
@@ -217,7 +217,7 @@ internal fun lookTintText(category: MailCategory, on: Boolean): Color {
     val colors = currentLookColors() ?: return if (on) Color.White else Color(0xFF13201C)
     return when {
         !on -> colors.ink
-        LookStore.look.isSquare -> colors.category(category.name).content
+        LookStore.look == Look.CASIERS -> colors.category(category.name).content
         else -> colors.onPrimary
     }
 }

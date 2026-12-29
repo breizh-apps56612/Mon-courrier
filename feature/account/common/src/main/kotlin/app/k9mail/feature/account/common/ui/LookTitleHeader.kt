@@ -17,6 +17,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import net.thunderbird.feature.navigation.drawer.api.look.Look
 import net.thunderbird.feature.navigation.drawer.api.look.LookColors
 import net.thunderbird.feature.navigation.drawer.api.look.LookIcon
 import net.thunderbird.feature.navigation.drawer.api.look.LookStore
@@ -32,7 +33,7 @@ internal fun LookTitleHeader(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val isCasiers = LookStore.look.isSquare
+    val isCasiers = LookStore.look == Look.CASIERS
     val band = colors.category("PEOPLE")
     val back = if (isCasiers) band.background else colors.card
     val ink = if (isCasiers) band.content else colors.ink

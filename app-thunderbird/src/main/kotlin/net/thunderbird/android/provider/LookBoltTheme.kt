@@ -83,7 +83,7 @@ private fun ThemeColorScheme.with(kind: Look, look: LookColors): ThemeColorSchem
     surfaceContainerLowest = look.bg,
     surfaceContainerLow = look.panel,
     // La barre du haut : posée sur le fond avec Un par un, dans une bande avec Casiers.
-    surfaceContainer = if (!kind.isSquare) look.bg else look.panel,
+    surfaceContainer = if (kind == Look.UN_PAR_UN) look.bg else look.panel,
     surfaceContainerHigh = look.panel,
     surfaceContainerHighest = look.back1,
     inverseSurface = look.night,
@@ -100,7 +100,10 @@ private const val B_EXTRA_LARGE = 28
 
 /** Square corners for Casiers, generous ones for Un par un. */
 private val Look.shapes: ThemeShapes
-    get() = if (isSquare) squareShapes else roundShapes
+    get() = when (this) {
+        Look.CASIERS -> squareShapes
+        else -> roundShapes
+    }
 
 private val squareShapes = RoundedCornerShape(0.dp).let { ThemeShapes(it, it, it, it, it) }
 
@@ -138,8 +141,7 @@ internal data class LookStyles(val dayNight: Int, val light: Int, val dark: Int,
 
 internal fun currentLookStyles(): LookStyles? {
     val palette = LookStore.palette ?: return null
-    val key = "${palette.look.key}/${palette.key}"
-    return styles[key] ?: stylesMore[key]
+    return styles["${palette.look.key}/${palette.key}"]
 }
 
 private val styles = mapOf(
