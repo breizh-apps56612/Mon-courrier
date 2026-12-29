@@ -1,0 +1,119 @@
+[banc] zones : socle, themes
+[banc] OK   Banc continu : vraies erreurs reconnues, texte des mails ignoré
+[banc] OK   Banc : un champ mal rempli n'est pas annoncé juste
+[banc] OK   Installation de l'APK
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[banc] OK   Lancement de l'appli
+[étape 0] activité com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+[capture] 01-installation-0 | textes : Tue, Dec 29 / Gmail / Photos / YouTube / Home / Phone / Messages / Chrome / Mon Courrier / Search / Google app / Voice search / Google Lens
+[bloqué] aucun bouton connu, retour arrière
+[étape 1] activité com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+[capture] 02-installation-1 | textes : Tue, Dec 29 / Gmail / Photos / YouTube / Home / Phone / Messages / Chrome / Mon Courrier / Search / Google app / Voice search / Google Lens
+[bloqué] aucun bouton connu, retour arrière
+[étape 2] activité com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+[bloqué] aucun bouton connu, retour arrière
+[étape 3] activité com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+[capture] 03-installation-3 | textes : Tue, Dec 29 / Gmail / Photos / YouTube / Home / Phone / Messages / Chrome / Mon Courrier / Search / Google app / Voice search / Google Lens
+[bloqué] aucun bouton connu, retour arrière
+[étape 4] activité com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+[bloqué] aucun bouton connu, retour arrière
+[étape 5] activité com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+[bloqué] aucun bouton connu, retour arrière
+[étape 6] activité com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+[bloqué] aucun bouton connu, retour arrière
+[étape 7] activité com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+[bloqué] aucun bouton connu, retour arrière
+[étape 8] activité com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+[bloqué] aucun bouton connu, retour arrière
+[étape 9] activité com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+[bloqué] aucun bouton connu, retour arrière
+[étape 10] activité com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+[bloqué] aucun bouton connu, retour arrière
+[étape 11] activité com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+[bloqué] aucun bouton connu, retour arrière
+[étape 12] activité com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+[bloqué] aucun bouton connu, retour arrière
+[étape 13] activité com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+[bloqué] aucun bouton connu, retour arrière
+[étape 14] activité com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+[bloqué] aucun bouton connu, retour arrière
+[étape 15] activité com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+[bloqué] aucun bouton connu, retour arrière
+[étape 16] activité com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+[bloqué] aucun bouton connu, retour arrière
+[étape 17] activité com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+[bloqué] aucun bouton connu, retour arrière
+[étape 18] activité com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+[bloqué] aucun bouton connu, retour arrière
+[étape 19] activité com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+[bloqué] aucun bouton connu, retour arrière
+[étape 20] activité com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+[bloqué] aucun bouton connu, retour arrière
+[étape 21] activité com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+[bloqué] aucun bouton connu, retour arrière
+[étape 22] activité com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+[bloqué] aucun bouton connu, retour arrière
+[étape 23] activité com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+[bloqué] aucun bouton connu, retour arrière
+[étape 24] activité com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+[bloqué] aucun bouton connu, retour arrière
+[étape 25] activité com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+[bloqué] aucun bouton connu, retour arrière
+[étape 26] activité com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+[bloqué] aucun bouton connu, retour arrière
+[étape 27] activité com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+[bloqué] aucun bouton connu, retour arrière
+[étape 28] activité com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+[bloqué] aucun bouton connu, retour arrière
+[étape 29] activité com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+[bloqué] aucun bouton connu, retour arrière
+[banc] ECHEC Compte démo configuré (demo@example.com)
+[banc] ECHEC Premier lancement : le choix du thème est le tout premier écran : 01-installation-0.png
+[banc] ECHEC Premier lancement : choix du thème affiché
+[banc] ECHEC Premier lancement : présentation de l'IA affiché
+[banc] ECHEC Premier lancement : installation de l'IA affiché
+[banc] ECHEC Premier lancement : tour de l'appli affiché
+[capture] 04-accueil-un-par-un | textes : Tue, Dec 29 / Gmail / Photos / YouTube / Home / Phone / Messages / Chrome / Mon Courrier / Search / Google app / Voice search / Google Lens
+[banc] ECHEC Premier lancement : accueil « Un par un »
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[absent] ('Ouvrir le menu', 'Open menu', 'Revenir en haut de la page')
+[absent] ('Ouvrir le menu', 'Open menu', 'Revenir en haut de la page')
+[absent] ('Apparence',)
+[absent] ('Apparence',)
+[absent] ('Apparence',)
+[absent] ('Apparence',)
+[absent] ('Apparence',)
+[capture] 05-apparence-introuvable | textes : Calendar / Camera / Chrome / Clock / Contacts / Drive / Files / Gmail / Google / Maps / Messages / Mon Courrier / Phone / Photos / Settings / TMoble / YouTube / YT Music / YouTube / Settings / Photos / Gmail / Search / Google app / Search apps, web and more / Voice search / Google Lens / Home
+[banc] ECHEC Thème Classique choisi pour les tests de la liste
+[capture] 06-liste | textes : Calendar / Camera / Chrome / Clock / Contacts / Drive / Files / Gmail / Google / Maps / Messages / Mon Courrier / Phone / Photos / Settings / TMoble / YouTube / YT Music / YouTube / Settings / Photos / Gmail / Search / Google app / Search apps, web and more / Voice search / Google Lens / Home
+[banc] ECHEC Boîte de réception affiche les mails démo : mail « Repas de Noël » visible
+[banc] ECHEC Pastilles de tri visibles
+[absent] ('Ouvrir le menu', 'Revenir en haut de la page')
+[banc] ECHEC Menu ouvert : bouton « Ouvrir le menu » introuvable
+[zone] themes
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[absent] ('Ouvrir le menu', 'Open menu', 'Revenir en haut de la page')
+[absent] ('Ouvrir le menu', 'Open menu', 'Revenir en haut de la page')
+[absent] ('Apparence',)
+[absent] ('Apparence',)
+[absent] ('Apparence',)
+[absent] ('Apparence',)
+[absent] ('Apparence',)
+[capture] 07-apparence-introuvable | textes : Calendar / Camera / Chrome / Clock / Contacts / Drive / Files / Gmail / Google / Maps / Messages / Mon Courrier / Phone / Photos / Settings / TMoble / YouTube / YT Music / YouTube / Settings / Photos / Gmail / Search / Google app / Search apps, web and more / Voice search / Google Lens / Home
+[banc] ECHEC Thème « Un par un » : introuvable dans Apparence
+[banc] INFO Durée zone themes : 69 s
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[capture] 08-liste-sombre | textes : Bienvenue ! Choisis ton thème / Touche celui que tu préfères. Tu pourras en changer quand tu veux dans Menu > Apparence, où trois autres t'attendent. / Une carte à la fois : tu réponds, tu ranges, et la suivante arrive. / Prendre Un par un / Un casier de couleur par catégorie, avec le nombre de mail
+[absent] mail « Repas de Noël », même en faisant défiler la liste
+[banc] ECHEC Thème sombre : liste lisible
+[absent] mail « Photos de la randonnée », même en faisant défiler la liste
+[banc] OK   Aucun plantage
+[banc] INFO Durée totale sur l'émulateur : 457 s
