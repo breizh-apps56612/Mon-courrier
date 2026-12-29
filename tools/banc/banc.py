@@ -367,8 +367,8 @@ BOUTONS = ["Ajouter un compte de courriel", "Add email account", "Get started", 
            "Ignorer", "Plus tard", "Later"]
 
 
-def configurer_compte():
-    """Ajoute le compte démo (demo@example.com, mails en dur). Passe aussi le tour du premier lancement."""
+def configurer_compte(adresse="demo@example.com"):
+    """Ajoute un compte démo (toute adresse @example.com, mails en dur). Passe aussi le tour du premier lancement."""
     for etape in range(30):
         act = activite()
         xml = ecran()
@@ -405,7 +405,7 @@ def configurer_compte():
         vide = next((n for n in champs if not (n.get("text") or "").strip() or n.get("text") == n.get("hint")), None)
         if vide is not None and chercher(xml, *BOUTONS) is not None and etape < 25:
             mot_de_passe = vide.get("password") == "true"
-            texte = "demo" if mot_de_passe else ("demo@example.com" if not champs.index(vide) else "Alexis")
+            texte = "demo" if mot_de_passe else (adresse if not champs.index(vide) else "Alexis")
             for _ in range(3):  # l'émulateur peut perdre la saisie s'il est lent : on vérifie
                 toucher(vide)
                 adb("shell", "input", "text", texte)
@@ -416,7 +416,7 @@ def configurer_compte():
             adb("shell", "input", "keyevent", "111")
             log(f"[saisie] {texte}")
             time.sleep(1)
-            if not mot_de_passe and texte == "demo@example.com":
+            if not mot_de_passe and texte == adresse:
                 continue
         n = chercher(ecran(), *BOUTONS)
         if n is None:

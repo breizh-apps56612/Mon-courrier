@@ -36,6 +36,9 @@ object MailCategoryHub {
     /** Set by the main screen: opens a tool of Mon Courrier ("search", "attachments" or "tools"). */
     var openTool: ((String) -> Unit)? = null
 
+    /** Set by the main screen: shows the inboxes of all the accounts together. */
+    var openUnifiedInbox: (() -> Unit)? = null
+
     private val listeners = mutableListOf<(String?) -> Unit>()
 
     /** Called by the list each time it has sorted its mails. */

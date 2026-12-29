@@ -1362,7 +1362,41 @@ def zone_themes():
         verifier(present("Dernier courrier", "non lus"), "Casiers : retour à l'accueil")
     verifier_ecriture("Casiers", "casiers")
     visiter_ecrans("Casiers", "casiers")
+    boite_unifiee()
     choisir_theme("Classique")
+
+
+def boite_unifiee():
+    """« Boîte unifiée » : absente du menu avec un seul compte, présente et active dès le deuxième, dans les deux thèmes."""
+    if COMPTE_EXISTANT:
+        return
+    ouvrir_menu()
+    verifier(not present("Boîte unifiée"), "Un seul compte : pas de « Boîte unifiée » dans le menu")
+    if not appuyer("demo@example.com") or not appuyer("Ajouter un compte"):
+        ko("Boîte unifiée : deuxième compte", "« Ajouter un compte » introuvable dans le menu")
+        return
+    time.sleep(3)
+    verifier(configurer_compte("famille@example.com"), "Boîte unifiée : deuxième compte démo ajouté")
+    time.sleep(8)
+    for nom, court in (("Casiers", "casiers"), ("Un par un", "un-par-un")):
+        choisir_theme(nom)
+        # Part d'un compte seul, pour que l'appui sur « Boîte unifiée » change vraiment quelque chose.
+        ouvrir_menu()
+        appuyer("Tous les comptes", "Compte unifié", "demo@example.com", "famille@example.com", exact=False)
+        time.sleep(1)
+        appuyer("famille@example.com")
+        time.sleep(3)
+        if chercher(ecran(), "Fermer le menu") is None:
+            ouvrir_menu()
+        capture(f"{court}-menu-deux-comptes")
+        verifier(present("Boîte unifiée") and not present("Affichée"), f"{nom} : « Boîte unifiée » dans le menu, pas encore ouverte")
+        appuyer("Boîte unifiée")
+        time.sleep(4)
+        capture(f"{court}-boite-unifiee")
+        verifier(chercher(ecran(), "Fermer le menu") is None, f"{nom} : le menu se ferme sur la boîte unifiée")
+        ouvrir_menu()
+        verifier(present("Affichée"), f"{nom} : la boîte unifiée est bien celle affichée")
+        retour()
 
 
 ECRANS = [
