@@ -122,7 +122,10 @@ object WritingHelp {
                 } else {
                     null
                 }
-                "$NEW_MAIL\n${style?.prompt(to, idea) ?: NEUTRAL}"
+                // Ses mails à ses proches ne servent de modèle que pour quelqu'un à qui la personne a déjà écrit : un
+                // « Bizz » n'a rien à faire dans un mail à un plombier.
+                val known = style?.takeIf { to.isNotEmpty() && it.sentTo(to).isNotEmpty() }
+                "$NEW_MAIL\n" + (known?.prompt(to, idea) ?: (NEUTRAL + style?.signsWith?.let { " Signe « $it »." }.orEmpty()))
             },
             question = buildString {
                 if (to.isNotEmpty()) appendLine("Destinataire : $to")
@@ -281,5 +284,6 @@ object WritingHelp {
         N'ajoute aucun fait. Écris seulement le nouveau texte, sans commentaire ni markdown.
     """.trimIndent()
 
-    private const val NEUTRAL = "Choisis le ton qui convient au destinataire. Mets une formule de politesse, sans signature."
+    private const val NEUTRAL = "Devine à qui s'adresse le mail. Un professionnel, un service ou un inconnu : dis « vous », " +
+        "commence par « Bonjour » et finis par « Cordialement ». Un proche : dis « tu », avec un ton simple et chaleureux."
 }

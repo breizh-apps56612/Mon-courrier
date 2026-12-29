@@ -494,14 +494,29 @@ def aide_a_l_ecriture():
     time.sleep(2)
     capture("ia-ecrire-idee-posee")
     verifier(accepte and present("devis"), nom)
+    # L'IA imite le style des mails à Maman (« Hello », « Bizz ») : pas pour un plombier.
+    verifier(accepte and not present("Bizz", "Hello"), nom + " : ton adapté à un professionnel")
+    corps = next((n for n in noeuds(ecran()) if n.get("resource-id", "").endswith("/message_content")), None)
+    if corps is not None:
+        toucher(corps)
+        adb("shell", "input", "keycombination", "113", "29")  # Ctrl+A : le texte tapé remplace tout
+        taper("Bonjour, je vous est envoyer les photo hier. Merci de me repondre.")
+        time.sleep(1)
     nom = "IA : corriger les fautes"
     if not appuyer("Écrire avec l'IA") or not (time.sleep(2) or appuyer("Corriger les fautes")):
         ko(nom, "choix « Corriger les fautes » introuvable")
     else:
         fini = attendre("écrit sur ton téléphone", "pas réussi", delai=600)
         capture("ia-corriger")
-        verifier(fini and not present("pas réussi"), nom)
-        appuyer("Fermer")
+        verifier(fini and present("ai envoyé") and present("photos") and present("répondre"), nom)
+        appuyer("Remplacer mon texte")
+        time.sleep(1)
+        verifier(present("ai envoyé"), nom + " : texte remplacé")
+        if appuyer("Écrire avec l'IA") and not time.sleep(2) and appuyer("Remettre mon texte d'avant"):
+            time.sleep(1)
+            verifier(present("est envoyer"), nom + " : texte d'avant remis")
+        else:
+            ko(nom + " : texte d'avant remis", "choix introuvable")
     ouvrir_appli()
 
 
