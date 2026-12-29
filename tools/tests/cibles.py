@@ -20,7 +20,7 @@ from email.utils import formatdate
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "banc"))
 import banc  # noqa: E402
 from banc import (  # noqa: E402
-    DOSSIER_APPLI, PKG, activite, adb, appuyer, attendre, capture, centre, champ_saisie, chercher, choisir_theme, configurer_compte, defiler, ecran,
+    DOSSIER_APPLI, PKG, activite, adb, appuyer, attendre, attendre_immobile, capture, centre, champ_saisie, chercher, choisir_theme, configurer_compte, defiler, ecran,
     ecrire_resume, info, ko, log, menu_outil, noeuds, ok, ouvrir_appli, ouvrir_menu, pastille, pastilles_au_debut, plantages, preparer,
     present, retour, saisir, taper, textes, toucher, verifier,
 )
@@ -799,10 +799,12 @@ def zone_assistant():
             # Exigence : toute suppression va dans la corbeille d'attente et se restaure.
             retour()
             ouvrir_appli()
+            liste_en_haut()  # les pastilles défilent avec la liste
             if pastille("À supprimer"):
                 capture("corbeille-attente")
                 verifier(appuyer("Tout restaurer", nom="corbeille-restauree"), "Corbeille d'attente : tout restaurer")
             else:
+                capture("corbeille-sans-pastille")
                 ko("Corbeille d'attente", "pastille « À supprimer » absente après la suppression")
             ouvrir_assistant()
         else:
@@ -1083,6 +1085,10 @@ def zone_outils():
     dossiers_de_vie()
     if menu_outil("Chercher", None):
         time.sleep(2)
+        if champ_saisie() is None:  # le menu a bougé pendant l'appui : un autre écran s'est ouvert
+            log("la recherche ne s'est pas ouverte : nouvel essai")
+            menu_outil("Chercher", None)
+            time.sleep(2)
         # Comme un humain : des phrases variées, et on regarde si les BONS mails sortent (et pas les autres).
         # Le texte tapé reste dans la case : seuls les textes sous la case comptent comme résultats.
         for phrase, voulus, interdits in RECHERCHES:
@@ -1386,11 +1392,13 @@ def verifier_nouveau_theme(nom, court, dans_l_accueil):
     time.sleep(1)
     capture(f"{court}-accueil-bas")
     trouve = False
-    for _ in range(12):
+    for essai in range(12):
         if appuyer("Voir tous mes mails"):
             trouve = True
             break
-        adb("shell", "input", "swipe", "540", "1800", "540", "500", "300")
+        # Vers le bas, puis vers le haut : le lien n'est pas à la même place dans tous les accueils.
+        depart, arrivee = ("1800", "500") if essai < 6 else ("700", "1800")
+        adb("shell", "input", "swipe", "540", depart, "540", arrivee, "300")
         time.sleep(1)
     verifier(trouve, f"{nom} : accès à la liste complète")
     time.sleep(1)
@@ -1418,6 +1426,20 @@ def verifier_nouveau_theme(nom, court, dans_l_accueil):
     ouvrir_appli()
 
 
+def toucher_boite_unifiee():
+    """Touche « Boîte unifiée » une fois le menu immobile ; si l'appui est tombé sur un autre bouton, recommence."""
+    for _ in range(3):
+        attendre_immobile("Boîte unifiée")
+        appuyer("Boîte unifiée")
+        time.sleep(1)
+        if "MessageHomeActivity" in activite():
+            return
+        log("le menu a bougé pendant l'appui : retour et nouvel essai")
+        retour()
+        if chercher(ecran(), "Fermer le menu") is None:
+            ouvrir_menu()
+
+
 def boite_unifiee():
     """« Boîte unifiée » : absente du menu avec un seul compte, présente et active dès le deuxième, dans les deux thèmes."""
     if COMPTE_EXISTANT:
@@ -1442,11 +1464,12 @@ def boite_unifiee():
             ouvrir_menu()
         capture(f"{court}-menu-deux-comptes")
         verifier(present("Boîte unifiée") and not present("Affichée"), f"{nom} : « Boîte unifiée » dans le menu, pas encore ouverte")
-        appuyer("Boîte unifiée")
+        toucher_boite_unifiee()
         time.sleep(4)
         capture(f"{court}-boite-unifiee")
         verifier(chercher(ecran(), "Fermer le menu") is None, f"{nom} : le menu se ferme sur la boîte unifiée")
         ouvrir_menu()
+        capture(f"{court}-menu-boite-unifiee")
         verifier(present("Affichée"), f"{nom} : la boîte unifiée est bien celle affichée")
         retour()
 

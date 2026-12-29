@@ -291,11 +291,26 @@ def ouvrir_menu():
     return False
 
 
+def attendre_immobile(libelle, essais=8):
+    """Attend que ce bouton ne bouge plus. Dans le menu, la tuile de l'IA change de hauteur quand son texte arrive :
+    un appui trop rapide tombe sur le bouton d'à côté."""
+    avant = None
+    for _ in range(essais):
+        n = chercher(ecran(), libelle)
+        place = n.get("bounds") if n is not None else None
+        if place == avant:  # deux fois au même endroit, ou deux fois absent
+            return place is not None
+        avant = place
+        time.sleep(1)
+    return False
+
+
 def menu_outil(libelle, nom=None):
     ouvrir_appli()
     ouvrir_menu()
     # Avec une vraie boîte, la longue liste de dossiers pousse les outils plus bas dans le menu : on fait défiler.
     for _ in range(5):
+        attendre_immobile(libelle)
         if appuyer(libelle, nom=nom):
             return True
         adb("shell", "input", "swipe", "300", "1800", "300", "700", "400")
