@@ -78,6 +78,10 @@ internal object AssistantPrompt {
               Syntaxe de "regle" : mot cherché dans l'expéditeur et l'objet ; de:mot ; objet:mot ; texte:mot ;
               mot1 | mot2 (l'un ou l'autre) ; sauf mot ; & pour combiner.
               Exemple : ACTION {"action":"creer_filtre","regle":"de:amazon & objet:livr","categorie":"Colis","sous_filtre":"Amazon"}
+            - "se_desabonner" : quitte la liste d'un expéditeur, pour ne plus recevoir ses mails. Champ : "de" (l'expéditeur).
+              Propose-la dès que la personne ne veut plus recevoir les mails d'une boutique, d'un site ou d'une newsletter,
+              quels que soient ses mots. Si elle parle du mail ouvert, "de" est l'expéditeur de ce mail.
+              Exemple, « j'en ai marre des pubs de Zalando » : ACTION {"action":"se_desabonner","de":"Zalando"}
             Quand on te demande des filtres, propose 2 à 5 actions creer_filtre utiles d'après les expéditeurs ci-dessous.
             Règles d'or :
             - Si tu annonces des propositions, écris-les vraiment en lignes ACTION juste après, jamais une liste vide.
@@ -117,9 +121,11 @@ internal object AssistantActions {
             "archiver", "archive" -> ActionKind.ARCHIVE
             "supprimer", "delete" -> ActionKind.DELETE
             "creer_filtre", "filtre", "regle" -> ActionKind.RULE
+            "se_desabonner", "se desabonner", "desabonner", "desabonnement", "unsubscribe" -> ActionKind.UNSUBSCRIBE
             else -> return null
         }
         if (kind == ActionKind.RULE) return rule(json)
+        if (kind == ActionKind.UNSUBSCRIBE) return unsubscribe(json, mails)
 
         val what = describe(json)
         // Sans aucun critère, une action viserait toute la boîte : on ne la propose pas.
@@ -130,7 +136,7 @@ internal object AssistantActions {
             ActionKind.MARK_READ -> "Marquer comme lus"
             ActionKind.ARCHIVE -> "Archiver"
             ActionKind.DELETE -> "Supprimer"
-            ActionKind.RULE -> ""
+            ActionKind.RULE, ActionKind.UNSUBSCRIBE -> ""
         }
         val count = "${selected.size} mail${if (selected.size > 1) "s" else ""}"
         val query = listOf("texte", "objet", "de").map { json.optString(it) }.filter { it.isNotBlank() }.joinToString(" ")
@@ -138,6 +144,37 @@ internal object AssistantActions {
         val narrowed = listOf("categorie", "sous_filtre", "non_lus", "lus", "jours").any { json.has(it) }
         val wide = !narrowed && (json.optString("texte").isNotBlank() || json.optString("objet").isNotBlank())
         return ProposedAction(kind, "$verb : $count$what", selected, query = query, wide = wide && kind == ActionKind.SEARCH)
+    }
+
+    /** The sender is chosen among the real ones of the mailbox: the AI only gives a name. Blocking. */
+    private fun unsubscribe(json: JSONObject, mails: List<MessageListItem>): ProposedAction? {
+        fun plain(text: String) = MailRulesStore.normalize(text).filter { it.isLetterOrDigit() }
+        val from = json.optString("de").trim()
+        val wanted = plain(from)
+        if (wanted.length < 2) return null
+        val latest = mails.filter { wanted in plain(it.displayName.toString()) || wanted in plain(it.displayAddress?.address.orEmpty()) }
+            .maxByOrNull { it.messageDate }
+            ?: return ProposedAction(ActionKind.UNSUBSCRIBE, "Se désabonner de « $from »")
+        return leave(latest, mails)
+    }
+
+    /** The card to leave the sender of [mail]. Nothing is sent before the person confirms. Blocking. */
+    fun leave(mail: MessageListItem, mails: List<MessageListItem>): ProposedAction {
+        val address = mail.displayAddress?.address.orEmpty()
+        val others = mails.filter {
+            it.messageReference != mail.messageReference && address.isNotBlank() &&
+                it.displayAddress?.address.equals(address, ignoreCase = true)
+        }.sortedByDescending { it.messageDate }
+        val all = listOf(mail) + others
+        val leaving = UnsubscribeProposals.leaving(all)
+        val name = mail.displayName.toString().ifBlank { address }
+        return ProposedAction(
+            ActionKind.UNSUBSCRIBE,
+            "Se désabonner de $name" + if (address.isBlank() || address == name) "" else " ($address)",
+            all,
+            leaving = leaving.list,
+            problem = leaving.problem,
+        )
     }
 
     private fun rule(json: JSONObject): ProposedAction? {

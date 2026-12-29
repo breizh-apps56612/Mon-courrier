@@ -71,7 +71,9 @@ class AssistantActivity : BaseActivity() {
     // Réponse en train de s'écrire (null tant que l'IA lit), et l'heure où la question est partie.
     private val streaming = mutableStateOf<String?>(null)
     private val askedAt = mutableStateOf(0L)
-    private val mailCount = mutableStateOf(0)
+
+    // Ce que l'IA lit pendant l'attente, tel que c'est vraiment.
+    private val readingLabel = mutableStateOf("")
 
     // Conversation en cours dans l'historique, et la fin d'une ancienne conversation reprise.
     private var historyId = System.currentTimeMillis()
@@ -83,6 +85,7 @@ class AssistantActivity : BaseActivity() {
     // Les derniers mails montrés à l'IA, et le texte du mail dont on parle quand l'assistant est ouvert depuis un mail.
     private var memory = AssistantMailFacts.Memory()
     private var aboutMail = ""
+    private var aboutItem: MessageListItem? = null
 
     @Volatile
     private var stopped = false
@@ -99,6 +102,7 @@ class AssistantActivity : BaseActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.setHomeActionContentDescription(com.fsck.k9.ui.R.string.mon_courrier_navigation_back)
         MailRulesStore(this) // Prépare l'IA et la corbeille d'attente.
+        ScamStore.init(this)
         MailAi.takeOver(this)
 
         if (entries.isEmpty()) entries.add(greeting())
@@ -112,7 +116,7 @@ class AssistantActivity : BaseActivity() {
                     busy = busy.value,
                     streaming = streaming.value,
                     askedAt = askedAt.value,
-                    mailCount = mailCount.value,
+                    readingLabel = readingLabel.value,
                     onSend = ::send,
                     onHistory = ::showHistory,
                     onNew = ::newChat,
@@ -164,7 +168,7 @@ class AssistantActivity : BaseActivity() {
     private fun talkAbout(reference: String) {
         busy.value = true
         askedAt.value = System.currentTimeMillis()
-        mailCount.value = 1
+        readingLabel.value = "J'ouvre le mail"
         Thread {
             val mail = runCatching {
                 LocalMails.loadEverywhere().firstOrNull { it.messageReference.toIdentityString() == reference }
@@ -175,6 +179,7 @@ class AssistantActivity : BaseActivity() {
                 busy.value = false
                 if (mail == null || text.isEmpty()) return@post
                 memory.shown = listOf(mail)
+                aboutItem = mail
                 aboutMail = "La personne parle de ce mail (numéro 1), sauf si elle dit autre chose.\n$text"
                 entries.clear()
                 entries.add(
@@ -210,6 +215,7 @@ class AssistantActivity : BaseActivity() {
 
     private fun stateLabel(state: ActionState) = when (state) {
         ActionState.PROPOSED -> "proposé"
+        ActionState.SENDING -> "en cours"
         ActionState.DONE -> "fait"
         ActionState.UNDONE -> "annulé"
         ActionState.CANCELLED -> "laissé de côté"
@@ -225,6 +231,7 @@ class AssistantActivity : BaseActivity() {
         awaitingFileTerms = false
         memory = AssistantMailFacts.Memory()
         aboutMail = ""
+        aboutItem = null
         resetConversation()
         entries.clear()
         entries.add(greeting())
@@ -272,6 +279,7 @@ class AssistantActivity : BaseActivity() {
         recap = AssistantHistory.recap(saved.lines)
         memory = AssistantMailFacts.Memory()
         aboutMail = ""
+        aboutItem = null
         resetConversation()
         entries.clear()
         saved.lines.forEach { entries.add(ChatEntry(fromUser = it.fromUser, text = it.text)) }
@@ -448,12 +456,22 @@ class AssistantActivity : BaseActivity() {
                 searchFiles(question)
                 return
             }
+            // « se désabonner » depuis un mail : la fonction de l'appli répond aussitôt. Le reste est compris par l'IA.
+            discussedMail()?.takeIf { UnsubscribeProposals.isPlainRequest(question, it.displayName.toString()) }?.let {
+                proposeLeaving(it)
+                return
+            }
         }
         busy.value = true
         streaming.value = null
         askedAt.value = System.currentTimeMillis()
         val mails = inbox()
-        mailCount.value = mails.size
+        val discussed = discussedMail()
+        readingLabel.value = if (discussed != null) {
+            "Je lis le mail de ${discussed.displayName} et ta question"
+        } else {
+            "Je lis ta question et le résumé de ta boîte (${mails.size} mails)"
+        }
         val rules = MailRulesStore(this).rules()
         val rulesText = MailRulesStore(this).text
         val mailbox = wholeMailbox(rules)
@@ -526,6 +544,25 @@ class AssistantActivity : BaseActivity() {
         }
     }
 
+    /** The mail the assistant was opened on, as long as the discussion has not moved to other mails. */
+    private fun discussedMail() = aboutItem?.takeIf { memory.shown.singleOrNull() === it }
+
+    private fun proposeLeaving(mail: MessageListItem) = inBackground(
+        step = "Je regarde comment te désabonner…",
+        failed = "Je n'ai pas réussi à lire les informations de désabonnement de ce mail",
+    ) {
+        val card = AssistantActions.leave(mail, inbox())
+        ChatEntry(
+            fromUser = false,
+            text = if (card.leaving != null) {
+                "Je peux m'en occuper. Rien ne part tant que tu n'as pas confirmé."
+            } else {
+                "Je ne peux pas te désabonner directement de cet expéditeur."
+            },
+            actions = listOf(card),
+        )
+    }
+
     /** Every mail kept on the phone, for the questions the summary given to the AI does not answer. */
     private fun wholeMailbox(rules: List<MailRule>): AssistantMailFacts.Mailbox {
         val all by lazy { LocalMails.loadEverywhere() }
@@ -593,13 +630,18 @@ class AssistantActivity : BaseActivity() {
     }
 
     /** Runs a long work outside the screen, then shows its answer (none when it is null). */
-    private fun inBackground(work: () -> ChatEntry?) {
+    private fun inBackground(
+        step: String = "Je fouille les pièces jointes…",
+        failed: String = "Je n'ai pas réussi à fouiller les pièces jointes",
+        work: () -> ChatEntry?,
+    ) {
         if (!busy.value) askedAt.value = System.currentTimeMillis()
         busy.value = true
-        streaming.value = "Je fouille les pièces jointes…"
+        readingLabel.value = "Je lis ta question"
+        streaming.value = step
         Thread {
             val entry = runCatching(work).getOrElse {
-                ChatEntry(fromUser = false, text = "Je n'ai pas réussi à fouiller les pièces jointes (${it.javaClass.simpleName}).")
+                ChatEntry(fromUser = false, text = "$failed (${it.javaClass.simpleName}).")
             }
             main.post {
                 busy.value = false
@@ -674,7 +716,7 @@ class AssistantActivity : BaseActivity() {
         streaming.value = null
         askedAt.value = System.currentTimeMillis()
         val mails = inbox()
-        mailCount.value = mails.size
+        readingLabel.value = "Autotest sur ${mails.size} mails"
         val store = MailRulesStore(this)
         val rules = store.rules()
         val rulesText = store.text
@@ -706,11 +748,47 @@ class AssistantActivity : BaseActivity() {
         return created
     }
 
+    /** The person reads where the request goes, then agrees: only then does it leave the phone. */
+    private fun askLeave(action: ProposedAction) {
+        val list = action.leaving ?: return
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle("Se désabonner de ${list.name} ?")
+            .setMessage(UnsubscribeProposals.warning(list))
+            .setPositiveButton("Se désabonner") { _, _ -> leave(action, list) }
+            .setNegativeButton("Annuler", null)
+            .show()
+    }
+
+    private fun leave(action: ProposedAction, list: NeverReadList) {
+        if (action.state != ActionState.PROPOSED) return
+        (list.way as? UnsubscribeWay.Page)?.let { way ->
+            // La carte reste proposée : seule la personne sait si elle est allée au bout sur le site.
+            runCatching { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, way.page)) }.onFailure {
+                android.widget.Toast.makeText(this, "Aucun navigateur pour ouvrir la page.", android.widget.Toast.LENGTH_LONG).show()
+            }
+            return
+        }
+        action.state = ActionState.SENDING
+        val app = applicationContext
+        Thread {
+            val done = UnsubscribeProposals.leave(list)
+            main.post {
+                if (done) UnsubscribeProposals.markLeft(app, list)
+                action.state = if (done) ActionState.DONE else ActionState.FAILED
+                if (!stopped) saveHistory()
+            }
+        }.start()
+    }
+
     private fun confirm(action: ProposedAction) {
         if (action.state != ActionState.PROPOSED) return
+        if (action.kind == ActionKind.UNSUBSCRIBE) {
+            askLeave(action)
+            return
+        }
         try {
             when (action.kind) {
-                ActionKind.SEARCH -> Unit
+                ActionKind.SEARCH, ActionKind.UNSUBSCRIBE -> Unit
                 ActionKind.RULE -> {
                     val store = MailRulesStore(this)
                     val line = action.ruleLine ?: return
@@ -788,9 +866,9 @@ class AssistantActivity : BaseActivity() {
     }
 }
 
-internal enum class ActionKind { SEARCH, RULE, MARK_READ, ARCHIVE, DELETE }
+internal enum class ActionKind { SEARCH, RULE, MARK_READ, ARCHIVE, DELETE, UNSUBSCRIBE }
 
-internal enum class ActionState { PROPOSED, DONE, UNDONE, CANCELLED, FAILED }
+internal enum class ActionState { PROPOSED, SENDING, DONE, UNDONE, CANCELLED, FAILED }
 
 /** An action proposed by the assistant, shown as a card the person confirms. */
 internal class ProposedAction(
@@ -807,6 +885,9 @@ internal class ProposedAction(
     /** Files left on the server, that [onDownload] brings and reads. */
     val missing: List<AttachmentFile> = emptyList(),
     val onDownload: (() -> Unit)? = null,
+    /** The list to leave, for a request to unsubscribe. When it is not possible, [problem] says why. */
+    val leaving: NeverReadList? = null,
+    val problem: String = "",
 ) {
     var state by mutableStateOf(if (kind == ActionKind.SEARCH) ActionState.DONE else ActionState.PROPOSED)
     var undo: (() -> Unit)? = null
@@ -824,7 +905,7 @@ private fun AssistantScreen(
     busy: Boolean,
     streaming: String?,
     askedAt: Long,
-    mailCount: Int,
+    readingLabel: String,
     onSend: (String) -> Unit,
     onHistory: () -> Unit,
     onNew: () -> Unit,
@@ -874,7 +955,7 @@ private fun AssistantScreen(
             ) {
                 items(entries) { entry -> Bubble(entry, onConfirm, onUndo, onCancel, onOpenMail, onOpenFile) }
                 if (busy) {
-                    item { LiveReply(streaming, askedAt, mailCount) }
+                    item { LiveReply(streaming, askedAt, readingLabel) }
                 }
             }
             if (!busy) {
@@ -960,7 +1041,9 @@ private fun ActionCard(
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         TextLabelLarge(text = action.title)
-        action.mails.take(5).forEach { mail ->
+        // Pour un désabonnement, la carte parle de l'expéditeur, pas de ses mails.
+        val listed = if (action.kind == ActionKind.UNSUBSCRIBE) emptyList() else action.mails
+        listed.take(5).forEach { mail ->
             TextBodySmall(
                 text = "• ${mail.displayName} : ${mail.subject.orEmpty().cut(60)}",
                 color = BoltTheme.colors.onSurfaceVariant,
@@ -972,12 +1055,14 @@ private fun ActionCard(
             )
         }
         FoundFiles(action, onOpenMail, onOpenFile)
-        if (action.mails.size > 5) {
-            TextBodySmall(text = "… et ${action.mails.size - 5} autres", color = BoltTheme.colors.onSurfaceVariant)
+        if (listed.size > 5) {
+            TextBodySmall(text = "… et ${listed.size - 5} autres", color = BoltTheme.colors.onSurfaceVariant)
         }
         val canAct = action.kind == ActionKind.RULE || action.mails.isNotEmpty()
         when (action.state) {
-            ActionState.PROPOSED -> if (canAct) {
+            ActionState.PROPOSED -> if (action.problem.isNotEmpty()) {
+                TextBodySmall(text = action.problem, color = BoltTheme.colors.onSurfaceVariant)
+            } else if (canAct) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Pill(confirmLabel(action.kind), filled = true) { onConfirm(action) }
                     Pill("Non merci", filled = false) { onCancel(action) }
@@ -985,6 +1070,7 @@ private fun ActionCard(
             } else {
                 TextBodySmall(text = "Aucun mail ne correspond.", color = BoltTheme.colors.onSurfaceVariant)
             }
+            ActionState.SENDING -> TextBodySmall(text = "Demande en cours…", color = BoltTheme.colors.onSurfaceVariant)
             ActionState.DONE -> if (action.kind != ActionKind.SEARCH) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     TextBodySmall(text = doneLabel(action.kind), color = BoltTheme.colors.primary)
@@ -1043,6 +1129,7 @@ private fun confirmLabel(kind: ActionKind) = when (kind) {
     ActionKind.ARCHIVE -> "Archiver"
     ActionKind.DELETE -> "Supprimer"
     ActionKind.SEARCH -> "OK"
+    ActionKind.UNSUBSCRIBE -> "Se désabonner"
 }
 
 private fun doneLabel(kind: ActionKind) = when (kind) {
@@ -1051,6 +1138,7 @@ private fun doneLabel(kind: ActionKind) = when (kind) {
     ActionKind.ARCHIVE -> "Archivés : ils sont dans le dossier Archives."
     ActionKind.DELETE -> "Mis dans « À supprimer » : rien n'est effacé tant que tu ne la vides pas."
     ActionKind.SEARCH -> ""
+    ActionKind.UNSUBSCRIBE -> "Demande envoyée. Des mails peuvent encore arriver quelques jours."
 }
 
 @Composable
@@ -1069,7 +1157,7 @@ private fun Pill(text: String, filled: Boolean, onClick: () -> Unit) {
 
 /** The answer while it is being written, with the step the assistant is at. */
 @Composable
-private fun LiveReply(streaming: String?, askedAt: Long, mailCount: Int) {
+private fun LiveReply(streaming: String?, askedAt: Long, readingLabel: String) {
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -1088,7 +1176,7 @@ private fun LiveReply(streaming: String?, askedAt: Long, mailCount: Int) {
     ) {
         val reading = streaming.isNullOrEmpty()
         TextBodySmall(
-            text = (if (reading) "● " else "✓ ") + "Je relis ta boîte ($mailCount mails) et ta question",
+            text = (if (reading) "● " else "✓ ") + readingLabel,
             color = if (reading) BoltTheme.colors.primary else BoltTheme.colors.onSurfaceVariant,
         )
         TextBodySmall(

@@ -86,17 +86,9 @@ class UnsubscribeActivity : BaseActivity() {
     }
 
     private fun askLeave(list: NeverReadList) {
-        val what = when (val way = list.way) {
-            is UnsubscribeWay.OneClick -> "Une demande de désabonnement part tout de suite à ${way.page.host}."
-            is UnsubscribeWay.Mail -> "Un mail de désabonnement part tout de suite de ton adresse à ${way.to}."
-            is UnsubscribeWay.Page -> "Cette liste demande de finir sur son site : la page ${way.page.host} va s'ouvrir."
-        }
         MaterialAlertDialogBuilder(this)
             .setTitle("Se désabonner de ${list.name} ?")
-            .setMessage(
-                "$what\n\nSi tu ne connais pas du tout cet expéditeur, ne te désabonne pas : " +
-                    "répondre à un inconnu lui confirme que ton adresse existe. Mets plutôt ses mails à supprimer.",
-            )
+            .setMessage(UnsubscribeProposals.warning(list))
             .setPositiveButton("Se désabonner") { _, _ -> leave(listOf(list)) }
             .setNegativeButton("Annuler", null)
             .show()

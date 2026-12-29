@@ -26,6 +26,8 @@ internal object AssistantSelfTest {
         Case("efface les vieilles promos", setOf(ActionKind.DELETE)),
         Case("marque les promos comme lues", setOf(ActionKind.MARK_READ)),
         Case("archive les notifs facebook", setOf(ActionKind.ARCHIVE)),
+        Case("désabonne-moi de la Fnac", setOf(ActionKind.UNSUBSCRIBE)),
+        Case("je ne veux plus jamais recevoir de mails de la Fnac", setOf(ActionKind.UNSUBSCRIBE)),
         Case("trouve les mails de maman", setOf(ActionKind.SEARCH)),
         Case("combien j'ai de mails non lus ?", check = Check.NUMBER),
         Case("Combien j'ai de mail de Maman ?", setOf(ActionKind.SEARCH), Check.NUMBER),

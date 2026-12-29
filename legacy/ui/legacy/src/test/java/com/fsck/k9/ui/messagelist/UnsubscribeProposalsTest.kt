@@ -50,6 +50,25 @@ class UnsubscribeProposalsTest : RobolectricTest() {
     }
 
     @Test
+    fun `asking to leave the sender of the mail is understood without the AI`() {
+        val sender = "Showroomprive.com"
+        val asked = listOf("se désabonner", "Désabonne-moi", "je veux me désinscrire de Showroomprive.com stp")
+        assertThat(asked.filterNot { UnsubscribeProposals.isPlainRequest(it, sender) }).isEmpty()
+    }
+
+    @Test
+    fun `a question a refusal or another sender is left to the AI`() {
+        val others = listOf(
+            "ne me désabonne pas",
+            "pourquoi me désabonner ?",
+            "désabonne-moi de Netflix",
+            "supprime ce mail",
+            "suis-je désabonné ?",
+        )
+        assertThat(others.filter { UnsubscribeProposals.isPlainRequest(it, "Showroomprive.com") }).isEmpty()
+    }
+
+    @Test
     fun `only senders left unread for days are proposed`() {
         val mails = mails("news@list.example", unread = 4) +
             mails("read@list.example", unread = 3, read = 3) +

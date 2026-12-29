@@ -23,13 +23,14 @@ internal object AssistantBrain {
 
     private val wantsActions = Regex(
         "filtr|r[eè]gle|range|ranger|trie|trier|class|supprim|efface|enl[eè]ve|archiv|marque|nettoi|nettoy|" +
-            "m[eé]nage|cherche|trouve|montre|mets |met |d[eé]place|aill(e|ent) (dans|vers)",
+            "m[eé]nage|cherche|trouve|montre|mets |met |d[eé]place|aill(e|ent) (dans|vers)|d[eé]sabonn|d[eé]sinscri",
         RegexOption.IGNORE_CASE,
     )
     private val wantsFilters = Regex(
         "filtr|r[eè]gle|range|ranger|trie|trier|class|mets |met |d[eé]place|aill(e|ent) (dans|vers)",
         RegexOption.IGNORE_CASE,
     )
+    private val wantsLeave = Regex("d[eé]sabonn|d[eé]sinscri|unsubscribe", RegexOption.IGNORE_CASE)
     private val wantsSearch = Regex("\\b(re)?(cherch|trouv)|\\bmontre", RegexOption.IGNORE_CASE)
     private val wantsCleanup = Regex("supprim|efface|enl[eè]ve|nettoi|nettoy|m[eé]nage", RegexOption.IGNORE_CASE)
 
@@ -135,6 +136,8 @@ internal object AssistantBrain {
 
     private fun firstTool(question: String, intent: String, reply: String, mailbox: AssistantMailFacts.Mailbox): Tool? {
         if (FileTerms.asksOtherWork(intent) || wantsFilters.containsMatchIn(intent)) return null
+        // Se désabonner est une action : chercher d'abord les mails la ferait perdre.
+        if (wantsLeave.containsMatchIn(intent) && !justTalking.containsMatchIn(question)) return null
         toolIn(reply, question)?.let { return it }
         // L'IA a répondu sans regarder, alors que la question nomme un expéditeur : l'appli regarde pour elle.
         if (split(reply).second.isNotEmpty()) return null
@@ -522,6 +525,7 @@ internal object AssistantBrain {
             ACTION {"action":"marquer_lu","categorie":"Promos","non_lus":true}
             ACTION {"action":"supprimer","categorie":"Promos","lus":true,"jours":30}
             ACTION {"action":"chercher","de":"maman"}
+            ACTION {"action":"se_desabonner","de":"zalando"}
             "categorie" doit être une de : $categories.
             Si la demande nomme un expéditeur, ne parle que de lui. Sinon, utilise de vrais expéditeurs de la boîte, par
             exemple : $senders.

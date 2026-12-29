@@ -193,6 +193,72 @@ internal object UnsubscribeProposals {
             }
     }
 
+    /** What can be done to leave one sender: [list] when a request is possible, otherwise [problem] says why not. */
+    class Leaving(val list: NeverReadList?, val problem: String)
+
+    /**
+     * How to leave the sender of [mails] (newest first), asked by the person: no matter how many mails were read.
+     * Nothing is sent here. Blocking.
+     */
+    fun leaving(mails: List<MessageListItem>): Leaving {
+        val first = mails.first()
+        val name = first.displayName.toString().ifBlank { first.displayAddress?.address.orEmpty() }
+        if (mails.any { ScamStore.isSuspicious(it) }) {
+            return Leaving(
+                null,
+                "Un mail de $name ressemble à une arnaque. Se désabonner confirmerait que ton adresse existe : mets " +
+                    "plutôt ses mails à supprimer.",
+            )
+        }
+        val way = mails.take(HEADERS_READ).firstNotNullOfOrNull { wayOf(it) }
+            ?: return Leaving(
+                null,
+                "Les mails de $name ne contiennent pas de désabonnement officiel que l'appli peut utiliser. Regarde s'il y a " +
+                    "un lien tout en bas du mail, ou demande-moi de supprimer ses mails.",
+            )
+        return Leaving(
+            NeverReadList(
+                address = first.displayAddress?.address.orEmpty().lowercase(),
+                name = name,
+                mails = mails,
+                unread = mails.count { !it.isRead },
+                way = way,
+            ),
+            "",
+        )
+    }
+
+    /** What the person reads before a request leaves the phone. */
+    fun warning(list: NeverReadList): String {
+        val what = when (val way = list.way) {
+            is UnsubscribeWay.OneClick -> "Une demande de désabonnement part tout de suite à ${way.page.host}."
+            is UnsubscribeWay.Mail -> "Un mail de désabonnement part tout de suite de ton adresse à ${way.to}."
+            is UnsubscribeWay.Page -> "Cette liste demande de finir sur son site : la page ${way.page.host} va s'ouvrir."
+        }
+        return "$what\n\nSi tu ne connais pas du tout cet expéditeur, ne te désabonne pas : " +
+            "répondre à un inconnu lui confirme que ton adresse existe. Mets plutôt ses mails à supprimer."
+    }
+
+    private val leaveWord = Regex("^(desabonn|desinscri|unsubscribe)\\w*$")
+    private val fillers = setOf(
+        "se", "me", "m", "moi", "je", "j", "veux", "voudrais", "aimerais", "peux", "tu", "te", "stp", "svp", "s", "il", "plait",
+        "de", "du", "d", "la", "le", "les", "l", "ce", "cet", "cette", "ces", "mail", "mails", "expediteur", "liste", "newsletter",
+        "oui", "merci", "a", "faire", "demande", "un", "mon",
+    )
+
+    /**
+     * True when [question] only asks to leave the sender of the mail being discussed. Anything more (a question, a
+     * refusal, another sender) is left to the AI.
+     */
+    fun isPlainRequest(question: String, sender: String): Boolean {
+        val words = split(question)
+        if (words.none { leaveWord.matches(it) }) return false
+        val known = split(sender)
+        return words.all { leaveWord.matches(it) || it in fillers || it in known }
+    }
+
+    private fun split(text: String) = FileTerms.fold(text).split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
+
     /** The senders whose mails stay closed, the most talkative first, each with its mails, newest first. */
     internal fun neverRead(
         mails: List<MessageListItem>,
