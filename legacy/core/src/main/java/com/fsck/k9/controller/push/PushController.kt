@@ -99,6 +99,24 @@ class PushController internal constructor(
         }
     }
 
+    /** Mon Courrier: why live reception works or waits, as shown in « Synchronisation en direct ». */
+    val state: PushNotificationState
+        get() = pushNotificationManager.notificationState
+
+    /** Whether new mails of this account arrive live right now. */
+    fun isListening(accountId: AccountId): Boolean {
+        return synchronized(lock) { pushers[accountId.toString()] }?.isListening == true
+    }
+
+    /** Tries again at once the connections that were waiting after an error. Called when the app comes on screen. */
+    fun retryNow() {
+        coroutineScope.launch(coroutineDispatcher) {
+            val accountPushControllers = synchronized(lock) { pushers.values.toList() }
+            accountPushControllers.forEach { it.retryNow() }
+            updatePushers()
+        }
+    }
+
     private fun initInBackground() {
         logger.verbose(tag = TAG) { "PushController.initInBackground()" }
 

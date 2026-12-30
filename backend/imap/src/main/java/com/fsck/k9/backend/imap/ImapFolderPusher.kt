@@ -93,7 +93,9 @@ class ImapFolderPusher(
             logger.verbose(tag = TAG, throwable = e) { "Exception in ImapFolderPusher" }
 
             this.folderIdler = null
-            callback.onPushError(folderServerId, e)
+            // Stopped on purpose (the network changed): closing the connection raises an error here. Reporting it would
+            // take the new pusher of this folder for the broken one, and put the folder to sleep.
+            if (!stopPushing) callback.onPushError(folderServerId, e)
         }
 
         wakeLock.release()

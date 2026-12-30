@@ -45,6 +45,13 @@ internal class AccountPushController(
         backendPusher?.reconnect()
     }
 
+    val isListening: Boolean
+        get() = backendPusher?.isListening == true
+
+    fun retryNow() {
+        backendPusher?.retryNow()
+    }
+
     private fun startBackendPusher() {
         val backend = backendManager.getBackend(accountId)
         backendPusher = backend.createPusher(backendPusherCallback).also { backendPusher ->

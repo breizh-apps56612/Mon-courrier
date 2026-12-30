@@ -20,6 +20,9 @@ else
 fi
 timeout 30 adb shell cmd locale set-app-locales $PKG --locales fr-FR
 sleep 60   # première synchronisation de la boîte (plus de 300 mails)
+# Synchronisation en direct : arrivée, suppression depuis un autre appareil, coupure de réseau.
+timeout 1200 python3 tools/tests/direct.py "$OUT/direct"
+DIRECT=$?
 # Parcours écrits (recherche avec vérification des résultats, PDF, lecture…) sur le vrai compte IMAP.
 timeout 2900 python3 tools/tests/cibles.py "$APK" "$OUT/scenarios" tri,lecture,outils --compte-existant
 SCENARIOS=$?
@@ -31,4 +34,5 @@ CODE=$?
 timeout 60 adb logcat -d -b crash > "$OUT/plantages.txt"
 [ "$SCENARIOS" != 0 ] && CODE=1
 [ "$APPROFONDI" != 0 ] && CODE=1
+[ "$DIRECT" != 0 ] && CODE=1
 exit $CODE

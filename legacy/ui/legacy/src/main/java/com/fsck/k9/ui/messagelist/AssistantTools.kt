@@ -65,6 +65,7 @@ internal object AssistantTools {
         "dossiers" to Screen("Les dossiers de ta vie") { LifeFoldersActivity.open(it) },
         "registre" to Screen("Registre de l'IA") { AiLiveActivity.open(it, AiTab.REGISTER) },
         "mesures" to Screen("Mesures de l'IA (vitesse, mémoire, batterie)") { AiLiveActivity.open(it, AiTab.MEASURE) },
+        "direct" to Screen("Synchronisation en direct") { LiveSyncView.show(it) },
         "journal" to Screen("Journal des actions") { it.showJournal() },
         "apparence" to screen("Apparence (thème, couleurs, clair ou sombre)", LookActivity::class.java),
         "desabonnements" to Screen("Désabonnements") { UnsubscribeActivity.open(it) },
@@ -93,6 +94,7 @@ internal object AssistantTools {
         "theme" to "apparence", "comptes" to "reglages", "parametres" to "reglages", "fichiers" to "pieces_jointes",
         "a_supprimer" to "corbeille", "confiance" to "liste_confiance", "desabonnement" to "desabonnements",
         "suppression_automatique" to "suppression_auto", "mesure" to "mesures", "batterie" to "mesures", "vitesse" to "mesures",
+        "synchronisation" to "direct", "synchronisation_en_direct" to "direct",
     )
 
     /** What the AI reads about these functions. Kept short: each line is read again at every new conversation. */

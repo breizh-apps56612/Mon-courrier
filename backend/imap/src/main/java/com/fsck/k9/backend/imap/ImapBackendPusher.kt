@@ -13,6 +13,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.common.exception.MessagingException
@@ -20,6 +21,12 @@ import net.thunderbird.core.common.exception.MessagingException
 private const val TAG = "ImapBackendPusher"
 
 private const val IO_ERROR_TIMEOUT = 5 * 60 * 1000L
+
+// Mon Courrier: a connection cut by the server or the network comes back at once. Only a second failure soon after waits
+// for IO_ERROR_TIMEOUT, so that a server that keeps refusing does not drain the battery.
+private const val QUICK_RETRY_DELAY = 3 * 1000L
+private const val QUICK_RETRY_FALLBACK = 90 * 1000L
+private const val QUICK_RETRY_WINDOW = 3 * 60 * 1000L
 private const val UNEXPECTED_ERROR_TIMEOUT = 60 * 60 * 1000L
 
 /**
@@ -40,6 +47,10 @@ internal class ImapBackendPusher(
     private val pushFolders = mutableMapOf<String, ImapFolderPusher>()
     private var currentFolderServerIds: Collection<String> = emptySet()
     private val pushFolderSleeping = mutableMapOf<String, IdleRefreshTimer>()
+    private val lastIoErrorAt = mutableMapOf<String, Long>()
+
+    override val isListening: Boolean
+        get() = synchronized(lock) { pushFolders.isNotEmpty() && pushFolderSleeping.values.none { it.isWaiting } }
 
     private val idleRefreshTimeoutProvider = object : IdleRefreshTimeoutProvider {
         override val idleRefreshTimeoutMs
@@ -173,6 +184,17 @@ internal class ImapBackendPusher(
         updateFolders()
     }
 
+    override fun retryNow() {
+        val hadSleepingFolders = synchronized(lock) {
+            for (retryTimer in pushFolderSleeping.values) {
+                retryTimer.cancel()
+            }
+            pushFolderSleeping.isNotEmpty().also { pushFolderSleeping.clear() }
+        }
+
+        if (hadSleepingFolders) updateFolders()
+    }
+
     private fun createImapFolderPusher(folderServerId: String): ImapFolderPusher {
         return ImapFolderPusher(
             imapStore = imapStore,
@@ -208,7 +230,7 @@ internal class ImapBackendPusher(
                 is IOException -> {
                     logger.verbose(tag = TAG, throwable = exception) { "I/O error while trying to use IDLE" }
 
-                    startRetryTimer(folderServerId, IO_ERROR_TIMEOUT)
+                    retryAfterIoError(folderServerId)
                 }
                 is MessagingException -> {
                     logger.verbose(tag = TAG, throwable = exception) { "MessagingException" }
@@ -216,7 +238,7 @@ internal class ImapBackendPusher(
                     if (exception.isPermanentFailure) {
                         startRetryTimer(folderServerId, UNEXPECTED_ERROR_TIMEOUT)
                     } else {
-                        startRetryTimer(folderServerId, IO_ERROR_TIMEOUT)
+                        retryAfterIoError(folderServerId)
                     }
                 }
                 else -> {
@@ -234,6 +256,23 @@ internal class ImapBackendPusher(
     override fun onPushNotSupported() {
         coroutineScope.launch {
             callback.onPushNotSupported()
+        }
+    }
+
+    private fun retryAfterIoError(folderServerId: String) {
+        val now = System.currentTimeMillis()
+        val lastError = lastIoErrorAt.put(folderServerId, now)
+        if (lastError != null && now - lastError < QUICK_RETRY_WINDOW) {
+            startRetryTimer(folderServerId, IO_ERROR_TIMEOUT)
+            return
+        }
+
+        // The timer wakes the phone if it falls asleep before the short delay is over.
+        startRetryTimer(folderServerId, QUICK_RETRY_FALLBACK)
+        coroutineScope.launch {
+            delay(QUICK_RETRY_DELAY)
+            synchronized(lock) { cancelRetryTimer(folderServerId) }
+            updateFolders()
         }
     }
 
