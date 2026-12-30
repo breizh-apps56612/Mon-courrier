@@ -29,6 +29,7 @@ import net.thunderbird.components.ui.bolt.atom.text.TextBodySmall
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
 
 private const val OLDER_SHOWN = 5
+private const val DAY_MS = 86_400_000L
 private const val MODEL_REFRESH_MS = 3_000L
 
 /** The numbers of the AI on this phone: a test on demand, and the real use. Nothing moves here during the test. */
@@ -56,6 +57,7 @@ internal fun AiMeasureScreen() {
     }
     val last = history.tests.firstOrNull()
     val usual = remember(history.uses) { AiMeasureText.usual(history.uses) }
+    val work = remember(register) { AiWork.lines(AiWork.of(register, System.currentTimeMillis() - DAY_MS)) }
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -85,15 +87,18 @@ internal fun AiMeasureScreen() {
             ToolCard("Batterie", AiMeasureText.battery(last) + todayText(last, register))
             ToolCard("Température", AiMeasureText.temperature(last))
             if (last.saver) Note("L'économiseur de batterie était activé : l'IA peut être plus lente.")
-            if (!isRunning) ToolPill("Partager ces chiffres") { share(context, last, usual) }
+            if (!isRunning) ToolPill("Partager ces chiffres") { share(context, last, usual, work) }
         }
+
+        ToolHeading("Son travail des 24 dernières heures")
+        if (work.isEmpty()) Note("Rien d'écrit dans le Registre.") else work.forEach { Note(it) }
 
         ToolHeading("En usage normal")
         if (usual.isEmpty()) {
             Note("Rien encore. L'appli note le temps des prochains chargements et des prochaines réponses.")
         } else {
             usual.forEach { Note(it) }
-            Note("Valeur du milieu, sur les 300 derniers chargements et réponses au plus.")
+            Note("Valeur du milieu, sur les 100 derniers chargements et les 300 dernières réponses au plus.")
         }
 
         if (history.tests.size > 1) {
@@ -154,11 +159,12 @@ private fun todayText(test: AiMeasure.Test, register: List<AiRegister.Entry>): S
 
 private fun date(at: Long): String = SimpleDateFormat("d MMMM 'à' H:mm", Locale.FRENCH).format(Date(at))
 
-private fun share(context: Context, test: AiMeasure.Test, usual: List<String>) {
+private fun share(context: Context, test: AiMeasure.Test, usual: List<String>, work: List<String>) {
     val version = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
     val text = (
         listOf("Mon Courrier $version, ${Build.MODEL}, Android ${Build.VERSION.RELEASE}", "Mesure du ${date(test.at)}") +
-            AiMeasureText.lines(test) + usual.map { "Usage normal : $it" }
+            AiMeasureText.lines(test) + usual.map { "Usage normal : $it" } +
+            listOf("Travail des 24 dernières heures :") + work.map { "- $it" }
         ).joinToString("\n")
     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
     context.startActivity(Intent.createChooser(send, "Partager ces chiffres"))
