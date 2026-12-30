@@ -22,7 +22,6 @@ import androidx.compose.ui.unit.dp
 import app.k9mail.legacy.message.controller.MessageReference
 import com.fsck.k9.activity.MessageHomeActivity
 import net.thunderbird.feature.navigation.drawer.api.look.LookIcons
-import net.thunderbird.feature.navigation.drawer.api.look.LookText
 import net.thunderbird.feature.navigation.drawer.api.look.lookIcon
 import org.json.JSONArray
 import org.json.JSONObject
@@ -191,7 +190,7 @@ private fun DayTile(context: Context, event: DayEvent, now: Long) {
                 Column(
                     Modifier.fillMaxWidth().background(AiTint.QUIET.pair.background).padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) { details.forEach { LookText(it, AiTint.QUIET.pair.content, size = 16, lineHeight = 1.3f) } }
+                ) { details.forEach { DetailLine(it, AiTint.QUIET.pair.content) } }
             }
         },
     )

@@ -170,6 +170,7 @@ private val GAP = 3.dp
 private val NARROW = 200.dp
 private val SHORT = 150.dp
 private val TALL = 260.dp
+private val ROOMY = 200.dp
 private val sideOrder = listOf(MailCategory.BANK, MailCategory.PARCELS, MailCategory.SOCIAL, MailCategory.PROMO)
 private val stripOrder = listOf(
     MailCategory.PEOPLE,
@@ -225,20 +226,28 @@ internal fun MosaicWidget(
             .cornerRadius(18.dp)
             .background(colors.background),
     ) {
-        if (size.height >= SHORT && size.width >= NARROW) Header(colors, intents, picker, data)
-        val tilesModifier = if (size.height >= TALL) {
-            GlanceModifier.fillMaxWidth().height(150.dp)
+        val hasHeader = size.height >= SHORT && size.width >= NARROW
+        if (hasHeader) Header(colors, intents, picker, data)
+        val isTall = size.height >= TALL
+        // La hauteur se donne au cadre des tuiles : une part de la place (defaultWeight) ne vaut que dans la colonne.
+        val frame = if (isTall) {
+            GlanceModifier.fillMaxWidth().height(150.dp).padding(start = GAP, end = GAP, top = GAP)
         } else {
-            GlanceModifier.fillMaxWidth().defaultWeight()
+            GlanceModifier.fillMaxWidth().defaultWeight().padding(GAP)
         }
-        Box(GlanceModifier.fillMaxWidth().padding(start = GAP, end = GAP, top = GAP)) {
+        val tilesModifier = GlanceModifier.fillMaxSize()
+        Box(frame) {
             if (style == MosaicStyle.HEADLINE && size.width >= NARROW) {
                 HeadlineTiles(colors, data, counts, intents, open, tilesModifier)
             } else {
-                CategoryTiles(colors, counts, open, tilesModifier, small = size.width < NARROW)
+                CategoryTiles(
+                    colors, counts, open, tilesModifier,
+                    small = size.width < NARROW,
+                    tight = hasHeader && size.height < ROOMY,
+                )
             }
         }
-        if (size.height >= TALL) {
+        if (isTall) {
             val mails = if (style == MosaicStyle.HEADLINE) {
                 val first = headline(data)
                 data.mails.filter { it.uniqueId != first?.uniqueId }
@@ -253,7 +262,7 @@ internal fun MosaicWidget(
 @Composable
 private fun Header(colors: MosaicColors, intents: WidgetIntents, picker: BoxPicker, data: WidgetMailData) {
     Row(
-        GlanceModifier.fillMaxWidth().height(52.dp).padding(start = 14.dp, end = 4.dp),
+        GlanceModifier.fillMaxWidth().height(HEADER_HEIGHT).padding(start = 14.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         BoxButton(picker, colors.ink, GlanceModifier.defaultWeight(), size = 16)
@@ -283,6 +292,7 @@ private fun CategoryTiles(
     open: Action,
     modifier: GlanceModifier,
     small: Boolean,
+    tight: Boolean,
 ) {
     Row(modifier) {
         CountTile(MailCategory.PEOPLE, counts, colors, open, GlanceModifier.defaultWeight().fillMaxHeight(), big = !small)
@@ -291,9 +301,9 @@ private fun CategoryTiles(
             sideOrder.chunked(2).forEachIndexed { index, pair ->
                 if (index > 0) Spacer(GlanceModifier.height(GAP))
                 Row(GlanceModifier.fillMaxWidth().defaultWeight()) {
-                    CountTile(pair[0], counts, colors, open, GlanceModifier.defaultWeight().fillMaxHeight())
+                    CountTile(pair[0], counts, colors, open, GlanceModifier.defaultWeight().fillMaxHeight(), tight = tight)
                     Spacer(GlanceModifier.width(GAP))
-                    CountTile(pair[1], counts, colors, open, GlanceModifier.defaultWeight().fillMaxHeight())
+                    CountTile(pair[1], counts, colors, open, GlanceModifier.defaultWeight().fillMaxHeight(), tight = tight)
                 }
             }
         }
@@ -365,12 +375,13 @@ private fun CountTile(
     open: Action,
     modifier: GlanceModifier,
     big: Boolean = false,
+    tight: Boolean = false,
 ) {
     Column(
         modifier
             .background(colors.category(category).back)
             .clickable(open)
-            .padding(horizontal = 8.dp, vertical = 6.dp),
+            .padding(horizontal = 8.dp, vertical = if (tight) 2.dp else 6.dp),
     ) {
         TileText((counts[category] ?: 0).toString(), colors.category(category).text, if (big) 34 else 20, bold = true)
         Spacer(GlanceModifier.defaultWeight())
@@ -488,6 +499,16 @@ private fun initialOf(name: String): String {
 }
 
 private val WITH_ACTIONS = 300.dp
+private val HEADER_HEIGHT = 52.dp
+private val ACTIONS_HEIGHT = 84.dp
+private val BAND_HEIGHT = 46.dp
+
+/** Around the sentence: the gaps, the padding of the tile and its caption. */
+private val TEXT_MARGINS = 42.dp
+
+/** One line of the sentence: 17 sp, spaced by 1.15. */
+private val LINE_HEIGHT = 23.dp
+private const val MAX_LINES = 7
 
 private fun roleOf(kind: MorningBrief.Kind): AiRole = when (kind) {
     MorningBrief.Kind.REPLY -> AiRole.REPLY
@@ -547,7 +568,12 @@ private fun WordOfTheDay(
             .cornerRadius(18.dp)
             .background(colors.background),
     ) {
-        if (size.height >= SHORT && size.width >= NARROW) Header(colors, intents, picker, data)
+        val hasHeader = size.height >= SHORT && size.width >= NARROW
+        if (hasHeader) Header(colors, intents, picker, data)
+        val actions = brief?.actions.orEmpty()
+        val hasActions = size.height >= WITH_ACTIONS && actions.isNotEmpty()
+        // Dans un petit widget, toute la place va à la phrase.
+        val hasBand = size.height >= ROOMY
         Column(GlanceModifier.fillMaxWidth().defaultWeight().padding(GAP)) {
             Column(
                 GlanceModifier
@@ -569,14 +595,19 @@ private fun WordOfTheDay(
                     RemoteViews(context.packageName, R.layout.widget_brief_text).apply {
                         setTextViewText(R.id.widget_brief_text, boldWords(words))
                         colorBriefText()
+                        var room = size.height - TEXT_MARGINS
+                        if (hasHeader) room -= HEADER_HEIGHT
+                        if (hasActions) room -= ACTIONS_HEIGHT + GAP
+                        if (hasBand) room -= BAND_HEIGHT + GAP
+                        val line = LINE_HEIGHT * context.resources.configuration.fontScale
+                        setInt(R.id.widget_brief_text, "setMaxLines", (room / line).toInt().coerceIn(1, MAX_LINES))
                     },
                     GlanceModifier.fillMaxWidth(),
                 )
             }
-            val actions = brief?.actions.orEmpty()
-            if (size.height >= WITH_ACTIONS && actions.isNotEmpty()) {
+            if (hasActions) {
                 Spacer(GlanceModifier.height(GAP))
-                Row(GlanceModifier.fillMaxWidth().height(84.dp)) {
+                Row(GlanceModifier.fillMaxWidth().height(ACTIONS_HEIGHT)) {
                     actions.forEachIndexed { index, action ->
                         if (index > 0) Spacer(GlanceModifier.width(GAP))
                         val pair = colors.ai(roleOf(action.kind))
@@ -610,32 +641,34 @@ private fun WordOfTheDay(
                     }
                 }
             }
-            Spacer(GlanceModifier.height(GAP))
-            val promos = brief?.promos ?: 0
-            Row(
-                GlanceModifier
-                    .fillMaxWidth()
-                    .height(46.dp)
-                    .background(band.back)
-                    .clickable(open)
-                    .padding(horizontal = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = when {
-                        promos == 1 -> "1 promo rangée sans toi"
-                        promos > 1 -> "$promos promos rangées sans toi"
-                        else -> unreadLabel(data.unreadCount)
-                    },
-                    modifier = GlanceModifier.defaultWeight(),
-                    style = TextStyle(color = band.text, fontSize = 13.sp, fontWeight = FontWeight.Bold),
-                    maxLines = 1,
-                )
-                Text(
-                    text = "VOIR",
-                    style = TextStyle(color = band.text, fontSize = 11.sp, fontWeight = FontWeight.Bold),
-                    maxLines = 1,
-                )
+            if (hasBand) {
+                Spacer(GlanceModifier.height(GAP))
+                val promos = brief?.promos ?: 0
+                Row(
+                    GlanceModifier
+                        .fillMaxWidth()
+                        .height(BAND_HEIGHT)
+                        .background(band.back)
+                        .clickable(open)
+                        .padding(horizontal = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = when {
+                            promos == 1 -> "1 promo rangée sans toi"
+                            promos > 1 -> "$promos promos rangées sans toi"
+                            else -> unreadLabel(data.unreadCount)
+                        },
+                        modifier = GlanceModifier.defaultWeight(),
+                        style = TextStyle(color = band.text, fontSize = 13.sp, fontWeight = FontWeight.Bold),
+                        maxLines = 1,
+                    )
+                    Text(
+                        text = "VOIR",
+                        style = TextStyle(color = band.text, fontSize = 11.sp, fontWeight = FontWeight.Bold),
+                        maxLines = 1,
+                    )
+                }
             }
         }
     }

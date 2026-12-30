@@ -22,7 +22,6 @@ import com.fsck.k9.activity.MessageCompose
 import com.fsck.k9.activity.MessageHomeActivity
 import com.fsck.k9.activity.compose.MessageActions
 import net.thunderbird.feature.navigation.drawer.api.look.LookIcons
-import net.thunderbird.feature.navigation.drawer.api.look.LookText
 import org.json.JSONObject
 
 /**
@@ -202,7 +201,7 @@ private fun ContractTile(context: Context, contract: Contract) {
             Column(
                 Modifier.fillMaxWidth().background(AiTint.QUIET.pair.background).padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) { lines.forEach { LookText(it, AiTint.QUIET.pair.content, size = 16, lineHeight = 1.3f) } }
+            ) { lines.forEach { DetailLine(it, AiTint.QUIET.pair.content) } }
         },
     )
 }

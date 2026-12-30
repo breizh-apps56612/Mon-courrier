@@ -1589,6 +1589,9 @@ def widgets_du_theme(nom, court):
         capture(f"{court}-widget-{image}")
         vus = textes(ecran())
         verifier("WidgetPreviewActivity" in activite() and len(vus) >= 5, f"{nom} : widget {image}", " | ".join(vus[:12]))
+        if mode == "MOSAIC":
+            # Vu le 30 décembre : les tuiles manquaient dans les deux petites tailles.
+            verifier(vus.count("Banque") == 3, f"{nom} : widget mosaïque, les tuiles dans les trois tailles", " | ".join(vus[:20]))
         if mode == "THEME":
             adb("shell", "cmd", "uimode", "night", "yes")
             time.sleep(5)

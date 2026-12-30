@@ -174,6 +174,8 @@ private fun Hill(
 ) {
     val ground = colors.of { it.hill(place).background }
     val text = colors.of { it.hill(place).content }
+    // La plus proche touche le bas du widget : son texte garde un peu d'air.
+    val bottom = if (place == HILLS) 8.dp else 0.dp
     Column(GlanceModifier.fillMaxWidth().clickable(action)) {
         Box(
             GlanceModifier
@@ -202,7 +204,11 @@ private fun Hill(
             )
         }
         Column(
-            GlanceModifier.fillMaxWidth().height(hillHeight - waveHeight).background(ground).padding(horizontal = 18.dp),
+            GlanceModifier
+                .fillMaxWidth()
+                .height(hillHeight - waveHeight + bottom)
+                .background(ground)
+                .padding(start = 18.dp, end = 18.dp, bottom = bottom),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Label(name, text, size = if (place == HILLS) 17 else 15, bold = true)

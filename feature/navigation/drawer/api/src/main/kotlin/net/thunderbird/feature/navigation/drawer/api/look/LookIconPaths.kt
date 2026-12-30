@@ -32,6 +32,10 @@ internal val lookIconPaths: Map<String, List<String>> = mapOf(
     "attachment" to listOf(
         "m19 11-7.5 7.5a4.5 4.5 0 0 1-6.5-6.5L13 4.2a3 3 0 0 1 4.3 4.3L9.5 16.2a1.4 1.4 0 0 1-2-2l7-7",
     ),
+    "bag" to listOf(
+        "M5.5 20V11a6.5 6.5 0 0 1 13 0v9z",
+        "M9.5 5V3.5h5V5M8.5 20v-5.5h7V20M9 10.5h6",
+    ),
     "bank" to listOf(
         "M4 9.5 12 4l8 5.5zM6 9.5v8M10 9.5v8M14 9.5v8M18 9.5v8M4 19.5h16",
     ),
@@ -54,6 +58,18 @@ internal val lookIconPaths: Map<String, List<String>> = mapOf(
         "M8 9h8v7a4 4 0 0 1-8 0z",
         "M9.5 9a2.5 2.5 0 0 1 5 0M4.5 8l3.5 2M19.5 8L16 10M4 13.5h4M16 13.5h4M4.5 19l3.5-2M19.5 19L16 17",
     ),
+    "bulb" to listOf(
+        "M9 16.5c0-2-3-3.2-3-6.7a6 6 0 0 1 12 0c0 3.5-3 4.7-3 6.7z",
+        "M9.5 20h5",
+    ),
+    "calendar" to listOf(
+        "M4 6h16v14H4z",
+        "M4 10.5h16M8.5 3.5V8M15.5 3.5V8",
+    ),
+    "car" to listOf(
+        "M3.5 17v-5L6 6.5h12l2.5 5.5v5z",
+        "M3.5 12h17M6 17v2.5M18 17v2.5M7 14.5h1.5M15.5 14.5H17",
+    ),
     "check" to listOf(
         "m5 12.5 4.5 4.5L19 7.5",
     ),
@@ -63,6 +79,10 @@ internal val lookIconPaths: Map<String, List<String>> = mapOf(
     ),
     "chevron_right" to listOf(
         "m9 5.5 6.5 6.5L9 18.5",
+    ),
+    "chip" to listOf(
+        "M6.5 6.5h11v11h-11z",
+        "M10 10h4v4h-4zM9.5 6.5v-3M14.5 6.5v-3M9.5 20.5v-3M14.5 20.5v-3M6.5 9.5h-3M6.5 14.5h-3M20.5 9.5h-3M20.5 14.5h-3",
     ),
     "clock" to listOf(
         "M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0",
@@ -117,6 +137,9 @@ internal val lookIconPaths: Map<String, List<String>> = mapOf(
         "M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0",
         "M12 7.5v5.5M12 16v0.5",
     ),
+    "euro" to listOf(
+        "M17 6a7 7 0 1 0 0 12M5 10h9M5 14h9",
+    ),
     "expand_less" to listOf(
         "M5.5 15l6.5-6.5L18.5 15",
     ),
@@ -158,9 +181,16 @@ internal val lookIconPaths: Map<String, List<String>> = mapOf(
         "M4.5 12L12 4.5l7.5 7.5L12 19.5z",
         "M12 10v4M10 12h4",
     ),
+    "health" to listOf(
+        "M9 4h6v5h5v6h-5v5H9v-5H4V9h5z",
+    ),
     "help" to listOf(
         "M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0",
         "M9.5 9.7a2.5 2.5 0 1 1 3.7 2.2c-0.8 0.4-1.2 0.9-1.2 1.8M12 16.5v0.3",
+    ),
+    "home" to listOf(
+        "M4 11.5 12 4.5l8 7M6 10v9.5h12V10",
+        "M10 19.5V14h4v5.5",
     ),
     "hourglass" to listOf(
         "M6 4h12M6 20h12M7.5 4c0 4.5 3 5.5 4.5 8-1.5 2.5-4.5 3.5-4.5 8M16.5 4c0 4.5-3 5.5-4.5 8 1.5 2.5 4.5 3.5 4.5 8",
@@ -254,6 +284,10 @@ internal val lookIconPaths: Map<String, List<String>> = mapOf(
     "person_add" to listOf(
         "M6 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0",
         "M2.5 20c0.7-4 3.3-6 7-6s6.3 2 7 6M18.5 6.5v6M15.5 9.5h6",
+    ),
+    "pin" to listOf(
+        "M12 20.5c-4-4.3-6-7.4-6-10.3a6 6 0 0 1 12 0c0 2.9-2 6-6 10.3z",
+        "M9.8 10a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0",
     ),
     "qr" to listOf(
         "M4 4h6v6H4z",

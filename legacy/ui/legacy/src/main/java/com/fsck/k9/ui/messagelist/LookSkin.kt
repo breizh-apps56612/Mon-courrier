@@ -75,7 +75,10 @@ private val emojiIcons = mapOf(
     "✍️" to "edit", "⏸" to "pause", "⏳" to "hourglass", "✅" to "check_circle", "✓" to "check", "👋" to "mail",
     "🏷" to "tag", "✨" to "spark", "🧹" to "broom", "📜" to "log", "📭" to "unsubscribe", "☀️" to "sun",
     "🎤" to "mic", "⬇" to "download", "＋" to "add", "🧰" to "tools", "🔒" to "lock", "🌙" to "moon", "🌐" to "open_in_new",
-    "📶" to "sync", "🗑" to "delete", "⚠️" to "warning",
+    "📶" to "sync", "🔄" to "sync", "🗑" to "delete", "⚠️" to "warning", "🗂" to "folder", "✉️" to "mail", "🔖" to "tag",
+    "📍" to "pin", "🎒" to "bag", "💡" to "bulb", "💶" to "euro", "🗓" to "calendar", "🧠" to "chip", "🚗" to "car",
+    "🩺" to "health", "🏠" to "home", "💼" to "work", "🏛" to "bank", "📖" to "description", "🧮" to "analytics",
+    "⚙" to "settings",
 )
 
 /** The line icon for the emoji at the start of [text], and the rest of the text. */
@@ -97,6 +100,20 @@ internal fun ToolLabel(text: String, color: Color, modifier: Modifier = Modifier
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         LookIcon(icon, color, 20.dp, description = if (label.isEmpty()) spokenName(text) else null)
         if (label.isNotEmpty()) TextLabelLarge(text = label, color = color, maxLines = maxLines)
+    }
+}
+
+/** One line of details in a card of the AI, its emoji drawn as an icon of the look. */
+@Composable
+internal fun DetailLine(text: String, color: Color) {
+    val (icon, label) = splitIcon(text)
+    if (icon == null) {
+        LookText(text, color, size = 16, lineHeight = 1.3f)
+        return
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        LookIcon(icon, color, 20.dp)
+        LookText(label, color, Modifier.weight(1f), size = 16, lineHeight = 1.3f)
     }
 }
 
