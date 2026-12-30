@@ -400,6 +400,7 @@ def c1():
         debut = time.time()
         time.sleep(3)
         attendre(absent="L'IA lit le mail", delai=420)
+        attendre(absent="L'IA lit la conversation", delai=420)
         attendre(absent="J'écris", delai=120)
         time.sleep(2)
         duree = int(time.time() - debut)
