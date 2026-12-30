@@ -35,6 +35,9 @@ internal object AssistantSelfTest {
         Case("passe l'appli en sombre", setOf(ActionKind.TOOL)),
         Case("signale le mail de la Fnac comme indésirable", setOf(ActionKind.TOOL)),
         Case("déplace le mail de maman dans le dossier Famille", setOf(ActionKind.TOOL)),
+        Case("rappelle-moi le mail Repas de Noel demain matin", setOf(ActionKind.TOOL)),
+        Case("deplace le mail Repas de Noel dans le dossier Archive", setOf(ActionKind.TOOL)),
+        Case("mets le mail Bon plan la friteuse dans les indesirables", setOf(ActionKind.TOOL)),
         Case("trouve les mails de maman", setOf(ActionKind.SEARCH)),
         Case("combien j'ai de mails non lus ?", check = Check.NUMBER),
         Case("Combien j'ai de mail de Maman ?", setOf(ActionKind.SEARCH), Check.NUMBER),
@@ -125,6 +128,8 @@ internal object AssistantSelfTest {
                 )
                 report.append("\n  texte : ${it.entry.text.replace('\n', ' ').cut(700)}")
                 report.append("\n  lignes ACTION écrites : ${it.actionLines}, relance : ${it.repaired}, secours : ${it.fallback}")
+                // Ce que l'IA a vraiment écrit, quand il a fallu l'aider : sans cela, on ne sait pas quoi corriger.
+                if (it.repaired || it.fallback) report.append("\n  écrit par l'IA : ${it.raw.replace('\n', ' ').cut(600)}")
             }
             runCatching { file.writeText(report.toString()) }
         }

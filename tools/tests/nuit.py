@@ -32,7 +32,7 @@ from cibles import voir_mail  # noqa: E402
 from feuille import MODELE, MODELE_NOM, MOI, OUT, SMTP, boite_serveur, dossiers_serveur, ouvrir_mail  # noqa: E402
 
 RESULTATS = []
-CONFIRMER = ("Se désabonner", "Écrire le brouillon", "Ouvrir le brouillon", "Me le rappeler", "Déplacer", "Indésirable",
+CONFIRMER = ("Se désabonner", "Écrire le brouillon", "Ouvrir le brouillon", "Me le rappeler", "Choisir quand", "Déplacer", "Indésirable",
              "Changer", "Confirmer", "Valider", "Oui")
 FIL = "Organisation du reveillon chez Camille"
 
@@ -299,13 +299,13 @@ def sans_secondes(vus):
     return [re.sub(r"\d+ s$", "", t) for t in vus]
 
 
-def etat_ia():
-    """Ouvre « IA en direct » depuis l'Assistant et renvoie ses textes."""
+def etat_ia(rester=0):
+    """Ouvre « IA en direct » depuis l'Assistant, y reste [rester] secondes, et renvoie ses textes."""
     if not ouvrir_assistant(nouvelle=False):
         return None
     if not appuyer("👁 IA en direct", "IA en direct", exact=False):
         return None
-    time.sleep(3)
+    time.sleep(3 + rester)
     vus = textes(capture("ia-en-direct"))
     retour()
     return vus
@@ -324,14 +324,14 @@ def b1():
     apres, _, duree = r
     juste_apres = etat_ia() or []
     time.sleep(90)  # le modèle se ferme après 60 s sans usage
-    plus_tard = etat_ia() or []
+    plus_tard = etat_ia(rester=240) or []  # hors de cet écran le tri est en pause : on y reste pour le voir avancer
     fige = any("Chargement" in t for t in plus_tard)
     identique = bool(plus_tard) and sans_secondes(plus_tard) == sans_secondes(juste_apres) \
         and any("En attente" in t for t in plus_tard)
     statut = "KO" if fige else ("bizarre" if identique else ("OK" if plus_tard else "non vérifié"))
     note(nom, statut,
          f"réponse en {duree} s ; 90 s après, « Chargement » {'encore affiché' if fige else 'absent'}"
-         + (" ; écran « IA en direct » identique à la seconde près 90 s plus tard (tri figé ?)" if identique else ""),
+         + (" ; écran « IA en direct » identique après 4 min passées dessus (tri figé ?)" if identique else ""),
          "Réponse : " + "\n".join(apres) + "\n\nIA en direct juste après :\n" + "\n".join(juste_apres[:25])
          + "\n\nIA en direct 90 s après :\n" + "\n".join(plus_tard[:25]))
     # Recharge après déchargement : une deuxième question doit encore avoir une réponse.

@@ -78,14 +78,16 @@ internal object AssistantBrain {
         onText: (String) -> Unit,
     ): Outcome {
         val intent = intentOf(question, previous)
-        val current = mailbox.memory.shown.singleOrNull()
+        // « rappelle-moi le mail Repas de Noël » : le mail nommé par son objet passe avant celui dont on parlait.
+        val named = if (wantsDoing.containsMatchIn(intent)) AssistantTools.namedIn(intent, mails) ?: AssistantTools.namedIn(intent, mailbox.load()) else null
+        val current = named ?: mailbox.memory.shown.singleOrNull()
         val reply = conversation.sendStreaming(modelText, onText)
         firstTool(question, intent, reply, mailbox)?.let {
             return answerWith(it, conversation, question, reply, mailbox, onSaid, onText)
         }
         var parsed = usable(parse(reply, mails, rules, current), intent)
         val needsActions = (wantsActions.containsMatchIn(intent) && !justTalking.containsMatchIn(question)) ||
-            parsed.dangling || parsed.actionLines > 0
+            parsed.dangling || parsed.actionLines > 0 || (named != null && !justTalking.containsMatchIn(question) && '?' !in question)
         var repaired = false
         var raw = reply
         // L'IA demande une précision : c'est une vraie réponse, on ne la force pas à agir.
@@ -93,7 +95,7 @@ internal object AssistantBrain {
         if (needsActions && parsed.actions.isEmpty() && !asksBack) {
             // Une seconde chance, avec le format rappelé et des exemples concrets.
             repaired = true
-            val again = runCatching { conversation.sendStreaming(repairPrompt(intent, mails), onText) }.getOrNull()
+            val again = runCatching { conversation.sendStreaming(repairPrompt(intent, mails, named), onText) }.getOrNull()
             if (again != null) {
                 raw += "\n--- relance ---\n$again"
                 val second = usable(parse(again, mails, rules, current), intent)
@@ -103,6 +105,14 @@ internal object AssistantBrain {
         parsed = guard(question, parsed, mails, rules, intent)
         if (parsed.settled || parsed.actions.isNotEmpty() || ((!needsActions || asksBack) && parsed.text.isNotBlank())) {
             return Outcome(entryOf(parsed), parsed.actionLines, repaired, fallback = false, raw = raw)
+        }
+        // L'IA n'a pas écrit la fonction, mais la demande nomme un vrai mail : la carte est proposée, la personne confirme.
+        if (needsActions && named != null) {
+            AssistantTools.fromWords(intent, mails, named)?.let { card ->
+                val said = parsed.text.takeIf { it.isNotBlank() && !parsed.dangling && !refuses.containsMatchIn(it) }
+                val entry = ChatEntry(fromUser = false, text = said ?: "Voici ce que j'ai compris :", actions = listOf(card))
+                return Outcome(entry, parsed.actionLines, repaired, fallback = true, raw = raw)
+            }
         }
         // Toujours rien d'utilisable : réponse calculée sans l'IA, ou invitation claire à reformuler.
         val fallback = when {
@@ -133,7 +143,7 @@ internal object AssistantBrain {
 
     private fun isAsked(kind: ActionKind, intent: String) = when (kind) {
         ActionKind.DELETE -> deleteVerb.containsMatchIn(intent)
-        ActionKind.ARCHIVE -> archiveVerb.containsMatchIn(intent)
+        ActionKind.ARCHIVE -> asksArchive(intent)
         ActionKind.MARK_READ -> markVerb.containsMatchIn(intent)
         // « What can you do? » : pas de liste de filtres quand on n'en demande pas.
         ActionKind.RULE -> wantsActions.containsMatchIn(intent)
@@ -271,6 +281,12 @@ internal object AssistantBrain {
 
     private val deleteVerb = Regex("supprim|efface|enl[eè]ve|vire|jette|poubelle|delete|remove", RegexOption.IGNORE_CASE)
     private val archiveVerb = Regex("archiv", RegexOption.IGNORE_CASE)
+
+    // « déplace ce mail dans le dossier Archive » : un nom de dossier, pas une demande d'archiver.
+    private val archiveFolder = Regex("dossier\\s+[«\"“]?\\s*archiv", RegexOption.IGNORE_CASE)
+
+    private fun asksArchive(intent: String) = archiveVerb.containsMatchIn(intent) && !archiveFolder.containsMatchIn(intent)
+
     private val markVerb = Regex("marqu|comme lu|mark|read", RegexOption.IGNORE_CASE)
     private val everything = Regex(
         "\\btout\\b|\\btous\\b|toute la bo|toute ma bo|everything|\\ball\\b",
@@ -298,7 +314,7 @@ internal object AssistantBrain {
         intent: String = question,
     ): Parsed {
         val askedDelete = deleteVerb.containsMatchIn(intent)
-        val askedArchive = archiveVerb.containsMatchIn(intent)
+        val askedArchive = asksArchive(intent)
         val askedMark = markVerb.containsMatchIn(intent)
         var text = parsed.text
         var settled = false
@@ -539,18 +555,23 @@ internal object AssistantBrain {
         }
     }
 
-    private fun repairPrompt(question: String, mails: List<MessageListItem>): String {
+    private fun repairPrompt(question: String, mails: List<MessageListItem>, named: MessageListItem?): String {
         val senders = mails.groupBy { it.displayName.toString() }.entries.sortedByDescending { it.value.size }
             .take(6).joinToString(", ") { it.key }
         val categories = MailCategory.entries.joinToString(", ") { it.label }
+        val about = if (named == null) {
+            "Si la demande nomme un expéditeur, ne parle que de lui. Sinon, utilise de vrais expéditeurs de la boîte, par exemple : $senders."
+        } else {
+            "Le mail demandé est déjà trouvé, ne le cherche pas : c'est celui des exemples."
+        }
         return """
             Ta réponse ne contient aucune action utilisable pour : « $question ».
             Réécris seulement les actions, une par ligne, sans autre texte, au format exact :
 EXEMPLES
             "categorie" doit être une de : $categories.
-            Si la demande nomme un expéditeur, ne parle que de lui. Sinon, utilise de vrais expéditeurs de la boîte, par
-            exemple : $senders.
-        """.trimIndent().replace("EXEMPLES", examplesFor(question))
+A_PROPOS
+        """.trimIndent().replace("A_PROPOS", about)
+            .replace("EXEMPLES", examplesFor(question, named?.displayName?.toString(), named?.subject.orEmpty()))
     }
 
     // Seulement les exemples utiles à la demande : le petit modèle recopie ceux qui n'ont rien à voir.
@@ -569,8 +590,15 @@ EXEMPLES
         "sombre|clair" to """{"action":"regler","reglage":"clair_sombre","valeur":"sombre"}""",
     ).map { (words, json) -> Regex(words, RegexOption.IGNORE_CASE) to json }
 
-    internal fun examplesFor(question: String): String {
-        val wanted = examples.filter { (words, _) -> words.containsMatchIn(question) }.map { it.second }
+    /** With [sender] and [subject], the examples already name the mail: the AI only has the function to write. */
+    internal fun examplesFor(question: String, sender: String? = null, subject: String = ""): String {
+        val wanted = examples.filter { (words, _) -> words.containsMatchIn(question) }.map { (_, json) ->
+            if (sender == null) {
+                json
+            } else {
+                json.replace("\"de\":\"expéditeur\"", "\"de\":${JSONObject.quote(sender)},\"objet\":${JSONObject.quote(subject)}")
+            }
+        }
         return wanted.ifEmpty {
             listOf(
                 """{"action":"creer_filtre","regle":"de:amazon","categorie":"Colis","sous_filtre":"Amazon"}""",
