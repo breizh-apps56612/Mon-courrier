@@ -13,30 +13,31 @@
     { t: 'Une alerte contre les arnaques', d: 'Un mail louche est signalé, avec les raisons. L’analyse se fait sur ton téléphone, et l’alerte peut se tromper.', x: 'Méfiance avec ce mail', i: 'spam', c: 'BANK', w: 2 },
     { t: 'Moins de publicités', d: 'L’appli repère les listes que tu ne lis jamais. La demande de désabonnement part seulement avec ton accord.', x: '3 listes jamais lues', i: 'close', c: 'SOCIAL', w: 2 },
     { t: 'Un ménage sans regret', d: 'L’appli propose quoi archiver et ne supprime rien sans ton accord. Ce que tu jettes attend dans « À supprimer », et tu peux tout reprendre tant que tu ne l’as pas vidé.', x: '12 promos déjà lues à archiver ?', i: 'broom', c: 'NIGHT', w: 2 },
-    { t: 'Un assistant qui demande avant d’agir', d: 'Tu lui parles en français. Il trouve un mail, propose une action, et attend ton accord. Tes filtres et tes suppressions s’annulent ensuite d’un geste.', x: '« Montre-moi mes factures de décembre »', i: 'spark', c: 'PARCELS', w: 2 },
+    { t: 'Un assistant qui demande avant d’agir', d: 'Tu lui parles en français. Il sait chercher, répondre, déplacer un mail, te désabonner ou changer de thème, et attend ton accord. Écris « annule » pour défaire sa dernière action.', x: '« Montre-moi mes factures de décembre »', i: 'spark', c: 'PARCELS', w: 2 },
     { t: 'Écrire avec l’IA', d: 'Donne ton idée en quelques mots, l’IA écrit le mail. Elle peut aussi corriger, raccourcir ou adoucir ton texte, et résumer une longue conversation.', x: '« Demander un devis au plombier »', i: 'pen', c: 'SOCIAL', w: 2 },
     { t: 'Un widget sur l’écran d’accueil', d: 'Les derniers mails et le compte de chaque catégorie, sans ouvrir l’appli. Tu peux aussi choisir une mosaïque, ou « Le mot du jour » écrit par l’IA.', x: '7 non lus', i: 'inbox', c: 'PEOPLE', w: 2 },
   ];
-  const state = { look: 'casiers', hue: { casiers: 'franc', unparun: 'nuit', paysage: 'plein_soleil', cadran: 'rose', mosaique: 'violette' }, dark: matchMedia('(prefers-color-scheme: dark)').matches, card: 0 };
+  const state = { look: 'casiers', hue: { casiers: 'franc', unparun: 'nuit', paysage: 'plein_soleil', cadran: 'rose', mosaique: 'violette', origami: 'papiers' }, dark: matchMedia('(prefers-color-scheme: dark)').matches, card: 0 };
   const wanted = new URLSearchParams(location.search).get('theme');
   if (LOOKS.includes(wanted)) state.look = wanted;
 
   const palette = (look) => PALETTES.find((p) => p.look === look && p.key === state.hue[look]);
   function paint() {
     const mode = state.dark ? 'dark' : 'light', p = palette(state.look)[mode];
-    // La page a deux mises en page : les blocs de Casiers, et les cartes rondes pour les quatre autres.
+    // La page a deux mises en page : les blocs de Casiers, et les cartes rondes pour les cinq autres.
     doc.dataset.look = state.look === 'casiers' ? 'casiers' : 'unparun';
     doc.dataset.theme = state.look;
     doc.dataset.mode = mode;
     for (const [k, v] of Object.entries(p)) doc.style.setProperty(`--${k}`, v);
     const a = palette('casiers')[mode], b = palette('unparun')[mode];
     Object.entries({ k1: a.PEOPLE, k2: a.BANK, k3: a.PROMO, u1: b.primary, u2: b.back2, u3: b.back1, u4: state.dark ? b.onPrimary : b.accent })
-      .concat(['paysage', 'cadran', 'mosaique'].flatMap((l) => ['bg', 'ink', 'accent', 'card', 'back1', 'back2', 'PEOPLE', 'BANK', 'PARCELS', 'SERVICES', 'S0', 'S1', 'S2', 'S3', 'S5'].map((k) => [`${l[0]}-${k}`, palette(l)[mode][k]])))
+      .concat(['paysage', 'cadran', 'mosaique', 'origami'].flatMap((l) => ['bg', 'ink', 'accent', 'card', 'back1', 'back2', 'PEOPLE', 'BANK', 'PARCELS', 'SERVICES', 'SOCIAL', 'S0', 'S1', 'S2', 'S3', 'S5'].map((k) => [`${l[0]}-${k}`, palette(l)[mode][k]])))
       .forEach(([k, v]) => v && doc.style.setProperty(`--${k}`, v));
     $('#look').value = state.look;
     $('meta[name=theme-color]').content = state.look === 'casiers' ? p.night : p.bg;
     all('[data-set-look]').forEach((x) => x.setAttribute('aria-pressed', x.dataset.setLook === state.look));
-    $('#hues').innerHTML = PALETTES.filter((x) => x.look === state.look).map((x) => {
+    const own = PALETTES.filter((x) => x.look === state.look);
+    $('#hues').innerHTML = own.length < 2 ? '' : own.map((x) => {
       const c = x[mode], three = x.look === 'casiers' ? [c.PEOPLE, c.BANK, c.PROMO] : x.look === 'unparun' ? [c.bg, c.night, c.accent] : x.look === 'mosaique' ? [c.S0, c.PEOPLE, c.BANK] : x.look === 'cadran' ? [c.bg, c.PEOPLE, c.BANK] : [c.bg, c.S1, c.S5];
       return `<button type="button" data-hue="${x.key}" aria-pressed="${x.key === state.hue[state.look]}"><i>${three.map((k) => `<b style="background:${k}"></b>`).join('')}</i>${x.label}</button>`;
     }).join('');
@@ -96,7 +97,7 @@
   new IntersectionObserver(([x], me) => { if (x.isIntersecting) { me.disconnect(); compare($('#ia').classList.contains('cut')); } }, { threshold: 0.6 }).observe($('.lane'));
 
   // La dernière version publiée dont le commit a réussi le banc (tests.yml sur dev). Demandé à GitHub en arrivant sur la section.
-  const API = 'https://api.github.com/repos/breizh-apps56612/Mon-courrier', THEMES = 284; // 284 : première version avec les cinq apparences
+  const API = 'https://api.github.com/repos/breizh-apps56612/Mon-courrier', THEMES = 331; // 331 : première version avec les six apparences
   const get = async (path) => { const r = await fetch(API + path, { signal: AbortSignal.timeout(10000) }); if (!r.ok) throw new Error(r.status); return r.json(); };
   let versions;
   const findVersions = () => (versions ??= Promise.all([
@@ -113,7 +114,7 @@
   async function showVersions() {
     const { last, good } = await findVersions();
     if (!good) return;
-    $('#apk-info').textContent = `Version ${good.n}, du ${new Date(good.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}, banc réussi.${good.n < THEMES ? ' Les cinq apparences arriveront avec la prochaine version validée.' : ''}`;
+    $('#apk-info').textContent = `Version ${good.n}, du ${new Date(good.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}, banc réussi.${good.n < THEMES ? ' Les six apparences arriveront avec la prochaine version validée.' : ''}`;
     if (last.n > good.n) {
       const a = Object.assign(document.createElement('a'), { href: last.url, textContent: `Essayer la version ${last.n}` });
       $('#apk-new').replaceChildren(a, ', plus récente mais pas encore validée par le banc.');

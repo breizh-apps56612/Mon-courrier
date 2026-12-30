@@ -59,11 +59,12 @@ const assert = require('assert');
     assert.match(await page.locator('#out-away').innerText(), /^Résumé prêt/);
     await wide();
 
-    // Les trois autres apparences : accueil, geste propre à chacune, menu, puis la suivante.
+    // Les quatre autres apparences : accueil, geste propre à chacune, menu, puis la suivante.
     for (const [look, title, gesture, after] of [
       ['paysage', /Repas de famille/, '.h0', /Volt Énergie/],
       ['cadran', /Tes jours qui viennent/, '.disc[data-v="6"]', /64,20/],
       ['mosaique', /6 choses à savoir/, '.mts .mt', /Archiver/],
+      ['origami', /8 non lus/, '.pleat[data-a=pleat]', /Rendez-vous chez le dentiste/],
     ]) {
       await page.goto(`${url}?theme=${look}`);
       await page.waitForTimeout(300);
