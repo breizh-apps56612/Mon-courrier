@@ -479,6 +479,7 @@ class AssistantActivity : BaseActivity() {
             saveHistory()
             return
         }
+        if (forModel == null && AssistantTools.asksUndo(question) && undoLast()) return
         if (forModel == null) {
             val awaited = awaitingFileTerms && !FileTerms.asksOtherWork(question)
             awaitingFileTerms = false
@@ -872,6 +873,18 @@ class AssistantActivity : BaseActivity() {
         } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
             action.state = ActionState.FAILED
         }
+    }
+
+    /** « Annule » written in the discussion: undoes the last action done here. False when nothing was done. */
+    private fun undoLast(): Boolean {
+        val action = entries.flatMap { it.actions }.lastOrNull { it.kind != ActionKind.SEARCH && it.state == ActionState.DONE }
+            ?: return false
+        val canUndo = action.undo != null || action.tool?.takeBack != null
+        val said = if (canUndo) "J'annule : ${action.title}." else "Je ne peux pas annuler cette action d'ici : ${action.title}."
+        entries.add(ChatEntry(fromUser = false, text = said))
+        if (canUndo) undo(action)
+        saveHistory()
+        return true
     }
 
     private fun undo(action: ProposedAction) {

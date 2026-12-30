@@ -207,6 +207,20 @@ internal object AssistantTools {
         return best
     }
 
+    private val undoWords = Regex("^(non |en fait |finalement )*(annule|annuler|defais|remets (le|la|les|ca))\\b")
+    private val undoRest = setOf(
+        "non", "en", "fait", "finalement", "annule", "annuler", "defais", "remets", "le", "la", "les", "l", "ca", "cela", "c", "ce",
+        "n", "etait", "est", "pas", "un", "une", "de", "du", "moi", "tout", "stp", "s", "il", "te", "plait", "derniere", "dernier",
+        "action", "deplacement", "rappel", "changement", "reglage", "theme", "indesirable", "suppression", "archivage", "filtre",
+        "mail", "mails", "comme", "avant", "erreur", "place", "a", "sa",
+    )
+
+    /** « Annule », « annule le déplacement » : the last action, and nothing else. « Annule mon rendez-vous » is not that. */
+    fun asksUndo(question: String): Boolean {
+        val asked = words(question)
+        return undoWords.containsMatchIn(asked.joinToString(" ")) && asked.all { it in undoRest }
+    }
+
     private val folderAsked = Regex("\\bdossier\\s+[«\"“]?\\s*([^«»\"“”.,;!?]+)", RegexOption.IGNORE_CASE)
 
     /**

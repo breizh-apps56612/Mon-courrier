@@ -75,6 +75,16 @@ class AssistantToolsTest : RobolectricTest() {
     }
 
     @Test
+    fun `undo is about the last action only`() {
+        listOf("annule", "Annule le déplacement", "annule, ce n'etait pas un indesirable", "non, remets-le").forEach {
+            assertThat(AssistantTools.asksUndo(it)).isTrue()
+        }
+        listOf("annule mon rendez-vous chez le dentiste", "comment annuler ?", "le déplacement").forEach {
+            assertThat(AssistantTools.asksUndo(it)).isEqualTo(false)
+        }
+    }
+
+    @Test
     fun `a folder is chosen only when its name is clear`() {
         val folders = listOf("Famille" to 1, "Famille Noël" to 2, "Travail" to 3)
         assertThat(AssistantTools.folderNamed("famille", folders)?.second).isEqualTo(1)

@@ -175,7 +175,11 @@ internal object AssistantBrain {
     }
 
     private fun firstTool(question: String, intent: String, reply: String, mailbox: AssistantMailFacts.Mailbox): Tool? {
-        (toolIn(reply, question) as? Tool.See)?.let { return it }
+        (toolIn(reply, question) as? Tool.See)?.let {
+            // « Combien de mails non lus ? » : l'IA demande parfois les choses à faire, qui ne donnent pas ce nombre.
+            val countsUnread = howMany.containsMatchIn(question) && unreadAsked.containsMatchIn(question)
+            return if (countsUnread) Tool.Look(AssistantMailFacts.Request(unread = true)) else it
+        }
         if (FileTerms.asksOtherWork(intent) || wantsFilters.containsMatchIn(intent)) return null
         // « Réponds à Sophie », « désabonne-moi » : une action. Chercher d'abord les mails la ferait perdre.
         if (wantsDoing.containsMatchIn(intent) && !justTalking.containsMatchIn(question) && '?' !in question) return null
@@ -297,6 +301,7 @@ internal object AssistantBrain {
             "(pi[eè]ces? jointes?|fichiers? joints?)[^.!?\\n]*[.!?]?",
         RegexOption.IGNORE_CASE,
     )
+    private val unreadAsked = Regex("\\b(non|pas)[- ](encore )?lus?\\b", RegexOption.IGNORE_CASE)
     private val howMany = Regex("combien|how many|nombre de", RegexOption.IGNORE_CASE)
 
     /**
