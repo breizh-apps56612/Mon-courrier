@@ -28,6 +28,8 @@ textes_toleres = [
   "rapport d'erreur", "error report", "journal de débogage", "debug log", "signaler", "pas réussi à résumer",
   # Question normale de l'appli au premier envoi : le serveur de test n'annonce pas de dossier Envoyé (voir feuille.py, test 2.5).
   "le dossier envoyé est introuvable", "sent folder not found",
+  # Ligne normale du Registre sur l'émulateur, qui n'a pas de vraie puce graphique : l'IA continue sur le processeur.
+  "^puce graphique mise de côté jusqu'à la prochaine mise à jour : elle n'a pas pu démarrer$",
 ]
 
 # Ce que l'explorateur tape dans les champs.

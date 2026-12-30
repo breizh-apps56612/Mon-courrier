@@ -14,6 +14,7 @@ import smtplib
 import sys
 import time
 import tomllib
+from datetime import date, timedelta
 from email.message import EmailMessage
 from email.utils import formatdate
 
@@ -161,11 +162,18 @@ def verifier_motifs_erreur():
                 and not any(re.search(m, texte, re.I) for m in reglages["textes_toleres"]))
 
     fausses = [t for t in ("Profitez de nos remises exceptionnelles, désinscription en bas.",
-                           "Ouverture exceptionnelle dimanche", "Tous les jours à l'exception du lundi") if signale(t)]
+                           "Ouverture exceptionnelle dimanche", "Tous les jours à l'exception du lundi",
+                           # Ticket 36 : l'émulateur n'a pas de vraie puce graphique, le Registre le note et l'IA continue.
+                           "Puce graphique mise de côté jusqu'à la prochaine mise à jour : elle n'a pas pu démarrer") if signale(t)]
     manquees = [t for t in ("java.lang.NullPointerException", "Exception: connexion perdue", "Une exception s'est produite",
-                            "Impossible d'ouvrir la pièce jointe", "Échec de l'envoi") if not signale(t)]
+                            "Impossible d'ouvrir la pièce jointe", "Échec de l'envoi",
+                            "L'IA n'a pas pu démarrer") if not signale(t)]
     verifier(not fausses and not manquees, "Banc continu : vraies erreurs reconnues, texte des mails ignoré",
              f"à tort : {fausses} ; manquées : {manquees}" if fausses or manquees else "")
+    # Ticket 36 : la boîte est remplie avant minuit et lue après.
+    mail = "Votre rendez-vous est confirmé le 30 décembre 2026 à 14h30, au 12 rue des Lilas".encode()
+    lus = [jour_du_rendez_vous([mail], date(2026, 12, j)) for j in (29, 30, 31)]
+    verifier(lus == ["Demain", "Aujourd'hui", "Demain"], "Banc : le jour du rendez-vous suit la date du mail", str(lus))
     # Ticket 22 : Ctrl+A perdu, « testeur » tapé à la suite de l'ancienne adresse et pourtant annoncé juste.
     ecran_ = ('<hierarchy><node class="android.widget.EditText" text="{}" bounds="[0,0][100,50]">'
               '<node class="android.widget.TextView" text="Username" bounds="[0,0][50,10]"/></node></hierarchy>')
@@ -1002,6 +1010,30 @@ def a_faire():
     ouvrir_appli()
 
 
+def jour_du_rendez_vous(mails, aujourdhui):
+    """« Demain », ou « Aujourd'hui » si minuit est passé depuis que la boîte de test a été remplie (ticket 36)."""
+    demain = aujourdhui + timedelta(days=1)
+    ecrits = [int(m[1]) for m in (re.search(rb"confirm\S+ le (\d+) \S+ \d{4} \S+ 14h30", o) for o in mails) if m]
+    if ecrits and demain.day not in ecrits and aujourdhui.day in ecrits:
+        return "Aujourd'hui"
+    return "Demain"
+
+
+def mails_du_rendez_vous():
+    """Le mail du médecin tel qu'il est sur le serveur de test (banc continu seulement)."""
+    if not COMPTE_EXISTANT:
+        return []
+    try:
+        with imaplib.IMAP4("127.0.0.1", 3143, timeout=20) as imap:
+            imap.login("testeur", "banc")
+            imap.select("INBOX", readonly=True)
+            numeros = imap.search(None, "SUBJECT", '"Confirmation de votre rendez-vous"')[1][0].split()
+            return [imap.fetch(n, "(BODY.PEEK[])")[1][0][1] for n in numeros]
+    except (OSError, imaplib.IMAP4.error) as e:
+        log(f"[jour j] boîte de test : {e!r}")
+        return []
+
+
 def jour_j_et_contrats():
     """« À faire » montre seul le rendez-vous de demain, avec son adresse et ses papiers, et les contrats à surveiller.
     Les mails fr-23 à fr-28 du compte de test ont des dates calculées à partir d'aujourd'hui."""
@@ -1009,9 +1041,10 @@ def jour_j_et_contrats():
         ko("Le jour J", "bouton « À faire » introuvable dans le menu")
         return
     attendre("Le jour J", delai=60)
+    jour = jour_du_rendez_vous(mails_du_rendez_vous(), date.today())
     tous = liste_a_faire("jour-j")
-    manque = [m for m in ("Demain à 14 h 30", "12 rue des Lilas", "carte Vitale", "carte de mutuelle") if m not in tous]
-    verifier(not manque, "Le jour J : heure, adresse et papiers du rendez-vous de demain", f"manque : {', '.join(manque)}" if manque else "")
+    manque = [m for m in (f"{jour} à 14 h 30", "12 rue des Lilas", "carte Vitale", "carte de mutuelle") if m not in tous]
+    verifier(not manque, "Le jour J : heure, adresse et papiers du rendez-vous", f"manque : {', '.join(manque)}" if manque else "")
     manque = [m for m in ("Cinoche", "11,99", "Assurances du Large", "412,80", "Pour résilier, écris avant le",
                           "De 29,99 € à 34,99 €") if m not in tous]
     verifier(not manque, "Contrats : essai, renouvellement et hausse de prix", f"manque : {', '.join(manque)}" if manque else "")
