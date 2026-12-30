@@ -172,6 +172,7 @@ private val SHORT = 150.dp
 private val TALL = 260.dp
 private val ROOMY = 200.dp
 private val sideOrder = listOf(MailCategory.BANK, MailCategory.PARCELS, MailCategory.SOCIAL, MailCategory.PROMO)
+private val smallOrder = listOf(MailCategory.PEOPLE, MailCategory.BANK, MailCategory.PARCELS, MailCategory.PROMO)
 private val stripOrder = listOf(
     MailCategory.PEOPLE,
     MailCategory.BANK,
@@ -284,7 +285,7 @@ private fun HeaderTap(@DrawableRes icon: Int, label: String, colors: MosaicColor
     }
 }
 
-/** Personnes in big on the left, the four other categories in small on the right. */
+/** Personnes in big on the left, the four other categories in small on the right; four equal tiles in a [small] one. */
 @Composable
 private fun CategoryTiles(
     colors: MosaicColors,
@@ -294,8 +295,22 @@ private fun CategoryTiles(
     small: Boolean,
     tight: Boolean,
 ) {
+    if (small) {
+        // Quatre tuiles égales : avec cinq, les noms n'ont plus la place de s'écrire.
+        Column(modifier) {
+            smallOrder.chunked(2).forEachIndexed { index, pair ->
+                if (index > 0) Spacer(GlanceModifier.height(GAP))
+                Row(GlanceModifier.fillMaxWidth().defaultWeight()) {
+                    CountTile(pair[0], counts, colors, open, GlanceModifier.defaultWeight().fillMaxHeight())
+                    Spacer(GlanceModifier.width(GAP))
+                    CountTile(pair[1], counts, colors, open, GlanceModifier.defaultWeight().fillMaxHeight())
+                }
+            }
+        }
+        return
+    }
     Row(modifier) {
-        CountTile(MailCategory.PEOPLE, counts, colors, open, GlanceModifier.defaultWeight().fillMaxHeight(), big = !small)
+        CountTile(MailCategory.PEOPLE, counts, colors, open, GlanceModifier.defaultWeight().fillMaxHeight(), big = true)
         Spacer(GlanceModifier.width(GAP))
         Column(GlanceModifier.defaultWeight().fillMaxHeight()) {
             sideOrder.chunked(2).forEachIndexed { index, pair ->
