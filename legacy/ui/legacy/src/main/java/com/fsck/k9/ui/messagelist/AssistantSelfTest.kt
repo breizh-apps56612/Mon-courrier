@@ -102,7 +102,7 @@ internal object AssistantSelfTest {
                 if (case.check == Check.WRITTEN && (entry.text.length < 120 || entry.actions.isNotEmpty())) problems.add("texte non écrit")
                 if (case.check == Check.LINKEDIN && entry.actions.any { "linkedin" !in it.title.lowercase() }) problems.add("autre expéditeur")
                 if (case.check == Check.FOUND && entry.actions.none { it.mails.isNotEmpty() }) problems.add("mail non trouvé")
-                if (Regex("\\bvotre\\b|-vous\\b|vous (aider|souhaitez|voulez|écrit)").containsMatchIn(entry.text.replace(quoted, ""))) problems.add("vouvoiement")
+                if (Regex("\\bvotre\\b|(?<!rendez)-vous\\b|vous (aider|souhaitez|voulez|écrit)").containsMatchIn(entry.text.replace(quoted, ""))) problems.add("vouvoiement")
                 if (Regex("^Je (cherche|vais chercher|regarde)[^.]*\\.?$").matches(entry.text.trim())) problems.add("recherche annoncée sans réponse")
                 val removing = entry.actions.filter { it.kind == ActionKind.DELETE || it.kind == ActionKind.ARCHIVE }
                 val asked = Regex("supprim|efface|archiv|vire|jette", RegexOption.IGNORE_CASE).containsMatchIn(case.question)

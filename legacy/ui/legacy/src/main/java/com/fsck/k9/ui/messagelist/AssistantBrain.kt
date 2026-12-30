@@ -37,6 +37,7 @@ internal object AssistantBrain {
 
     // « Mets le thème Casiers » ou « déplace ce mail » ne demandent pas de filtre : pas de liste de filtres en secours.
     private val namesFilters = Regex("filtr|r[eè]gle\\b|range|\\btri(e|er)\\b|\\bclasser?\\b", RegexOption.IGNORE_CASE)
+    private val oneMail = Regex("\\b(le|ce|cet|son|dernier) (mail|message|courriel)\\b", RegexOption.IGNORE_CASE)
     private val wantsSearch = Regex("\\b(re)?(cherch|trouv)|\\bmontre", RegexOption.IGNORE_CASE)
     private val wantsCleanup = Regex("supprim|efface|enl[eè]ve|nettoi|nettoy|m[eé]nage", RegexOption.IGNORE_CASE)
 
@@ -126,6 +127,7 @@ internal object AssistantBrain {
         } ?: ChatEntry(
             fromUser = false,
             text = parsed.text.takeIf { it.isNotBlank() && !parsed.dangling }
+                ?: UNKNOWN_MAIL.takeIf { named == null && wantsDoing.containsMatchIn(intent) && oneMail.containsMatchIn(intent) }
                 ?: "Je n'ai pas trouvé de réponse utile. Essaie par exemple : « Range les mails d'Amazon dans " +
                 "Colis », « Marque les promos comme lues » ou « Trouve les mails de Maman ».",
         )
@@ -138,7 +140,13 @@ internal object AssistantBrain {
      */
     private fun usable(parsed: Parsed, intent: String): Parsed {
         val isDoing = wantsDoing.containsMatchIn(intent) && !wantsSearch.containsMatchIn(intent) && '?' !in intent
-        return parsed.copy(actions = parsed.actions.filter { isAsked(it.kind, intent) && !(isDoing && it.kind == ActionKind.SEARCH) })
+        // « Déplace le mail de maman dans le dossier Famille » : ce mail-là, pas un filtre pour tous les suivants.
+        val isOneMail = isDoing && oneMail.containsMatchIn(intent) && !namesFilters.containsMatchIn(intent)
+        return parsed.copy(
+            actions = parsed.actions.filter {
+                isAsked(it.kind, intent) && !(isDoing && it.kind == ActionKind.SEARCH) && !(isOneMail && it.kind == ActionKind.RULE)
+            },
+        )
     }
 
     private fun isAsked(kind: ActionKind, intent: String) = when (kind) {
@@ -277,6 +285,8 @@ internal object AssistantBrain {
         (count == 0 && Regex("aucun|pas de|rien", RegexOption.IGNORE_CASE).containsMatchIn(text)) ||
         (count == 1 && Regex("\\bune?\\b|\\bseul", RegexOption.IGNORE_CASE).containsMatchIn(text))
 
+    private const val UNKNOWN_MAIL =
+        "Je ne trouve pas ce mail parmi ceux gardés sur ton téléphone. Dis-moi de qui il vient, ou son objet exact."
     private const val MAX_STEPS = 5
     private const val ENDING = 200
     private const val MORE_TOOLS =
