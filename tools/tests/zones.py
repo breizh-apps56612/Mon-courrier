@@ -48,7 +48,7 @@ CARTE = [
     (r"legacy/ui/legacy/src/main/java/com/fsck/k9/activity/MessageCompose", ["lecture", "outils"]),
     (ML + r"Look[^/]*\.kt$|/look/[^/]*$|LookMenu\.kt$|look_[^/]*\.xml$|LookBoltTheme\.kt$|LookContextWrapper\.kt$|/res/drawable-mcc99", ["themes"]),
     (r"^feature/navigation/drawer/", ["socle", "outils", "themes"]),
-    (r"^feature/widget/", ["widget"]),
+    (r"^feature/widget/", ["widget", "themes"]),
     (r"^legacy/ui/legacy/src/main/res/values[^/]*/strings\.xml$", ["tri", "lecture", "outils"]),
     (r"^backend/demo/", ["tri", "lecture", "outils"]),
     (r"^legacy/core/src/main/java/com/fsck/k9/notification/", ["outils"]),

@@ -1,17 +1,18 @@
 package net.thunderbird.feature.widget.message.list
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.appwidget.AppWidgetManager
 import android.content.Intent
-import android.content.res.Configuration
 import android.os.Bundle
+import android.view.ContextThemeWrapper
 import androidx.glance.appwidget.GlanceAppWidgetManager
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import net.thunderbird.core.android.account.LegacyAccountManager
+import net.thunderbird.core.ui.theme.api.ThemeManager
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
@@ -22,6 +23,7 @@ import org.koin.core.component.inject
 class WidgetBoxActivity : Activity(), KoinComponent {
 
     private val accountManager: LegacyAccountManager by inject()
+    private val themeManager: ThemeManager by inject()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,7 +49,7 @@ class WidgetBoxActivity : Activity(), KoinComponent {
         }
         val current = boxes.indexOf(WidgetBoxStore.get(this, appWidgetId)).coerceAtLeast(0)
 
-        AlertDialog.Builder(this, dialogTheme())
+        MaterialAlertDialogBuilder(ContextThemeWrapper(this, themeManager.appThemeResourceId))
             .setTitle(R.string.message_list_glance_widget_box_title)
             .setSingleChoiceItems(labels.toTypedArray(), current) { dialog, which ->
                 choose(appWidgetId, boxes[which])
@@ -78,16 +80,6 @@ class WidgetBoxActivity : Activity(), KoinComponent {
 
     private fun resultIntent(appWidgetId: Int) =
         Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-
-    private fun dialogTheme(): Int {
-        val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
-            Configuration.UI_MODE_NIGHT_YES
-        return if (night) {
-            android.R.style.Theme_DeviceDefault_Dialog_Alert
-        } else {
-            android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
-        }
-    }
 
     private companion object {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)

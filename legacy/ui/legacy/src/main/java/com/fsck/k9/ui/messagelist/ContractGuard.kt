@@ -189,20 +189,20 @@ private fun ContractTile(context: Context, contract: Contract) {
     AiTile(
         label = "Le gardien des contrats · ${contract.fact.kind.label}",
         sentence = ContractRules.sentence(contract),
-        tint = AiTint.clock,
+        tint = AiTint.CLOCK,
         actions = listOf(
-            AiAction("Résilier", "la lettre est prête à relire", LookIcons.Reply, AiTint.reply) { ContractGuard.write(context, contract) },
-            AiAction("Mail", "le relire", LookIcons.Next, AiTint.quiet) {
+            AiAction("Résilier", "la lettre est prête à relire", LookIcons.Reply, AiTint.REPLY) { ContractGuard.write(context, contract) },
+            AiAction("Mail", "le relire", LookIcons.Next, AiTint.QUIET) {
                 MessageReference.parse(contract.mail.ref)
                     ?.let { context.startActivity(MessageHomeActivity.actionDisplayMessageIntent(context, it)) }
             },
-            AiAction("Je garde", "ne plus en parler", LookIcons.Check, AiTint.day) { ContractGuard.settle(contract) },
+            AiAction("Je garde", "ne plus en parler", LookIcons.Check, AiTint.DAY) { ContractGuard.settle(contract) },
         ),
         warning = {
             Column(
-                Modifier.fillMaxWidth().background(AiTint.quiet).padding(horizontal = 16.dp, vertical = 12.dp),
+                Modifier.fillMaxWidth().background(AiTint.QUIET.pair.background).padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) { lines.forEach { LookText(it, AiTint.text, size = 16, lineHeight = 1.3f) } }
+            ) { lines.forEach { LookText(it, AiTint.QUIET.pair.content, size = 16, lineHeight = 1.3f) } }
         },
     )
 }

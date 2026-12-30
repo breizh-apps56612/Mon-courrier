@@ -6,6 +6,7 @@ import androidx.glance.appwidget.updateAll
 import app.k9mail.legacy.mailstore.MessageListChangedListener
 import app.k9mail.legacy.mailstore.MessageListRepository
 import com.fsck.k9.ui.messagelist.MorningBrief
+import com.fsck.k9.ui.messagelist.WidgetDays
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -40,6 +41,7 @@ class MessageListGlanceUpdater(
         messageListRepository.addListener(listener)
         MailCategoryHub.addRulesListener(rulesListener)
         MorningBrief.addListener(rulesListener)
+        WidgetDays.addListener(rulesListener)
         requestUpdate()
     }
 

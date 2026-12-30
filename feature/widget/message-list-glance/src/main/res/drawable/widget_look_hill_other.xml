@@ -1,0 +1,12 @@
+<!-- Le paysage : le haut d'une colline, étiré sur la largeur du widget et teinté. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="390dp"
+    android:height="28dp"
+    android:viewportWidth="390"
+    android:viewportHeight="28"
+    >
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M0 8C80 28 150 22 220 9C290 -4 340 -2 390 18V28H0z"
+        />
+</vector>

@@ -1441,6 +1441,7 @@ def verifier_nouveau_theme(nom, court, dans_l_accueil):
     time.sleep(1)
     verifier_ecriture(nom, court)
     for image, classe in (("apparence", "messagelist.LookActivity"), ("outils", "messagelist.ToolsActivity"),
+                          ("a-faire", "messagelist.TodoActivity"),
                           ("reglages", "settings.SettingsActivity")):
         adb("shell", "su", "0", "am", "start", "-n", f"{PKG}/com.fsck.k9.ui.{classe}")
         time.sleep(4)
@@ -1578,6 +1579,26 @@ def verifier_ecriture(nom, court):
     time.sleep(1)
 
 
+def widgets_du_theme(nom, court):
+    """Le widget en trois tailles, dans ses trois présentations, dessiné dans un écran fait pour le banc."""
+    classe = "net.thunderbird.feature.widget.message.list.WidgetPreviewActivity"
+    for mode, image in (("THEME", "theme"), ("WORD_OF_THE_DAY", "mot-du-jour"), ("MOSAIC", "mosaique")):
+        adb("shell", "su", "0", "am", "start", "-n", f"{PKG}/{classe}", "--es", "mode", mode)
+        time.sleep(5)
+        capture(f"{court}-widget-{image}")
+        vus = textes(ecran())
+        verifier("WidgetPreviewActivity" in activite() and len(vus) >= 5, f"{nom} : widget {image}", " | ".join(vus[:12]))
+        if mode == "THEME":
+            adb("shell", "cmd", "uimode", "night", "yes")
+            time.sleep(5)
+            capture(f"{court}-widget-{image}-sombre")
+            adb("shell", "cmd", "uimode", "night", "no")
+            time.sleep(4)
+        retour()
+        time.sleep(1)
+    ouvrir_appli()
+
+
 def verifier_theme(nom, court):
     if not choisir_theme(nom):
         ko(f"Thème « {nom} »", "introuvable dans Apparence")
@@ -1595,11 +1616,12 @@ def verifier_theme(nom, court):
     adb("shell", "cmd", "uimode", "night", "no")
     time.sleep(4)
     verifier(PKG in ecran(), f"{nom} : clair puis sombre sans plantage")
+    widgets_du_theme(nom, court)
     return True
 
 
 def zone_widget():
-    info("Widget", "compilé ; l'ajout sur l'écran d'accueil n'est pas automatisable ici, à vérifier sur le téléphone")
+    info("Widget", "dessiné dans un écran du banc (zone themes) ; la pose sur l'écran d'accueil reste à vérifier sur le téléphone")
 
 
 ZONES_TESTS = {"suppression": suppression_auto, "tri": zone_tri, "lecture": zone_lecture, "ia": zone_ia, "assistant": zone_assistant,

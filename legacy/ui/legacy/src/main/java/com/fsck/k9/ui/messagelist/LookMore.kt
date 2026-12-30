@@ -148,8 +148,12 @@ private fun format(pattern: String, at: Long) = SimpleDateFormat(pattern, Locale
 /** The day a parcel arrives, read in the subject and the first words of its mail. */
 internal fun LookMail.parcelDay(now: Long): Long? {
     if (sort.category != MailCategory.PARCELS || isSuspicious) return null
-    val text = TodoRules.plain("$subject. ${item.previewText}")
-    return TodoRules.dates(text, item.messageDate).firstOrNull { it.at >= TodoRules.startOfDay(now) }?.at
+    return item.parcelDay(subject, now)
+}
+
+internal fun MessageListItem.parcelDay(subject: String, now: Long): Long? {
+    val text = TodoRules.plain("$subject. $previewText")
+    return TodoRules.dates(text, messageDate).firstOrNull { it.at >= TodoRules.startOfDay(now) }?.at
 }
 
 /** Search and menu, at the top right of the home screens. */

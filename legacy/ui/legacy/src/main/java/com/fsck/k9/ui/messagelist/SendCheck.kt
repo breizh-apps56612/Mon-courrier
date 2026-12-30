@@ -54,16 +54,16 @@ internal object SendCheck {
         val actions = forgotten.map {
             when (it.kind) {
                 Forgotten.Kind.ATTACHMENT ->
-                    AiAction("Joindre", "choisir le fichier", lookIcon("attachment"), AiTint.reply, action(onJoin))
+                    AiAction("Joindre", "choisir le fichier", lookIcon("attachment"), AiTint.REPLY, action(onJoin))
                 Forgotten.Kind.QUESTION ->
-                    AiAction("Compléter", "ajouter la réponse", LookIcons.Reply, AiTint.day, action(onWrite))
+                    AiAction("Compléter", "ajouter la réponse", LookIcons.Reply, AiTint.DAY, action(onWrite))
             }
-        } + AiAction("Envoyer", "comme ça", LookIcons.Send, AiTint.quiet, action(onSend))
+        } + AiAction("Envoyer", "comme ça", LookIcons.Send, AiTint.QUIET, action(onSend))
         val sentence = forgotten.joinToString("\n\n") { "${it.sentence}\n« ${it.proof} »" }
         dialog.setContentView(
             ComposeView(context).apply {
                 setContent {
-                    AiTile("Attends, avant d'envoyer", sentence, actions, Modifier.padding(16.dp), AiTint.warn)
+                    AiTile("Attends, avant d'envoyer", sentence, actions, Modifier.padding(16.dp), AiTint.WARN)
                 }
             },
         )

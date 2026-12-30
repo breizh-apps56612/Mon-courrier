@@ -55,20 +55,8 @@ private val smallDisc = 50.dp
 
 /** Something that falls on a day of the ring. [fact] is `null` for a parcel. */
 private class RingEvent(val mail: LookMail, val fact: TodoFact?, val day: Int, val at: Long, val hasTime: Boolean) {
-    val category: MailCategory
-        get() = when (fact?.kind) {
-            null -> MailCategory.PARCELS
-            TodoKind.PAY -> MailCategory.BANK
-            TodoKind.MEETING -> MailCategory.SERVICES
-            TodoKind.REPLY -> MailCategory.PEOPLE
-        }
-    val word: String
-        get() = when (fact?.kind) {
-            null -> "Ton colis"
-            TodoKind.PAY -> fact?.amount.orEmpty().ifBlank { "À payer" }
-            TodoKind.MEETING -> "Rendez-vous"
-            TodoKind.REPLY -> "Réponse"
-        }
+    val category: MailCategory get() = dayCategory(fact)
+    val word: String get() = dayEventWord(fact)
 }
 
 private fun ringEvents(inbox: LookInbox?, facts: Map<String, List<TodoFact>>, now: Long): List<RingEvent> =

@@ -4,9 +4,9 @@ import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
 import android.widget.TextView
-import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import com.fsck.k9.ui.R
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class ProgressDialogFragment : DialogFragment() {
 
@@ -18,7 +18,7 @@ class ProgressDialogFragment : DialogFragment() {
         val view = getLayoutInflater().inflate(R.layout.progress_dialog, null)
         view.findViewById<TextView>(R.id.progressMessage).text = message
 
-        return AlertDialog.Builder(requireContext())
+        return MaterialAlertDialogBuilder(requireContext())
             .setTitle(title)
             .setView(view)
             .create()

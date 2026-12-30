@@ -77,21 +77,22 @@ private fun StatusTile(context: Context) {
     AiTile(
         label = if (MailAi.isActive && left > 0) "$label, encore $left mails à lire" else label,
         sentence = report ?: sentence,
+        inMenu = true,
         actions = listOfNotNull(
             if (MailAi.isModelReady) {
                 null
             } else {
-                AiAction("Installer", "l'IA, gratuite", LookIcons.Spark, AiTint.reply) { AiIntroActivity.openInstall(context) }
+                AiAction("Installer", "l'IA, gratuite", LookIcons.Spark, AiTint.REPLY) { AiIntroActivity.openInstall(context) }
             },
-            AiAction("À faire", found, LookIcons.Check, AiTint.day) {
+            AiAction("À faire", found, LookIcons.Check, AiTint.DAY) {
                 context.startActivity(Intent(context, TodoActivity::class.java))
             },
             if (!MailAi.isModelReady) {
                 null // Quatre boutons ne tiendraient pas : les dossiers restent dans « Mes outils ».
             } else {
-                AiAction("Dossiers", "voiture, santé, école…", lookIcon("folder"), AiTint.reply) { LifeFoldersActivity.open(context) }
+                AiAction("Dossiers", "voiture, santé, école…", lookIcon("folder"), AiTint.REPLY) { LifeFoldersActivity.open(context) }
             },
-            AiAction("Registre", "ce que l'IA a fait", LookIcons.Clock, AiTint.quiet) {
+            AiAction("Registre", "ce que l'IA a fait", LookIcons.Clock, AiTint.QUIET) {
                 AiLiveActivity.open(context, AiTab.REGISTER)
             },
         ),
@@ -128,31 +129,31 @@ private fun StoryTile(context: Context, story: Story) {
         actions = listOf(
             if (story.missesReturn) {
                 val at = StoryRules.morningAfter(System.currentTimeMillis())
-                AiAction("Rappel", "chercher un billet", LookIcons.Clock, AiTint.warn) {
+                AiAction("Rappel", "chercher un billet", LookIcons.Clock, AiTint.WARN) {
                     MessageReference.parse(first.mail.ref)?.let {
                         MailTodo.remindMail(it, "⏰ Billet de retour à trouver", first.mail.subject, at)
                         Toast.makeText(context, "Rappel ${LaterPicker.label(at)}, par une notification.", Toast.LENGTH_LONG).show()
                     }
                 }
             } else {
-                AiAction("Agenda", "la première étape", lookIcon("ticket"), AiTint.day) {
+                AiAction("Agenda", "la première étape", lookIcon("ticket"), AiTint.DAY) {
                     addToCalendar(context, StoryRules.titleOf(first), first.mail.sender, first.at, first.hasTime)
                 }
             },
-            AiAction("Partager", "le programme", LookIcons.Send, AiTint.reply) {
+            AiAction("Partager", "le programme", LookIcons.Send, AiTint.REPLY) {
                 val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, StoryRules.programme(story))
                 context.startActivity(Intent.createChooser(send, "Partager le programme"))
             },
-            AiAction("Masquer", "ce fil", LookIcons.Check, AiTint.quiet) { MailStories.hide(story) },
+            AiAction("Masquer", "ce fil", LookIcons.Check, AiTint.QUIET) { MailStories.hide(story) },
         ),
         warning = {
-            Column(Modifier.fillMaxWidth().background(AiTint.quiet)) {
+            Column(Modifier.fillMaxWidth().background(AiTint.QUIET.pair.background)) {
                 story.steps.forEach { step -> StoryRow(context, story, step) }
                 if (story.missesReturn) {
                     LookText(
                         "Trajet retour : aucun billet trouvé",
-                        AiTint.text,
-                        Modifier.fillMaxWidth().background(AiTint.warn).padding(horizontal = 16.dp, vertical = 12.dp),
+                        AiTint.WARN.pair.content,
+                        Modifier.fillMaxWidth().background(AiTint.WARN.pair.background).padding(horizontal = 16.dp, vertical = 12.dp),
                         size = 16,
                         weight = FontWeight.SemiBold,
                     )
@@ -172,10 +173,10 @@ private fun StoryRow(context: Context, story: Story, step: StoryStep) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
-            LookText(StoryRules.titleOf(step), AiTint.text, size = 16, weight = FontWeight.SemiBold, maxLines = 2)
-            LookText(InsightRules.dateLabel(step.at, step.hasTime), AiTint.soft, size = 13)
+            LookText(StoryRules.titleOf(step), AiTint.QUIET.pair.content, size = 16, weight = FontWeight.SemiBold, maxLines = 2)
+            LookText(InsightRules.dateLabel(step.at, step.hasTime), AiTint.QUIET.pair.content, size = 13)
         }
-        LookIconButton(LookIcons.Close, "Sortir ce mail du fil", AiTint.soft, 20.dp) { MailStories.takeOut(story, step) }
+        LookIconButton(LookIcons.Close, "Sortir ce mail du fil", AiTint.QUIET.pair.content, 20.dp) { MailStories.takeOut(story, step) }
     }
 }
 
@@ -235,12 +236,12 @@ private fun PlanTile(context: Context, found: Pair<QuickPlan, List<PlanStep>>) {
             "Tu peux régler ${plan.tasks.size} choses tout de suite."
         },
         actions = listOf(
-            AiAction("J'y vais", "par la première", LookIcons.Next, AiTint.reply) { first.open(context) },
-            AiAction("C'est réglé", "passer à la suite", LookIcons.Check, AiTint.day, first.close),
-            AiAction("Passer", "pas celle-là", LookIcons.Clock, AiTint.quiet) { skipped = skipped + first.task.key },
+            AiAction("J'y vais", "par la première", LookIcons.Next, AiTint.REPLY) { first.open(context) },
+            AiAction("C'est réglé", "passer à la suite", LookIcons.Check, AiTint.DAY, first.close),
+            AiAction("Passer", "pas celle-là", LookIcons.Clock, AiTint.QUIET) { skipped = skipped + first.task.key },
         ),
         warning = {
-            Column(Modifier.fillMaxWidth().background(AiTint.quiet)) {
+            Column(Modifier.fillMaxWidth().background(AiTint.QUIET.pair.background)) {
                 steps.take(MAX_ROWS).forEach { step ->
                     Row(
                         Modifier.fillMaxWidth().clickable { step.open(context) }.heightIn(min = 48.dp)
@@ -248,8 +249,8 @@ private fun PlanTile(context: Context, found: Pair<QuickPlan, List<PlanStep>>) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        LookText(step.task.title, AiTint.text, Modifier.weight(1f), size = 16, weight = FontWeight.SemiBold, maxLines = 2)
-                        LookText("environ ${step.task.minutes} min", AiTint.soft, size = 13)
+                        LookText(step.task.title, AiTint.QUIET.pair.content, Modifier.weight(1f), size = 16, weight = FontWeight.SemiBold, maxLines = 2)
+                        LookText("environ ${step.task.minutes} min", AiTint.QUIET.pair.content, size = 13)
                     }
                 }
             }
@@ -267,9 +268,9 @@ private fun PledgeTile(context: Context, pledge: Pledge) {
             label = "Tu l'avais promis à $name",
             sentence = "« ${pledge.quote} »\nC'était ${dayOf(letter.date)}.",
             actions = listOf(
-                AiAction("Écrire", "tenir parole", LookIcons.Reply, AiTint.reply) { write(context, letter, "") },
-                AiAction("Prévenir", "l'IA écrit, tu relis", lookIcon("notifications"), AiTint.day) { excuse(context, pledge) },
-                AiAction("C'est fait", "ne plus en parler", LookIcons.Check, AiTint.quiet) { MailPromises.close(pledge) },
+                AiAction("Écrire", "tenir parole", LookIcons.Reply, AiTint.REPLY) { write(context, letter, "") },
+                AiAction("Prévenir", "l'IA écrit, tu relis", lookIcon("notifications"), AiTint.DAY) { excuse(context, pledge) },
+                AiAction("C'est fait", "ne plus en parler", LookIcons.Check, AiTint.QUIET) { MailPromises.close(pledge) },
             ),
         )
     } else {
@@ -277,11 +278,11 @@ private fun PledgeTile(context: Context, pledge: Pledge) {
             label = "On te doit une réponse",
             sentence = "$name ne t'a pas répondu depuis ${PromiseRules.days(letter.date, now)} jours : « ${pledge.quote} »",
             actions = listOf(
-                AiAction("Relancer", "l'IA écrit, tu relis", LookIcons.Reply, AiTint.reply) { remind(context, pledge) },
-                AiAction("Attendre", "encore une semaine", LookIcons.Clock, AiTint.clock) { MailPromises.wait(pledge) },
-                AiAction("Oublier", "ne plus en parler", LookIcons.Check, AiTint.quiet) { MailPromises.close(pledge) },
+                AiAction("Relancer", "l'IA écrit, tu relis", LookIcons.Reply, AiTint.REPLY) { remind(context, pledge) },
+                AiAction("Attendre", "encore une semaine", LookIcons.Clock, AiTint.CLOCK) { MailPromises.wait(pledge) },
+                AiAction("Oublier", "ne plus en parler", LookIcons.Check, AiTint.QUIET) { MailPromises.close(pledge) },
             ),
-            tint = AiTint.day,
+            tint = AiTint.DAY,
         )
     }
 }

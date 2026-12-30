@@ -24,10 +24,12 @@ androidComponents {
 }
 
 dependencies {
+    implementation(projects.core.ui.theme.api)
     implementation(projects.legacy.core)
     implementation(projects.legacy.ui.legacy)
     implementation(projects.feature.navigation.drawer.api)
 
+    implementation(libs.android.material)
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.glance.material3)
     implementation(libs.kotlinx.collections.immutable)
