@@ -50,9 +50,9 @@ import net.thunderbird.feature.widget.message.list.WidgetMailData
  * three sizes. A container of a widget holds ten elements at most.
  */
 
-private enum class WidgetSize { SMALL, MEDIUM, LARGE }
+internal enum class WidgetSize { SMALL, MEDIUM, LARGE }
 
-private val DpSize.kind: WidgetSize
+internal val DpSize.kind: WidgetSize
     get() = when {
         width < SMALL_WIDTH || height < SMALL_HEIGHT -> WidgetSize.SMALL
         height < LARGE_HEIGHT -> WidgetSize.MEDIUM
@@ -72,7 +72,7 @@ internal fun important(mails: List<MessageListItem>): List<MessageListItem> = ma
 
 /** The name of the box, the count and the shortcuts, at the top of a large widget. */
 @Composable
-private fun Header(
+internal fun Header(
     colors: WidgetColors,
     data: WidgetMailData,
     intents: WidgetIntents,

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,7 +46,9 @@ import net.thunderbird.feature.navigation.drawer.api.look.LookPair
 import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 import net.thunderbird.feature.navigation.drawer.api.look.LookText
 import net.thunderbird.feature.navigation.drawer.api.look.ai
+import net.thunderbird.feature.navigation.drawer.api.look.aiFlap
 import net.thunderbird.feature.navigation.drawer.api.look.aiScenery
+import net.thunderbird.feature.navigation.drawer.api.look.categoryShade
 import net.thunderbird.feature.navigation.drawer.api.look.currentLookColors
 import net.thunderbird.feature.navigation.drawer.api.look.lookIcon
 
@@ -99,6 +102,7 @@ internal fun AiTile(
         isApart -> Modifier
         colors == null -> Modifier.clip(lookShape(18.dp)).background(classicLine)
         look.isSquare -> Modifier.background(colors.rule)
+        look == Look.ORIGAMI -> Modifier.clip(CutCornerShape(topEnd = if (tint == AiTint.SAY) aiFlap else 16.dp))
         else -> Modifier.clip(lookShape(18.dp))
     }
     Column(modifier.fillMaxWidth().then(frame), verticalArrangement = Arrangement.spacedBy(gap)) {
@@ -112,10 +116,17 @@ internal fun AiTile(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 LookIcon(LookIcons.Spark, pair.content, 16.dp)
-                LookText(label, pair.content, size = 13, weight = FontWeight.SemiBold)
+                LookText(
+                    label,
+                    pair.content,
+                    // Le coin plié de L'origami garde sa place.
+                    Modifier.padding(end = if (look == Look.ORIGAMI) aiFlap else 0.dp),
+                    size = 13,
+                    weight = FontWeight.SemiBold,
+                )
             }
             if (sentence.isNotBlank()) {
-                LookText(sentence, pair.content, size = 19, weight = FontWeight.Medium, lineHeight = 1.3f)
+                LookText(sentence, pair.content, Modifier.padding(end = if (look == Look.ORIGAMI) 20.dp else 0.dp), size = 19, weight = FontWeight.Medium, lineHeight = 1.3f)
             }
         }
         warning?.let { Box(block) { it() } }
@@ -252,15 +263,22 @@ internal object InsightView {
 
     @Composable
     private fun FooterRow(label: String, onClick: () -> Unit) {
+        val colors = currentLookColors()
+        // L'origami : le bas de la feuille, à l'ombre.
+        val pair = if (LookStore.look == Look.ORIGAMI && colors != null) {
+            LookPair(colors.categoryShade("PARCELS"), Color.White)
+        } else {
+            AiTint.QUIET.pair
+        }
         Row(
-            Modifier.fillMaxWidth().background(AiTint.QUIET.pair.background).clickable(onClick = onClick)
+            Modifier.fillMaxWidth().background(pair.background).clickable(onClick = onClick)
                 .heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            LookIcon(LookIcons.Spark, AiTint.QUIET.pair.content, 20.dp)
-            LookText(label, AiTint.QUIET.pair.content, Modifier.weight(1f), size = 16, weight = FontWeight.SemiBold)
-            LookIcon(LookIcons.Next, AiTint.QUIET.pair.content, 20.dp)
+            LookIcon(LookIcons.Spark, pair.content, 20.dp)
+            LookText(label, pair.content, Modifier.weight(1f), size = 16, weight = FontWeight.SemiBold)
+            LookIcon(LookIcons.Next, pair.content, 20.dp)
         }
     }
 

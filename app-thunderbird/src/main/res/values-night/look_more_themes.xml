@@ -7,4 +7,5 @@
     <style name="Theme.Thunderbird.Look.Cadran.Menthe" parent="Theme.Thunderbird.Look.Cadran.Menthe.Dark" />
     <style name="Theme.Thunderbird.Look.Mosaique.Violette" parent="Theme.Thunderbird.Look.Mosaique.Violette.Dark" />
     <style name="Theme.Thunderbird.Look.Mosaique.Sorbet" parent="Theme.Thunderbird.Look.Mosaique.Sorbet.Dark" />
+    <style name="Theme.Thunderbird.Look.Origami.Papiers" parent="Theme.Thunderbird.Look.Origami.Papiers.Dark" />
 </resources>

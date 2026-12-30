@@ -1,13 +1,15 @@
 package com.fsck.k9.ui.messagelist
 
+import android.content.res.ColorStateList
+import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
-import android.content.res.ColorStateList
-import android.util.TypedValue
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipDrawable
+import com.google.android.material.shape.CornerFamily
 import com.google.android.material.shape.ShapeAppearanceModel
+import net.thunderbird.feature.navigation.drawer.api.look.Look
 import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 
 /**
@@ -20,6 +22,23 @@ object AiMailActions {
         val onWhoIsIt: () -> Unit,
         val onReply: () -> Unit,
     )
+
+    // L'origami : une bande de papier par bouton, avec deux coins pliés. Les mêmes couleurs en clair et en sombre.
+    private val PAPERS = listOf(0xFFBDE7DC.toInt(), 0xFFF7B3C8.toInt(), 0xFFF7BE38.toInt())
+    private const val PAPER_INK = 0xFF14243A.toInt()
+    private const val PAPER_FOLD = 10f
+
+    private fun Chip.foldLikePaper(paper: Int, density: Float) {
+        val fold = PAPER_FOLD * density
+        shapeAppearanceModel = ShapeAppearanceModel.builder()
+            .setTopLeftCorner(CornerFamily.CUT, fold)
+            .setBottomRightCorner(CornerFamily.CUT, fold)
+            .build()
+        chipBackgroundColor = ColorStateList.valueOf(paper)
+        chipStrokeWidth = 0f
+        chipIconTint = ColorStateList.valueOf(PAPER_INK)
+        setTextColor(PAPER_INK)
+    }
 
     /** Fills [row] (and shows [container], the view around it) with the three buttons. */
     fun bind(container: View, row: LinearLayout, actions: Actions) {
@@ -61,6 +80,7 @@ object AiMailActions {
                         primary?.let { chipIconTint = ColorStateList.valueOf(it) }
                     }
                     shapeAppearanceModel = ShapeAppearanceModel.builder().setAllCornerSizes(corner * density).build()
+                    if (look == Look.ORIGAMI) foldLikePaper(PAPERS[row.childCount % PAPERS.size], density)
                     setOnClickListener { action() }
                     layoutParams = LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.WRAP_CONTENT,

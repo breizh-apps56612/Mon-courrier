@@ -4,7 +4,7 @@
   python3 tools/apparences/generer.py
 
 Une seule source, les tableaux ci-dessous. Écrit LookPalettesMore.kt, LookStylesMore.kt, look_more_themes.xml (clair et
-sombre), look_more_skin.xml et les familles de polices, et refuse une couleur de texte trop peu lisible (contraste 4,5).
+sombre), look_more_skin.xml, les familles de polices, les figures et les plis de L'origami, et refuse une couleur de texte trop peu lisible (contraste 4,5).
 La forme des écrans XML est recopiée de Casiers (angles droits) ou d'Un par un (angles ronds) dans look_skin.xml.
 """
 import re
@@ -14,6 +14,7 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parents[2]
 RES = RACINE / "app-thunderbird/src/main/res"
 LOOK = RACINE / "feature/navigation/drawer/api/src/main/kotlin/net/thunderbird/feature/navigation/drawer/api/look"
+WIDGET = RACINE / "feature/widget/message-list-glance/src/main/res/drawable"
 STYLES = RACINE / "app-thunderbird/src/main/kotlin/net/thunderbird/android/provider/LookStylesMore.kt"
 
 # nom Kotlin : (clé enregistrée, nom des styles XML, police, forme recopiée)
@@ -21,6 +22,7 @@ APPARENCES = {
     "PAYSAGE": ("paysage", "Paysage", "albert_sans", "UnParUn"),
     "CADRAN": ("cadran", "Cadran", "red_hat_display", "UnParUn"),
     "MOSAIQUE": ("mosaique", "Mosaique", "lexend", "UnParUn"),
+    "ORIGAMI": ("origami", "Origami", "kumbh_sans", "Origami"),
 }
 CHAMPS = ["bg", "card", "fill", "panel", "ink", "soft", "hair", "rule", "accent", "onAccent", "primary", "onPrimary",
           "night", "onNight", "nightLine", "back1", "back2"]
@@ -32,6 +34,10 @@ ROSE = "C2185B/FFFFFF 2B5FD9/FFFFFF FF7A2F/2E1000 1C7C54/FFFFFF 6B3FA0/FFFFFF FF
 MENTHE = "0B6B5C/FFFFFF 3A4FC4/FFFFFF FF8A4A/2E1000 9A2F6B/FFFFFF 5D3FA0/FFFFFF FFD24D/2E2000"
 VIOLET = "FFB59E/33100A FFD84D/2B2000 A8E6CF/06301F 9CCBFF/06223F F5A8D8/3A0A2A D9D2F0/1C1730"
 SORBET = "FF9FB8/3A0616 FFC247/2B1A00 C6EF6A/1D2A00 8FE0F0/05303A E0B8FF/2A0A45 D5DEEE/10203A"
+
+PAPIER = "D23B22/FFFFFF F7BE38/14243A 2B3A8C/FFFFFF 0C6F6E/FFFFFF F7B3C8/14243A F4E3A1/3A2A00"
+# L'origami : l'ombre de chaque papier, dans l'ordre de foldKeys (LookFold.kt).
+OMBRES = "AC2C17/FFFFFF 1F2B6C/FFFFFF DDA01E/14243A 085453/FFFFFF E58FAC/14243A E3CC78/3A2A00"
 
 # (apparence, clé, nom, clair, sombre) ; clair et sombre : les champs dans l'ordre, puis les catégories, puis le décor.
 # Décor du Paysage : les collines, de la plus lointaine à la plus proche (la cinquième ne sert qu'au menu, la dernière
@@ -63,7 +69,34 @@ PALETTES = [
       SORBET, "0F5BD7/FFFFFF 0A429F/FFFFFF"),
      ("0C1420 1E2B40 1E2B40 1E2B40 FFFFFF B5C3D8 354766 354766 FFC247 2B1A00 FFC247 2B1A00 152031 FFFFFF 2B3B56 1E2B40 152031",
       SORBET, "0F5BD7/FFFFFF 0A429F/FFFFFF")),
+    ("ORIGAMI", "papiers", "Papiers de couleur",
+     ("BDE7DC FFFFFF D9F1EA FFFFFF 14243A 2F4A57 9CD0C3 9CD0C3 D23B22 FFFFFF 2B3A8C FFFFFF 14243A FFFFFF 2F4A57 D9F1EA 9FD8CA",
+      PAPIER, OMBRES),
+     ("11222E 1D3442 263C4B 1D3442 FFFFFF C4D6DC 35505F 35505F D23B22 FFFFFF F7BE38 14243A 0B1821 FFFFFF 263C4B 263C4B 35505F",
+      PAPIER, OMBRES)),
 ]
+
+# Les figures de L'origami, dans un carré de 100 : (points, clarté du papier). Dessinées dans l'appli et sur le widget.
+FACES = {"a": "FFFFFF", "b": "DDE4EE", "c": "B4C0D3", "n": "14243A"}
+FIGURES = {
+    "CRANE": "6,26 30,46 40,40 b|6,26 2,32 14,33 c|30,46 58,4 62,52 a|62,52 58,4 78,38 b|30,46 62,52 50,74 c|62,52 98,22 70,60 a|50,74 62,52 70,60 b",
+    "BOAT": "4,56 96,56 78,80 22,80 a|22,80 50,56 78,80 c|50,10 50,54 20,54 b|50,10 50,54 80,54 a",
+    "PLANE": "2,46 98,10 40,58 a|98,10 40,58 46,84 c|98,10 46,84 58,62 b|98,10 58,62 80,72 a",
+    "BOX": "50,16 92,34 50,52 8,34 b|8,34 50,52 50,92 8,72 a|92,34 50,52 50,92 92,72 c|30,25 40,21 82,39 72,43 a",
+    "FOX": "8,8 42,36 12,50 b|92,8 58,36 88,50 c|42,36 58,36 50,86 a|12,50 42,36 50,86 a|88,50 58,36 50,86 b|42,76 58,76 50,90 n"
+           "|27,50 38,52 33,57 n|73,50 62,52 67,57 n",
+    "FISH": "4,50 40,22 40,78 a|40,22 72,50 40,50 b|40,78 72,50 40,50 c|72,50 96,28 88,50 a|72,50 96,72 88,50 b",
+    "BUTTERFLY": "47,44 4,12 10,52 a|47,44 10,52 34,58 c|47,48 34,58 18,60 b|47,48 18,62 30,88 a|53,44 96,12 90,52 b|53,44 90,52 66,58 c"
+                 "|53,48 66,58 82,60 a|53,48 82,62 70,88 b|50,28 54,48 50,78 46,48 n",
+    "BOLT": "58,4 22,54 48,54 a|48,54 78,44 40,96 b|58,4 48,54 78,44 c",
+}
+# Les plis du widget, étirés à sa taille et teintés par lui : la feuille, et sa moitié à l'ombre.
+PLIS = {
+    "down": ("0,0 100,0 96,100 4,100", "0,0 100,0 96,100"),
+    "up": ("4,0 96,0 100,100 0,100", "4,0 96,0 100,100"),
+    "left": ("0,0 100,8 100,100 0,100", "100,8 100,100 0,100"),
+    "right": ("0,8 100,0 100,100 0,100", "100,0 100,100 0,100"),
+}
 
 
 def lire(texte):
@@ -138,6 +171,57 @@ TRANSPARENT = """        <item name="android:windowBackground">@android:color/tr
 EN_TETE = '<?xml version="1.0" encoding="utf-8"?>\n<!-- Mon Courrier : fabriqué par tools/apparences/generer.py, ne pas modifier à la main. -->\n'
 
 
+def faces(texte):
+    for face in texte.split("|"):
+        *points, clarte = face.split()
+        yield points, FACES[clarte]
+
+
+def vecteur(chemins):
+    lignes = ['<vector xmlns:android="http://schemas.android.com/apk/res/android"', '    android:width="100dp"',
+              '    android:height="100dp"', '    android:viewportWidth="100"', '    android:viewportHeight="100"', "    >"]
+    for points, couleur in chemins:
+        lignes += ["    <path", f'        android:fillColor="#FF{couleur}"', f'        android:pathData="M{" L".join(points)}z"', "        />"]
+    return EN_TETE + "\n".join(lignes + ["</vector>", ""])
+
+
+def origami():
+    """Les figures pliées, pour Compose et pour le widget."""
+    kt = ["package net.thunderbird.feature.navigation.drawer.api.look", "",
+          "/** The folded figures of L'origami, in a square of 100. Written by tools/apparences/generer.py. */",
+          '@Suppress("MagicNumber")', "enum class LookFigure(internal val faces: List<FigureFace>) {"]
+    for nom, texte in FIGURES.items():
+        kt += [f"    {nom}(", "        listOf("]
+        for points, couleur in faces(texte):
+            kt.append(f"            FigureFace(0xFF{couleur}, listOf({', '.join(f'{v}f' for p in points for v in p.split(','))})),")
+        kt += ["        ),", "    ),"]
+        (WIDGET / f"widget_look_figure_{nom.lower()}.xml").write_text(vecteur(faces(texte)))
+    (LOOK / "LookFigures.kt").write_text("\n".join(kt + ["}", ""]))
+    for nom, (feuille, ombre) in PLIS.items():
+        (WIDGET / f"widget_look_fold_{nom}.xml").write_text(vecteur([(feuille.split(), "000000")]))
+        (WIDGET / f"widget_look_fold_{nom}_shade.xml").write_text(vecteur([(ombre.split(), "000000")]))
+
+
+def plier(bloc):
+    """La forme d'Un par un, avec le coin du haut plié au lieu des angles ronds, et un rabat en haut des fenêtres."""
+    def coin(m):
+        taille = 0 if m[1] == "ExtraLarge" else min(int(m[2]), 14)
+        return (f'<style name="ShapeAppearance.LookOrigami.{m[1]}" parent="">\n        <item name="cornerFamily">cut</item>\n'
+                f'        <item name="cornerSize">0dp</item>\n        <item name="cornerSizeTopRight">{taille}dp</item>')
+    bloc = bloc.replace("LookUnParUn", "LookOrigami").replace("look_un_par_un_popup", "look_origami_popup")
+    bloc = re.sub(r'<style name="ShapeAppearance\.LookOrigami\.(\w+)" parent="">\s*<item name="cornerFamily">rounded</item>\s*'
+                  r'<item name="cornerSize">(\d+)dp</item>', coin, bloc)
+    bloc = bloc.replace('<item name="dialogCornerRadius">28dp</item>', '<item name="dialogCornerRadius">0dp</item>')
+    titre = '        <item name="materialAlertDialogTitleTextStyle">'
+    assert titre in bloc and "rounded" not in bloc
+    bloc = bloc.replace(titre, '        <item name="materialAlertDialogTitlePanelStyle">@style/MaterialAlertDialog.LookOrigami.Panel</item>\n' + titre)
+    return """
+    <style name="MaterialAlertDialog.LookOrigami.Panel" parent="MaterialAlertDialog.Material3.Title.Panel">
+        <item name="android:background">@drawable/look_origami_flap</item>
+        <item name="android:paddingTop">52dp</item>
+    </style>""" + bloc
+
+
 def main():
     faibles = []
     kt = ["package net.thunderbird.feature.navigation.drawer.api.look", "", "import androidx.compose.ui.graphics.Color", "",
@@ -172,15 +256,18 @@ def main():
     # La forme : les blocs de look_skin.xml, avec une autre police.
     skin = (RES / "values/look_skin.xml").read_text()
     casiers, unparun = skin.split("<!-- Casiers -->")[1].split("<!-- UnParUn -->")
-    formes = {"Casiers": (casiers, "look_casiers"), "UnParUn": (unparun.split("</resources>")[0], "look_un_par_un")}
+    unparun = unparun.split("</resources>")[0]
+    formes = {"Casiers": (casiers, "look_casiers"), "UnParUn": (unparun, "look_un_par_un"), "Origami": (plier(unparun), "look_un_par_un")}
     blocs = []
     for _, (cle, style, police, forme) in APPARENCES.items():
         bloc, ancienne = formes[forme]
         blocs.append(f"    <!-- {style} -->" + bloc.replace(f"Look{forme}", f"Look{style}").replace(f"@font/{ancienne}", f"@font/look_{cle}").rstrip())
-        base, tt = {"Casiers": ("look_casiers", "bricolage_grotesque"), "UnParUn": ("look_un_par_un", "schibsted_grotesk")}[forme]
+        base, tt = {"Casiers": ("look_casiers", "bricolage_grotesque"), "UnParUn": ("look_un_par_un", "schibsted_grotesk")}[
+            "Casiers" if forme == "Casiers" else "UnParUn"]
         texte = (RES / f"font/{base}.xml").read_text().replace(f"navigation_drawer_{tt}", f"navigation_drawer_{police}")
         (RES / f"font/look_{cle}.xml").write_text(texte)
     (RES / "values/look_more_skin.xml").write_text(EN_TETE + "<resources>\n" + "\n\n".join(blocs) + "\n</resources>\n")
+    origami()
 
 
 if __name__ == "__main__":

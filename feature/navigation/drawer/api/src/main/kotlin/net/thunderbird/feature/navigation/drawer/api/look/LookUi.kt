@@ -58,6 +58,7 @@ private val schibsted by lazy { variableFamily(R.font.navigation_drawer_schibste
 private val albert by lazy { variableFamily(R.font.navigation_drawer_albert_sans) }
 private val redHat by lazy { variableFamily(R.font.navigation_drawer_red_hat_display) }
 private val lexend by lazy { variableFamily(R.font.navigation_drawer_lexend) }
+private val kumbh by lazy { variableFamily(R.font.navigation_drawer_kumbh_sans) }
 
 /** The font of a look. */
 val Look.fontFamily: FontFamily
@@ -67,6 +68,7 @@ val Look.fontFamily: FontFamily
         Look.PAYSAGE -> albert
         Look.CADRAN -> redHat
         Look.MOSAIQUE -> lexend
+        Look.ORIGAMI -> kumbh
         Look.CLASSIC -> FontFamily.SansSerif
     }
 
@@ -78,6 +80,7 @@ val Look.fontResource: Int
         Look.PAYSAGE -> R.font.navigation_drawer_albert_sans
         Look.CADRAN -> R.font.navigation_drawer_red_hat_display
         Look.MOSAIQUE -> R.font.navigation_drawer_lexend
+        Look.ORIGAMI -> R.font.navigation_drawer_kumbh_sans
         Look.UN_PAR_UN, Look.CLASSIC -> R.font.navigation_drawer_schibsted_grotesk
     }
 

@@ -103,6 +103,7 @@ internal fun LookWidget(
         Look.PAYSAGE -> PaysageWidget(colors, data, isLoaded, intents, picker)
         Look.CADRAN -> CadranWidget(colors, data, intents, picker, days)
         Look.MOSAIQUE -> MosaiqueWidget(colors, data, isLoaded, intents, picker)
+        Look.ORIGAMI -> OrigamiWidget(colors, data, isLoaded, intents, picker)
         Look.UN_PAR_UN, Look.CLASSIC -> UnParUnWidget(colors, data, isLoaded, intents, picker)
     }
 }

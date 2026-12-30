@@ -77,6 +77,15 @@ fun LookColors.ai(look: Look, role: AiRole): LookPair {
             AiRole.CLOCK -> category("PARCELS")
             AiRole.QUIET -> quiet
         }
+
+        Look.ORIGAMI -> when (role) {
+            AiRole.SAY -> category("PARCELS")
+            AiRole.WARN -> category("BANK")
+            AiRole.REPLY -> category("PEOPLE")
+            AiRole.DAY -> category("SERVICES")
+            AiRole.CLOCK -> category("SOCIAL")
+            AiRole.QUIET -> quiet
+        }
     }
 }
 
@@ -85,8 +94,8 @@ private const val HILL_CLOCK = 2
 private const val HILL_REPLY = 3
 
 /**
- * The scenery of the look behind what the AI says: a hill for Le paysage, a piece of the ring of days for Le cadran.
- * Drawn in `nightLine`, on which the text stays readable.
+ * The scenery of the look behind what the AI says: a hill for Le paysage, a piece of the ring of days for Le cadran,
+ * the shade and the folded corner of a sheet for L'origami. The text stays readable on all of them.
  */
 fun Modifier.aiScenery(look: Look, colors: LookColors): Modifier = when (look) {
     Look.PAYSAGE -> clipToBounds().drawBehind {
@@ -102,6 +111,8 @@ fun Modifier.aiScenery(look: Look, colors: LookColors): Modifier = when (look) {
             style = Stroke(12.dp.toPx()),
         )
     }
+
+    Look.ORIGAMI -> aiPaper(colors.categoryShade("PARCELS"), colors.category("BANK").background)
 
     else -> this
 }
