@@ -12,15 +12,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,32 +65,51 @@ internal fun OrigamiHome(inbox: LookInbox?, colors: LookColors, actions: LookAct
     val facts = rememberFacts()
     val kept = LookKept.keys
     val mails = remember(inbox, facts, kept) { inbox?.important(kept, facts, PLEATS).orEmpty() }
-    var chosen by remember { mutableStateOf<String?>(null) }
+    // Le reste de la boîte suit, plié lui aussi, du plus récent au plus ancien : la feuille défile jusqu'au bout.
+    val others = remember(inbox, mails) {
+        val shown = mails.mapTo(HashSet()) { it.key }
+        inbox?.mails.orEmpty().filter { it.key !in shown }
+    }
+    var chosen by rememberSaveable { mutableStateOf<String?>(null) }
     // Le premier pli est ouvert, et le redevient quand le mail choisi est rangé.
-    val unfolded = (mails.firstOrNull { it.key == chosen } ?: mails.firstOrNull())?.key
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Row(Modifier.padding(start = 22.dp, end = 10.dp, top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                val title = when {
-                    inbox == null -> "Chargement…"
-                    mails.isEmpty() -> "Rien de plié"
-                    mails.size == 1 -> "1 mail plié"
-                    else -> "${mails.size} mails pliés"
-                }
-                LookText(title, colors.ink, size = 28, weight = FontWeight.Bold, lineHeight = 1.15f, maxLines = 2)
-                if (mails.isNotEmpty()) {
-                    LookText("Touche un pli pour l'ouvrir", colors.soft, weight = FontWeight.Medium, maxLines = 2)
-                }
-            }
-            HomeButtons(colors.ink, actions)
+    val unfolded = ((mails + others).firstOrNull { it.key == chosen } ?: mails.firstOrNull())?.key
+    LazyColumn(Modifier.fillMaxSize()) {
+        item(key = "titre") { HomeTitle(inbox, mails.isEmpty(), colors, actions) }
+        itemsIndexed(mails, key = { _, mail -> mail.key }) { index, mail ->
+            Pleat(mail, index, mail.key == unfolded, colors, actions) { chosen = mail.key }
         }
-        Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 20.dp)) {
-            mails.forEachIndexed { index, mail ->
-                Pleat(mail, index, mail.key == unfolded, colors, actions) { chosen = mail.key }
+        item(key = "suite") {
+            LookUnsubscribeCard(colors, actions, Modifier.padding(start = 12.dp, end = 12.dp, top = 16.dp))
+            WholeList(inbox, colors.ink, Modifier.padding(vertical = 4.dp))
+        }
+        itemsIndexed(others, key = { _, mail -> mail.key }) { index, mail ->
+            Pleat(mail, index, mail.key == unfolded, colors, actions) { chosen = mail.key }
+        }
+        item(key = "fin") { Spacer(Modifier.height(16.dp)) }
+    }
+}
+
+@Composable
+private fun HomeTitle(inbox: LookInbox?, isEmpty: Boolean, colors: LookColors, actions: LookActions) {
+    Row(
+        Modifier.padding(start = 22.dp, end = 10.dp, top = 14.dp, bottom = 20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            val unread = inbox?.unread ?: 0
+            val title = when {
+                inbox == null -> "Chargement…"
+                isEmpty -> "Rien de plié"
+                unread == 0 -> "Tout est lu"
+                unread == 1 -> "1 non lu"
+                else -> "$unread non lus"
+            }
+            LookText(title, colors.ink, size = 28, weight = FontWeight.Bold, lineHeight = 1.15f, maxLines = 2)
+            if (!isEmpty) {
+                LookText("Touche un pli pour l'ouvrir", colors.soft, weight = FontWeight.Medium, maxLines = 2)
             }
         }
-        LookUnsubscribeCard(colors, actions, Modifier.padding(start = 12.dp, end = 12.dp, top = 16.dp))
-        WholeList(inbox, colors.ink, Modifier.padding(top = 4.dp))
+        HomeButtons(colors.ink, actions)
     }
 }
 
@@ -110,6 +131,7 @@ private fun Pleat(
     }
     Box(
         Modifier
+            .padding(horizontal = 12.dp)
             .fillMaxWidth()
             .clip(pleatShape(index))
             .animateContentSize()

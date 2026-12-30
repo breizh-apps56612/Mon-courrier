@@ -14,6 +14,8 @@ import androidx.glance.action.clickable
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
+import androidx.glance.appwidget.lazy.LazyColumn
+import androidx.glance.appwidget.lazy.items
 import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
@@ -21,14 +23,12 @@ import androidx.glance.layout.Column
 import androidx.glance.layout.ContentScale
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
-import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
-import androidx.glance.text.TextAlign
 import com.fsck.k9.ui.messagelist.MailCategory
 import net.thunderbird.feature.navigation.drawer.api.look.fold
 import net.thunderbird.feature.navigation.drawer.api.look.foldShade
@@ -44,19 +44,14 @@ import net.thunderbird.feature.widget.message.list.WidgetMailData
 // La teinte d'un dessin de widget est opaque : l'ombre est mélangée au papier d'avance.
 private const val SHADE = 0.45f
 private const val TEAL = 3
-private const val MAX_PLEATS = 5
-private const val PANELS = 3
-private val panelWidth = 88.dp
 private val firstPleat = 96.dp
-private val otherPleat = 54.dp
-private val headerRoom = 70.dp
+private val otherPleat = 58.dp
 private val headerFrom = 172.dp
 
 /** A fold: the sheet, then its half in the shade. */
 private enum class Fold(@DrawableRes val sheet: Int, @DrawableRes val shade: Int) {
     DOWN(R.drawable.widget_look_fold_down, R.drawable.widget_look_fold_down_shade),
     UP(R.drawable.widget_look_fold_up, R.drawable.widget_look_fold_up_shade),
-    LEFT(R.drawable.widget_look_fold_left, R.drawable.widget_look_fold_left_shade),
     RIGHT(R.drawable.widget_look_fold_right, R.drawable.widget_look_fold_right_shade),
 }
 
@@ -71,7 +66,7 @@ private fun figure(category: MailCategory?): Int = when (category) {
     else -> R.drawable.widget_look_figure_plane
 }
 
-/** L'origami: a sheet with the count, a fan of three folds, or the whole accordion, from small to large. */
+/** L'origami: a sheet with the count when it is small, else the accordion of every mail, which scrolls. */
 @Composable
 internal fun OrigamiWidget(
     colors: WidgetColors,
@@ -101,21 +96,14 @@ internal fun OrigamiWidget(
             Spacer(GlanceModifier.height(6.dp))
         }
         val place = GlanceModifier.fillMaxWidth().defaultWeight()
-        when {
-            mails.isEmpty() -> EmptySheet(colors, isLoaded, intents, place)
-            kind == WidgetSize.MEDIUM -> Row(place) {
-                val count = (size.width / panelWidth).toInt().coerceIn(2, PANELS)
-                mails.take(count).forEachIndexed { index, mail ->
-                    Panel(colors, mail, index, intents, GlanceModifier.defaultWeight().fillMaxHeight())
-                }
-            }
-
-            else -> {
-                val room = size.height - headerRoom - firstPleat
-                val count = 1 + (room / otherPleat).toInt().coerceIn(1, MAX_PLEATS - 1)
-                mails.take(count).forEachIndexed { index, mail ->
-                    val pleat = if (index == 0) GlanceModifier.fillMaxWidth().height(firstPleat) else place
-                    Pleat(colors, mail, index, intents, pleat)
+        if (mails.isEmpty()) {
+            EmptySheet(colors, isLoaded, intents, place)
+        } else {
+            // Tous les mails, et pas seulement ceux qui tiennent : la feuille défile sous le doigt.
+            val pleats = mails.withIndex().toList()
+            LazyColumn(place) {
+                items(pleats, itemId = { it.value.uniqueId }) { (index, mail) ->
+                    Pleat(colors, mail, index, intents, isUnfolded = index == 0 && kind == WidgetSize.LARGE)
                 }
             }
         }
@@ -151,41 +139,27 @@ private fun Figure(@DrawableRes figure: Int, size: Dp) {
     Image(ImageProvider(figure), null, GlanceModifier.size(size))
 }
 
-/** One pleat of the accordion. The first one is unfolded: it shows more of its mail. */
+/** One pleat of the accordion. An unfolded one shows more of its mail. */
 @Composable
-private fun Pleat(colors: WidgetColors, mail: MessageListItem, index: Int, intents: WidgetIntents, modifier: GlanceModifier) {
+private fun Pleat(colors: WidgetColors, mail: MessageListItem, index: Int, intents: WidgetIntents, isUnfolded: Boolean) {
     val text = colors.of { it.fold(index).content }
-    val isFirst = index == 0
-    Box(modifier.clickable(actionStartActivity(intents.openMessage(mail)))) {
+    Box(
+        GlanceModifier
+            .fillMaxWidth()
+            .height(if (isUnfolded) firstPleat else otherPleat)
+            .clickable(actionStartActivity(intents.openMessage(mail))),
+    ) {
         Paper(colors, index, if (index % 2 == 0) Fold.DOWN else Fold.UP)
         Row(
             GlanceModifier.fillMaxSize().padding(start = 24.dp, end = 22.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(GlanceModifier.defaultWeight()) {
-                Label(mail.displayName, text, size = if (isFirst) 14 else 15, bold = true)
-                Label(mail.subject, text, size = if (isFirst) 18 else 13, bold = isFirst, maxLines = if (isFirst) 2 else 1)
+                Label(mail.displayName, text, size = if (isUnfolded) 14 else 15, bold = true)
+                Label(mail.subject, text, size = if (isUnfolded) 18 else 13, bold = isUnfolded, maxLines = if (isUnfolded) 2 else 1)
             }
             Spacer(GlanceModifier.width(10.dp))
-            Figure(figure(mail.category), if (isFirst) 64.dp else 32.dp)
-        }
-    }
-}
-
-/** One fold of the fan: the figure, who wrote, and about what. */
-@Composable
-private fun Panel(colors: WidgetColors, mail: MessageListItem, index: Int, intents: WidgetIntents, modifier: GlanceModifier) {
-    val text = colors.of { it.fold(index).content }
-    Box(modifier.clickable(actionStartActivity(intents.openMessage(mail)))) {
-        Paper(colors, index, if (index % 2 == 0) Fold.LEFT else Fold.RIGHT)
-        Column(
-            GlanceModifier.fillMaxSize().padding(start = 6.dp, end = 6.dp, top = 8.dp, bottom = 4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Figure(figure(mail.category), 38.dp)
-            Label(mail.displayName, text, size = 14, bold = true, align = TextAlign.Center)
-            Label(mail.subject, text, size = 12, align = TextAlign.Center)
+            Figure(figure(mail.category), if (isUnfolded) 64.dp else 32.dp)
         }
     }
 }
