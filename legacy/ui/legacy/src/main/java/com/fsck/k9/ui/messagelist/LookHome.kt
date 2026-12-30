@@ -89,6 +89,7 @@ internal object LookHome {
     private var titleColors: ColorStateList? = null
     private var titleSize = 0f
     private var titleTypeface: Typeface? = null
+    private var toolbarBackground: Drawable? = null
     private var overflowIcon: Drawable? = null
     private var isReadBar = false
 
@@ -227,10 +228,13 @@ internal object LookHome {
             titleColors = titleView.textColors
             titleSize = titleView.textSize
             titleTypeface = titleView.typeface
+            toolbarBackground = toolbar.background
             overflowIcon = toolbar.overflowIcon
         }
         val tint = ColorStateList.valueOf(content.toArgb())
         toolbar.isVisible = true
+        // Son propre fond cacherait la couleur donnée à la barre.
+        toolbar.background = null
         toolbar.navigationIcon = toolbar.navigationIcon?.mutate()?.apply { setTintList(tint) }
         toolbar.overflowIcon = overflowIcon?.constantState?.newDrawable(activity.resources)?.mutate()?.apply {
             setTintList(tint)
@@ -245,7 +249,10 @@ internal object LookHome {
     private fun resetReadBar(activity: Activity) {
         if (!isReadBar) return
         isReadBar = false
-        activity.findViewById<Toolbar>(R.id.toolbar)?.overflowIcon = overflowIcon
+        activity.findViewById<Toolbar>(R.id.toolbar)?.let {
+            it.overflowIcon = overflowIcon
+            it.background = toolbarBackground
+        }
         activity.findViewById<TextView>(R.id.toolbarTitle)?.apply {
             titleColors?.let(::setTextColor)
             setTextSize(TypedValue.COMPLEX_UNIT_PX, titleSize)

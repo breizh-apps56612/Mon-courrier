@@ -516,7 +516,10 @@ private fun NavItem(
     description: String? = null,
     onClick: () -> Unit,
 ) {
-    val color = if (selected) colors.accent else colors.onNight
+    // Le rouge de L'origami se lit mal sur la barre foncée : l'onglet choisi y prend le jaune de ses feuilles.
+    val isOrigami = LookStore.look == Look.ORIGAMI
+    val chosen = if (isOrigami) colors.category(MailCategory.BANK.name).background else colors.accent
+    val color = if (selected) chosen else colors.onNight
     Column(
         modifier = modifier
             .clip(lookCorners(buttonRadius))
