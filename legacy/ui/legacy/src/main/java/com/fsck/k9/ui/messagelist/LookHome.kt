@@ -61,6 +61,7 @@ import net.thunderbird.feature.navigation.drawer.api.look.LookPage
 import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 import net.thunderbird.feature.navigation.drawer.api.look.LookText
 import net.thunderbird.feature.navigation.drawer.api.look.currentLookColors
+import net.thunderbird.feature.navigation.drawer.api.look.pleatShape
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import org.koin.java.KoinJavaComponent.getKoin
 
@@ -300,10 +301,10 @@ private fun NoticeBar(actions: LookActions, colors: LookColors, modifier: Modifi
         modifier = modifier
             .padding(start = 16.dp, end = 16.dp, bottom = 88.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(if (LookStore.look.isSquare) 0.dp else 18.dp))
+            .clip(if (LookStore.look == Look.ORIGAMI) pleatShape(0) else RoundedCornerShape(if (LookStore.look.isSquare) 0.dp else 18.dp))
             .background(background)
             .heightIn(min = 52.dp)
-            .padding(start = 18.dp),
+            .padding(start = if (LookStore.look == Look.ORIGAMI) 28.dp else 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         LookText(notice.text, content, Modifier.weight(1f).padding(vertical = 12.dp), weight = FontWeight.SemiBold)

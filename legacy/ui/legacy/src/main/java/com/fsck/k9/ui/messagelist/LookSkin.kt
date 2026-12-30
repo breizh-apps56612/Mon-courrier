@@ -32,7 +32,9 @@ import net.thunderbird.feature.navigation.drawer.api.look.LookColors
 import net.thunderbird.feature.navigation.drawer.api.look.LookIcon
 import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 import net.thunderbird.feature.navigation.drawer.api.look.LookText
+import net.thunderbird.feature.navigation.drawer.api.look.SlantShape
 import net.thunderbird.feature.navigation.drawer.api.look.currentLookColors
+import net.thunderbird.feature.navigation.drawer.api.look.lookCorners
 import net.thunderbird.feature.navigation.drawer.api.look.lookIcon
 
 /*
@@ -42,13 +44,20 @@ import net.thunderbird.feature.navigation.drawer.api.look.lookIcon
  */
 
 private const val PILL_DP = 100
+private const val SMALL_DP = 8
 private val pillCorner = 14.dp
 private const val HALF = 0.45f
 
-/** The corners of the look: none for Casiers, softer than the original for Un par un. */
+/** The corners of the look: none for Casiers, softer than the original for Un par un, folded for L'origami. */
 @Composable
 internal fun lookShape(size: Dp): Shape = when {
     LookStore.look.isSquare -> RectangleShape
+    // Un petit trait reste droit, un bouton penche, une carte a son coin plié.
+    LookStore.look == Look.ORIGAMI -> when {
+        size.value >= PILL_DP -> SlantShape(startsStraight = true)
+        size.value < SMALL_DP -> RectangleShape
+        else -> lookCorners(size)
+    }
     LookStore.look != Look.CLASSIC -> RoundedCornerShape(
         when {
             size.value >= PILL_DP -> pillCorner

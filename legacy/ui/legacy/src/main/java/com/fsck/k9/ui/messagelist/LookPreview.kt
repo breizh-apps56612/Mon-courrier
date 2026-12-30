@@ -26,8 +26,15 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import net.thunderbird.feature.navigation.drawer.api.look.FOLD_COLORS
+import net.thunderbird.feature.navigation.drawer.api.look.FoldedFigure
 import net.thunderbird.feature.navigation.drawer.api.look.Look
 import net.thunderbird.feature.navigation.drawer.api.look.LookColors
+import net.thunderbird.feature.navigation.drawer.api.look.LookFigure
+import net.thunderbird.feature.navigation.drawer.api.look.fold
+import net.thunderbird.feature.navigation.drawer.api.look.foldShade
+import net.thunderbird.feature.navigation.drawer.api.look.foldedShade
+import net.thunderbird.feature.navigation.drawer.api.look.pleatShape
 
 private const val SMALL_DAYS = 8
 private val smallRadius = 21.dp
@@ -39,6 +46,7 @@ internal fun MoreLooksPreview(look: Look, colors: LookColors, modifier: Modifier
         when (look) {
             Look.PAYSAGE -> SmallHills(colors)
             Look.CADRAN -> SmallRing(colors)
+            Look.ORIGAMI -> SmallPleats(colors)
             else -> SmallTiles(colors)
         }
     }
@@ -83,6 +91,21 @@ private fun SmallRing(colors: LookColors) {
                 Modifier.offset(smallRadius * cos(angle).toFloat(), smallRadius * sin(angle).toFloat())
                     .size(if (category != null) 15.dp else 9.dp).clip(CircleShape).background(color),
             )
+        }
+    }
+}
+
+@Composable
+private fun SmallPleats(colors: LookColors) {
+    Column(Modifier.fillMaxSize().padding(8.dp)) {
+        repeat(FOLD_COLORS) { index ->
+            Box(
+                Modifier.fillMaxWidth().weight(if (index == 0) 2f else 1f).clip(pleatShape(index))
+                    .background(colors.fold(index).background).foldedShade(colors.foldShade(index)),
+                contentAlignment = Alignment.CenterEnd,
+            ) {
+                if (index == 0) FoldedFigure(LookFigure.CRANE, 20.dp, Modifier.offset(x = (-22).dp))
+            }
         }
     }
 }

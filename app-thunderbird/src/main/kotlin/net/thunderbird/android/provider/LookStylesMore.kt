@@ -40,4 +40,10 @@ internal val stylesMore = mapOf(
         dark = R.style.Theme_Thunderbird_Look_Mosaique_Sorbet_Dark,
         translucent = R.style.Theme_Thunderbird_Look_Mosaique_Sorbet_Translucent,
     ),
+    "origami/papiers" to LookStyles(
+        dayNight = R.style.Theme_Thunderbird_Look_Origami_Papiers,
+        light = R.style.Theme_Thunderbird_Look_Origami_Papiers_Light,
+        dark = R.style.Theme_Thunderbird_Look_Origami_Papiers_Dark,
+        translucent = R.style.Theme_Thunderbird_Look_Origami_Papiers_Translucent,
+    ),
 )

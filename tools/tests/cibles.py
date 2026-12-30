@@ -1405,11 +1405,12 @@ NOUVEAUX_THEMES = [
     ("Le paysage", "paysage", "Paysage"),
     ("Le cadran", "cadran", "Tes jours qui viennent"),
     ("La mosaïque", "mosaique", "à savoir"),
+    ("L'origami", "origami", "Touche un pli"),
 ]
 
 
 def verifier_nouveau_theme(nom, court, dans_l_accueil):
-    """Accueil (haut et bas), menu, sombre, une catégorie, lecture, écriture et quelques écrans d'une des trois apparences."""
+    """Accueil (haut et bas), menu, sombre, une catégorie, lecture, écriture et quelques écrans d'une des nouvelles apparences."""
     if not verifier_theme(nom, court):
         return
     verifier(present(dans_l_accueil, exact=False), f"{nom} : son accueil s'affiche", " | ".join(textes(ecran())[:12]))

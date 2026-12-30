@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mon Courrier : fabriqué par tools/apparences/generer.py, ne pas modifier à la main. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100"
+    >
+    <path
+        android:fillColor="#FFDDE4EE"
+        android:pathData="M50,16 L92,34 L50,52 L8,34z"
+        />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M8,34 L50,52 L50,92 L8,72z"
+        />
+    <path
+        android:fillColor="#FFB4C0D3"
+        android:pathData="M92,34 L50,52 L50,92 L92,72z"
+        />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M30,25 L40,21 L82,39 L72,43z"
+        />
+</vector>
