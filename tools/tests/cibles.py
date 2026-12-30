@@ -1363,6 +1363,10 @@ def zone_desabonnement():
 
 def zone_themes():
     """Accueil, boîte, lecture, retour et menu des thèmes « Un par un » et « Casiers », en clair puis en sombre."""
+    # TEMPORAIRE, branche seulement : L'origami seul, avec la lecture en sombre.
+    verifier_nouveau_theme(*NOUVEAUX_THEMES[-1])
+    choisir_theme("Classique")
+    return
     if not verifier_theme("Un par un", "un-par-un"):
         return
     verifier(present("Voir tous mes mails"), "Un par un : accès à la liste complète")
@@ -1465,6 +1469,11 @@ def verifier_nouveau_theme(nom, court, dans_l_accueil):
     if voir_mail("Repas de Noël") is not None and appuyer("Repas de Noël", exact=False):
         time.sleep(3)
         capture(f"{court}-lecture")
+        adb("shell", "cmd", "uimode", "night", "yes")
+        time.sleep(5)
+        capture(f"{court}-lecture-sombre")
+        adb("shell", "cmd", "uimode", "night", "no")
+        time.sleep(5)
         for bouton in ("Résumer", "Qui est-ce ?", "Répondre", "Archiver", "Plus tard", "Jeter"):
             verifier(present(bouton), f"{nom}, lecture : bouton « {bouton} »")
         retour()

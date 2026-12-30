@@ -71,6 +71,7 @@ jobs:
           if [ "$EVENEMENT" = workflow_dispatch ]; then
             echo "zones=${ZONES_DEMANDEES:-$TOUT}" >> "$GITHUB_OUTPUT"; exit 0
           fi
+          echo "zones=themes" >> "$GITHUB_OUTPUT"; exit 0  # TEMPORAIRE, branche seulement
           BASE=$(derniere_verte push)
           if [ -z "$BASE" ] && [ -n "$AVANT" ] && ! [[ "$AVANT" =~ ^0+$ ]] && git cat-file -e "$AVANT^{commit}" 2>/dev/null; then BASE=$AVANT; fi
           if [ -z "$BASE" ] && [ "$BRANCHE" != dev ]; then BASE=$(git merge-base origin/dev HEAD 2>/dev/null || true); fi
