@@ -13,6 +13,7 @@ Les questions sont tapées sans accents : adb ne sait pas les taper.
 Usage : python3 tools/tests/nuit.py <apk> <dossier de sortie> [--modele fichier]
 """
 import json
+import re
 import os
 import smtplib
 import sys
@@ -170,7 +171,11 @@ def dossier_contenant(mot):
 def a1():
     avant = len(boite_serveur("desabonnement@banc.test", "x") or [])
 
-    def effet(_):
+    def effet(ecran_apres):
+        # Deuxième étape voulue par l'appli : la fenêtre dit à qui part la demande, puis on confirme.
+        if "Se désabonner de" in ecran_apres and "?" in ecran_apres:
+            capture("a1-accord")
+            appuyer("Se désabonner", "Me désabonner", "Confirmer", "Envoyer")
         recu = attendre_serveur(lambda: len(boite_serveur("desabonnement@banc.test", "x") or []) > avant)
         return ("OK", "demande reçue par la liste") if recu else ("KO", "aucune demande reçue par la liste en 90 s")
     demande_avec_carte("A1 Désabonnement par l'Assistant", "desabonne-moi de La lettre du jardin", effet)
@@ -289,6 +294,11 @@ def a7():
 
 # ---------------------------------------------------------------- chargement du modèle
 
+def sans_secondes(vus):
+    """Textes de « IA en direct » sans le compteur de secondes, pour voir si le tri avance."""
+    return [re.sub(r"\d+ s$", "", t) for t in vus]
+
+
 def etat_ia():
     """Ouvre « IA en direct » depuis l'Assistant et renvoie ses textes."""
     if not ouvrir_assistant(nouvelle=False):
@@ -316,7 +326,8 @@ def b1():
     time.sleep(90)  # le modèle se ferme après 60 s sans usage
     plus_tard = etat_ia() or []
     fige = any("Chargement" in t for t in plus_tard)
-    identique = bool(plus_tard) and plus_tard == juste_apres and any("En attente" in t for t in plus_tard)
+    identique = bool(plus_tard) and sans_secondes(plus_tard) == sans_secondes(juste_apres) \
+        and any("En attente" in t for t in plus_tard)
     statut = "KO" if fige else ("bizarre" if identique else ("OK" if plus_tard else "non vérifié"))
     note(nom, statut,
          f"réponse en {duree} s ; 90 s après, « Chargement » {'encore affiché' if fige else 'absent'}"
@@ -388,7 +399,8 @@ def c1():
     else:
         debut = time.time()
         time.sleep(3)
-        attendre(absent="J'écris", delai=420)
+        attendre(absent="L'IA lit le mail", delai=420)
+        attendre(absent="J'écris", delai=120)
         time.sleep(2)
         duree = int(time.time() - debut)
         texte = "\n".join(textes(capture("c1-resume")))
