@@ -260,7 +260,6 @@ def a5():
          f"{duree} s ; le mail est {'revenu' if revenu else 'pas revenu'} dans INBOX", "\n".join(apres))
 
 
-@essai("A6 Thème sombre par l'Assistant")
 def clarte():
     """Luminosité moyenne de l'écran (0 noir, 255 blanc), lue dans une capture brute (RGBA, en-tête de 12 ou 16 octets)."""
     import subprocess
@@ -269,7 +268,8 @@ def clarte():
         return None
     w, h = int.from_bytes(brut[0:4], "little"), int.from_bytes(brut[4:8], "little")
     debut = len(brut) - w * h * 4
-    if debut not in (12, 16):
+    if not 8 <= debut <= 64:
+        log(f"[clarte] capture brute illisible : {len(brut)} octets, {w}x{h}")
         return None
     total = n = 0
     for i in range(debut, len(brut) - 3, 4 * 997):
@@ -278,6 +278,7 @@ def clarte():
     return total // n if n else None
 
 
+@essai("A6 Thème sombre par l'Assistant")
 def a6():
     def effet(_):
         time.sleep(4)
