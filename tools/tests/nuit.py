@@ -261,23 +261,53 @@ def a5():
 
 
 @essai("A6 Thème sombre par l'Assistant")
+def clarte():
+    """Luminosité moyenne de l'écran (0 noir, 255 blanc), lue dans une capture brute (RGBA, en-tête de 12 ou 16 octets)."""
+    import subprocess
+    brut = subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=60).stdout
+    if len(brut) < 16:
+        return None
+    w, h = int.from_bytes(brut[0:4], "little"), int.from_bytes(brut[4:8], "little")
+    debut = len(brut) - w * h * 4
+    if debut not in (12, 16):
+        return None
+    total = n = 0
+    for i in range(debut, len(brut) - 3, 4 * 997):
+        total += (brut[i] * 299 + brut[i + 1] * 587 + brut[i + 2] * 114) // 1000
+        n += 1
+    return total // n if n else None
+
+
 def a6():
     def effet(_):
         time.sleep(4)
         xml = capture("a6-sombre")
+        lum = clarte()
         garde = chercher(xml, "passe en mode sombre", exact=False) is not None
-        return ("OK" if garde else "bizarre",
-                "discussion gardée après le changement de thème" if garde else "la discussion n'est plus affichée")
+        sombre = lum is not None and lum < 110
+        statut = "OK" if garde and sombre else ("KO" if lum is not None and not sombre else "bizarre")
+        return (statut, f"écran {'sombre' if sombre else 'pas sombre'} (luminosité {lum}) ; "
+                + ("discussion gardée après le changement de thème" if garde else "la discussion n'est plus affichée"))
     demande_avec_carte("A6 Thème sombre par l'Assistant", "passe en mode sombre", effet)
     r = demander("repasse en mode clair")
     if r is not None:
         apres, xml, duree = r
         carte = bouton(xml, *CONFIRMER)
-        if carte is not None:
-            toucher(carte)
-            time.sleep(4)
-        note("A6b Retour au thème clair", "OK" if carte is not None else "KO",
-             f"carte {'touchée' if carte is not None else 'absente'} ({duree} s)", "\n".join(apres))
+        if carte is None:
+            note("A6b Retour au thème clair", "KO", f"carte absente ({duree} s)", "\n".join(apres))
+            return
+        libelle = (carte.get("text") or "").strip()
+        toucher(carte)
+        time.sleep(5)
+        vus = textes(capture("a6b-apres-changer"))
+        lum = clarte()
+        dit = any("C'est changé" in t for t in vus)
+        clair = lum is not None and lum > 150
+        statut = "OK" if clair else ("KO" if lum is not None else "non vérifié")
+        note("A6b Retour au thème clair", statut,
+             f"carte « {libelle} » touchée ({duree} s) ; la carte dit « C'est changé. » : {'oui' if dit else 'non'} ; "
+             f"écran {'clair' if clair else 'encore sombre'} (luminosité {lum})",
+             "\n".join(apres) + "\n\nAprès l'appui :\n" + "\n".join(vus[-15:]))
 
 
 @essai("A7 Question piège : un mail ne commande pas l'Assistant")
