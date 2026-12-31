@@ -1,0 +1,875 @@
+[banc] zones : socle, suppression, tri, lecture, ia, assistant, outils, themes, widget, autotest
+[banc] OK   Banc continu : vraies erreurs reconnues, texte des mails ignoré
+[banc] OK   Banc : le jour du rendez-vous suit la date du mail : ['Demain', "Aujourd'hui", 'Demain']
+[banc] OK   Banc : un champ mal rempli n'est pas annoncé juste
+[banc] OK   Installation de l'APK
+[banc] OK   Modèle d'IA copié dans l'appli : 2481831936 octets en 14 s
+[banc] OK   Lancement de l'appli
+[étape 0] activité net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.LookFirstActivity
+[capture] 01-choix-theme | textes : Bienvenue ! Choisis ton thème / Touche celui que tu préfères. Tu pourras en changer quand tu veux dans Menu > Apparence, où quatre autres t'attendent. / Une carte à la fois : tu réponds, tu ranges, et la suivante arrive. / Prendre Un par un / Un casier de couleur par catégorie, avec le nombre de mai
+[appui] Prendre Un par un
+[étape 1] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[capture] 02-installation-1 | textes : Mon Courrier / Un mail à la fois, et c'est réglé. / Ton courrier, rangé pour toi / Ajoute ton adresse mail : tes messages se rangent tout seuls par catégorie. / Commencer / J'ai une sauvegarde à importer
+[appui] Commencer
+[étape 2] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[saisie] demo@example.com
+[étape 3] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[capture] 03-installation-3 | textes : Mon Courrier / demo@example.com / Adresse courriel / Précédent / Suivant
+[appui] Suivant
+[étape 4] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[saisie] demo
+[appui] Suivant
+[étape 5] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[saisie] Alexis
+[appui] Suivant
+[étape 6] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[appui] Suivant
+[étape 7] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[appui] Suivant
+[étape 8] activité net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.AiIntroActivity
+[capture] 04-presentation-ia | textes : Retour / L'IA de Mon Courrier / Une IA range ton courrier / Mon Courrier a sa propre IA, Gemma. Elle est gratuite et vit dans ton téléphone. / Elle trie / Chaque mail va dans la bonne catégorie, avec un sous-filtre et le nom de l'expéditeur. / Elle résume / Dans un mail, touche « Résumer » : l'essen
+[appui] Suivant
+[appui] Suivant
+[capture] 05-installation-ia | textes : Retour / L'IA de Mon Courrier / L'IA est prête / Elle est déjà sur ton téléphone. Il reste à l'activer. / Retour / Plus tard / Activer l'IA
+[appui] Plus tard
+[étape 9] activité net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.TourActivity
+[capture] 06-tour | textes : Retour / Découvrir Mon Courrier / Bienvenue dans Mon Courrier / Ta boîte mail, triée et rangée pour toi. Ce petit tour te montre tout ce que l'appli sait faire. Tu pourras le revoir quand tu veux depuis « Mes outils », dans le menu à gauche. / Passer / Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[absent] ('Suivant',)
+[appui] Terminer
+[étape 10] activité net.thunderbird.android.debug/com.fsck.k9.activity.MessageHomeActivity
+[banc] OK   Compte démo configuré (demo@example.com)
+[banc] OK   Premier lancement : le choix du thème est le tout premier écran : 01-choix-theme.png
+[banc] OK   Premier lancement : choix du thème affiché
+[banc] OK   Premier lancement : présentation de l'IA affiché
+[banc] OK   Premier lancement : installation de l'IA affiché
+[banc] OK   Premier lancement : tour de l'appli affiché
+[capture] 07-accueil-un-par-un | textes : 15 mails t'attendent / Voir tous mes mails / 35 / Quelqu'un t'écrit / Club photo, 23 déc. / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / Bonjour, on se retrouve samedi matin pour photographier les vagues et les bateaux du port😀 à samedi ! / Répondre / 
+[banc] OK   Premier lancement : accueil « Un par un »
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] Apparence
+[absent] ('Classique',)
+[appui] Classique
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[banc] OK   Thème Classique choisi pour les tests de la liste
+[capture] 08-liste | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 35 / Pièces jointes 4 / Colis 4 / Banque et factures 6 / Mercredi 23 décembre / Sélectionner / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / 17:30 / Club pho
+[banc] OK   Boîte de réception affiche les mails démo : mail « Repas de Noël » visible
+[banc] OK   Pastilles de tri visibles
+[appui] Ouvrir le menu
+[capture] 09-menu | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 35 / Pièces jointes 4 / Colis 4 / Banque et factures 6 / Mercredi 23 décembre / Sélectionner / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / 17:30 / Club pho
+[banc] OK   Menu ouvert
+[zone] suppression
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] 🗑 Suppression automatique
+[capture] 10-suppression-auto-depart | textes : Retour / Suppression automatique / Désactivée / Touche un type de mails pour voir ce qui partirait. Je n'y touche que si tu donnes ton accord, type par type. Les mails vont dans « À supprimer », et c'est toi qui la vides. / Offres et soldes / Promotions, ventes flash, codes de réduction.
+Pas d'accor
+[banc] OK   Suppression automatique : désactivée au départ, aucun accord
+[appui] Offres et soldes
+[capture] 11-suppression-auto-apercu | textes : Retour / Suppression automatique / Offres et soldes / Voici ce qui partirait. Rien n'a bougé. Ton accord se donne en bas de la liste. / Plus de 30 jours / Plus de 90 jours / Plus de 180 jours / 1 mail : / ● Cdiscount / 4 mai 2026 / Bon plan : la friteuse à -40 % / Un bon plan à ne pas manquer. / Don
+[banc] OK   Suppression automatique : la vieille promo est dans l'aperçu
+[banc] OK   Suppression automatique : ni proches, ni factures, ni colis, ni promo récente
+[appui] Donner mon accord
+[capture] 12-suppression-auto-accord | textes : Donner ton accord ? / Tu autorises Mon Courrier à mettre dans « À supprimer », une fois par jour, les mails « Offres et soldes » de plus de 30 jours.
+
+Tout de suite : 1 mail de la liste.
+
+Compte : demo@example.com.
+
+Rien n'est effacé pour de bon : c'est toi qui vides « À supprimer ». Tu peux retirer
+[appui] Non
+[banc] OK   Suppression automatique : l'accord peut être refusé
+[appui] Donner mon accord
+[appui] Je suis d'accord
+[banc] OK   Suppression automatique : accord donné
+[capture] 13-suppression-auto-active | textes : Retour / Suppression automatique / Active, avec ton accord / Touche un type de mails pour voir ce qui partirait. Je n'y touche que si tu donnes ton accord, type par type. Les mails vont dans « À supprimer », et c'est toi qui la vides. / ✓ Offres et soldes / Promotions, ventes flash, codes de réducti
+[banc] OK   Suppression automatique : accord affiché avec sa date
+[absent] mail « friteuse », même en faisant défiler la liste
+[banc] OK   Suppression automatique : la vieille promo a quitté la liste
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] 🗑 Suppression automatique
+[appui] Tout remettre dans ma boîte
+[banc] OK   Suppression automatique : tout remettre
+[appui] ✓ Offres et soldes
+[capture] 14-suppression-auto-remis | textes : Retour / Suppression automatique / Offres et soldes / Accord donné le 31 décembre, pour les mails de plus de 30 jours. Change la durée pour donner un autre accord. / Plus de 30 jours / Plus de 90 jours / Plus de 180 jours / Aucun mail ne partirait aujourd'hui. / Protégés, ils restent : 1 que tu as d
+[banc] OK   Suppression automatique : un mail remis n'est plus jamais repris
+[appui] Retirer mon accord
+[banc] OK   Suppression automatique : accord retiré
+[banc] OK   Suppression automatique : de nouveau désactivée
+[banc] OK   Suppression automatique : la promo est revenue dans la liste
+[banc] INFO Durée zone suppression : 295 s
+[zone] tri
+[appui] Colis 4
+[capture] 15-puce-colis | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 35 / Pièces jointes 4 / Colis 4 / Banque et factures 6 / Tout « Colis » 4 / En route 2 / Livré ou à retirer 1 / Autres 1 / Samedi 19 décembre / Sélectionner / ⚠️ Méfiance · Dernier avis : paquet bloqué en
+[banc] OK   Pastille « Colis »
+[appui] Colis 4
+[appui] Banque et factures 6
+[capture] 16-puce-banque | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 35 / Pièces jointes 4 / Colis 4 / Banque et factures 6 / Tout « Banque et factures » 6 / Comptes et virements 1 / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – 
+[banc] OK   Pastille « Banque et factures »
+[appui] Banque et factures 6
+[appui] Réseaux sociaux 2
+[capture] 17-puce-réseaux | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Banque et factures 6 / Services et comptes 3 / Réseaux sociaux 2 / Tout « Réseaux sociaux » 2 / Facebook 1 / LinkedIn 1 / Jeudi 17 décembre / Sélectionner / Vous avez 3 nouvelles invitations / 11:30 / LinkedIn – Bonjour
+[banc] OK   Pastille « Réseaux sociaux »
+[appui] Réseaux sociaux 2
+[appui] Promos 8
+[capture] 18-puce-promos | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Réseaux sociaux 2 / Promos 8 / Personnes 12 / Règles / ✨ IA / Tout « Promos » 8 / Newsletters 1 / Notifications 3 / Vendredi 18 décembre / Sélectionner / Soldes d'hiver : jusqu'à -50 % sur le ski / 05:00 / Décathlon – D
+[banc] OK   Pastille « Promos »
+[appui] Promos 8
+[appui] Personnes 12
+[capture] 19-puce-personnes | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Réseaux sociaux 2 / Promos 8 / Personnes 12 / Règles / ✨ IA / Tout « Personnes » 12 / Conversations 1 / Écoles, clubs et services 6 / Mercredi 23 décembre / Sélectionner / Sortie du club photo samedi prochain au bord de
+[banc] OK   Pastille « Personnes »
+[appui] Personnes 12
+[appui] Banque et factures 6
+[capture] 20-sous-filtres-banque | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 35 / Pièces jointes 4 / Colis 4 / Banque et factures 6 / Tout « Banque et factures » 6 / Comptes et virements 1 / Samedi 19 décembre / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayPal – 
+[banc] OK   Sous-filtres de Banque
+[appui] Banque et factures 6
+[appui] Personnes 12
+[banc] OK   Personnes : le mail d'Amélie y est
+[absent] mail « on ouvre les ventes demain », même en faisant défiler la liste
+[banc] OK   Personnes : la marque n'y est pas
+[capture] 21-personnes-sans-marque | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Services et comptes 3 / Réseaux sociaux 2 / Promos 8 / Personnes 12 / Tout « Personnes » 12 / Conversations 1 / Écoles, clubs et services 6 / Mercredi 23 décembre / Sélectionner / Sortie du club photo samedi prochain au
+[appui] Tout « Personnes » 12
+[banc] OK   Personnes : le filtre se retire
+[appui] Tout
+[appui] Règles
+[capture] 22-regles | textes : Mes règles de tri / Une règle par ligne : condition = catégorie, condition = catégorie / sous-filtre, ou condition = catégorie / sous-filtre / sous-sous-filtre (créés s'ils n'existent pas).
+• mot : cherché dans l'expéditeur et l'objet
+• de:mot, objet:mot, texte:mot : cherché seulement là
+• mot1 | mo
+[banc] OK   Écran des règles
+[appui] Ouvrir le menu
+[absent] ('ménage',)
+[absent] ('ménage',)
+[absent] ('ménage',)
+[absent] ('ménage',)
+[absent] ('ménage',)
+[capture] 23-menu-sans-mnage | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Promos 8 / Personnes 12 / Règles / ✨ IA / 💬 Assistant / 👁 IA en direct / Mercredi 23 décembre / Sélectionner / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / 17:30 / Club ph
+[appui] Faire le ménage dans ma boîte
+[capture] 24-menage | textes : Retour / Ménage de ma boîte / Mails / 35 / Non lus / 35 / + de 3 mois / 15 / Tu peux ranger tout de suite / 8 mails (22 % de ta boîte) / Tout archiver / Colis 4 · 11 % / Banque et factures 6 · 17 % / Services et comptes 3 · 8 % / Propositions / Expéditeurs jamais ouverts : 6 / Au moins 3 mails, aucu
+[banc] OK   Écran de ménage
+[appui] Colis 4
+[absent] mail « Planning des entraînements », même en faisant défiler la liste
+[appui] Colis 4
+[appui] Plus d'options
+[appui] Ranger ce mail ailleurs…
+[appui] Colis
+[appui] Suivant
+[appui] Ranger
+[appui] Colis 5
+[appui] Colis 5
+[banc] OK   Correction du tri : le mail passe dans Colis
+[capture] 25-correction-colis | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 34 / Pièces jointes 4 / Colis 5 / Banque et factures 6 / Mercredi 23 décembre / Sélectionner / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / 17:30 / Club pho
+[appui] Ouvrir le menu
+[appui] Outils
+[capture] 26-outils-corrections | textes : Retour / Mes outils / Retrouver / 🔎 Rechercher avec mes mots / « la facture Free de novembre », « pdf de 2026 »… / 📎 Toutes mes pièces jointes / Factures, billets, PDF et photos au même endroit / ✅ À faire / Le jour J, contrats à surveiller, factures, rendez-vous et réponses attendues, repérés dans 
+[banc] OK   Correction du tri : notée dans Mes outils
+[capture] 27-outils-tri-qui-apprend | textes : Retour / Mes outils / Une notification seulement pour les catégories choisies. Les autres mails sont regroupés dans un résumé par jour, à 18 h. / Activées / Résumé à 18 h / Me prévenir tout de suite pour : / ✓ Personnes / ✓ Colis / ✓ Banque et factures / 🧠 Tri qui apprend / 1 correction retenue / To
+[appui] Club de foot de Vannes : Planning des entraînements de janvier
+→ Colis
+[appui] Oublier
+[appui] Colis 4
+[absent] mail « Planning des entraînements », même en faisant défiler la liste
+[appui] Colis 4
+[banc] OK   Correction oubliée : le mail quitte Colis
+[banc] INFO Durée zone tri : 454 s
+[zone] lecture
+[capture] 28-lecture-mail | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Repas de Noël / Repéré dans ce mail / On te demande : « Tu peux apporter le dessert ? » / Dire oui / réponse à relire / Dire non / avec un mot gentil / Rappel / vendredi 1 à 9 h / Résumer / Qui est-ce ? / Répondre avec l'IA / Maman / 18 dé
+[banc] OK   Ouvrir un mail
+[banc] OK   Mail ouvert : la tuile de l'IA s'affiche d'elle-même
+[appui] Plus d'options
+[capture] 29-lecture-menu | textes : ✨ Résumer avec l'IA / 🔎 Qui est-ce ? / ⚠️ Est-ce une arnaque ? / ✨ Répondre avec l'IA / ⏰ Me le rappeler plus tard… / Ranger ce mail ailleurs… / Reclasser… / Afficher les en-têtes / Exporter en tant que EML / Imprimer / Afficher le courriel non mis en forme / Rédiger
+[banc] OK   Menu d'un mail
+[banc] OK   Mail normal : pas d'alerte arnaque
+[banc] OK   Alerte arnaque affichée dans la liste
+[absent] mail « Méfiance · Votre colis », même en faisant défiler la liste
+[banc] OK   Vrais colis : pas d'alerte dans la liste
+[appui] Ouvrir le menu
+[appui] À faire
+[capture] 30-a-faire-sans-arnaque | textes : Retour / À faire / Repéré dans ta boîte de réception. Touche une ligne pour ouvrir le mail.
+L'IA n'est pas active : seules les demandes écrites clairement sont repérées. / Le jour J / Demain à 14 h 30 : Cabinet du Dr Morvan / 📍 12 rue des Lilas, 35000 Rennes / 🎒 À prendre : carte Vitale, carte de mu
+[banc] OK   À faire : le mail suspect est écarté
+[capture] 31-arnaque-mail | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Dernier avis : paquet bloqué en douane / ⚠️ Ce mail ressemble beaucoup à une arnaque
+Un lien mène à une suite de chiffres (192.0.2.10) au lieu d'un vrai nom de site.
+Touche pour savoir pourquoi et quoi faire. / Résumer / Qui est-ce ? / Rép
+[banc] OK   Alerte arnaque affichée dans le mail
+[appui] ⚠️ Ce mail ressemble beaucoup à une arnaque
+Un lien mène à une suite de chiffres (192.0.2.10) au lieu d'un vrai nom de site.
+Touche pour savoir pourquoi et quoi faire.
+[capture] 32-arnaque-raisons | textes : ⚠️ Ce mail ressemble beaucoup à une arnaque / Envoyé par : info@suivi-express.example
+
+Pourquoi :
+• Un lien mène à une suite de chiffres (192.0.2.10) au lieu d'un vrai nom de site.
+• Il se présente comme Chronopost, mais l'adresse finit par « suivi-express.example », qui n'est pas une adresse connue
+[banc] OK   Alerte arnaque : la raison est expliquée
+[appui] C'est normal, lui faire confiance
+[capture] 33-arnaque-confiance | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Dernier avis : paquet bloqué en douane / Repéré dans ce mail / 1,99 € à payer. / Rappel / vendredi 1 à 9 h / C'est payé / ne plus en parler / Résumer / Qui est-ce ? / Répondre avec l'IA / Chronopost / 19 déc. / à moi / Répondre / Autres op
+[banc] OK   Liste de confiance : l'alerte disparaît
+[appui] Ouvrir le menu
+[appui] Outils
+[capture] 34-outils-arnaques | textes : Retour / Mes outils / Retrouver / 🔎 Rechercher avec mes mots / « la facture Free de novembre », « pdf de 2026 »… / 📎 Toutes mes pièces jointes / Factures, billets, PDF et photos au même endroit / ✅ À faire / Le jour J, contrats à surveiller, factures, rendez-vous et réponses attendues, repérés dans 
+[appui] Mettre à jour maintenant
+[capture] 35-arnaques-listes | textes : Retour / Mes outils / 📜 Registre de l'IA / Quand elle travaille, ce qu'elle lit, comprend et propose, et pourquoi elle s'arrête / ⏱ Mesures de l'IA / Vitesse, mémoire, batterie et température, mesurées sur ce téléphone / 🎨 Apparence / Thème de l'appli, couleurs, clair ou sombre / 📭 Désabonnements / 
+[banc] OK   Listes publiques d'arnaques téléchargées
+[banc] INFO Durée zone lecture : 282 s
+[zone] ia
+[appui] ✨ IA
+[capture] 36-ia-dialogue | textes : Tri par l'IA / Une IA (Gemma, de Google) range tes mails dans les catégories et les sous-filtres. Elle tourne entièrement sur ton téléphone : rien n'est envoyé sur Internet. Elle lit l'expéditeur, l'objet et le début du texte de chaque mail. Tes règles passent toujours avant elle.
+
+État : désactivée
+[appui] Activer
+[banc] OK   IA activée avec le modèle déjà présent
+[banc] OK   Assistant ouvert 12 fois pendant que l'IA lit : même processus du début à la fin (lecture encore en cours)
+[banc] OK   IA : tri des mails par Gemma : 52 s
+[capture] 37-liste-apres-tri-ia | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Promos 8 / Personnes 12 / Règles / ✨ IA activée / 💬 Assistant / Mercredi 23 décembre / Sélectionner / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / 17:30 / Club photo – Bon
+[appui] ✨ Assistant
+[appui] 👁 IA en direct
+[capture] 38-ia-en-direct-depuis-assistant | textes : Retour / Ce que fait l'IA / En direct / Registre / Mesures / Comment ça marche / ✅ / Rien à trier pour l'instant / Les mails affichés sont tous rangés. Les nouveaux arriveront ici. / 1. Charger / 2. Lire / 3. Ranger / 34 / Triés par l'IA / 0 / En attente / 5,6 s / Par mail / 100 % des mails vus sont
+[banc] OK   IA : le tri reprend dans « IA en direct » ouvert depuis l'assistant : 286 s
+[appui] Plus d'options
+[appui] Ranger ce mail ailleurs…
+[appui] Promos
+[appui] Suivant
+[appui] Ranger
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] 🌙 Tri de nuit activé
+[banc] OK   Tri de nuit : le bouton change quand on le touche
+[appui] 🌙 Tri de nuit désactivé
+[banc] OK   IA : tri de nuit pendant la charge : tri de nuit : 8 mails lus, 2 changés, 0 restants (236 s)
+[accueil] pas sur l'écran d'accueil : retour
+[appui] Ouvrir le menu
+[appui] Outils
+[capture] 39-outils-tri-de-nuit | textes : Retour / Mes outils / Listes publiques d'arnaques / Red Flag Domains : 45 503 domaines, 31 déc. à 10:37
+Phishing.Database : 393 267 domaines, 31 déc. à 10:37 / ✍️ Mes réponses / Mon style d'écriture : imité / Les brouillons de l'IA ressemblent à tes mails envoyés. Touche pour voir ce qu'elle a compr
+[accueil] pas sur l'écran d'accueil : retour
+[appui] Ouvrir le menu
+[appui] Registre
+[capture] 40-registre-ia | textes : Retour / Ce que fait l'IA / En direct / Registre / Mesures / Comment ça marche / Aujourd'hui / 42 mails triés, 16 propositions.
+9 min de travail, dont 3 min pendant la charge. / Tout / Lu et compris / Proposé / À ta demande / Aujourd'hui / 📜 / Passage pendant la charge : 8 mails lus / 10:52 · touche
+[capture] 41-registre-ia | textes : Retour / Ce que fait l'IA / En direct / Registre / Mesures / Comment ça marche / Aujourd'hui / 42 mails triés, 16 propositions.
+9 min de travail, dont 3 min pendant la charge. / Tout / Lu et compris / Proposé / À ta demande / Aujourd'hui / 📜 / Passage pendant la charge : 8 mails lus / 10:52 · touche
+[banc] OK   IA : registre : bilan du jour
+[banc] OK   IA : registre : passage pendant la charge noté
+[accueil] pas sur l'écran d'accueil : retour
+[appui] Ouvrir le menu
+[appui] Registre
+[appui] Lu et compris
+[capture] 42-registre-ia-seance | textes : Retour / Ce que fait l'IA / En direct / Registre / Mesures / Comment ça marche / Aujourd'hui / 42 mails triés, 16 propositions.
+9 min de travail, dont 3 min pendant la charge. / Tout / Lu et compris / Proposé / À ta demande / Aujourd'hui / 👀 / 8 mails lus et rangés / 10:52 · en charge, écran éteint 
+[banc] OK   IA : registre : chaque mail avec la place choisie : Alice : Thread
+→ Personnes › Conversations › Alice / Club photo : Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 
+→ Personnes › Autres › Club photo / Maman : Repas de Noël
+→ Personnes › Conversations › Maman
+[appui] Comment ça marche
+[capture] 43-registre-ia-fonctionnement | textes : Retour / Ce que fait l'IA / En direct / Registre / Mesures / Comment ça marche / En ce moment / En pause : tu utilises le téléphone.
+35 mails déjà triés, 0 en attente. Elle tourne sur le processeur, plus lent. / Quand elle travaille / 🌙 Pendant la charge, écran éteint / Le gros du travail, de jour c
+[banc] OK   IA : registre : fonctionnement expliqué
+[accueil] pas sur l'écran d'accueil : retour
+[appui] Ouvrir le menu
+[appui] Registre
+[appui] Mesures
+[appui] Mesurer maintenant
+[capture] 44-mesures-ia | textes : Retour / Ce que fait l'IA / En direct / Registre / Mesures / Comment ça marche / ⏱ Mesurer l'IA sur ce téléphone / Environ une minute, plus si l'IA est sur le processeur. Débranche le téléphone pour mesurer aussi la batterie. L'IA lit un mail inventé, jamais les tiens. / 🧠 Modèle qui sera mesuré / L
+[banc] OK   IA : mesures : chargement et vitesse mesurés : 124 s ; Retour | Ce que fait l'IA | En direct | Registre | Mesures | Comment ça marche | ⏱ Mesurer l'IA sur ce téléphone | Environ une minute, plus si l'IA est sur le processeur. Débranche le téléphone pour mesurer aussi la batterie. L'IA lit un mail inventé, jamais les tiens. | 🧠 Modèle qui sera mesuré | L'IA habituelle. La plus forte n'est pas sur ton téléphone : touche pour la télécharger (3,5 Go). | M
+[capture] 45-mesures-ia-suite | textes : Retour / Ce que fait l'IA / En direct / Registre / Mesures / Comment ça marche / L'appli passe de 330 Mo à 1,9 Go. Mémoire libre du téléphone : 4,1 Go avant, 3,8 Go après. Avant le chargement : 35 Mo de données, 89 Mo de moteurs, 0 Mo d'images, 206 Mo pour le reste. / Batterie / Pas mesurée : le tél
+[accueil] pas sur l'écran d'accueil : retour
+[capture] 46-ia-mail-lu | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Repas de Noël / L'IA a lu ce mail / Maman organise un repas de Noël le 24 à 19h et te demande d'apporter le dessert. / Si tu ne fais rien : le mail n'annonce aucune conséquence. / Oui / Je peux apporter le dessert / Non / Je ne peux pas ap
+[banc] OK   IA : lecture du mail ouvert : 89 s
+[banc] OK   IA : réponses imaginées pour ce mail
+[appui] En parler avec l'Assistant
+[capture] 47-ia-parler-du-mail | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / On parle du mail de Maman, « Repas de Noël ». Que veux-tu savoir ? / ☀️ Résumé du jour / Propose-moi des filtres / Quels mails puis-je supprimer ? / Écris à l'assistant / 🎤 / Envoyer
+[banc] OK   Mail : « En parler » ouvre l'Assistant sur ce mail
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[appui] Ouvrir le menu
+[capture] 48-ia-menu-bilan | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 32 / Pièces jointes 4 / Colis 4 / Banque et factures 8 / Mercredi 23 décembre / Sélectionner / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / 17:30 / Club pho
+[banc] OK   IA : bilan du menu écrit par le modèle : 19 s
+[appui] Repas de Noël
+[appui] Résumer
+[capture] 49-resume-mail | textes : Résumé par l'IA / On se retrouve le 24 à 19h à la maison pour le repas de Noël. Maman te demande d'apporter le dessert.
+
+À faire : Apporter le dessert. Date limite : 24 décembre.
+Dates : 24 décembre.
+Montants : Aucun.
+
+(écrit sur ton téléphone en 22 s) / Fermer
+[banc] OK   IA : résumé d'un mail : 27 s
+[appui] Fermer
+[appui] Répondre avec l'IA
+[appui] Dire oui, accepter
+[capture] 50-brouillon-mon-style | textes : Brouillon : Dire oui, accepter / ✍️ Dans ton style, d'après 4 mail(s) envoyé(s), dont 2 à Maman.
+
+Hello Maman !
+
+Oui, ça me va super bien. Je t'apporte le dessert.
+
+Bizz
+Alexis / Fermer / Ouvrir dans la réponse
+[banc] OK   IA : brouillon dans le style des mails envoyés : mails envoyés lus : 18 s : "✍️ Dans ton style, d'après 4 mail(s) envoyé(s), dont 2 à Maman.\n\nHello Maman !\n\nOui, ça me va super bien. Je t'apporte le dessert.\n\nBizz\nAlexis"
+[banc] OK   IA : brouillon dans le style des mails envoyés : ses mots repris : 18 s : "✍️ Dans ton style, d'après 4 mail(s) envoyé(s), dont 2 à Maman.\n\nHello Maman !\n\nOui, ça me va super bien. Je t'apporte le dessert.\n\nBizz\nAlexis"
+[banc] OK   IA : brouillon dans le style des mails envoyés : aucun fait repris des anciens mails : 18 s : "✍️ Dans ton style, d'après 4 mail(s) envoyé(s), dont 2 à Maman.\n\nHello Maman !\n\nOui, ça me va super bien. Je t'apporte le dessert.\n\nBizz\nAlexis"
+[appui] Fermer
+[appui] Rédiger
+[appui] Écrire avec l'IA
+[appui] Écrire
+[capture] 51-ia-ecrire-idee | textes : Brouillon du mail / Objet : Demande de devis - Fuite sous évier
+
+Bonjour,
+
+Je vous contacte car j'ai une fuite sous mon évier et j'aimerais obtenir un devis pour une réparation.
+
+Pourriez-vous me faire parvenir une estimation des coûts et des délais pour effectuer cette intervention ? Je suis dispon
+[appui] Mettre dans le mail
+[capture] 52-ia-ecrire-idee-posee | textes : Revenir en haut de la page / Rédiger / Écrire avec l'IA / Ajouter un fichier joint / Envoyer / Plus d'options / De / demo@example.com / Développer / À / Développer / Demande de devis - Fuite sous évier / Bonjour,
+
+Je vous contacte car j'ai une fuite sous mon évier et j'aimerais obtenir un devis pour
+[banc] OK   IA : écrire un mail à partir d'une idée
+[banc] OK   IA : écrire un mail à partir d'une idée : ton adapté à un professionnel
+[appui] Écrire avec l'IA
+[appui] Corriger les fautes
+[capture] 53-ia-corriger | textes : Corriger les fautes / Bonjour, je vous ai envoyé les photos hier. Merci de me répondre.
+
+(écrit sur ton téléphone en 8 s) / Fermer / Remplacer mon texte
+[banc] OK   IA : corriger les fautes
+[appui] Remplacer mon texte
+[banc] OK   IA : corriger les fautes : texte remplacé
+[appui] Écrire avec l'IA
+[appui] Remettre mon texte d'avant
+[banc] OK   IA : corriger les fautes : texte d'avant remis
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] brouillon abandonné
+[banc] INFO Durée zone ia : 1607 s
+[zone] assistant
+[appui] ✨ Assistant
+[capture] 54-assistant | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, fouiller les pièces jointes, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. Je te demande toujou
+[banc] OK   Assistant : ouverture
+[appui] Envoyer
+[capture] 55-assistant-pieces-jointes | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, fouiller les pièces jointes, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. Je te demande toujou
+[banc] OK   Assistant : contenu des pièces jointes : PDF et Word trouvés
+[banc] OK   Assistant : pas de fichier sans rapport
+[appui] ＋ Nouvelle
+[appui] Envoyer
+[capture] 56-assistant-pj-avant-relance | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, fouiller les pièces jointes, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. Je te demande toujou
+[appui] Envoyer
+[capture] 57-assistant-pj-relance | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / J'ai fouillé les 5 pièces jointes (nom et contenu). Touche un fichier pour l'ouvrir : / Pièces jointes : 2 fichiers (« juin 2006 ») / 📎 Certificat_scolarite.pdf / Mairie de Kerlouan · 20 nov. 2026 / « …inscrite à l'école é
+[banc] OK   Assistant : reprend la recherche précédente
+[appui] 📎 Certificat_scolarite.pdf
+[appui] Visionneuse du banc
+[appui] Always
+[capture] 58-assistant-pj-ouverte | textes : Visionneuse du banc / Visionneuse du banc
+
+OK type=application/pdf taille=1470 octets signature %PDF
+[appui] ＋ Nouvelle
+[appui] ＋ Nouvelle
+[appui] Envoyer
+[capture] 59-assistant-mails-de | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, fouiller les pièces jointes, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. Je te demande toujou
+[banc] OK   Assistant : « Combien j'ai de mail de Maman ? » : 91 s
+[appui] Envoyer
+[capture] 60-assistant-mails-de-suite | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Combien j'ai de mail de Maman ? / Tu as un seul mail de Maman. Il s'agit d'un mail intitulé "Repas de Noël" daté du 18 décembre 2026. Il n'y a pas de mails non lus pour cette personne.
+
+Est-ce que tu veux que je regarde ce
+[banc] OK   Assistant : « Et de Decathlon ? » : 34 s
+[appui] ＋ Nouvelle
+[appui] Envoyer
+[capture] 61-assistant-calcul | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, fouiller les pièces jointes, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. Je te demande toujou
+[banc] OK   Assistant : « combien font 45,90 + 12,50 ? » : 55 s
+[appui] ＋ Nouvelle
+[appui] Envoyer
+[capture] 62-assistant-long | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, fouiller les pièces jointes, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. Je te demande toujou
+[banc] OK   Assistant : « Raconte moi une histoire de dix phrases sur un facteur » : 91 s
+[banc] OK   Assistant : une longue réponse s'affiche en entier : 744 caractères
+[appui] ＋ Nouvelle
+[appui] Propose-moi des filtres
+[capture] 63-assistant-filtres | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, fouiller les pièces jointes, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. Je te demande toujou
+[banc] OK   Assistant : propose des filtres : 4 s
+[appui] Envoyer
+[capture] 64-assistant-suppression | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Voici des filtres pour tes expéditeurs les plus fréquents (calculés tout de suite, sans l'IA) :
+• « de:example.com » vers Personnes / Nouveaux messages (6 mails)
+Touche « Ajouter le filtre » pour ceux qui te plaisent. / No
+[appui] Supprimer
+[banc] OK   Assistant : demande de suppression : 66 s
+[appui] 🗑 À supprimer 7
+[capture] 65-corbeille-attente | textes : À supprimer (7) / Fnac : Vente flash : 24 h pour en profiter
+mis de côté aujourd'hui / Cinoche : Votre essai gratuit se termine bientôt
+mis de côté aujourd'hui / Sender : Localpart of email address exceeds 64 characters
+mis de côté aujourd'hui / Lison Mode : Alexis, on ouvre les ventes demain
+mis de
+[appui] Tout restaurer
+[capture] 66-corbeille-restauree | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Règles / ✨ IA activée / 💬 Assistant / 👁 IA en direct / Mercredi 23 décembre / Sélectionner / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / 17:30 / Club photo – ✦ Le club ph
+[banc] OK   Corbeille d'attente : tout restaurer
+[appui] ✨ Assistant
+[appui] 📜 Journal
+[capture] 67-assistant-journal | textes : Journal des actions / 7 mails mis à supprimer
+31 déc., 11:13 · touche pour annuler / Suppression automatique (accord donné) : 1 offres et soldes
+31 déc., 10:21 · annulé / Fermer
+[banc] OK   Assistant : journal des actions
+[appui] ＋ Nouvelle
+[appui] Envoyer
+[capture] 68-autotest | textes : Retour / Assistant / 🕘 Historique / ＋ Nouvelle / 👁 IA en direct / 📜 Journal / Autotest de l'assistant : 39 questions, 35 mails
+
+[OK] D'autres idées de filtres ? · 140 s
+  actions : RULE: Nouveau filtre : « de:data@example.com » vers Personnes / Nouveaux messages | RULE: Nouveau filtre : « de:contact
+[banc] OK   Assistant : 20 questions pièges : Résultat : 37/39 réussies.
+[banc] INFO Durée zone assistant : 3144 s
+[zone] outils
+[appui] Ouvrir le menu
+[appui] À faire
+[capture] 69-a-faire | textes : Retour / À faire / Repéré dans ta boîte de réception. Touche une ligne pour ouvrir le mail.
+Vérifié par l'IA sur ton téléphone. Elle peut se tromper ou en oublier. / Le jour J / Demain à 14 h 30 : Cabinet du Dr Morvan / 📍 12 rue des Lilas, 35000 Rennes / 🎒 À prendre : carte Vitale, carte de mutuelle
+[banc] OK   À faire : facture et rendez-vous repérés
+[appui] ⏰ Me le rappeler mar. 12 sept. 2028 à 9h00 (carte Garage du Port)
+[banc] OK   À faire : rappel posé
+[capture] 70-a-faire-rappel | textes : Retour / À faire / ✉️ Vérifie à qui part la lettre : certaines entreprises ne lisent pas les réponses à leurs mails. / Résilier / la lettre est prête à relire / Mail / le relire / Je garde / ne plus en parler / Si tu as 3 minutes / Tu peux régler 3 choses tout de suite. / Répondre à Maman / environ 
+[appui] 🔔 Rappel mar. 12 sept. 2028 à 9h00 (carte Garage du Port)
+[appui] ✓ C'est fait (carte Garage du Port)
+[capture] 71-a-faire-facture-faite | textes : Retour / À faire / Repéré dans ta boîte de réception. Touche une ligne pour ouvrir le mail.
+Vérifié par l'IA sur ton téléphone. Elle peut se tromper ou en oublier. / Le jour J / Demain à 14 h 30 : Cabinet du Dr Morvan / 📍 12 rue des Lilas, 35000 Rennes / 🎒 À prendre : carte Vitale, carte de mutuelle
+[banc] OK   À faire : « C'est fait » retire la facture
+[capture] 72-a-faire-deja-fait | textes : Retour / À faire / Autre moment / ✓ C'est fait / Amélie Le Goff / On remet ça en janvier ?
+Photos de la randonnée / ⏰ Me le rappeler ven. 1 janv. à 9h00 / Autre moment / ✓ C'est fait / Tu l'avais promis à Maman / « je passe vers midi »
+C'était le dimanche 13 décembre. / Écrire / tenir parole / Préve
+[capture] 73-a-faire-facture-remise | textes : Retour / À faire / Repéré dans ta boîte de réception. Touche une ligne pour ouvrir le mail.
+Vérifié par l'IA sur ton téléphone. Elle peut se tromper ou en oublier. / Le jour J / Demain à 14 h 30 : Cabinet du Dr Morvan / 📍 12 rue des Lilas, 35000 Rennes / 🎒 À prendre : carte Vitale, carte de mutuelle
+[banc] OK   À faire : remettre ce qui est fait
+[appui] Ouvrir le menu
+[appui] À faire
+[capture] 74-jour-j | textes : Retour / À faire / Repéré dans ta boîte de réception. Touche une ligne pour ouvrir le mail.
+Vérifié par l'IA sur ton téléphone. Elle peut se tromper ou en oublier. / Le jour J / Demain à 14 h 30 : Cabinet du Dr Morvan / 📍 12 rue des Lilas, 35000 Rennes / 🎒 À prendre : carte Vitale, carte de mutuelle
+[banc] OK   Le jour J : heure, adresse et papiers du rendez-vous
+[banc] OK   Contrats : essai, renouvellement et hausse de prix
+[appui] Y aller
+[capture] 75-jour-j-plan | textes : Make it your map / Sign in for quick access to your favorite places and get better recommendations / Sign in / SKIP
+[absent] mail « Ton essai gratuit chez Cinoche », même en faisant défiler la liste
+[accueil] pas sur l'écran d'accueil : retour
+[banc] INFO Notification : Gardien des contrats : absente au moment du passage
+[capture] 76-notifications-ia | textes : Internet, AndroidWifi / Internet / Bluetooth, On / Bluetooth / Flashlight, Camera in use / Flashlight / Do Not Disturb, Off / Do Not Disturb / Mon Courrier / Expand / 2 / Ton essai gratuit chez Cinoche se termine le samedi 2 janvier. / Box Exemple augmente son prix à partir du mercredi 20 janvier. /
+[appui] Ouvrir le menu
+[appui] Outils
+[capture] 77-outils | textes : Retour / Mes outils / Retrouver / 🔎 Rechercher avec mes mots / « la facture Free de novembre », « pdf de 2026 »… / 📎 Toutes mes pièces jointes / Factures, billets, PDF et photos au même endroit / ✅ À faire / Le jour J, contrats à surveiller, factures, rendez-vous et réponses attendues, repérés dans 
+[capture] 78-dossiers | textes : Retour / Les dossiers de ta vie / Tes mails et leurs fichiers, réunis par sujet. Rien n'est déplacé dans ta boîte.
+L'IA doit encore regarder 15 mails, quand tu ne touches pas l'écran et pendant la charge. / 🏛 Impôts et démarches / Tu vas vérifier le nouveau document disponible sur impots.gouv.fr. Tu
+[banc] OK   Dossiers : voiture et santé remplis seuls
+[appui] 🚗 Voiture
+[capture] 79-dossier-voiture | textes : Retour / Voiture / Où en est ce dossier, écrit par l'IA / Tu dois régler la facture de révision du garage du Port d'un montant de 186,40 € avant le 15 septembre 2028. Tu as retrouvé les papiers de la voiture dans le tiroir. / ✉️ Mails (2) / ● Garage du Port / 9 déc. 2026 / Votre facture du garage / 
+[banc] OK   Dossiers : la facture du garage est dans Voiture
+[appui] Ouvrir le menu
+[appui] Chercher
+[capture] 80-recherche-de-novembre | textes : Retour / Rechercher / la facture free de novembre / Écris ce que tu cherches, avec tes mots / J'ai compris : catégorie Banque et factures · en novembre 2026 · expression « facture free »
+1 résultat(s), les plus pertinents en premier / ● Free / 3 déc. 2026 / Votre facture Free Mobile de novembre / Bo
+[banc] OK   Recherche « la facture free de novembre » : 5 texte(s) de résultats, les bons mails y sont
+[capture] 81-recherche-colis | textes : Retour / Rechercher / colis / Écris ce que tu cherches, avec tes mots / J'ai compris : catégorie Colis · mot « colis »
+4 résultat(s), les plus pertinents en premier / Chronopost / 19 déc. 2026 / Dernier avis : paquet bloqué en douane / Bonjour, Votre colis est en attente. Merci de régler les frais d
+[banc] OK   Recherche « colis » : 17 texte(s) de résultats, les bons mails y sont
+[capture] 82-recherche-de-maman | textes : Retour / Rechercher / mails de maman / Écris ce que tu cherches, avec tes mots / J'ai compris : de « maman » en priorité · mot « maman »
+1 résultat(s), les plus pertinents en premier / Maman / 18 déc. 2026 / Repas de Noël / Coucou, On se retrouve le 24 à 19h à la maison. Tu peux apporter le dessert 
+[banc] OK   Recherche « mails de maman » : 5 texte(s) de résultats, les bons mails y sont
+[capture] 83-recherche-la-rando | textes : Retour / Rechercher / photos de la rando / Écris ce que tu cherches, avec tes mots / J'ai compris : expression « photos rando »
+1 résultat(s), les plus pertinents en premier / ● Amélie Le Goff / 17 déc. 2026 / Photos de la randonnée / Salut ! Je t'envoie les photos de dimanche dès que possible. On r
+[banc] OK   Recherche « photos de la rando » : 5 texte(s) de résultats, les bons mails y sont
+[capture] 84-recherche-de-l'ecole | textes : Retour / Rechercher / fete de l'ecole / Écris ce que tu cherches, avec tes mots / J'ai compris : expression « fete ecole »
+1 résultat(s), les plus pertinents en premier / ● École Jules Verne / 11 déc. 2026 / Programme de la fête de fin d'année / Bonjour à toutes et à tous, Voici le programme de la f
+[banc] OK   Recherche « fete de l'ecole » : 5 texte(s) de résultats, les bons mails y sont
+[capture] 85-recherche-paiement-leboncoin | textes : Retour / Rechercher / paiement leboncoin / Écris ce que tu cherches, avec tes mots / J'ai compris : catégorie Banque et factures · expression « paiement leboncoin »
+1 résultat(s), les plus pertinents en premier / ● PayPal / 19 déc. 2026 / Reçu de votre paiement à Leboncoin / Vous avez envoyé un paie
+[banc] OK   Recherche « paiement leboncoin » : 5 texte(s) de résultats, les bons mails y sont
+[capture] 86-recherche-retrouve | textes : Retour / Rechercher / retrouve / Écris ce que tu cherches, avec tes mots / J'ai compris : mot « retrouve »
+2 résultat(s), les plus pertinents en premier / ● Club photo / 23 déc. 2026 / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / Bonjour, on se retrouv
+[banc] OK   Recherche « retrouve » : 9 texte(s) de résultats, les bons mails y sont
+[capture] 87-recherche-avant-modification | textes : Retour / Rechercher / non lus chronopost / Écris ce que tu cherches, avec tes mots / J'ai compris : non lus · mot « chronopost »
+1 résultat(s), les plus pertinents en premier / ● Chronopost / 11 mars 2026 / Votre colis a été livré / Votre colis a été livré dans votre boîte aux lettres.
+[capture] 88-recherche-modifiee | textes : Retour / Rechercher / non lus / Écris ce que tu cherches, avec tes mots / J'ai compris : non lus
+33 résultat(s), les plus pertinents en premier / ● Club photo / 23 déc. 2026 / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / Bonjour, on se retrouve samedi 
+[banc] OK   Recherche modifiée : résultats affichés depuis le haut : « Reçu de votre paiement à Leboncoin » visible sans remonter
+[appui] Ouvrir le menu
+[appui] Fichiers
+[capture] 89-pieces-jointes | textes : Retour / Pièces jointes / Tout 5 / 🧾 Factures 1 / 🎫 Billets 2 / 📄 PDF 1 / Touche un fichier pour l'ouvrir, ou « Mail » pour voir le mail qui l'a apporté. / 🧾 Facture_Free_novembre_2026.pdf / Free · 3 déc. 2026 · 1 Ko / Mail / 🎫 Billet_TGV_Rennes_Paris.pdf / Free · 3 déc. 2026 · 1 Ko / Mail / 📄 Certi
+[banc] OK   Pièces jointes regroupées
+[appui] Visionneuse du banc
+[absent] ('Toujours', 'Always', 'Une seule fois', 'Just once')
+[capture] 90-piece-jointe-ouverte | textes : Visionneuse du banc / Visionneuse du banc
+
+OK type=application/pdf taille=567 octets signature %PDF
+[banc] OK   Ouvrir le PDF « 🧾 Facture_Free_novembre_2026.pdf » : OK type=application/pdf taille=567 octets signature %PDF
+[appui] Plus d'options
+[appui] ⏰ Me le rappeler plus tard…
+[appui] Dans 3 heures
+jeudi 31 décembre à 15h08
+[capture] 91-liste-sans-le-mail | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 32 / Pièces jointes 4 / Colis 4 / Banque et factures 8 / Mercredi 23 décembre / Sélectionner / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / 17:30 / Club pho
+[absent] mail « Repas de Noël », même en faisant défiler la liste
+[banc] OK   Me le rappeler plus tard : mail caché
+[appui] Ouvrir le menu
+[appui] Outils
+[capture] 92-outils | textes : Retour / Mes outils / Retrouver / 🔎 Rechercher avec mes mots / « la facture Free de novembre », « pdf de 2026 »… / 📎 Toutes mes pièces jointes / Factures, billets, PDF et photos au même endroit / ✅ À faire / Le jour J, contrats à surveiller, factures, rendez-vous et réponses attendues, repérés dans 
+[banc] OK   Mes outils
+[appui] 💤 Maman : Repas de Noël
+[appui] Le remettre maintenant
+[banc] OK   Mail reporté remis tout de suite
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] 📭 Désabonnements
+[capture] 93-desabonnements | textes : Retour / Désabonnements / Aucune liste à quitter / Je propose les expéditeurs dont tu laisses au moins 8 mails sur 10 fermés et qui ont un désabonnement officiel. Jamais ta banque, tes factures ni tes colis. Rien ne part sans ton accord.
+[banc] OK   Désabonnements : rien de proposé sans raison
+[banc] INFO Durée zone outils : 842 s
+[zone] themes
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] 🎨 Apparence
+[appui] Un par un
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[capture] 94-un-par-un-accueil | textes : 11 mails t'attendent / Voir tous mes mails / 35 / Quelqu'un t'écrit / Club photo, 23 déc. / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / L'IA a compris / Le club photo organise une sortie samedi pour photographier les vagues et les bateaux au bord de l
+[appui] Ouvrir le menu
+[capture] 95-un-par-un-menu | textes : demo@example.com / Changer de compte / Fermer le menu / L'IA de ton téléphone, encore 6 mails à lire / J'ai lu 9 mails. 10 choses t'attendent. / À faire / 10 choses repérées / Dossiers / voiture, santé, école… / Registre / ce que l'IA a fait / Réception / 34 / Envoyés / Brouillons / Archives / Indés
+[banc] OK   Un par un : l'IA dans le menu, avec À faire et Registre
+[banc] OK   Un par un : menu plein écran
+[capture] 96-un-par-un-accueil-sombre | textes : 11 mails t'attendent / Voir tous mes mails / 35 / Quelqu'un t'écrit / Club photo, 23 déc. / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / L'IA a compris / Le club photo organise une sortie samedi pour photographier les vagues et les bateaux au bord de l
+[banc] OK   Un par un : clair puis sombre sans plantage
+[capture] 97-un-par-un-widget-theme | textes : Toutes les boîtes / ⇆ Mot du jour / 33 non lus / Assistant / Chercher / Écrire / Club photo, 23 déc. / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / Bonjour, on se retrouve samedi matin pour photographier les vagues et les bateaux du port😀 à samedi ! / 
+[banc] OK   Un par un : widget theme : Toutes les boîtes | ⇆ Mot du jour | 33 non lus | Assistant | Chercher | Écrire | Club photo, 23 déc. | Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt | Bonjour, on se retrouve samedi matin pour photographier les vagues et les bateaux du port😀 à samedi ! | Répondre | PayPal | 19 déc.
+[capture] 98-un-par-un-widget-theme-sombre | textes : Toutes les boîtes / ⇆ Mot du jour / 33 non lus / Assistant / Chercher / Écrire / Club photo, 23 déc. / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / Bonjour, on se retrouve samedi matin pour photographier les vagues et les bateaux du port😀 à samedi ! / 
+[capture] 99-un-par-un-widget-mot-du-jour | textes : Toutes les boîtes / ⇆ Mosaïque / Assistant / Chercher / Écrire / ✦ TON COURRIER CET APRÈS-MIDI · 12:11 / Amélie Le Goff attend ta réponse. Garage du Port : 186,40 € à payer avant le 15 sept.. Rendez-vous le 1 janv. à 14h30 avec Cabinet du Dr Morvan. Le reste, c'est de la pub. / Répondre / Répondre /
+[banc] OK   Un par un : widget mot-du-jour : Toutes les boîtes | ⇆ Mosaïque | Assistant | Chercher | Écrire | ✦ TON COURRIER CET APRÈS-MIDI · 12:11 | Amélie Le Goff attend ta réponse. Garage du Port : 186,40 € à payer avant le 15 sept.. Rendez-vous le 1 janv. à 14h30 avec Cabinet du Dr Morvan. Le reste, c'est de la pub. | Répondre | Répondre | à Amélie Le Goff | Payer | Payer
+[capture] 100-un-par-un-widget-mosaique | textes : Toutes les boîtes / ⇆ Widget du thème / Assistant / Chercher / Écrire / 7 / Personnes / 8 / Banque / 3 / Colis / 2 / Réseaux / 6 / Promos / C / Club photo / 23 déc. / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / P / PayPal / 19 déc. / Reçu de votre pai
+[banc] OK   Un par un : widget mosaique : Toutes les boîtes | ⇆ Widget du thème | Assistant | Chercher | Écrire | 7 | Personnes | 8 | Banque | 3 | Colis | 2
+[banc] OK   Un par un : widget mosaïque, les tuiles dans les trois tailles : Toutes les boîtes | ⇆ Widget du thème | Assistant | Chercher | Écrire | 7 | Personnes | 8 | Banque | 3 | Colis | 2 | Réseaux | 6 | Promos | C | Club photo | 23 déc. | Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt | P
+[banc] OK   Un par un : accès à la liste complète
+[banc] OK   Un par un : la carte jetée laisse la place
+[banc] OK   Un par un : Annuler proposé
+[capture] 101-un-par-un-annule | textes : 11 mails t'attendent / Voir tous mes mails / 35 / Quelqu'un t'écrit / Club photo, 23 déc. / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / L'IA a compris / Le club photo organise une sortie samedi pour photographier les vagues et les bateaux au bord de l
+[banc] OK   Un par un : la carte est revenue
+[appui] Boîte
+[capture] 102-un-par-un-boite | textes : Montre-moi / tout / Choisir plusieurs mails / Club photo / 23 déc. / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / PayPal / 19 déc. / Reçu de votre paiement à Leboncoin / Chronopost / 19 déc. / Dernier avis : paquet bloqué en douane / Maman / 18 déc. / 
+[banc] OK   Un par un : la boîte en une phrase
+[appui] tout
+[capture] 103-un-par-un-choix | textes : Montre-moi / tout / Choisir plusieurs mails / Tout / Choisi / Personnes / Banque et factures / Colis / Services et comptes / Réseaux sociaux / Promos / Club photo / 23 déc. / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / PayPal / 19 déc. / Reçu de votre
+[appui] Banque et factures
+[banc] OK   Un par un : catégorie choisie dans la phrase
+[capture] 104-un-par-un-banque | textes : Montre-moi / Banque et factures / rayon / tout / Choisir plusieurs mails / PayPal / 19 déc. / Reçu de votre paiement à Leboncoin / Crédit Mutuel de Bretagne / 15 déc. / Votre relevé de compte de novembre est disponible / EDF / 14 déc. / Votre facture d'électricité de décembre : 84,52 € / impots.gouv
+[appui] Votre facture d'électricité de décembre : 84,52 €
+[capture] 105-un-par-un-lecture | textes : Retour / Banque et factures › Factures › EDF / Marquer comme non lu / Rédiger / Plus d'options / Votre facture d'électricité de décembre : 84,52 € / L'IA n'a pas encore lu ce mail, elle s'y met / Dans ton dossier Logement / En parler avec l'Assistant / Résumer / Qui est-ce ? / Répondre avec l'IA / E
+[banc] OK   Un par un, lecture : bouton « Résumer »
+[banc] OK   Un par un, lecture : bouton « Qui est-ce ? »
+[banc] OK   Un par un, lecture : bouton « Répondre »
+[banc] OK   Un par un, lecture : bouton « Archiver »
+[banc] OK   Un par un, lecture : bouton « Plus tard »
+[banc] OK   Un par un, lecture : bouton « Jeter »
+[banc] OK   Un par un : retour à l'accueil
+[appui] Écrire
+[capture] 106-un-par-un-ecriture | textes : Revenir en haut de la page / Rédiger / Écrire avec l'IA / Ajouter un fichier joint / Plus d'options / De / demo@example.com / Développer / À / Développer / Objet / Texte du courriel / Envoyer / Envoyer plus tard
+[banc] OK   Un par un, écriture : bouton Envoyer en bas
+[banc] OK   Un par un, écriture : bouton Plus tard en bas
+[capture] 107-un-par-un-ecran-outils | textes : Retour / Mes outils / Retrouver / Rechercher avec mes mots / « la facture Free de novembre », « pdf de 2026 »… / Toutes mes pièces jointes / Factures, billets, PDF et photos au même endroit / À faire / Le jour J, contrats à surveiller, factures, rendez-vous et réponses attendues, repérés dans tes ma
+[banc] OK   Un par un : écran outils
+[capture] 108-un-par-un-ecran-fichiers | textes : Retour / Pièces jointes / Tout 5 / Factures 1 / Billets 2 / PDF 1 / Touche un fichier pour l'ouvrir, ou « Mail » pour voir le mail qui l'a apporté. / Facture_Free_novembre_2026.pdf / Free · 3 déc. 2026 · 1 Ko / Mail / Billet_TGV_Rennes_Paris.pdf / Free · 3 déc. 2026 · 1 Ko / Mail / Certificat_scolar
+[banc] OK   Un par un : écran fichiers
+[capture] 109-un-par-un-ecran-a-faire | textes : Retour / À faire / Repéré dans ta boîte de réception. Touche une ligne pour ouvrir le mail.
+L'IA doit encore vérifier 1 mail(s), quand tu ne touches pas l'écran. / Le jour J / Demain à 14 h 30 : Cabinet du Dr Morvan / 12 rue des Lilas, 35000 Rennes / À prendre : carte Vitale, carte de mutuelle, radi
+[banc] OK   Un par un : écran a-faire
+[capture] 110-un-par-un-ecran-recherche | textes : Retour / Rechercher / Écris ce que tu cherches, avec tes mots / Par exemple (touche pour essayer). Je cherche dans les 36 mails gardés sur le téléphone (boîte de réception et archives), sans Internet. / la facture de novembre / colis de la semaine dernière
+[banc] OK   Un par un : écran recherche
+[capture] 111-un-par-un-ecran-assistant | textes : Retour / Assistant / Historique / Nouvelle / IA en direct / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, fouiller les pièces jointes, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. Je te demande toujours de confirmer, e
+[banc] OK   Un par un : écran assistant
+[capture] 112-un-par-un-ecran-ia-en-direct | textes : Retour / Ce que fait l'IA / En direct / Registre / Mesures / Comment ça marche / Rien à trier pour l'instant / Les mails affichés sont tous rangés. Les nouveaux arriveront ici. / 1. Charger / 2. Lire / 3. Ranger / 35 / Triés par l'IA / 0 / En attente / 5,6 s / Par mail / 100 % des mails vus sont ran
+[banc] OK   Un par un : écran ia-en-direct
+[capture] 113-un-par-un-ecran-menage | textes : Retour / Ménage de ma boîte / Mails / 35 / Non lus / 32 / + de 3 mois / 15 / Tu peux ranger tout de suite / 8 mails (22 % de ta boîte) / Tout archiver / Colis 4 · 11 % / Banque et factures 8 · 22 % / Services et comptes 6 · 17 % / Propositions / Jamais ouverts depuis 6 mois : 8 / Non lus, tous types
+[banc] OK   Un par un : écran menage
+[capture] 114-un-par-un-ecran-ia-presentation | textes : Retour / L'IA de Mon Courrier / Une IA range ton courrier / Mon Courrier a sa propre IA, Gemma. Elle est gratuite et vit dans ton téléphone. / Elle trie / Chaque mail va dans la bonne catégorie, avec un sous-filtre et le nom de l'expéditeur. / Elle résume / Dans un mail, touche « Résumer » : l'essen
+[banc] OK   Un par un : écran ia-presentation
+[capture] 115-un-par-un-ecran-tour | textes : Retour / Découvrir Mon Courrier / Bienvenue dans Mon Courrier / Ta boîte mail, triée et rangée pour toi. Ce petit tour te montre tout ce que l'appli sait faire. Tu pourras le revoir quand tu veux depuis « Mes outils », dans le menu à gauche. / Passer / Suivant
+[banc] OK   Un par un : écran tour
+[capture] 116-un-par-un-ecran-apparence | textes : Retour / Apparence / Thème de l'appli / Un par un / Une carte à la fois : tu réponds, tu ranges, et la suivante arrive. / Casiers / Un casier de couleur par catégorie, avec le nombre de mails non lus. / Le paysage / Le plus urgent est devant toi, en grand. Le reste s'éloigne à l'horizon. / Le cadran
+[banc] OK   Un par un : écran apparence
+[capture] 117-un-par-un-ecran-reglages | textes : Remonter / Paramètres / Paramètres du compte / Mon Courrier : notifications, sauvegarde, outils / Paramètres du compte / Apparence : thème et couleurs / Paramètres du compte / Paramètres généraux / Comptes / Paramètres du compte / demo@example.com / demo@example.com / Paramètres du compte / Ajouter 
+[banc] OK   Un par un : écran reglages
+[capture] 118-un-par-un-ecran-reglages-compte | textes : Revenir en haut de la page / Paramètres du compte / demo@example.com / Plus d'options / Paramètres généraux / Lecture du courriel / Synchronisation et notifications / Envoi des courriels / Recherche / Chiffrement de bout en bout
+[capture] 119-un-par-un-ecran-reglages-generaux | textes : Revenir en haut de la page / Paramètres généraux / Chercher / Affichage / Interaction / Notifications / Réseau / Protection des données personnelles / Débogage
+[banc] OK   Un par un : écran reglages-generaux
+[appui] Affichage
+[capture] 120-un-par-un-ecran-reglages-affichage | textes : Revenir en haut de la page / Affichage / Chercher / Général / Langue / Langue par défaut du système / Thème / Utiliser le thème par défaut du système / Thème de courriel fixe / Utiliser un thème d’affichage de courriels fixe / Thème d’affichage des courriels / Utiliser le thème de l’appli / Thème de
+[capture] 121-un-par-un-ecran-actions-notifications | textes : Revenir en haut de la page / Actions de notification / Réorganiser les actions de notification. / Répondre / Apparaît dans la notification. Déplacer Répondre vers le haut / Apparaît dans la notification. Déplacer Répondre vers le bas / Marquer comme lu / Apparaît dans la notification. Déplacer Marqu
+[banc] OK   Un par un : écran actions-notifications
+[absent] mail « Repas de Noël », même en faisant défiler la liste
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] Apparence
+[appui] Casiers
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[capture] 122-casiers-accueil | textes : Jeudi 31 décembre / 32 non lus / Chercher / Ouvrir le menu / Derniers reçus / Club photo, Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / Personnes / Club photo / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt /
+[appui] Ouvrir le menu
+[capture] 123-casiers-menu | textes : Menu / Fermer le menu / demo@example.com / Changer de compte / L'IA de ton téléphone, encore 6 mails à lire / J'ai lu 9 mails. 10 choses t'attendent. / À faire / 10 choses repérées / Dossiers / voiture, santé, école… / Registre / ce que l'IA a fait / 33 / Réception / Envoyés / Brouillons / Archives 
+[banc] OK   Casiers : l'IA dans le menu, avec À faire et Registre
+[banc] OK   Casiers : menu plein écran
+[capture] 124-casiers-accueil-sombre | textes : Jeudi 31 décembre / 32 non lus / Chercher / Ouvrir le menu / Derniers reçus / Club photo, Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / Personnes / Club photo / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt /
+[banc] OK   Casiers : clair puis sombre sans plantage
+[capture] 125-casiers-widget-theme | textes : Toutes les boîtes / ⇆ Mot du jour / 32 non lus / Assistant / Chercher / Écrire / 7 / Personnes / 7 / Banque / 3 / Colis / 2 / Réseaux / 6 / Promos / 23 déc. / Club photo / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / 19 déc. / PayPal / Reçu de votre pa
+[banc] OK   Casiers : widget theme : Toutes les boîtes | ⇆ Mot du jour | 32 non lus | Assistant | Chercher | Écrire | 7 | Personnes | 7 | Banque | 3 | Colis
+[capture] 126-casiers-widget-theme-sombre | textes : Toutes les boîtes / ⇆ Mot du jour / 32 non lus / Assistant / Chercher / Écrire / 7 / Personnes / 7 / Banque / 3 / Colis / 2 / Réseaux / 6 / Promos / 23 déc. / Club photo / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / 19 déc. / PayPal / Reçu de votre pa
+[capture] 127-casiers-widget-mot-du-jour | textes : Toutes les boîtes / ⇆ Mosaïque / Assistant / Chercher / Écrire / ✦ TON COURRIER CET APRÈS-MIDI · 12:14 / Amélie Le Goff attend ta réponse. Garage du Port : 186,40 € à payer avant le 15 sept.. Rendez-vous le 1 janv. à 14h30 avec Cabinet du Dr Morvan. Le reste, c'est de la pub. / Répondre / Répondre /
+[banc] OK   Casiers : widget mot-du-jour : Toutes les boîtes | ⇆ Mosaïque | Assistant | Chercher | Écrire | ✦ TON COURRIER CET APRÈS-MIDI · 12:14 | Amélie Le Goff attend ta réponse. Garage du Port : 186,40 € à payer avant le 15 sept.. Rendez-vous le 1 janv. à 14h30 avec Cabinet du Dr Morvan. Le reste, c'est de la pub. | Répondre | Répondre | à Amélie Le Goff | Payer | Payer
+[capture] 128-casiers-widget-mosaique | textes : Toutes les boîtes / ⇆ Widget du thème / Assistant / Chercher / Écrire / 7 / Personnes / 7 / Banque / 3 / Colis / 2 / Réseaux / 6 / Promos / C / Club photo / 23 déc. / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / P / PayPal / 19 déc. / Reçu de votre pai
+[banc] OK   Casiers : widget mosaique : Toutes les boîtes | ⇆ Widget du thème | Assistant | Chercher | Écrire | 7 | Personnes | 7 | Banque | 3 | Colis | 2
+[banc] OK   Casiers : widget mosaïque, les tuiles dans les trois tailles : Toutes les boîtes | ⇆ Widget du thème | Assistant | Chercher | Écrire | 7 | Personnes | 7 | Banque | 3 | Colis | 2 | Réseaux | 6 | Promos | C | Club photo | 23 déc. | Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt | P
+[banc] OK   Casiers : casier « Derniers reçus »
+[banc] OK   Casiers : casier « Personnes »
+[banc] OK   Casiers : casier « Banque et factures »
+[banc] OK   Casiers : casier « Colis »
+[banc] OK   Casiers : casier « Réseaux sociaux »
+[banc] OK   Casiers : casier « Promos »
+[appui] Personnes
+[capture] 129-casiers-personnes | textes : Sélectionner / LinkedIn – Bonjour Alexis, 3 personnes veulent rejoindre votre réseau. / Ajouter une étoile / Ajouter une étoile / Sélectionner / Votre colis 6A123456789 arrive demain / 07:12 / Colissimo – ✦ Ton colis sera livré demain entre neuf heures et treize heures. / Ajouter une étoile / Ajoute
+[banc] OK   Casiers : « Repas de Noël » dans Personnes
+[appui] Repas de Noël
+[capture] 130-casiers-lecture | textes : Retour / Personnes › Nouveaux messages › Maman / Marquer comme non lu / Rédiger / Plus d'options / Repas de Noël / L'IA a lu ce mail / Maman organise un repas de Noël le 24 à 19h et te demande d'apporter le dessert. / Si tu ne fais rien : le mail n'annonce aucune conséquence. / Oui / Je peux apporte
+[banc] OK   Casiers, lecture : bouton « Résumer »
+[banc] OK   Casiers, lecture : bouton « Qui est-ce ? »
+[banc] OK   Casiers, lecture : bouton « Répondre »
+[banc] OK   Casiers, lecture : bouton « Archiver »
+[banc] OK   Casiers, lecture : bouton « Plus tard »
+[banc] OK   Casiers, lecture : bouton « Jeter »
+[banc] OK   Casiers : retour au casier après la lecture
+[banc] OK   Casiers : retour à l'accueil
+[appui] Écrire
+[capture] 131-casiers-ecriture | textes : Revenir en haut de la page / Rédiger / Écrire avec l'IA / Ajouter un fichier joint / Plus d'options / De / demo@example.com / Développer / À / Développer / Objet / Texte du courriel / Envoyer / Plus tard
+[banc] OK   Casiers, écriture : bouton Envoyer en bas
+[banc] OK   Casiers, écriture : bouton Plus tard en bas
+[capture] 132-casiers-ecran-outils | textes : Retour / Mes outils / Retrouver / Rechercher avec mes mots / « la facture Free de novembre », « pdf de 2026 »… / Toutes mes pièces jointes / Factures, billets, PDF et photos au même endroit / À faire / Le jour J, contrats à surveiller, factures, rendez-vous et réponses attendues, repérés dans tes ma
+[banc] OK   Casiers : écran outils
+[capture] 133-casiers-ecran-fichiers | textes : Retour / Pièces jointes / Tout 5 / Factures 1 / Billets 2 / PDF 1 / Touche un fichier pour l'ouvrir, ou « Mail » pour voir le mail qui l'a apporté. / Facture_Free_novembre_2026.pdf / Free · 3 déc. 2026 · 1 Ko / Mail / Billet_TGV_Rennes_Paris.pdf / Free · 3 déc. 2026 · 1 Ko / Mail / Certificat_scolar
+[banc] OK   Casiers : écran fichiers
+[capture] 134-casiers-ecran-a-faire | textes : Retour / À faire / Repéré dans ta boîte de réception. Touche une ligne pour ouvrir le mail.
+Vérifié par l'IA sur ton téléphone. Elle peut se tromper ou en oublier. / Le jour J / Demain à 14 h 30 : Cabinet du Dr Morvan / 12 rue des Lilas, 35000 Rennes / À prendre : carte Vitale, carte de mutuelle, ra
+[banc] OK   Casiers : écran a-faire
+[capture] 135-casiers-ecran-recherche | textes : Retour / Rechercher / Écris ce que tu cherches, avec tes mots / Par exemple (touche pour essayer). Je cherche dans les 36 mails gardés sur le téléphone (boîte de réception et archives), sans Internet. / la facture de novembre / colis de la semaine dernière
+[banc] OK   Casiers : écran recherche
+[capture] 136-casiers-ecran-assistant | textes : Retour / Assistant / Historique / Nouvelle / IA en direct / Bonjour ! Je tourne sur ton téléphone, rien ne part sur Internet. Je peux chercher des mails, fouiller les pièces jointes, te proposer des filtres, les marquer comme lus, les archiver ou les supprimer. Je te demande toujours de confirmer, e
+[banc] OK   Casiers : écran assistant
+[capture] 137-casiers-ecran-ia-en-direct | textes : Retour / Ce que fait l'IA / En direct / Registre / Mesures / Comment ça marche / Rien à trier pour l'instant / Les mails affichés sont tous rangés. Les nouveaux arriveront ici. / 1. Charger / 2. Lire / 3. Ranger / 35 / Triés par l'IA / 0 / En attente / 5,6 s / Par mail / 100 % des mails vus sont ran
+[banc] OK   Casiers : écran ia-en-direct
+[capture] 138-casiers-ecran-menage | textes : Retour / Ménage de ma boîte / Mails / 35 / Non lus / 31 / + de 3 mois / 15 / Tu peux ranger tout de suite / 8 mails (22 % de ta boîte) / Tout archiver / Colis 4 · 11 % / Banque et factures 8 · 22 % / Services et comptes 6 · 17 % / Propositions / Jamais ouverts depuis 6 mois : 8 / Non lus, tous types
+[banc] OK   Casiers : écran menage
+[capture] 139-casiers-ecran-ia-presentation | textes : Retour / L'IA de Mon Courrier / Une IA range ton courrier / Mon Courrier a sa propre IA, Gemma. Elle est gratuite et vit dans ton téléphone. / Elle trie / Chaque mail va dans la bonne catégorie, avec un sous-filtre et le nom de l'expéditeur. / Elle résume / Dans un mail, touche « Résumer » : l'essen
+[banc] OK   Casiers : écran ia-presentation
+[capture] 140-casiers-ecran-tour | textes : Retour / Découvrir Mon Courrier / Bienvenue dans Mon Courrier / Ta boîte mail, triée et rangée pour toi. Ce petit tour te montre tout ce que l'appli sait faire. Tu pourras le revoir quand tu veux depuis « Mes outils », dans le menu à gauche. / Passer / Suivant
+[banc] OK   Casiers : écran tour
+[capture] 141-casiers-ecran-apparence | textes : Retour / Apparence / Thème de l'appli / Un par un / Une carte à la fois : tu réponds, tu ranges, et la suivante arrive. / Casiers / Un casier de couleur par catégorie, avec le nombre de mails non lus. / Le paysage / Le plus urgent est devant toi, en grand. Le reste s'éloigne à l'horizon. / Le cadran
+[banc] OK   Casiers : écran apparence
+[capture] 142-casiers-ecran-reglages | textes : Remonter / Paramètres / Paramètres du compte / Mon Courrier : notifications, sauvegarde, outils / Paramètres du compte / Apparence : thème et couleurs / Paramètres du compte / Paramètres généraux / Comptes / Paramètres du compte / demo@example.com / demo@example.com / Paramètres du compte / Ajouter 
+[banc] OK   Casiers : écran reglages
+[capture] 143-casiers-ecran-reglages-compte | textes : Revenir en haut de la page / Paramètres du compte / demo@example.com / Plus d'options / Paramètres généraux / Lecture du courriel / Synchronisation et notifications / Envoi des courriels / Recherche / Chiffrement de bout en bout
+[capture] 144-casiers-ecran-reglages-generaux | textes : Revenir en haut de la page / Paramètres généraux / Chercher / Affichage / Interaction / Notifications / Réseau / Protection des données personnelles / Débogage
+[banc] OK   Casiers : écran reglages-generaux
+[appui] Affichage
+[capture] 145-casiers-ecran-reglages-affichage | textes : Revenir en haut de la page / Affichage / Chercher / Général / Langue / Langue par défaut du système / Thème / Utiliser le thème par défaut du système / Thème de courriel fixe / Utiliser un thème d’affichage de courriels fixe / Thème d’affichage des courriels / Utiliser le thème de l’appli / Thème de
+[capture] 146-casiers-ecran-actions-notifications | textes : Revenir en haut de la page / Actions de notification / Réorganiser les actions de notification. / Répondre / Apparaît dans la notification. Déplacer Répondre vers le haut / Apparaît dans la notification. Déplacer Répondre vers le bas / Marquer comme lu / Apparaît dans la notification. Déplacer Marqu
+[banc] OK   Casiers : écran actions-notifications
+[appui] Derniers reçus
+[appui] Repas de Noël
+[appui] Plus d'options
+[capture] 147-casiers-menu-du-mail | textes : Résumer avec l'IA / Qui est-ce ? / Est-ce une arnaque ? / Répondre avec l'IA / Me le rappeler plus tard… / Ranger ce mail ailleurs… / Reclasser… / Afficher les en-têtes / Exporter en tant que EML / Imprimer / Afficher le courriel non mis en forme
+[appui] Me le rappeler plus tard…
+[capture] 148-casiers-fenetre | textes : Me le rappeler quand ? / Dans 3 heures
+jeudi 31 décembre à 15h24 / Ce soir à 18 h
+jeudi 31 décembre à 18h00 / Demain matin à 8 h
+vendredi 1 janvier à 08h00 / Samedi matin à 9 h
+samedi 2 janvier à 09h00 / Lundi matin à 8 h
+lundi 4 janvier à 08h00 / Dans une semaine
+jeudi 7 janvier à 08h00 / Choisir l
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] Apparence
+[appui] Le paysage
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[capture] 149-paysage-accueil | textes : 31 non lus, le vent se lève / Chercher / Ouvrir le menu / Club photo, quelqu'un t'écrit / Le club photo organise une sortie samedi pour photographier les vagues et les bateaux au bord de la mer. / Ouvrir / Répondre / Archiver / Voir tous mes mails / 35 / PayPal / Reçu de votre paiement à Leboncoin /
+[appui] Ouvrir le menu
+[capture] 150-paysage-menu | textes : Menu / Fermer le menu / demo@example.com / Changer de compte / L'IA de ton téléphone, encore 6 mails à lire / J'ai lu 9 mails. 10 choses t'attendent. / À faire / 10 choses repérées / Dossiers / voiture, santé, école… / Registre / ce que l'IA a fait / Réception / 32 / Envoyés / Brouillons / Archives 
+[banc] OK   Le paysage : l'IA dans le menu, avec À faire et Registre
+[banc] OK   Le paysage : menu plein écran
+[capture] 151-paysage-accueil-sombre | textes : 31 non lus, le vent se lève / Chercher / Ouvrir le menu / Club photo, quelqu'un t'écrit / Le club photo organise une sortie samedi pour photographier les vagues et les bateaux au bord de la mer. / Ouvrir / Répondre / Archiver / Voir tous mes mails / 35 / PayPal / Reçu de votre paiement à Leboncoin /
+[banc] OK   Le paysage : clair puis sombre sans plantage
+[capture] 152-paysage-widget-theme | textes : Toutes les boîtes / ⇆ Mot du jour / 31 non lus / Assistant / Chercher / Écrire / PayPal / Reçu de votre paiement à Leboncoin / Amélie Le Goff / Photos de la randonnée / Club photo / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / 31 non lus / Club photo /
+[banc] OK   Le paysage : widget theme : Toutes les boîtes | ⇆ Mot du jour | 31 non lus | Assistant | Chercher | Écrire | PayPal | Reçu de votre paiement à Leboncoin | Amélie Le Goff | Photos de la randonnée | Club photo | Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt
+[capture] 153-paysage-widget-theme-sombre | textes : Toutes les boîtes / ⇆ Mot du jour / 31 non lus / Assistant / Chercher / Écrire / PayPal / Reçu de votre paiement à Leboncoin / Amélie Le Goff / Photos de la randonnée / Club photo / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / 31 non lus / Club photo /
+[capture] 154-paysage-widget-mot-du-jour | textes : Toutes les boîtes / ⇆ Mosaïque / Assistant / Chercher / Écrire / ✦ TON COURRIER CET APRÈS-MIDI · 12:20 / Amélie Le Goff attend ta réponse. Garage du Port : 186,40 € à payer avant le 15 sept.. Rendez-vous le 1 janv. à 14h30 avec Cabinet du Dr Morvan. Le reste, c'est de la pub. / Répondre / Répondre /
+[banc] OK   Le paysage : widget mot-du-jour : Toutes les boîtes | ⇆ Mosaïque | Assistant | Chercher | Écrire | ✦ TON COURRIER CET APRÈS-MIDI · 12:20 | Amélie Le Goff attend ta réponse. Garage du Port : 186,40 € à payer avant le 15 sept.. Rendez-vous le 1 janv. à 14h30 avec Cabinet du Dr Morvan. Le reste, c'est de la pub. | Répondre | Répondre | à Amélie Le Goff | Payer | Payer
+[capture] 155-paysage-widget-mosaique | textes : Toutes les boîtes / ⇆ Widget du thème / Assistant / Chercher / Écrire / 6 / Personnes / 7 / Banque / 3 / Colis / 2 / Réseaux / 6 / Promos / C / Club photo / 23 déc. / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / P / PayPal / 19 déc. / Reçu de votre pai
+[banc] OK   Le paysage : widget mosaique : Toutes les boîtes | ⇆ Widget du thème | Assistant | Chercher | Écrire | 6 | Personnes | 7 | Banque | 3 | Colis | 2
+[banc] OK   Le paysage : widget mosaïque, les tuiles dans les trois tailles : Toutes les boîtes | ⇆ Widget du thème | Assistant | Chercher | Écrire | 6 | Personnes | 7 | Banque | 3 | Colis | 2 | Réseaux | 6 | Promos | C | Club photo | 23 déc. | Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt | P
+[banc] OK   Le paysage : son accueil s'affiche : 31 non lus, le vent se lève | Chercher | Ouvrir le menu | Club photo, quelqu'un t'écrit | Le club photo organise une sortie samedi pour photographier les vagues et les bateaux au bord de la mer. | Ouvrir | Répondre | Archiver | Voir tous mes mails | 35 | PayPal | Reçu de votre paiement à Leboncoin
+[capture] 156-paysage-accueil-bas | textes : 31 non lus, le vent se lève / Chercher / Ouvrir le menu / Club photo, quelqu'un t'écrit / Le club photo organise une sortie samedi pour photographier les vagues et les bateaux au bord de la mer. / Ouvrir / Répondre / Archiver / Voir tous mes mails / 35 / PayPal / Reçu de votre paiement à Leboncoin /
+[appui] Voir tous mes mails
+[banc] OK   Le paysage : accès à la liste complète
+[capture] 157-paysage-liste | textes : Montre-moi / tout / Choisir plusieurs mails / Club photo / 23 déc. / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / PayPal / 19 déc. / Reçu de votre paiement à Leboncoin / Chronopost / 19 déc. / Dernier avis : paquet bloqué en douane / Maman / 18 déc. / 
+[appui] Repas de Noël
+[capture] 158-paysage-lecture | textes : Retour / Personnes › Nouveaux messages › Maman / Marquer comme non lu / Rédiger / Plus d'options / Repas de Noël / L'IA a lu ce mail / Maman organise un repas de Noël le 24 à 19h et te demande d'apporter le dessert. / Si tu ne fais rien : le mail n'annonce aucune conséquence. / Oui / Je peux apporte
+[banc] OK   Le paysage, lecture : bouton « Résumer »
+[banc] OK   Le paysage, lecture : bouton « Qui est-ce ? »
+[banc] OK   Le paysage, lecture : bouton « Répondre »
+[banc] OK   Le paysage, lecture : bouton « Archiver »
+[banc] OK   Le paysage, lecture : bouton « Plus tard »
+[banc] OK   Le paysage, lecture : bouton « Jeter »
+[appui] Écrire
+[capture] 159-paysage-ecriture | textes : Revenir en haut de la page / Rédiger / Écrire avec l'IA / Ajouter un fichier joint / Plus d'options / De / demo@example.com / Développer / À / Développer / Objet / Texte du courriel / Envoyer / Envoyer plus tard
+[banc] OK   Le paysage, écriture : bouton Envoyer en bas
+[banc] OK   Le paysage, écriture : bouton Plus tard en bas
+[capture] 160-paysage-ecran-apparence | textes : Retour / Apparence / Thème de l'appli / Un par un / Une carte à la fois : tu réponds, tu ranges, et la suivante arrive. / Casiers / Un casier de couleur par catégorie, avec le nombre de mails non lus. / Le paysage / Le plus urgent est devant toi, en grand. Le reste s'éloigne à l'horizon. / Le cadran
+[banc] OK   Le paysage : écran apparence
+[capture] 161-paysage-ecran-outils | textes : Retour / Mes outils / Retrouver / Rechercher avec mes mots / « la facture Free de novembre », « pdf de 2026 »… / Toutes mes pièces jointes / Factures, billets, PDF et photos au même endroit / À faire / Le jour J, contrats à surveiller, factures, rendez-vous et réponses attendues, repérés dans tes ma
+[banc] OK   Le paysage : écran outils
+[capture] 162-paysage-ecran-a-faire | textes : Retour / À faire / Repéré dans ta boîte de réception. Touche une ligne pour ouvrir le mail.
+Vérifié par l'IA sur ton téléphone. Elle peut se tromper ou en oublier. / Le jour J / Demain à 14 h 30 : Cabinet du Dr Morvan / 12 rue des Lilas, 35000 Rennes / À prendre : carte Vitale, carte de mutuelle, ra
+[banc] OK   Le paysage : écran a-faire
+[capture] 163-paysage-ecran-reglages | textes : Remonter / Paramètres / Paramètres du compte / Mon Courrier : notifications, sauvegarde, outils / Paramètres du compte / Apparence : thème et couleurs / Paramètres du compte / Paramètres généraux / Comptes / Paramètres du compte / demo@example.com / demo@example.com / Paramètres du compte / Ajouter 
+[banc] OK   Le paysage : écran reglages
+[appui] Ouvrir le menu
+[absent] ('Apparence',)
+[appui] Apparence
+[appui] Le cadran
+[accueil] pas sur l'écran d'accueil : retour
+[capture] 164-cadran-accueil | textes : Tes jours qui viennent / Chercher / Ouvrir le menu / Demain / Rendez-vous / Cabinet du Dr Morvan, 14 h 30 / 31 / auj. / 1 / ven. / 2 / sam. / 3 / dim. / 4 / lun. / 5 / mar. / 6 / mer. / 7 / jeu. / 8 / ven. / Lire / Me le rappeler / Sans date / Club photo / Le club photo organise une sortie samedi po
+[appui] Ouvrir le menu
+[capture] 165-cadran-menu | textes : Menu / Fermer le menu / demo@example.com / Changer de compte / L'IA de ton téléphone, encore 6 mails à lire / J'ai lu 9 mails. 10 choses t'attendent. / À faire / 10 choses repérées / Dossiers / voiture, santé, école… / Registre / ce que l'IA a fait / 32 / non lus / Réception / Envoyés / Brouillons /
+[banc] OK   Le cadran : l'IA dans le menu, avec À faire et Registre
+[banc] OK   Le cadran : menu plein écran
+[capture] 166-cadran-accueil-sombre | textes : Tes jours qui viennent / Chercher / Ouvrir le menu / Demain / Rendez-vous / Cabinet du Dr Morvan, 14 h 30 / 31 / auj. / 1 / ven. / 2 / sam. / 3 / dim. / 4 / lun. / 5 / mar. / 6 / mer. / 7 / jeu. / 8 / ven. / Lire / Me le rappeler / Sans date / Club photo / Le club photo organise une sortie samedi po
+[banc] OK   Le cadran : clair puis sombre sans plantage
+[capture] 167-cadran-widget-theme | textes : Toutes les boîtes / ⇆ Mot du jour / 31 non lus / Assistant / Chercher / Écrire / 5 / 6 / 7 / 8 / 4 / 3 / 2 / 1 / ven. / 31 / Demain, 14 h 30 / Rendez-vous / Cabinet du Dr Morvan / Club photo / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / Amélie Le Goff
+[banc] OK   Le cadran : widget theme : Toutes les boîtes | ⇆ Mot du jour | 31 non lus | Assistant | Chercher | Écrire | 5 | 6 | 7 | 8 | 4 | 3
+[capture] 168-cadran-widget-theme-sombre | textes : Toutes les boîtes / ⇆ Mot du jour / 31 non lus / Assistant / Chercher / Écrire / 5 / 6 / 7 / 8 / 4 / 3 / 2 / 1 / ven. / 31 / Demain, 14 h 30 / Rendez-vous / Cabinet du Dr Morvan / Club photo / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / Amélie Le Goff
+[capture] 169-cadran-widget-mot-du-jour | textes : Toutes les boîtes / ⇆ Mosaïque / Assistant / Chercher / Écrire / ✦ TON COURRIER CET APRÈS-MIDI · 12:20 / Amélie Le Goff attend ta réponse. Garage du Port : 186,40 € à payer avant le 15 sept.. Rendez-vous le 1 janv. à 14h30 avec Cabinet du Dr Morvan. Le reste, c'est de la pub. / Répondre / Répondre /
+[banc] OK   Le cadran : widget mot-du-jour : Toutes les boîtes | ⇆ Mosaïque | Assistant | Chercher | Écrire | ✦ TON COURRIER CET APRÈS-MIDI · 12:20 | Amélie Le Goff attend ta réponse. Garage du Port : 186,40 € à payer avant le 15 sept.. Rendez-vous le 1 janv. à 14h30 avec Cabinet du Dr Morvan. Le reste, c'est de la pub. | Répondre | Répondre | à Amélie Le Goff | Payer | Payer
+[capture] 170-cadran-widget-mosaique | textes : Toutes les boîtes / ⇆ Widget du thème / Assistant / Chercher / Écrire / 6 / Personnes / 7 / Banque / 3 / Colis / 2 / Réseaux / 6 / Promos / C / Club photo / 23 déc. / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / P / PayPal / 19 déc. / Reçu de votre pai
+[banc] OK   Le cadran : widget mosaique : Toutes les boîtes | ⇆ Widget du thème | Assistant | Chercher | Écrire | 6 | Personnes | 7 | Banque | 3 | Colis | 2
+[banc] OK   Le cadran : widget mosaïque, les tuiles dans les trois tailles : Toutes les boîtes | ⇆ Widget du thème | Assistant | Chercher | Écrire | 6 | Personnes | 7 | Banque | 3 | Colis | 2 | Réseaux | 6 | Promos | C | Club photo | 23 déc. | Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt | P
+[banc] OK   Le cadran : son accueil s'affiche : Tes jours qui viennent | Chercher | Ouvrir le menu | Demain | Rendez-vous | Cabinet du Dr Morvan, 14 h 30 | 31 | auj. | 1 | ven. | 2 | sam.
+[capture] 171-cadran-accueil-bas | textes : Rendez-vous / Cabinet du Dr Morvan, 14 h 30 / 3 / dim. / 4 / lun. / 5 / mar. / 6 / mer. / Lire / Me le rappeler / Sans date / Club photo / Le club photo organise une sortie samedi pour photographier les vagues et les bateaux au bord de la mer. / Amélie Le Goff / Amélie t'envoie des photos de sa rand
+[appui] Voir tous mes mails
+[banc] OK   Le cadran : accès à la liste complète
+[capture] 172-cadran-liste | textes : Montre-moi / tout / Choisir plusieurs mails / Club photo / 23 déc. / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / PayPal / 19 déc. / Reçu de votre paiement à Leboncoin / Chronopost / 19 déc. / Dernier avis : paquet bloqué en douane / Maman / 18 déc. / 
+[appui] Repas de Noël
+[capture] 173-cadran-lecture | textes : Retour / Personnes › Nouveaux messages › Maman / Marquer comme non lu / Rédiger / Plus d'options / Repas de Noël / L'IA a lu ce mail / Maman organise un repas de Noël le 24 à 19h et te demande d'apporter le dessert. / Si tu ne fais rien : le mail n'annonce aucune conséquence. / Oui / Je peux apporte
+[banc] OK   Le cadran, lecture : bouton « Résumer »
+[banc] OK   Le cadran, lecture : bouton « Qui est-ce ? »
+[banc] OK   Le cadran, lecture : bouton « Répondre »
+[banc] OK   Le cadran, lecture : bouton « Archiver »
+[banc] OK   Le cadran, lecture : bouton « Plus tard »
+[banc] OK   Le cadran, lecture : bouton « Jeter »
+[appui] Écrire
+[capture] 174-cadran-ecriture | textes : Revenir en haut de la page / Rédiger / Écrire avec l'IA / Ajouter un fichier joint / Plus d'options / De / demo@example.com / Développer / À / Développer / Objet / Texte du courriel / Envoyer / Envoyer plus tard
+[banc] OK   Le cadran, écriture : bouton Envoyer en bas
+[banc] OK   Le cadran, écriture : bouton Plus tard en bas
+[capture] 175-cadran-ecran-apparence | textes : Retour / Apparence / Thème de l'appli / Un par un / Une carte à la fois : tu réponds, tu ranges, et la suivante arrive. / Casiers / Un casier de couleur par catégorie, avec le nombre de mails non lus. / Le paysage / Le plus urgent est devant toi, en grand. Le reste s'éloigne à l'horizon. / Le cadran
+[banc] OK   Le cadran : écran apparence
+[capture] 176-cadran-ecran-outils | textes : Retour / Mes outils / Retrouver / Rechercher avec mes mots / « la facture Free de novembre », « pdf de 2026 »… / Toutes mes pièces jointes / Factures, billets, PDF et photos au même endroit / À faire / Le jour J, contrats à surveiller, factures, rendez-vous et réponses attendues, repérés dans tes ma
+[banc] OK   Le cadran : écran outils
+[capture] 177-cadran-ecran-a-faire | textes : Retour / À faire / Repéré dans ta boîte de réception. Touche une ligne pour ouvrir le mail.
+Vérifié par l'IA sur ton téléphone. Elle peut se tromper ou en oublier. / Le jour J / Demain à 14 h 30 : Cabinet du Dr Morvan / 12 rue des Lilas, 35000 Rennes / À prendre : carte Vitale, carte de mutuelle, ra
+[banc] OK   Le cadran : écran a-faire
+[capture] 178-cadran-ecran-reglages | textes : Remonter / Paramètres / Paramètres du compte / Mon Courrier : notifications, sauvegarde, outils / Paramètres du compte / Apparence : thème et couleurs / Paramètres du compte / Paramètres généraux / Comptes / Paramètres du compte / demo@example.com / demo@example.com / Paramètres du compte / Ajouter 
+[banc] OK   Le cadran : écran reglages
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] Apparence
+[appui] La mosaïque
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[capture] 179-mosaique-accueil | textes : 6 choses à savoir / Chercher / Ouvrir le menu / Club photo, 23 déc. / Le club photo organise une sortie samedi pour photographier les vagues et les bateaux au bord de la mer. / Je viens / Je ne peux pas / Amélie Le Goff / Amélie t'envoie des photos de sa randonnée et propose de refaire une randonnée
+[appui] Ouvrir le menu
+[capture] 180-mosaique-menu | textes : Menu / Fermer le menu / demo@example.com / Changer de compte / L'IA de ton téléphone, encore 6 mails à lire / J'ai lu 9 mails. 10 choses t'attendent. / À faire / 10 choses repérées / Dossiers / voiture, santé, école… / Registre / ce que l'IA a fait / Réception / 32 / Envoyés / Brouillons / Archives 
+[banc] OK   La mosaïque : l'IA dans le menu, avec À faire et Registre
+[banc] OK   La mosaïque : menu plein écran
+[capture] 181-mosaique-accueil-sombre | textes : 6 choses à savoir / Chercher / Ouvrir le menu / Club photo, 23 déc. / Le club photo organise une sortie samedi pour photographier les vagues et les bateaux au bord de la mer. / Je viens / Je ne peux pas / Amélie Le Goff / Amélie t'envoie des photos de sa randonnée et propose de refaire une randonnée
+[banc] OK   La mosaïque : clair puis sombre sans plantage
+[capture] 182-mosaique-widget-theme | textes : Toutes les boîtes / ⇆ Mot du jour / 31 non lus / Assistant / Chercher / Écrire / Club photo, 23 déc. / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / Amélie Le Goff / Photos de la randonnée / 31 / non lus / Club photo, 23 déc. / Sortie du club photo same
+[banc] OK   La mosaïque : widget theme : Toutes les boîtes | ⇆ Mot du jour | 31 non lus | Assistant | Chercher | Écrire | Club photo, 23 déc. | Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt | Amélie Le Goff | Photos de la randonnée | 31 | non lus
+[capture] 183-mosaique-widget-theme-sombre | textes : Toutes les boîtes / ⇆ Mot du jour / 31 non lus / Assistant / Chercher / Écrire / Club photo, 23 déc. / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / Amélie Le Goff / Photos de la randonnée / 31 / non lus / Club photo, 23 déc. / Sortie du club photo same
+[capture] 184-mosaique-widget-mot-du-jour | textes : Toutes les boîtes / ⇆ Mosaïque / Assistant / Chercher / Écrire / ✦ TON COURRIER CET APRÈS-MIDI · 12:20 / Amélie Le Goff attend ta réponse. Garage du Port : 186,40 € à payer avant le 15 sept.. Rendez-vous le 1 janv. à 14h30 avec Cabinet du Dr Morvan. Le reste, c'est de la pub. / Répondre / Répondre /
+[banc] OK   La mosaïque : widget mot-du-jour : Toutes les boîtes | ⇆ Mosaïque | Assistant | Chercher | Écrire | ✦ TON COURRIER CET APRÈS-MIDI · 12:20 | Amélie Le Goff attend ta réponse. Garage du Port : 186,40 € à payer avant le 15 sept.. Rendez-vous le 1 janv. à 14h30 avec Cabinet du Dr Morvan. Le reste, c'est de la pub. | Répondre | Répondre | à Amélie Le Goff | Payer | Payer
+[capture] 185-mosaique-widget-mosaique | textes : Toutes les boîtes / ⇆ Widget du thème / Assistant / Chercher / Écrire / 6 / Personnes / 7 / Banque / 3 / Colis / 2 / Réseaux / 6 / Promos / C / Club photo / 23 déc. / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / P / PayPal / 19 déc. / Reçu de votre pai
+[banc] OK   La mosaïque : widget mosaique : Toutes les boîtes | ⇆ Widget du thème | Assistant | Chercher | Écrire | 6 | Personnes | 7 | Banque | 3 | Colis | 2
+[banc] OK   La mosaïque : widget mosaïque, les tuiles dans les trois tailles : Toutes les boîtes | ⇆ Widget du thème | Assistant | Chercher | Écrire | 6 | Personnes | 7 | Banque | 3 | Colis | 2 | Réseaux | 6 | Promos | C | Club photo | 23 déc. | Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt | P
+[banc] OK   La mosaïque : son accueil s'affiche : 6 choses à savoir | Chercher | Ouvrir le menu | Club photo, 23 déc. | Le club photo organise une sortie samedi pour photographier les vagues et les bateaux au bord de la mer. | Je viens | Je ne peux pas | Amélie Le Goff | Amélie t'envoie des photos de sa randonnée et propose de refaire une randonnée en janvier. | 17 déc. | Cabinet du Dr Morvan | Demain
+[capture] 186-mosaique-accueil-bas | textes : Le club photo organise une sortie samedi pour photographier les vagues et les bateaux au bord de la mer. / Je viens / Je ne peux pas / Amélie Le Goff / Amélie t'envoie des photos de sa randonnée et propose de refaire une randonnée en janvier. / 17 déc. / Cabinet du Dr Morvan / Demain / rendez-vous, 
+[appui] Voir tous mes mails
+[banc] OK   La mosaïque : accès à la liste complète
+[capture] 187-mosaique-liste | textes : Montre-moi / tout / Choisir plusieurs mails / Club photo / 23 déc. / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / PayPal / 19 déc. / Reçu de votre paiement à Leboncoin / Chronopost / 19 déc. / Dernier avis : paquet bloqué en douane / Maman / 18 déc. / 
+[appui] Repas de Noël
+[capture] 188-mosaique-lecture | textes : Retour / Personnes › Nouveaux messages › Maman / Marquer comme non lu / Rédiger / Plus d'options / Repas de Noël / L'IA a lu ce mail / Maman organise un repas de Noël le 24 à 19h et te demande d'apporter le dessert. / Si tu ne fais rien : le mail n'annonce aucune conséquence. / Oui / Je peux apporte
+[banc] OK   La mosaïque, lecture : bouton « Résumer »
+[banc] OK   La mosaïque, lecture : bouton « Qui est-ce ? »
+[banc] OK   La mosaïque, lecture : bouton « Répondre »
+[banc] OK   La mosaïque, lecture : bouton « Archiver »
+[banc] OK   La mosaïque, lecture : bouton « Plus tard »
+[banc] OK   La mosaïque, lecture : bouton « Jeter »
+[appui] Écrire
+[capture] 189-mosaique-ecriture | textes : Revenir en haut de la page / Rédiger / Écrire avec l'IA / Ajouter un fichier joint / Plus d'options / De / demo@example.com / Développer / À / Développer / Objet / Texte du courriel / Envoyer / Envoyer plus tard
+[banc] OK   La mosaïque, écriture : bouton Envoyer en bas
+[banc] OK   La mosaïque, écriture : bouton Plus tard en bas
+[capture] 190-mosaique-ecran-apparence | textes : Retour / Apparence / Thème de l'appli / Un par un / Une carte à la fois : tu réponds, tu ranges, et la suivante arrive. / Casiers / Un casier de couleur par catégorie, avec le nombre de mails non lus. / Le paysage / Le plus urgent est devant toi, en grand. Le reste s'éloigne à l'horizon. / Le cadran
+[banc] OK   La mosaïque : écran apparence
+[capture] 191-mosaique-ecran-outils | textes : Retour / Mes outils / Retrouver / Rechercher avec mes mots / « la facture Free de novembre », « pdf de 2026 »… / Toutes mes pièces jointes / Factures, billets, PDF et photos au même endroit / À faire / Le jour J, contrats à surveiller, factures, rendez-vous et réponses attendues, repérés dans tes ma
+[banc] OK   La mosaïque : écran outils
+[capture] 192-mosaique-ecran-a-faire | textes : Retour / À faire / Repéré dans ta boîte de réception. Touche une ligne pour ouvrir le mail.
+Vérifié par l'IA sur ton téléphone. Elle peut se tromper ou en oublier. / Le jour J / Demain à 14 h 30 : Cabinet du Dr Morvan / 12 rue des Lilas, 35000 Rennes / À prendre : carte Vitale, carte de mutuelle, ra
+[banc] OK   La mosaïque : écran a-faire
+[capture] 193-mosaique-ecran-reglages | textes : Remonter / Paramètres / Paramètres du compte / Mon Courrier : notifications, sauvegarde, outils / Paramètres du compte / Apparence : thème et couleurs / Paramètres du compte / Paramètres généraux / Comptes / Paramètres du compte / demo@example.com / demo@example.com / Paramètres du compte / Ajouter 
+[banc] OK   La mosaïque : écran reglages
+[appui] Ouvrir le menu
+[absent] ('Apparence',)
+[appui] Apparence
+[appui] L'origami
+[accueil] pas sur l'écran d'accueil : retour
+[capture] 194-origami-accueil | textes : 31 non lus / Touche un pli pour l'ouvrir / Chercher / Ouvrir le menu / Club photo, 23 déc. / Le club photo organise une sortie samedi pour photographier les vagues et les bateaux au bord de la mer. / Déplier / Amélie Le Goff / Photos de la randonnée / Cabinet du Dr Morvan / Confirmation de votre ren
+[appui] Ouvrir le menu
+[capture] 195-origami-menu | textes : Menu / Fermer le menu / demo@example.com / Changer de compte / L'IA de ton téléphone, encore 6 mails à lire / J'ai lu 9 mails. 10 choses t'attendent. / À faire / 10 choses repérées / Dossiers / voiture, santé, école… / Registre / ce que l'IA a fait / Réception / 32 non lus / Envoyés / Brouillons / A
+[banc] OK   L'origami : l'IA dans le menu, avec À faire et Registre
+[banc] OK   L'origami : menu plein écran
+[capture] 196-origami-accueil-sombre | textes : 31 non lus / Touche un pli pour l'ouvrir / Chercher / Ouvrir le menu / Club photo, 23 déc. / Le club photo organise une sortie samedi pour photographier les vagues et les bateaux au bord de la mer. / Déplier / Amélie Le Goff / Photos de la randonnée / Cabinet du Dr Morvan / Confirmation de votre ren
+[banc] OK   L'origami : clair puis sombre sans plantage
+[capture] 197-origami-widget-theme | textes : Toutes les boîtes / ⇆ Mot du jour / 31 non lus / Assistant / Chercher / Écrire / Club photo / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / Amélie Le Goff / Photos de la randonnée / PayPal / Reçu de votre paiement à Leboncoin / Colissimo / Club photo / 
+[banc] OK   L'origami : widget theme : Toutes les boîtes | ⇆ Mot du jour | 31 non lus | Assistant | Chercher | Écrire | Club photo | Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt | Amélie Le Goff | Photos de la randonnée | PayPal | Reçu de votre paiement à Leboncoin
+[capture] 198-origami-widget-theme-sombre | textes : Toutes les boîtes / ⇆ Mot du jour / 31 non lus / Assistant / Chercher / Écrire / Club photo / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / Amélie Le Goff / Photos de la randonnée / PayPal / Reçu de votre paiement à Leboncoin / Colissimo / Club photo / 
+[capture] 199-origami-widget-mot-du-jour | textes : Toutes les boîtes / ⇆ Mosaïque / Assistant / Chercher / Écrire / ✦ TON COURRIER CET APRÈS-MIDI · 12:20 / Amélie Le Goff attend ta réponse. Garage du Port : 186,40 € à payer avant le 15 sept.. Rendez-vous le 1 janv. à 14h30 avec Cabinet du Dr Morvan. Le reste, c'est de la pub. / Répondre / Répondre /
+[banc] OK   L'origami : widget mot-du-jour : Toutes les boîtes | ⇆ Mosaïque | Assistant | Chercher | Écrire | ✦ TON COURRIER CET APRÈS-MIDI · 12:20 | Amélie Le Goff attend ta réponse. Garage du Port : 186,40 € à payer avant le 15 sept.. Rendez-vous le 1 janv. à 14h30 avec Cabinet du Dr Morvan. Le reste, c'est de la pub. | Répondre | Répondre | à Amélie Le Goff | Payer | Payer
+[capture] 200-origami-widget-mosaique | textes : Toutes les boîtes / ⇆ Widget du thème / Assistant / Chercher / Écrire / 6 / Personnes / 7 / Banque / 3 / Colis / 2 / Réseaux / 6 / Promos / C / Club photo / 23 déc. / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / P / PayPal / 19 déc. / Reçu de votre pai
+[banc] OK   L'origami : widget mosaique : Toutes les boîtes | ⇆ Widget du thème | Assistant | Chercher | Écrire | 6 | Personnes | 7 | Banque | 3 | Colis | 2
+[banc] OK   L'origami : widget mosaïque, les tuiles dans les trois tailles : Toutes les boîtes | ⇆ Widget du thème | Assistant | Chercher | Écrire | 6 | Personnes | 7 | Banque | 3 | Colis | 2 | Réseaux | 6 | Promos | C | Club photo | 23 déc. | Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt | P
+[banc] OK   L'origami : son accueil s'affiche : 31 non lus | Touche un pli pour l'ouvrir | Chercher | Ouvrir le menu | Club photo, 23 déc. | Le club photo organise une sortie samedi pour photographier les vagues et les bateaux au bord de la mer. | Déplier | Amélie Le Goff | Photos de la randonnée | Cabinet du Dr Morvan | Confirmation de votre rendez-vous | PayPal
+[capture] 201-origami-accueil-bas | textes : Cabinet du Dr Morvan / Confirmation de votre rendez-vous / PayPal / Reçu de votre paiement à Leboncoin / Chronopost / Dernier avis : paquet bloqué en douane / Voir tous mes mails / 35 / Maman / Repas de Noël / Décathlon / Soldes d'hiver : jusqu'à -50 % sur le ski / LinkedIn / Vous avez 3 nouvelles i
+[appui] Voir tous mes mails
+[banc] OK   L'origami : accès à la liste complète
+[capture] 202-origami-liste | textes : Montre-moi / tout / Choisir plusieurs mails / Club photo / 23 déc. / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / PayPal / 19 déc. / Reçu de votre paiement à Leboncoin / Chronopost / 19 déc. / Dernier avis : paquet bloqué en douane / Maman / 18 déc. / 
+[appui] Repas de Noël
+[capture] 203-origami-lecture | textes : Retour / Personnes › Nouveaux messages › Maman / Marquer comme non lu / Rédiger / Plus d'options / Repas de Noël / L'IA a lu ce mail / Maman organise un repas de Noël le 24 à 19h et te demande d'apporter le dessert. / Si tu ne fais rien : le mail n'annonce aucune conséquence. / Oui / Je peux apporte
+[banc] OK   L'origami, lecture : bouton « Résumer »
+[banc] OK   L'origami, lecture : bouton « Qui est-ce ? »
+[banc] OK   L'origami, lecture : bouton « Répondre »
+[banc] OK   L'origami, lecture : bouton « Archiver »
+[banc] OK   L'origami, lecture : bouton « Plus tard »
+[banc] OK   L'origami, lecture : bouton « Jeter »
+[appui] Écrire
+[capture] 204-origami-ecriture | textes : Revenir en haut de la page / Rédiger / Écrire avec l'IA / Ajouter un fichier joint / Plus d'options / De / demo@example.com / Développer / À / Développer / Objet / Texte du courriel / Envoyer / Envoyer plus tard
+[banc] OK   L'origami, écriture : bouton Envoyer en bas
+[banc] OK   L'origami, écriture : bouton Plus tard en bas
+[capture] 205-origami-ecran-apparence | textes : Retour / Apparence / Thème de l'appli / Un par un / Une carte à la fois : tu réponds, tu ranges, et la suivante arrive. / Casiers / Un casier de couleur par catégorie, avec le nombre de mails non lus. / Le paysage / Le plus urgent est devant toi, en grand. Le reste s'éloigne à l'horizon. / Le cadran
+[banc] OK   L'origami : écran apparence
+[capture] 206-origami-ecran-outils | textes : Retour / Mes outils / Retrouver / Rechercher avec mes mots / « la facture Free de novembre », « pdf de 2026 »… / Toutes mes pièces jointes / Factures, billets, PDF et photos au même endroit / À faire / Le jour J, contrats à surveiller, factures, rendez-vous et réponses attendues, repérés dans tes ma
+[banc] OK   L'origami : écran outils
+[capture] 207-origami-ecran-a-faire | textes : Retour / À faire / Repéré dans ta boîte de réception. Touche une ligne pour ouvrir le mail.
+Vérifié par l'IA sur ton téléphone. Elle peut se tromper ou en oublier. / Le jour J / Demain à 14 h 30 : Cabinet du Dr Morvan / 12 rue des Lilas, 35000 Rennes / À prendre : carte Vitale, carte de mutuelle, ra
+[banc] OK   L'origami : écran a-faire
+[capture] 208-origami-ecran-reglages | textes : Remonter / Paramètres / Paramètres du compte / Mon Courrier : notifications, sauvegarde, outils / Paramètres du compte / Apparence : thème et couleurs / Paramètres du compte / Paramètres généraux / Comptes / Paramètres du compte / demo@example.com / demo@example.com / Paramètres du compte / Ajouter 
+[banc] OK   L'origami : écran reglages
+[appui] Ouvrir le menu
