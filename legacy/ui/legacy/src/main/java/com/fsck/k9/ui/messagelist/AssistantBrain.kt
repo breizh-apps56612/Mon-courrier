@@ -231,6 +231,9 @@ internal object AssistantBrain {
         /** Adds the amounts of some of the mails just listed, by their number. */
         class Sum(val numbers: List<Int>) : Tool
 
+        /** The amounts of two subjects, for a calculation between them. */
+        class Compare(val subjects: List<String>) : Tool
+
         /** The list of amounts given just before, for a question that goes on from it. */
         object Again : Tool
 
@@ -262,6 +265,9 @@ internal object AssistantBrain {
             val countsUnread = howMany.containsMatchIn(question) && unreadAsked.containsMatchIn(question)
             return if (countsUnread) Tool.Look(AssistantMailFacts.Request(unread = true)) else it
         }
+        // Un calcul entre deux mails : l'appli donne les deux montants, l'IA choisit et calcule.
+        val subjects = AssistantFigures.twoSubjects(question)
+        if (subjects.isNotEmpty() && !FileTerms.asksOtherWork(intent)) return Tool.Compare(subjects)
         // Un total d'argent : les montants viennent toujours des mails, jamais de la tête de l'IA.
         if (AssistantFigures.asksAmounts(question) && !FileTerms.asksOtherWork(intent)) {
             val asked = toolIn(reply, question)
@@ -333,6 +339,10 @@ internal object AssistantBrain {
                     found = it
                     it.facts
                 } ?: "Ces numéros n'ont pas de montant. Utilise les numéros de la liste."
+                is Tool.Compare -> AssistantMailFacts.compare(current.subjects, question, mailbox).let {
+                    found = it
+                    it.facts
+                }
                 is Tool.Again -> "Voici de nouveau la liste d'avant :\n${memory.amountsList}\nLa question change ce qu'il faut compter : " +
                     "regarde les dates et les expéditeurs, puis écris une ligne ACTION additionner avec les numéros à garder."
                 is Tool.Open -> AssistantMailFacts.open(current.number, mailbox)
