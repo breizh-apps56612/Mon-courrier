@@ -1,0 +1,74 @@
+[banc] zones : socle
+[banc] OK   Banc continu : vraies erreurs reconnues, texte des mails ignoré
+[banc] OK   Banc : le jour du rendez-vous suit la date du mail : ['Demain', "Aujourd'hui", 'Demain']
+[banc] OK   Banc : un champ mal rempli n'est pas annoncé juste
+[banc] OK   Installation de l'APK
+[banc] OK   Lancement de l'appli
+[système] fenêtre « ne répond pas » fermée
+[étape 0] activité net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.LookFirstActivity
+[capture] 01-choix-theme | textes : Bienvenue ! Choisis ton thème / Touche celui que tu préfères. Tu pourras en changer quand tu veux dans Menu > Apparence, où quatre autres t'attendent. / Une carte à la fois : tu réponds, tu ranges, et la suivante arrive. / Prendre Un par un / Un casier de couleur par catégorie, avec le nombre de mai
+[appui] Prendre Un par un
+[étape 1] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[capture] 02-installation-1 | textes : Mon Courrier / Un mail à la fois, et c'est réglé. / Ton courrier, rangé pour toi / Ajoute ton adresse mail : tes messages se rangent tout seuls par catégorie. / Commencer / J'ai une sauvegarde à importer
+[appui] Commencer
+[étape 2] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[saisie] demo@example.com
+[étape 3] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[capture] 03-installation-3 | textes : Mon Courrier / demo@example.com / Adresse courriel / Précédent / Suivant
+[appui] Suivant
+[étape 4] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[saisie] demo
+[appui] Suivant
+[étape 5] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[saisie] Alexis
+[appui] Suivant
+[étape 6] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[appui] Suivant
+[étape 7] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[appui] Suivant
+[étape 8] activité net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.AiIntroActivity
+[capture] 04-presentation-ia | textes : Retour / L'IA de Mon Courrier / Une IA range ton courrier / Mon Courrier a sa propre IA, Gemma. Elle est gratuite et vit dans ton téléphone. / Elle trie / Chaque mail va dans la bonne catégorie, avec un sous-filtre et le nom de l'expéditeur. / Elle résume / Dans un mail, touche « Résumer » : l'essen
+[appui] Suivant
+[appui] Suivant
+[capture] 05-installation-ia | textes : Retour / L'IA de Mon Courrier / Installer l'IA / Il faut la télécharger une fois. Ensuite, elle fonctionne sans Internet. / Environ 2,5 Go / C'est la place qu'il faut sur ton téléphone. Tu peux la libérer plus tard. / En Wi-Fi seulement / Ton forfait mobile n'est pas utilisé. Si le Wi-Fi coupe, ça r
+[appui] Plus tard
+[étape 9] activité net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.TourActivity
+[capture] 06-tour | textes : Retour / Découvrir Mon Courrier / Bienvenue dans Mon Courrier / Ta boîte mail, triée et rangée pour toi. Ce petit tour te montre tout ce que l'appli sait faire. Tu pourras le revoir quand tu veux depuis « Mes outils », dans le menu à gauche. / Passer / Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[absent] ('Suivant',)
+[appui] Terminer
+[étape 10] activité net.thunderbird.android.debug/com.fsck.k9.activity.MessageHomeActivity
+[banc] OK   Compte démo configuré (demo@example.com)
+[banc] OK   Premier lancement : le choix du thème est le tout premier écran : 01-choix-theme.png
+[banc] OK   Premier lancement : choix du thème affiché
+[banc] OK   Premier lancement : présentation de l'IA affiché
+[banc] OK   Premier lancement : installation de l'IA affiché
+[banc] OK   Premier lancement : tour de l'appli affiché
+[capture] 07-accueil-un-par-un | textes : 15 mails t'attendent / Voir tous mes mails / 35 / Quelqu'un t'écrit / Club photo, 23 déc. / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / Bonjour, on se retrouve samedi matin pour photographier les vagues et les bateaux du port😀 à samedi ! / Répondre / 
+[banc] OK   Premier lancement : accueil « Un par un »
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] Apparence
+[absent] ('Classique',)
+[appui] Classique
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[banc] OK   Thème Classique choisi pour les tests de la liste
+[capture] 08-liste | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 35 / Pièces jointes 4 / Colis 4 / Banque et factures 6 / Mercredi 23 décembre / Sélectionner / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / 17:30 / Club pho
+[banc] OK   Boîte de réception affiche les mails démo : mail « Repas de Noël » visible
+[banc] OK   Pastilles de tri visibles
+[appui] Ouvrir le menu
+[capture] 09-menu | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 35 / Pièces jointes 4 / Colis 4 / Banque et factures 6 / Mercredi 23 décembre / Sélectionner / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / 17:30 / Club pho
+[banc] OK   Menu ouvert
+[capture] 10-liste-sombre | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 35 / Pièces jointes 4 / Colis 4 / Banque et factures 6 / Mercredi 23 décembre / Sélectionner / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / 17:30 / Club pho
+[banc] OK   Thème sombre : liste lisible
+[capture] 11-lecture-sombre | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Photos de la randonnée / Repéré dans ce mail / On te demande : « On remet ça en janvier ? » / Dire oui / réponse à relire / Dire non / avec un mot gentil / Rappel / vendredi 1 à 9 h / Résumer / Qui est-ce ? / Répondre avec l'IA / Amélie Le
+[banc] OK   Aucun plantage
+[banc] INFO Durée totale sur l'émulateur : 285 s
