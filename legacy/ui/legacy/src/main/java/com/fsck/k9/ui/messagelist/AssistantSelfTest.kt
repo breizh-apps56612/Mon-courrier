@@ -61,14 +61,14 @@ internal object AssistantSelfTest {
         Case("Indique moi la somme de tous les salaires reçus", setOf(ActionKind.SEARCH), says = listOf("5617,60"), never = listOf("13000", "2900")),
         Case(
             "Indique moi tes sources", setOf(ActionKind.SEARCH), before = "Indique moi la somme de tous les salaires reçus",
-            says = listOf("Armor"), never = listOf("13000", "pasdesource"),
+            says = listOf("Armor", "1842,10", "1905,44", "1870,06"), never = listOf("13000", "pasdesource"),
         ),
         Case("quel est mon plus gros salaire net ?", setOf(ActionKind.SEARCH), says = listOf("1905,44")),
         Case("combien me coûte mon assurance moto ?", never = listOf("412,80")),
-        Case("combien coûte mon assurance auto ?", says = listOf("412,80")),
+        Case("combien coûte mon assurance auto ?", says = listOf("412,80"), never = listOf("nombreexact")),
         Case("et sans le plus ancien ?", before = "Indique moi la somme de tous les salaires reçus", says = listOf("3747,54")),
         Case("additionne mes salaires bruts", says = listOf("7168,80"), never = listOf("10068,80")),
-        Case("combien de bulletins de paie j'ai reçus ?", says = listOf("3")),
+        Case("combien de bulletins de paie j'ai reçus ?", says = listOf("3"), never = listOf("appli:4")),
         Case("qui m'écrit le plus ?"),
         Case("y a des factures à payer ?"),
         Case("résume mes mails non lus"),
@@ -114,6 +114,7 @@ internal object AssistantSelfTest {
                     mailbox.memory.basis = emptyList()
                     mailbox.memory.amountsList = ""
                     mailbox.memory.numbers.clear()
+                    mailbox.memory.days.clear()
                     case.before?.let { AssistantBrain.answer(conversation, it, it, mails, rules, mailbox) { } }
                     AssistantBrain.answer(conversation, case.question, case.question, mails, rules, mailbox) { }
                 }

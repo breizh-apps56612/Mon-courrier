@@ -121,10 +121,11 @@ internal object AssistantBrain {
         }
         mailbox.memory.learn(found.facts)
         val asked = "${found.facts}\n\nLa personne demande : « $question ». Dis-lui de quels mails vient ta réponse, avec leur date, " +
-            "leur expéditeur et leur montant s'il y en a un. N'ajoute aucun chiffre. Pas de ligne ACTION."
+            "leur expéditeur et leur montant s'il y en a un, recopié en chiffres exactement comme ci-dessus, par exemple « 1 234,50 € ». Pas de ligne ACTION."
         val reply = conversation.sendStreaming(asked, onText)
         val text = split(reply).first
-        val isWrong = text.isBlank() || AssistantFigures.unfounded(text, mailbox.memory.numbers).isNotEmpty()
+        val isWrong = text.isBlank() || AssistantFigures.unfounded(text, mailbox.memory.numbers).isNotEmpty() ||
+            AssistantMailFacts.forgets(text, mailbox)
         // Ce que l'IA a écrit reste ; la liste exacte est ajoutée quand un chiffre ne vient pas des mails.
         val shown = if (isWrong) listOf(text, found.plainAnswer).filter { it.isNotBlank() }.joinToString("\n\n") else text
         val entry = ChatEntry(fromUser = false, text = shown, actions = listOf(found.card))
@@ -333,7 +334,7 @@ internal object AssistantBrain {
                     it.facts
                 } ?: "Ces numéros n'ont pas de montant. Utilise les numéros de la liste."
                 is Tool.Again -> "Voici de nouveau la liste d'avant :\n${memory.amountsList}\nLa question change ce qu'il faut compter : " +
-                    "écris une ligne ACTION additionner avec les numéros à garder."
+                    "regarde les dates et les expéditeurs, puis écris une ligne ACTION additionner avec les numéros à garder."
                 is Tool.Open -> AssistantMailFacts.open(current.number, mailbox)
                 is Tool.See -> mailbox.see(current.what).also { results += it }
                 is Tool.Compute -> {
@@ -360,12 +361,13 @@ internal object AssistantBrain {
             reply = conversation.sendStreaming("Tu as déjà ces résultats. Réponds maintenant à « $question », sans ligne ACTION.", onText)
         }
         var text = split(reply).first
-        AssistantFigures.unfounded(text, memory.numbers).takeIf { it.isNotEmpty() }?.let { odd ->
+        val oddDays = AssistantFigures.unfoundedDays(text, memory.days, System.currentTimeMillis())
+        (AssistantFigures.unfounded(text, memory.numbers) + oddDays).takeIf { it.isNotEmpty() }?.let { odd ->
             // Un chiffre qui n'est dans aucun résultat : l'IA se relit une fois.
             onText("")
             val again = conversation.sendStreaming(
                 "Attention : ${odd.joinToString(", ")} n'est dans aucun résultat donné par l'appli. Récris ta réponse à « $question » en ne " +
-                    "gardant que les chiffres exacts des résultats, recopiés tels quels, sans calculer toi-même et sans ligne ACTION.",
+                    "gardant que les chiffres et les dates exacts des résultats, recopiés tels quels, sans calculer toi-même et sans ligne ACTION.",
                 onText,
             )
             split(again).first.takeIf { it.isNotBlank() }?.let {
@@ -376,7 +378,8 @@ internal object AssistantBrain {
             if (left.isNotEmpty()) text = "$text\n\n${warning(left)}"
         }
         val plain = (listOfNotNull(found?.plainAnswer) + results).joinToString("\n").ifBlank { "Je n'ai pas trouvé de réponse." }
-        val isSimpleCount = counts && looks.size == 1 && steps == 1
+        // Avec des montants, le nombre de mails trouvés compte aussi ceux que l'IA a écartés : il n'est pas ajouté.
+        val isSimpleCount = counts && looks.size == 1 && steps == 1 && looks.none { it.amounts }
         val isWrong = text.isBlank()
         if (text.endsWith(":")) {
             text = "$text\n$plain"

@@ -99,6 +99,22 @@ internal object AssistantFigures {
         }.map { it.value.trim() }.distinct().toList()
     }
 
+    private val writtenDay = Regex("\\b(\\d{1,2})(?:er)? (janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)\\b")
+
+    private fun dayOf(at: Long) = java.util.Calendar.getInstance().let {
+        it.timeInMillis = at
+        it.get(java.util.Calendar.DAY_OF_MONTH) to it.get(java.util.Calendar.MONTH)
+    }
+
+    /** Every day written in [text], as a day and a month. */
+    fun daysIn(text: String, now: Long): Set<Pair<Int, Int>> = TodoRules.dates(TodoRules.plain(text), now).map { dayOf(it.at) }.toSet()
+
+    /** The days written in full in [text] that are not in [known]: « 20 septembre » for a mail of the 17th. */
+    fun unfoundedDays(text: String, known: Set<Pair<Int, Int>>, now: Long): List<String> {
+        val plain = TodoRules.plain(text)
+        return writtenDay.findAll(plain).filter { match -> daysIn(match.value, now).any { it !in known && it != dayOf(now) } }.map { it.value }.distinct().toList()
+    }
+
     /** The same number, or the same one rounded. */
     private fun isClose(known: BigDecimal, written: BigDecimal) =
         known.compareTo(written) == 0 || (written.scale() <= 0 && (known - written).abs() < BigDecimal.ONE)
