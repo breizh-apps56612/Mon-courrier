@@ -740,7 +740,10 @@ def autotest(demande="#autotest", nom="Assistant : 20 questions pièges"):
         f.write(contenu)
     resultat = next((l for l in contenu.splitlines() if l.startswith("Résultat")), "")
     capture("autotest")
-    verifier("Autotest terminé" in contenu and "échec" not in resultat.lower(), nom,
+    notes = re.search(r"(\d+)/(\d+)", resultat)
+    # Chiffres exacts : une seule réponse fausse suffit à échouer. Le grand autotest garde sa tolérance.
+    faux = "chiffres" in demande and not (notes and notes.group(1) == notes.group(2))
+    verifier("Autotest terminé" in contenu and "échec" not in resultat.lower() and not faux, nom,
              resultat or f"inachevé après {int(time.time() - debut)} s")
 
 
