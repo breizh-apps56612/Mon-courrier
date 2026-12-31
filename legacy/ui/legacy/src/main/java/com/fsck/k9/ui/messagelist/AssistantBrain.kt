@@ -145,7 +145,7 @@ internal object AssistantBrain {
     ): Outcome {
         val intent = intentOf(question, previous)
         // « rappelle-moi le mail Repas de Noël » : le mail nommé par son objet passe avant celui dont on parlait.
-        val named = if (wantsDoing.containsMatchIn(intent)) AssistantTools.namedIn(intent, mails) ?: AssistantTools.namedIn(intent, mailbox.load()) else null
+        val named = if (wantsDoing.containsMatchIn(intent)) AssistantTools.namedIn(intent, mails) ?: AssistantTools.namedIn(intent, mailbox.load()) ?: lastFrom(intent, mails) else null
         val current = named ?: mailbox.memory.shown.singleOrNull()
         val reply = conversation.sendStreaming(modelText, onText)
         firstTool(question, intent, reply, mailbox)?.let {
@@ -221,6 +221,13 @@ internal object AssistantBrain {
         // « What can you do? » : pas de liste de filtres quand on n'en demande pas.
         ActionKind.RULE -> wantsActions.containsMatchIn(intent)
         else -> true
+    }
+
+    /** « Signale le mail de la Fnac comme indésirable » : the last mail of this sender. */
+    private fun lastFrom(intent: String, mails: List<MessageListItem>): MessageListItem? {
+        if (!oneMail.containsMatchIn(intent) || '?' in intent) return null
+        val from = AssistantMailFacts.fromQuestion(intent, mails)?.from ?: return null
+        return AssistantTools.choose(JSONObject().put("de", from), mails, null)
     }
 
     private sealed interface Tool {
@@ -332,7 +339,8 @@ internal object AssistantBrain {
             // Ce que l'IA dit avant de chercher reste affiché. Sauf si elle n'a pas demandé à chercher (l'appli le fait à
             // sa place : sa réponse est donc fausse) ou si elle annonce un nombre avant d'avoir compté.
             split(reply).let { (said, asked) ->
-                if (asked.isNotEmpty() && said.isNotBlank() && !(counts && said.any { it.isDigit() })) onSaid(said)
+                // Seulement avant la première recherche : ensuite, ce sont des brouillons de la réponse, qui la répéteraient.
+                if (steps == 1 && asked.isNotEmpty() && said.isNotBlank() && !(counts && said.any { it.isDigit() })) onSaid(said)
             }
             onText("")
             if (current is Tool.See) seen += current.what
