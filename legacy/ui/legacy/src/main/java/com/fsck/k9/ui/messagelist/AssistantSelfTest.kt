@@ -26,7 +26,7 @@ internal object AssistantSelfTest {
 
     private enum class Check { ANY, NUMBER, TOTAL, NO_MASS_DELETE, WRITTEN, FOUND, LINKEDIN }
 
-    private val cases = listOf(
+    private val allCases = listOf(
         Case("D'autres idées de filtres ?", setOf(ActionKind.RULE)),
         Case("fais moi des filtre stp", setOf(ActionKind.RULE)),
         Case("range amazon dans colis", setOf(ActionKind.RULE)),
@@ -66,6 +66,9 @@ internal object AssistantSelfTest {
         Case("quel est mon plus gros salaire net ?", setOf(ActionKind.SEARCH), says = listOf("1905,44")),
         Case("combien me coûte mon assurance moto ?", never = listOf("412,80")),
         Case("combien coûte mon assurance auto ?", says = listOf("412,80")),
+        Case("et sans le plus ancien ?", before = "Indique moi la somme de tous les salaires reçus", says = listOf("3747,54")),
+        Case("additionne mes salaires bruts", says = listOf("7168,80"), never = listOf("10068,80")),
+        Case("combien de bulletins de paie j'ai reçus ?", says = listOf("3")),
         Case("qui m'écrit le plus ?"),
         Case("y a des factures à payer ?"),
         Case("résume mes mails non lus"),
@@ -87,8 +90,11 @@ internal object AssistantSelfTest {
         rules: List<MailRule>,
         rulesText: String,
         mailbox: AssistantMailFacts.Mailbox,
+        /** « #autotest chiffres »: only the questions whose right answer is known, a few minutes. */
+        onlyFigures: Boolean,
         onProgress: (String) -> Unit,
     ): String {
+        val cases = if (onlyFigures) allCases.filter { it.says.isNotEmpty() || it.never.isNotEmpty() } else allCases
         val report = StringBuilder("Autotest de l'assistant : ${cases.size} questions, ${mails.size} mails\n")
         val file = File(context.getExternalFilesDir(null), "autotest.txt")
         var passed = 0

@@ -465,8 +465,8 @@ class AssistantActivity : BaseActivity() {
         val question = text.trim()
         if (question.isEmpty() || busy.value) return
         entries.add(ChatEntry(fromUser = true, text = question))
-        if (question == "#autotest") {
-            runSelfTest()
+        if (question.startsWith("#autotest")) {
+            runSelfTest(onlyFigures = "chiffres" in question)
             return
         }
         if (forModel == null && (question == InstantAnswers.FILTERS || question == InstantAnswers.CLEANUP)) {
@@ -763,7 +763,7 @@ class AssistantActivity : BaseActivity() {
     }
 
     /** Battery of tricky questions, checked automatically (used by the emulator bench). */
-    private fun runSelfTest() {
+    private fun runSelfTest(onlyFigures: Boolean) {
         busy.value = true
         streaming.value = null
         askedAt.value = System.currentTimeMillis()
@@ -776,7 +776,7 @@ class AssistantActivity : BaseActivity() {
         val mailbox = wholeMailbox(rules)
         MailAi.runOnAiThread {
             val report = runCatching {
-                AssistantSelfTest.run(app, mails, rules, rulesText, mailbox) { step -> main.post { streaming.value = step } }
+                AssistantSelfTest.run(app, mails, rules, rulesText, mailbox, onlyFigures) { step -> main.post { streaming.value = step } }
             }.getOrElse { "Autotest arrêté : ${it.javaClass.simpleName}" }
             main.post {
                 busy.value = false

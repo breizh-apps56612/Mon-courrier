@@ -108,7 +108,7 @@ def socle_debut():
         raise
     adb("shell", "cmd", "locale", "set-app-locales", PKG, "--locales", "fr-FR")
     adb("shell", "pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS")
-    if MODELE and not NUIT and ("ia" in ZONES or "assistant" in ZONES):
+    if MODELE and not NUIT and any(z in ZONES for z in ("ia", "assistant", "chiffres")):
         adb("shell", "mkdir", "-p", DOSSIER_APPLI)
         debut = time.time()
         # La copie prend 15 à 20 s, mais se bloque parfois en route : on coupe et on recommence au lieu d'attendre 15 min.
@@ -719,29 +719,39 @@ def mesures_ia():
     ouvrir_appli()
 
 
-def autotest():
+def autotest(demande="#autotest", nom="Assistant : 20 questions pièges"):
     """20 questions variées, mal écrites ou pièges, notées par l'appli elle-même (AssistantSelfTest)."""
     if champ_saisie() is None:
-        ko("Assistant : 20 questions pièges", "champ de saisie absent")
+        ko(nom, "champ de saisie absent")
         return
-    saisir("#autotest")
+    saisir(demande)
     appuyer("Envoyer")
     fichier = f"{DOSSIER_APPLI}/autotest.txt"
     debut, contenu = time.time(), ""
-    while time.time() - debut < 4200:
+    while time.time() - debut < 5400:
         contenu = adb("shell", "cat", fichier)
         if "Autotest terminé" in contenu:
             break
         if time.time() - debut > 120 and "No such file" in contenu:
-            info("Assistant : 20 questions pièges", "pas encore dans cette version de l'appli")
+            info(nom, "pas encore dans cette version de l'appli")
             return
         time.sleep(30)
     with open(os.path.join(OUT, "autotest.txt"), "w", encoding="utf-8") as f:
         f.write(contenu)
     resultat = next((l for l in contenu.splitlines() if l.startswith("Résultat")), "")
     capture("autotest")
-    verifier("Autotest terminé" in contenu and "échec" not in resultat.lower(), "Assistant : 20 questions pièges",
+    verifier("Autotest terminé" in contenu and "échec" not in resultat.lower(), nom,
              resultat or f"inachevé après {int(time.time() - debut)} s")
+
+
+def zone_chiffres():
+    """Sommes, sources, montants (Alexis, 31 déc. 2026 : « 36 » pour une somme de salaires). Bonnes réponses connues."""
+    ouvrir_appli()
+    if not ouvrir_assistant():
+        ko("Assistant : chiffres exacts", "bouton « ✨ Assistant » introuvable")
+        return
+    autotest("#autotest chiffres", "Assistant : chiffres exacts")
+    retour()
 
 
 def zone_pieces_jointes_assistant():
@@ -1661,7 +1671,7 @@ def zone_widget():
     info("Widget", "dessiné dans un écran du banc (zone themes) ; la pose sur l'écran d'accueil reste à vérifier sur le téléphone")
 
 
-ZONES_TESTS = {"suppression": suppression_auto, "tri": zone_tri, "lecture": zone_lecture, "ia": zone_ia, "assistant": zone_assistant,
+ZONES_TESTS = {"suppression": suppression_auto, "tri": zone_tri, "lecture": zone_lecture, "ia": zone_ia, "assistant": zone_assistant, "chiffres": zone_chiffres,
                "outils": zone_outils, "themes": zone_themes, "widget": zone_widget,
                "desabonnement": zone_desabonnement}
 
