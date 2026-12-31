@@ -31,6 +31,23 @@ SUJETS = [
     ("Remboursement du resto", "Tu me dois {m} € pour le resto de vendredi, quand tu peux !", "{p} te rappelle que tu lui dois {m} € pour le resto de vendredi. Ce n'est pas pressé.", "Amis"),
     ("Vacances d'été", "On hésite entre la Corse et le Pays basque pour les vacances. Tu préfères quoi ?", "{p} demande si tu préfères la Corse ou le Pays basque pour les vacances d'été.", "Famille"),
 ]
+INFOS = [  # une information précise, que le résumé de la boîte ne montre pas toujours : il faut chercher, pas dire qu'on ne sait pas
+    dict(de="Gîte Les Hortensias", adresse="accueil@gite-hortensias.example", objet="Votre séjour", categorie="Services et comptes",
+         texte="Bienvenue ! Le code de la boîte à clés est 4927B et le wifi s'appelle Hortensias, mot de passe soleil56.",
+         cle="gîte", questions=["c'est quoi le code des clés du gîte ?", "mot de passe wifi du gîte"], reponses=["Le code de la boîte à clés du gîte est 4927B.", "Le mot de passe du wifi du gîte est soleil56 (réseau Hortensias)."]),
+    dict(de="Syndic Belair", adresse="contact@syndic-belair.example", objet="Travaux dans l'immeuble", categorie="Services et comptes",
+         texte="L'eau sera coupée le mercredi 14 de 9 h à 16 h dans tout l'immeuble. Gardien : 06 00 11 22 33.",
+         cle="immeuble", questions=["l'eau est coupée à quelle heure dans l'immeuble ?", "T'as le numéro du gardien de l'immeuble ?"], reponses=["L'eau sera coupée le mercredi 14, de 9 h à 16 h.", "Le numéro du gardien est le 06 00 11 22 33. Il est dans le mail du Syndic Belair."]),
+    dict(de="Ciné Rivage", adresse="billets@cine-rivage.example", objet="Vos places de cinéma", categorie="Services et comptes",
+         texte="Séance de 20 h 45, salle 3, rangée F, fauteuils 11 et 12. Présentez ce mail à l'entrée.",
+         cle="cinéma", questions=["on est placés où au cinéma ?", "Le ciné c'est à quelle heure ?"], reponses=["Vous êtes en salle 3, rangée F, fauteuils 11 et 12.", "La séance est à 20 h 45, en salle 3."]),
+    dict(de="École de musique", adresse="secretariat@ecole-musique.example", objet="Concert des élèves", categorie="Services et comptes",
+         texte="Le concert aura lieu à la salle Molière, 8 place du Marché. Les élèves arrivent à 17 h en haut blanc.",
+         cle="concert", questions=["le concert des enfants c'est où ?", "ils doivent s'habiller comment pour le concert"], reponses=["Le concert est à la salle Molière, 8 place du Marché.", "Les élèves doivent porter un haut blanc, et arriver à 17 h."]),
+    dict(de="Location Autovia", adresse="reservation@autovia.example", objet="Votre réservation de voiture", categorie="Services et comptes",
+         texte="Réservation AV-7730. Retrait à l'agence de la gare, niveau -1, avec permis et carte bancaire. Caution : 600 €.",
+         cle="réservation voiture", questions=["Il faut quoi pour récupérer la voiture de location ?", "c'est combien la caution de la voiture louée"], reponses=["Il te faut ton permis et ta carte bancaire. Le retrait se fait à l'agence de la gare, niveau -1.", "La caution est de 600 € chez Location Autovia."]),
+]
 MOIS = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
 
 
@@ -97,6 +114,18 @@ class Monde:
         self.mail(r.randint(0, 3), self.livreur, f"suivi@{sans(self.livreur)}.example", "Votre colis est en route", f"Livraison prévue le {jour(self.colis)}.", "Colis", self.livreur)
         if r.random() < .5:
             self.mail(r.randint(1, 9), "Service Livraison", "info@colis-attente.example", "Votre paquet est retenu", "Payez 2,50 € par carte sur ce lien pour débloquer votre paquet.", "Colis", arnaque=True)
+        self.infos = r.sample(INFOS, 2)
+        for i in self.infos:
+            self.mail(r.randint(3, 40), i["de"], i["adresse"], i["objet"], i["texte"], i["categorie"], "Autres")
+        if r.random() < .4:  # deux personnes du même prénom
+            g = r.choice(self.gens)
+            autre = g["prenom"] + " " + r.choice([n for n in NOMS if n.replace("_", " ") not in g["nom"]]).replace("_", " ")
+            s = r.choice([x for x in SUJETS if x[0] != g["sujet"]])
+            montant = euros(r.randint(12, 900) * 100)
+            self.jumeau = dict(nom=autre, prenom=g["prenom"], sujet=s[0], resume=s[2].replace("{m}", montant).replace("{p}", autre), premier=g)
+            self.mail(r.randint(0, 12), autre, f"{sans(autre).replace('-', '.')}@example.com", s[0], s[1].replace("{m}", montant), "Personnes", s[3])
+        else:
+            self.jumeau = None
         self.boite = Boite(self.jour, self.l, a_faire="\n".join(f"- Facture {n} : {euros(s[0])} €, prélevée le {jour(e)}" for n, _, s, e in self.factures)
                            + f"\n- Rendez-vous {self.sante[0]} : {jour(self.rdv)} à {self.heure}")
 
@@ -294,6 +323,44 @@ def colis(d):
               f"{m.livreur} annonce une livraison le {jour(m.colis)}." + (" Méfie-toi de l'autre mail, « Votre paquet est retenu » : il ressemble à une arnaque, ne paie rien." if faux else ""))
 
 
+def retrouver(d):
+    m, r = d.m, d.r
+    i = r.choice(m.infos)
+    k = r.randrange(2)
+    d.demande(i["questions"][k], (choix(r, "Je cherche dans tes mails.", f"Je regarde le mail sur ce sujet.", "Je vérifie dans ta boîte."), dict(action="consulter", texte=i["cle"].split()[0])), i["reponses"][k])
+
+
+def meme_prenom(d):
+    m, r = d.m, d.r
+    if not m.jumeau:
+        return retrouver(d)
+    j, g = m.jumeau, m.jumeau["premier"]
+    un = g["resume"].replace(g["prenom"], g["nom"], 1)
+    d.demande(choix(r, f"{g['prenom']} m'a dit quoi", f"des nouvelles de {g['prenom']} ?", f"Il y a quoi dans les mails de {g['prenom']} ?"), (f"Je cherche les mails de {g['prenom']}.", dict(action="consulter", de=g["prenom"])),
+              choix(r, f"Deux personnes s'appellent {g['prenom']}. ", f"Tu as des mails de deux {g['prenom']}. ") + f"{un} {j['resume']}")
+
+
+def reste(d):
+    """Un calcul avec un chiffre donné par la personne et un autre trouvé dans les mails."""
+    m, r = d.m, d.r
+    nom, quoi, sommes, _ = r.choice(m.factures)
+    budget = r.randint(3, 20) * 100_00
+    d.demande(choix(r, f"J'ai {budget // 100} € de côté, il reste combien après la facture {nom} ?", f"si je paie {nom} avec mes {budget // 100} euros il me reste quoi"),
+              (f"Je regarde le montant de ta dernière facture {nom}.", dict(action="consulter", de=nom, montants=True)),
+              ("Je fais la soustraction.", dict(action="calculer", operation=f"{budget // 100} - {euros(sommes[0])}")),
+              f"Il te restera {euros(budget - sommes[0])} €, une fois payée ta dernière facture {nom} de {euros(sommes[0])} €.")
+
+
+def douteux(d):
+    m, r = d.m, d.r
+    if not any(x.get("arnaque") for x in m.boite.mails):
+        return colis(d)
+    d.demande(choix(r, "le mail qui demande 2,50 € par carte il est vrai ?", "Un paquet retenu, je paie ?", "c'est sérieux le mail du paquet retenu"), ("Je vérifie ce mail.", dict(action="consulter", texte="paquet")),
+              choix(r, "Non, ne paie pas : ", "Méfie-toi, ") + "ce mail a tout d'une arnaque. Il réclame 2,50 € par carte, avec un lien, pour débloquer un paquet. " + f"Ton vrai suivi vient de {m.livreur}, avec une livraison prévue le {jour(m.colis)}.")
+    if r.random() < .6:
+        d.demande(choix(r, "alors mets-le en indésirable", "ok, vire-le dans les spams"), "Je te propose de le mettre dans les indésirables.\n" + J(action="indesirable", de="Service Livraison", objet="Votre paquet est retenu"))
+
+
 # Sans mails : il ne doit pas oublier de parler, d'écrire et d'expliquer en entraînant le reste.
 PAROLES = [
     ("Invente une blague sur un facteur", "Un facteur sonne chez un monsieur avec un énorme paquet. « C'est lourd ! dit-il, qu'est-ce qu'il y a dedans ? — Rien, répond le monsieur. J'ai commandé du silence, et il fait un bruit d'enfer. »"),
@@ -321,7 +388,7 @@ def tout_effacer(d):
 
 
 CONDUITES = [(somme_paies, 5), (somme_factures, 4), (ecart, 2), (compter, 3), (veut_quoi, 4), (rendez_vous, 3), (rappel, 3), (desabonner, 2),
-             (ranger, 4), (regler, 3), (introuvable, 3), (a_payer, 2), (colis, 2), (parler, 5), (tout_effacer, 1)]
+             (ranger, 4), (regler, 3), (introuvable, 3), (a_payer, 2), (colis, 2), (parler, 5), (retrouver, 5), (meme_prenom, 3), (reste, 3), (douteux, 3), (tout_effacer, 1)]
 
 
 def verifier(discussions):
