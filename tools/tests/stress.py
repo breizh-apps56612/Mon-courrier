@@ -161,15 +161,17 @@ def rafale(nombre, debut):
 
 
 def f1():
-    """150 mails en rafale pendant qu'on pose une question à l'Assistant : la réponse doit rester juste."""
+    """40 mails en rafale pendant qu'on pose une question à l'Assistant : la réponse doit rester juste.
+    Pas plus : le compte de test ne garde que les 100 derniers mails sur le téléphone, et 150 mails chassaient celui que
+    la question cherche (vu le 31 déc.). La charge est mesurée, pas la limite de la boîte."""
     nuit = NUIT
-    nom = "F1 Rafale de 150 mails pendant une question"
+    nom = "F1 Rafale de 40 mails pendant une question"
     pid = adb("shell", "pidof", PKG).strip()
     if not nuit.ouvrir_assistant():
         nuit.note(nom, "non vérifié", "Assistant introuvable")
         return
     marque = time.strftime("%H%M")
-    envoi = threading.Thread(target=rafale, args=(150, marque))
+    envoi = threading.Thread(target=rafale, args=(40, marque))
     debut = time.time()
     envoi.start()
     r = nuit.demander("quel est le nouveau code du local velos ?")
@@ -180,7 +182,7 @@ def f1():
     arrive = None
     feuille.accueil()
     while time.time() - debut < 420:
-        if chercher(ecran(), f"Rafale {marque} n 150", exact=False) is not None:
+        if chercher(ecran(), f"Rafale {marque} n 040", exact=False) is not None:
             arrive = int(time.time() - debut)
             break
         adb("shell", "input", "swipe", "540", "700", "540", "1600", "300")  # tirer pour relever
