@@ -47,6 +47,10 @@ internal object AssistantMailFacts {
         @Volatile
         var sums: Map<String, AssistantFigures.Sum> = emptyMap()
 
+        /** The person was already told how to keep more mails on the phone. */
+        @Volatile
+        var limitTold: Boolean = false
+
         /** The question answered last. */
         @Volatile
         var asked: String = ""
@@ -87,6 +91,8 @@ internal object AssistantMailFacts {
         val see: (String) -> String = { "" },
         /** The text of the attachments of a mail (a pay slip, a bill). Blocking. */
         val files: (MessageListItem) -> Files = { Files() },
+        /** An account keeps only its latest mails on the phone: the older ones, on the server, are not read. */
+        val isPartial: () -> Boolean = { false },
     )
 
     /**
@@ -488,6 +494,17 @@ internal object AssistantMailFacts {
             "Ma réponse s'appuie sur ${mails(basis.size)} :\n$lines",
             ProposedAction(ActionKind.SEARCH, "Sources : ${mails(basis.size)}", basis),
         )
+    }
+
+    /** How far the app could look, when older mails may be missing from the answer. Empty when the phone keeps everything. */
+    fun reach(mailbox: Mailbox): String {
+        val all = mailbox.load()
+        val oldest = all.filter { it.messageDate > 0 }.minOfOrNull { it.messageDate } ?: return ""
+        if (!mailbox.isPartial()) return ""
+        val more = if (mailbox.memory.limitTold) "" else " Pour remonter plus loin, touche « Charger… de plus » tout en bas de ta liste de mails, puis repose ta question."
+        mailbox.memory.limitTold = true
+        return "Regardé : ${if (all.size > 1) "les ${all.size} mails gardés" else "le seul mail gardé"} sur ton téléphone, depuis le ${day(oldest)}. " +
+            "Les mails plus anciens, restés sur le serveur, ne sont pas comptés.$more"
     }
 
     /** The whole text of the mail the AI wants to read, among those it saw last. Blocking. */

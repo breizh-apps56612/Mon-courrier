@@ -450,10 +450,14 @@ internal object AssistantBrain {
                 text = "$text\n\nTotal exact, calculé par l'appli : ${AssistantFigures.write(total)}. Les mails comptés sont dans la liste ci-dessous."
             }
         }
+        // Le téléphone ne garde que les derniers mails : « rien trouvé » ou un total ne vaut que pour ceux-là.
+        val isAboutMails = AssistantFigures.asksAmounts(question) || AssistantFigures.asksMyFacts(question)
+        val mayMiss = looks.isNotEmpty() && ((isTotal && found?.total != null) || (found?.card?.mails?.isEmpty() == true && isAboutMails))
+        val reach = if (mayMiss) AssistantMailFacts.reach(mailbox) else ""
         // « 0 mail avec « poème » » n'apprend rien ; « 0 mail de Camille » est une réponse.
         val card = found?.card?.takeIf { it.mails.isNotEmpty() || looks.any { look -> look.from.isNotEmpty() } }
         return Outcome(
-            ChatEntry(fromUser = false, text = if (isWrong) plain else text, actions = listOfNotNull(card)),
+            ChatEntry(fromUser = false, text = listOf(if (isWrong) plain else text, reach).filter { it.isNotEmpty() }.joinToString("\n\n"), actions = listOfNotNull(card)),
             actionLines = split(firstReply).second.size,
             repaired = false,
             fallback = isWrong,
