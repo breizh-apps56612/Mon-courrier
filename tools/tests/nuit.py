@@ -208,13 +208,15 @@ def a3():
 
 @essai("A4 Déplacement puis annulation")
 def a4():
-    sujet = "Plans du gymnase en haute"
+    # Mail avec Message-ID, envoyé au début : sans Message-ID (cas de « Plans du gymnase »), l'appli prévient qu'il faudra
+    # le remettre à la main, et l'annulation ne peut pas être vérifiée.
+    sujet = "Plan de table pour le reveillon"
 
     def effet(_):
         ou = []
         attendre_serveur(lambda: bool(ou.extend(d for d in dossier_contenant(sujet) if d.upper() != "INBOX") or ou))
         return ("OK", f"mail déplacé sur le serveur dans {ou[0]}") if ou else ("KO", "le mail est resté dans INBOX sur le serveur")
-    fait = demande_avec_carte("A4 Déplacement puis annulation", "deplace le mail Plans du gymnase dans le dossier Archive", effet)
+    fait = demande_avec_carte("A4 Déplacement puis annulation", "deplace le mail Plan de table pour le reveillon dans le dossier Archive", effet)
     if not fait or RESULTATS[-1]["statut"] != "OK":
         return
     r = demander("annule le deplacement")
@@ -369,6 +371,13 @@ def envoyer_fil():
                 premier = msg["Message-ID"]
             msg.set_content(f"Bonjour,\n\n{texte}\n\nÀ bientôt")
             s.send_message(msg)
+        msg = EmailMessage()
+        msg["From"], msg["To"] = "Camille Exemple <camille@famille.example>", MOI
+        msg["Subject"] = "Plan de table pour le reveillon"
+        msg["Date"] = formatdate(time.time() - 7200, localtime=True)
+        msg["Message-ID"] = make_msgid(domain="banc.test")
+        msg.set_content("Coucou,\n\nVoici le plan de table : Camille en bout de table, les enfants côté fenêtre.\n\nBises")
+        s.send_message(msg)
 
 
 @essai("C1 Résumé d'une conversation de quatre mails")
