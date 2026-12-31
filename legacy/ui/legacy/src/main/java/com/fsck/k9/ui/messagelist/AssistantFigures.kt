@@ -99,6 +99,18 @@ internal object AssistantFigures {
         }.map { it.value.trim() }.distinct().toList()
     }
 
+    /** The only group of at least two [sums] that makes exactly [total], by their places. Null when there is none, or several. */
+    fun partOf(total: BigDecimal, sums: List<BigDecimal>): Set<Int>? {
+        if (sums.size !in 2..MAX_PARTS) return null
+        val found = (1 until (1 shl sums.size)).filter { bits ->
+            Integer.bitCount(bits) >= 2 &&
+                sums.foldIndexed(BigDecimal.ZERO) { index, all, sum -> if (bits shr index and 1 == 1) all + sum else all }.compareTo(total) == 0
+        }
+        return found.singleOrNull()?.let { bits -> sums.indices.filter { bits shr it and 1 == 1 }.toSet() }
+    }
+
+    private const val MAX_PARTS = 12
+
     private val writtenDay = Regex("\\b(\\d{1,2})(?:er)? (janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)\\b")
 
     private fun dayOf(at: Long) = java.util.Calendar.getInstance().let {
@@ -174,6 +186,7 @@ internal object AssistantFigures {
         "salaires?|paies?|remunerations?" to "salaire | bulletin paie | fiche paie | paie | rémunération",
         "loyers?" to "loyer | quittance",
         "rembours\\w*" to "remboursement | remboursé",
+        "assurances?" to "assurance",
         "abonnements?" to "abonnement | mensualité | prélèvement",
         "depens\\w*|achats?|achet\\w*" to "commande | facture | achat",
         "factur\\w*" to "facture",
@@ -183,7 +196,7 @@ internal object AssistantFigures {
         "indique indiquer moi toi lui donne donner dis dire fais faire fait calcule calculer quel quelle quels quelles quand combien " +
             "comment est sont etait ont ete avoir avait avons les des une mes mon mais pas plus moins tous tout toute toutes tes ton ses " +
             "son sur dans pour par avec sans que qui quoi dont ces cet cette recu recus recue recues somme sommes total totale montant " +
-            "montants argent euros euro depuis jusque entre chez paye payer payes gagne gagner touche coute coutent additionne cumul mail " +
+            "montants argent euros euro depuis jusque entre chez paye payer payes payee payees regle reglee reglees toutes gagne gagner touche coute coutent additionne cumul mail " +
             "mails message messages encore deja aussi bien stp svp merci peux tu veux voudrais savoir connaitre trouve cherche heure date " +
             "jour jours semaine mois annee annees dernier derniere derniers dernieres prochain prochaine ai as nos notre elle ils elles " +
             "ecrit ecrivent envoye nombre janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre " +
@@ -198,6 +211,18 @@ internal object AssistantFigures {
 
     /** What to look for to answer a question about a total, with the other words that mails use for it. */
     fun topic(question: String): String = family(question) ?: topicWords(question).take(3).joinToString(" ")
+
+    private val between = Regex("\\b(rest(e|era|erait|ent)|difference|ecart|de plus que|de moins que|assez pour|suffi\\w*|si je (paie|paye|regle))\\b")
+
+    /** « Si je paie ma facture d'eau avec mon salaire, que me reste-t-il ? » : the amounts of two subjects, or none. */
+    fun twoSubjects(question: String): List<String> {
+        val plain = TodoRules.plain(question).replace(Regex("\\bje paies?\\b"), "je")
+        if (!between.containsMatchIn(TodoRules.plain(question)) || writing.containsMatchIn(plain)) return emptyList()
+        return families.filter { it.first.containsMatchIn(plain) }.map { it.second }.take(2).takeIf { it.size == 2 }.orEmpty()
+    }
+
+    /** « Mon assurance moto » : the one of the car would be a wrong answer. A salary has no such second word that counts. */
+    fun isStrict(family: String) = family == "facture" || family == "assurance" || family.startsWith("abonnement")
 
     /** What is said besides the family: « eau » in « ma facture d'eau ». */
     fun precision(question: String): String = topicWords(question).filter { word -> families.none { it.first.matches(word) } }
