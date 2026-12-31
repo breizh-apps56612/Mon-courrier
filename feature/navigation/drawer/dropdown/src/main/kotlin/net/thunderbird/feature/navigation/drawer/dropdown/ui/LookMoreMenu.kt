@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -18,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -33,8 +36,10 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import net.thunderbird.feature.navigation.drawer.api.look.FoldedFigure
 import net.thunderbird.feature.navigation.drawer.api.look.Look
 import net.thunderbird.feature.navigation.drawer.api.look.LookColors
+import net.thunderbird.feature.navigation.drawer.api.look.LookFigure
 import net.thunderbird.feature.navigation.drawer.api.look.LookIcon
 import net.thunderbird.feature.navigation.drawer.api.look.LookIconButton
 import net.thunderbird.feature.navigation.drawer.api.look.LookIcons
@@ -42,12 +47,23 @@ import net.thunderbird.feature.navigation.drawer.api.look.LookNav
 import net.thunderbird.feature.navigation.drawer.api.look.LookPair
 import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 import net.thunderbird.feature.navigation.drawer.api.look.LookText
+import net.thunderbird.feature.navigation.drawer.api.look.fold
+import net.thunderbird.feature.navigation.drawer.api.look.foldShade
+import net.thunderbird.feature.navigation.drawer.api.look.foldedShade
 import net.thunderbird.feature.navigation.drawer.api.look.hill
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.DrawerContract.Event
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.DrawerContract.State
 
 // Une couleur par dossier, dans l'ordre du menu.
 private val folderColors = listOf("PEOPLE", "PARCELS", "PROMO", "SERVICES", "BANK", "SOCIAL")
+
+// Les papiers de L'origami, dans l'ordre de LookColors.fold.
+private const val RED = 0
+private const val BLUE = 1
+private const val YELLOW = 2
+private const val TEAL = 3
+private const val PINK = 4
+private val paperShape = CutCornerShape(topEnd = 24.dp)
 private val discSize = 106.dp
 private val tileShape = RoundedCornerShape(24.dp)
 
@@ -80,7 +96,7 @@ internal fun MoreLooksMenu(
     }
     Accounts(state, onEvent, colors.ink, colors.soft, colors.hair, colors.ink, 20)
     Box(Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 16.dp)) { LookNav.aiTile?.invoke() }
-    if (state.hasSeveralAccounts()) UnifiedInbox(state, colors)
+    if (state.hasSeveralAccounts() && look != Look.ORIGAMI) UnifiedInbox(state, colors)
     when (look) {
         Look.PAYSAGE -> {
             Hills(main, colors, openFolder)
@@ -92,6 +108,10 @@ internal fun MoreLooksMenu(
             Ring(main, colors, openFolder)
             val sheet = Modifier.padding(top = 12.dp).ground(colors.card, 32f)
             ToolList(tools, others, colors.ink, colors.soft, openFolder, sheet)
+        }
+        Look.ORIGAMI -> {
+            Papers(state, main, colors, openFolder)
+            ToolList(tools, others, colors.ink, colors.soft, openFolder)
         }
         else -> {
             Tiles(main, colors, openFolder)
@@ -281,6 +301,93 @@ private fun Tile(entry: FolderEntry, pair: LookPair, isWide: Boolean, modifier: 
             LookText(entry.label, pair.content, Modifier.weight(1f), if (isWide) 26 else 18, FontWeight.Bold, 1.2f, 1)
             val count = entry.folder.shownCount(entry.isInbox)
             if (count > 0) LookText(count.toString(), pair.content, size = 40, weight = FontWeight.Bold, lineHeight = 1f)
+        }
+    }
+}
+
+/** A folder on a sheet of paper: its place in [LookColors.fold] and its folded figure. */
+private class Paper(val label: String, val detail: String, val color: Int, val figure: LookFigure, val onClick: () -> Unit)
+
+private fun FolderEntry.paper(openFolder: (FolderEntry) -> Unit): Paper {
+    val count = folder.unreadMessageCount
+    val (color, figure) = when (label) {
+        "Envoyés" -> TEAL to LookFigure.PLANE
+        "Brouillons" -> YELLOW to LookFigure.FOX
+        "Archives" -> PINK to LookFigure.BOX
+        "Indésirables" -> BLUE to LookFigure.FISH
+        "Corbeille" -> RED to LookFigure.BOAT
+        else -> RED to LookFigure.CRANE
+    }
+    val detail = when {
+        !isInbox -> ""
+        count == 0 -> "Tout est lu"
+        count == 1 -> "1 non lu"
+        else -> "$count non lus"
+    }
+    return Paper(label, detail, color, figure) { openFolder(this) }
+}
+
+/** L'origami: the inbox on a wide sheet, then two sheets in a row, each one with a folded corner and a figure. */
+@Composable
+private fun Papers(state: State, main: List<FolderEntry>, colors: LookColors, openFolder: (FolderEntry) -> Unit) {
+    val (inbox, others) = main.partition { it.isInbox }
+    val small = buildList {
+        if (state.hasSeveralAccounts()) {
+            val detail = if (state.isUnifiedSelected()) "Affichée" else "Tous tes comptes"
+            add(Paper(UNIFIED_INBOX, detail, BLUE, LookFigure.BUTTERFLY, ::openUnifiedInbox))
+        }
+        others.forEach { add(it.paper(openFolder)) }
+    }
+    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        inbox.forEach { WidePaper(it.paper(openFolder), colors) }
+        small.chunked(2).forEach { line ->
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Seule sur sa ligne, une feuille prend toute la largeur.
+                line.forEach { SmallPaper(it, colors, Modifier.weight(1f).fillMaxHeight()) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WidePaper(paper: Paper, colors: LookColors) {
+    val pair = colors.fold(paper.color)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(paperShape)
+            .background(pair.background)
+            .foldedShade(colors.foldShade(paper.color), fromLeft = false)
+            .clickable(onClick = paper.onClick)
+            .heightIn(min = 140.dp)
+            .padding(start = 20.dp, end = 24.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            LookText(paper.label, pair.content, size = 27, weight = FontWeight.Bold, lineHeight = 1.2f, maxLines = 1)
+            LookText(paper.detail, pair.content, size = 17, weight = FontWeight.Medium, maxLines = 1)
+        }
+        FoldedFigure(paper.figure, 112.dp)
+    }
+}
+
+@Composable
+private fun SmallPaper(paper: Paper, colors: LookColors, modifier: Modifier) {
+    val pair = colors.fold(paper.color)
+    Column(
+        modifier
+            .clip(paperShape)
+            .background(pair.background)
+            .foldedShade(colors.foldShade(paper.color), fromLeft = false)
+            .clickable(onClick = paper.onClick)
+            .heightIn(min = 132.dp)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.SpaceBetween,
+    ) {
+        FoldedFigure(paper.figure, 58.dp)
+        Column(Modifier.padding(top = 6.dp)) {
+            LookText(paper.label, pair.content, size = 17, weight = FontWeight.Bold, lineHeight = 1.2f, maxLines = 1)
+            if (paper.detail.isNotEmpty()) LookText(paper.detail, pair.content, size = 14, weight = FontWeight.Medium, maxLines = 1)
         }
     }
 }

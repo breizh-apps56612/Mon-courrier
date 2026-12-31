@@ -44,13 +44,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import net.thunderbird.components.ui.bolt.molecule.PullToRefreshBox
+import net.thunderbird.feature.navigation.drawer.api.look.Look
 import net.thunderbird.feature.navigation.drawer.api.look.LookColors
 import net.thunderbird.feature.navigation.drawer.api.look.LookIcon
 import net.thunderbird.feature.navigation.drawer.api.look.LookIconButton
 import net.thunderbird.feature.navigation.drawer.api.look.LookIcons
 import net.thunderbird.feature.navigation.drawer.api.look.LookNav
 import net.thunderbird.feature.navigation.drawer.api.look.LookPage
+import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 import net.thunderbird.feature.navigation.drawer.api.look.LookText
+import net.thunderbird.feature.navigation.drawer.api.look.lookCorners
 
 private const val TITLE = 1.1f
 private const val SENTENCE = 30
@@ -129,7 +132,7 @@ private fun AllMails(inbox: LookInbox, colors: LookColors) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(buttonRadius))
+            .clip(lookCorners(buttonRadius))
             .background(colors.night)
             .clickable { LookNav.page = LookPage.Mails() }
             .heightIn(min = 60.dp)
@@ -223,7 +226,7 @@ private fun Card(mail: LookMail, colors: LookColors, actions: LookActions, modif
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(buttonRadius))
+                .clip(lookCorners(buttonRadius))
                 .background(colors.primary)
                 .clickable { actions.reply(mail) }
                 .heightIn(min = 56.dp),
@@ -242,7 +245,7 @@ private fun Card(mail: LookMail, colors: LookColors, actions: LookActions, modif
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(buttonRadius))
+                .clip(lookCorners(buttonRadius))
                 .clickable { actions.markRead(mail) }
                 .heightIn(min = 48.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -265,7 +268,7 @@ private fun CardAction(
 ) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(buttonRadius))
+            .clip(lookCorners(buttonRadius))
             .background(colors.bg)
             .clickable(onClick = onClick)
             .heightIn(min = 64.dp)
@@ -361,7 +364,13 @@ internal fun BoxMails(inbox: LookInbox?, page: LookPage.Mails, colors: LookColor
             onRefresh = actions::refresh,
             modifier = Modifier
                 .weight(1f)
-                .clip(RoundedCornerShape(topStart = cardRadius, topEnd = cardRadius))
+                .clip(
+                    if (LookStore.look == Look.ORIGAMI) {
+                        lookCorners(cardRadius)
+                    } else {
+                        RoundedCornerShape(topStart = cardRadius, topEnd = cardRadius)
+                    },
+                )
                 .background(colors.card),
         ) {
             LazyColumn(Modifier.fillMaxSize().padding(top = 8.dp), state = listState) {
@@ -409,7 +418,7 @@ private fun Choices(labels: List<String>, selected: String?, colors: LookColors,
             .padding(start = 20.dp, end = 20.dp, bottom = 14.dp)
             .fillMaxWidth()
             .heightIn(max = 340.dp)
-            .clip(RoundedCornerShape(22.dp))
+            .clip(lookCorners(22.dp))
             .background(colors.night)
             .verticalScroll(rememberScrollState())
             .padding(vertical = 8.dp),
@@ -483,7 +492,7 @@ internal fun BottomNav(
             Box(
                 modifier = Modifier
                     .size(width = 56.dp, height = 48.dp)
-                    .clip(RoundedCornerShape(buttonRadius))
+                    .clip(lookCorners(buttonRadius))
                     .background(colors.accent)
                     .clickable(onClick = actions::write),
                 contentAlignment = Alignment.Center,
@@ -507,10 +516,13 @@ private fun NavItem(
     description: String? = null,
     onClick: () -> Unit,
 ) {
-    val color = if (selected) colors.accent else colors.onNight
+    // Le rouge de L'origami se lit mal sur la barre foncée : l'onglet choisi y prend le jaune de ses feuilles.
+    val isOrigami = LookStore.look == Look.ORIGAMI
+    val chosen = if (isOrigami) colors.category(MailCategory.BANK.name).background else colors.accent
+    val color = if (selected) chosen else colors.onNight
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(buttonRadius))
+            .clip(lookCorners(buttonRadius))
             .clickable(onClick = onClick)
             .heightIn(min = 56.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

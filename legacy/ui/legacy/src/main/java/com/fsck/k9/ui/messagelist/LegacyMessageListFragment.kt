@@ -934,6 +934,7 @@ class LegacyMessageListFragment :
     override fun onResume() {
         super.onResume()
         MonCourrierApp.onListShown(requireContext())
+        LiveSync.shown(account?.id, currentFolder?.folderId)
 
         if (hasConnectivity == null) {
             hasConnectivity = connectivityManager.isNetworkAvailable()
@@ -946,6 +947,7 @@ class LegacyMessageListFragment :
 
     override fun onPause() {
         super.onPause()
+        LiveSync.hidden(account?.id, currentFolder?.folderId)
 
         messagingControllerRegistry.removeListener(activityListener)
     }
@@ -2488,6 +2490,8 @@ class LegacyMessageListFragment :
         }
 
         override fun synchronizeMailboxStarted(accountId: AccountId, folderId: FolderId) {
+            // The quiet check made every few seconds must not flash the progress bar.
+            if (LiveSync.isQuiet(accountId, folderId)) return
             if (updateForMe(accountId, folderId)) {
                 handler.progress(true)
                 handler.folderLoading(folderId, true)

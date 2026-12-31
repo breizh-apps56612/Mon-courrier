@@ -49,6 +49,10 @@ internal object AiMeasure {
         val restMa: Int?,
         val workMa: Int?,
         val capacityMah: Int?,
+        /** What the app held before the loading: its own data, its engines (AI, mails, screen), and the images. */
+        val javaMb: Int? = null,
+        val nativeMb: Int? = null,
+        val graphicsMb: Int? = null,
     )
 
     /** A real loading ([firstMs] and [chars] are 0), or a real answer. */
@@ -73,11 +77,13 @@ internal object AiMeasure {
     private const val FOLDER = "mon_courrier_mesures"
     private const val FILE = "mesures.jsonl"
     private const val MAX_TESTS = 20
-    private const val MAX_USES = 300
+    private const val MAX_LOADS = 100
+    private const val MAX_ANSWERS = 300
     private const val SETTLE_MS = 4_000L
     private const val REST_MS = 10_000L
     private const val ANSWER_LIMIT_MS = 120_000L
     private const val SAMPLE_MS = 500L
+    private const val GC_MS = 1_000L
     private const val CHECK_MS = 100L
     private const val MIN_CHARS = 40
 
@@ -209,7 +215,10 @@ internal object AiMeasure {
         } finally {
             restSampler.end()
         }
-        val appBefore = appMb()
+        // Ce qui ne sert plus est rendu d'abord : ce qui reste est vraiment gardé par l'appli.
+        Runtime.getRuntime().gc()
+        rest(GC_MS)
+        val before = Debug.MemoryInfo().also { Debug.getMemoryInfo(it) }
         val freeBefore = freeMb(context)
 
         val workSampler = Sampler(battery).also { it.start() }
@@ -256,7 +265,7 @@ internal object AiMeasure {
                 firstMs = firstAt - asked,
                 writeMs = lastAt - firstAt,
                 chars = chars,
-                appBeforeMb = appBefore,
+                appBeforeMb = before.totalPss / 1024,
                 appAfterMb = appMb(),
                 freeBeforeMb = freeBefore,
                 freeAfterMb = freeMb(context),
@@ -268,6 +277,9 @@ internal object AiMeasure {
                 restMa = restMa.takeUnless { plugged },
                 workMa = workMa.takeUnless { plugged },
                 capacityMah = capacityMah(battery),
+                javaMb = before.statMb("summary.java-heap"),
+                nativeMb = before.statMb("summary.native-heap"),
+                graphicsMb = before.statMb("summary.graphics"),
             )
         } finally {
             workSampler.end()
@@ -323,6 +335,8 @@ internal object AiMeasure {
 
     private fun appMb(): Int = Debug.MemoryInfo().also { Debug.getMemoryInfo(it) }.totalPss / 1024
 
+    private fun Debug.MemoryInfo.statMb(name: String): Int? = getMemoryStat(name)?.toIntOrNull()?.let { it / 1024 }
+
     private fun freeMb(context: Context): Int {
         val info = ActivityManager.MemoryInfo()
         context.getSystemService(ActivityManager::class.java)?.getMemoryInfo(info)
@@ -336,6 +350,13 @@ internal object AiMeasure {
 
     private fun file(context: Context) = File(File(context.noBackupFilesDir, FOLDER).apply { mkdirs() }, FILE)
 
+    /** The loadings are few and the answers many: each has its own limit. [uses] and the result are newest first. */
+    private fun latest(uses: List<Use>): List<Use> {
+        var loads = 0
+        var answers = 0
+        return uses.filter { if (it.loadMs > 0) ++loads <= MAX_LOADS else ++answers <= MAX_ANSWERS }
+    }
+
     private fun load() {
         val context = appContext ?: return
         if (isLoaded) return
@@ -344,7 +365,7 @@ internal object AiMeasure {
         if (!file.exists()) return
         val lines = file.readLines()
         val tests = lines.mapNotNull(AiMeasureText::decodeTest).takeLast(MAX_TESTS)
-        val uses = lines.mapNotNull(AiMeasureText::decodeUse).takeLast(MAX_USES)
+        val uses = lines.mapNotNull(AiMeasureText::decodeUse).asReversed().let(::latest).asReversed()
         if (tests.size + uses.size < lines.size) {
             file.writeText((tests.map(AiMeasureText::encode) + uses.map(AiMeasureText::encode)).joinToString("") { it + "\n" })
         }
@@ -356,7 +377,7 @@ internal object AiMeasure {
     }
 
     private fun keep(use: Use) = write(AiMeasureText.encode(use)) {
-        it.copy(uses = (listOf(use) + it.uses).take(MAX_USES))
+        it.copy(uses = latest(listOf(use) + it.uses))
     }
 
     private fun write(line: String, change: (History) -> History) {
@@ -412,7 +433,17 @@ internal object AiMeasureText {
         "${charsPerSecond(test.chars, test.writeMs)} caractères par seconde."
 
     fun memory(test: AiMeasure.Test) = "L'appli passe de ${gigas(test.appBeforeMb)} à ${gigas(test.appAfterMb)}. " +
-        "Mémoire libre du téléphone : ${gigas(test.freeBeforeMb)} avant, ${gigas(test.freeAfterMb)} après."
+        "Mémoire libre du téléphone : ${gigas(test.freeBeforeMb)} avant, ${gigas(test.freeAfterMb)} après." + held(test)
+
+    /** What the app held before the loading, by kind. */
+    private fun held(test: AiMeasure.Test): String {
+        val java = test.javaMb ?: return ""
+        val native = test.nativeMb ?: return ""
+        val graphics = test.graphicsMb ?: return ""
+        val rest = (test.appBeforeMb - java - native - graphics).coerceAtLeast(0)
+        return " Avant le chargement : ${gigas(java)} de données, ${gigas(native)} de moteurs, ${gigas(graphics)} " +
+            "d'images, ${gigas(rest)} pour le reste."
+    }
 
     fun battery(test: AiMeasure.Test): String {
         if (test.plugged) return "Pas mesurée : le téléphone était branché."
@@ -475,6 +506,7 @@ internal object AiMeasureText {
         .put("plugged", test.plugged).put("saver", test.saver)
         .putOpt("tempBefore", test.tempBefore).putOpt("tempAfter", test.tempAfter).putOpt("thermal", test.thermal)
         .putOpt("rest", test.restMa).putOpt("work", test.workMa).putOpt("capacity", test.capacityMah)
+        .putOpt("java", test.javaMb).putOpt("native", test.nativeMb).putOpt("graphics", test.graphicsMb)
         .toString()
 
     fun encode(use: AiMeasure.Use): String = JSONObject()
@@ -509,6 +541,9 @@ internal object AiMeasureText {
             restMa = json.intOrNull("rest"),
             workMa = json.intOrNull("work"),
             capacityMah = json.intOrNull("capacity"),
+            javaMb = json.intOrNull("java"),
+            nativeMb = json.intOrNull("native"),
+            graphicsMb = json.intOrNull("graphics"),
         )
     }.getOrNull()
 

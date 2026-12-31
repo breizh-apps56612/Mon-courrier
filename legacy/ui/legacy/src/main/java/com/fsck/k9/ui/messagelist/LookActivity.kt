@@ -95,7 +95,7 @@ class LookActivity : BaseActivity() {
                     startActivity(Intent(this@LookActivity, LookFirstActivity::class.java))
                 }
                 val palettes = LookStore.palettes(LookStore.look)
-                if (palettes.isNotEmpty()) {
+                if (palettes.size > 1) {
                     LookText(
                         "Couleurs de « ${LookStore.look.label} »",
                         ink,

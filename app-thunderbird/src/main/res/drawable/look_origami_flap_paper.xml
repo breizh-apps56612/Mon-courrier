@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- L'origami : le rabat d'enveloppe en haut des fenêtres, étiré à leur largeur. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="44dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100"
+    >
+    <path android:fillColor="#FFD23B22" android:pathData="M0 0L100 0L50 100z" />
+    <path android:fillColor="#FFAC2C17" android:pathData="M50 0L100 0L50 100z" />
+</vector>

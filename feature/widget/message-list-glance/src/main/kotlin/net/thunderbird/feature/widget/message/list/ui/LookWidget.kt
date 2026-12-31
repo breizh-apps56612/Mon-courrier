@@ -38,6 +38,8 @@ import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.fsck.k9.ui.messagelist.MailCategory
+import com.fsck.k9.ui.messagelist.WidgetDays
+import net.thunderbird.feature.navigation.drawer.api.look.Look
 import net.thunderbird.feature.navigation.drawer.api.look.LookColors
 import net.thunderbird.feature.navigation.drawer.api.look.LookPair
 import net.thunderbird.feature.navigation.drawer.api.look.LookPalette
@@ -45,9 +47,9 @@ import net.thunderbird.feature.widget.message.list.MessageListItem
 import net.thunderbird.feature.widget.message.list.R
 import net.thunderbird.feature.widget.message.list.WidgetMailData
 
-private val SMALL_WIDTH = 200.dp
-private val SMALL_HEIGHT = 110.dp
-private val LARGE_HEIGHT = 230.dp
+internal val SMALL_WIDTH = 200.dp
+internal val SMALL_HEIGHT = 110.dp
+internal val LARGE_HEIGHT = 230.dp
 private val LINE = 3.dp
 private val categoryOrder = listOf(
     MailCategory.PEOPLE,
@@ -58,7 +60,7 @@ private val categoryOrder = listOf(
 )
 
 /** The colours of a look, light and dark together: the home screen picks the right one by itself. */
-private class WidgetColors(private val palette: LookPalette) {
+internal class WidgetColors(private val palette: LookPalette) {
     fun of(pick: (LookColors) -> Color): ColorProvider =
         DayNightColor(day = pick(palette.light), night = pick(palette.dark))
 
@@ -69,7 +71,7 @@ private class WidgetColors(private val palette: LookPalette) {
     private fun LookColors.pair(category: MailCategory?): LookPair = category(category?.name)
 }
 
-/** The widget in the looks Casiers and Un par un, for three sizes: small, medium and large. */
+/** The widget of each look, for three sizes: small, medium and large. */
 @Composable
 internal fun LookWidget(
     palette: LookPalette,
@@ -77,6 +79,7 @@ internal fun LookWidget(
     isLoaded: Boolean,
     intents: WidgetIntents,
     picker: BoxPicker = BoxPicker.NONE,
+    days: List<WidgetDays.Event> = emptyList(),
 ) {
     val colors = WidgetColors(palette)
     if (picker.isOpen) {
@@ -88,14 +91,20 @@ internal fun LookWidget(
                 soft = colors.of { it.soft },
                 tiles = categoryOrder.map { colors.back(it) to colors.text(it) },
                 selectedFrame = colors.of { it.ink },
+                tileRadius = if (palette.look.isSquare) 0 else 18,
+                gap = if (palette.look.isSquare) 3 else 6,
             ),
+            cornerRadius = if (palette.look.isSquare) 20 else 26,
         )
         return
     }
-    if (palette.look.isSquare) {
-        CasiersWidget(colors, data, isLoaded, intents, picker)
-    } else {
-        UnParUnWidget(colors, data, isLoaded, intents, picker)
+    when (palette.look) {
+        Look.CASIERS -> CasiersWidget(colors, data, isLoaded, intents, picker)
+        Look.PAYSAGE -> PaysageWidget(colors, data, isLoaded, intents, picker)
+        Look.CADRAN -> CadranWidget(colors, data, intents, picker, days)
+        Look.MOSAIQUE -> MosaiqueWidget(colors, data, isLoaded, intents, picker)
+        Look.ORIGAMI -> OrigamiWidget(colors, data, isLoaded, intents, picker)
+        Look.UN_PAR_UN, Look.CLASSIC -> UnParUnWidget(colors, data, isLoaded, intents, picker)
     }
 }
 
@@ -360,12 +369,14 @@ private fun EmptyText(isLoaded: Boolean, colors: WidgetColors) {
 }
 
 @Composable
-private fun Label(
+internal fun Label(
     text: String,
     color: ColorProvider,
     modifier: GlanceModifier = GlanceModifier,
     size: Int = 14,
     bold: Boolean = false,
+    maxLines: Int = 1,
+    align: TextAlign = TextAlign.Start,
 ) {
     Text(
         text = text,
@@ -374,14 +385,14 @@ private fun Label(
             color = color,
             fontSize = size.sp,
             fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
-            textAlign = TextAlign.Start,
+            textAlign = align,
         ),
-        maxLines = 1,
+        maxLines = maxLines,
     )
 }
 
 @Composable
-private fun IconTap(@DrawableRes icon: Int, label: String, color: ColorProvider, intent: Intent, size: Dp = 22.dp) {
+internal fun IconTap(@DrawableRes icon: Int, label: String, color: ColorProvider, intent: Intent, size: Dp = 22.dp) {
     Box(
         GlanceModifier.size(44.dp).clickable(actionStartActivity(intent)),
         contentAlignment = Alignment.Center,
@@ -390,7 +401,7 @@ private fun IconTap(@DrawableRes icon: Int, label: String, color: ColorProvider,
     }
 }
 
-private fun unreadText(data: WidgetMailData): String {
+internal fun unreadText(data: WidgetMailData): String {
     val count = when (data.unreadCount) {
         0 -> "Tout est lu"
         1 -> "1 non lu"

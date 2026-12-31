@@ -48,6 +48,11 @@ enum class Look(
         "La mosaïque",
         "Des tuiles de couleur qui disent l'essentiel, et se retournent pour agir.",
     ),
+    ORIGAMI(
+        "origami",
+        "L'origami",
+        "Tes mails sont les plis d'une feuille : touche un pli, il s'ouvre.",
+    ),
     CLASSIC("classique", "Classique", "La liste de mails d'avant, avec les pastilles de tri."),
 }
 
@@ -76,7 +81,10 @@ data class LookColors(
     val back1: Color,
     val back2: Color,
     val categories: Map<String, LookPair>,
-    /** The hills of Le paysage, from far to near, or the wide tile of La mosaïque and its second button. */
+    /**
+     * The hills of Le paysage, from far to near, or the wide tile of La mosaïque and its second button,
+     * or the shades of the papers of L'origami.
+     */
     val scene: List<LookPair> = emptyList(),
 ) {
     /** The colours of a mail category, by the name used in `MailCategoryHub`. */

@@ -38,6 +38,14 @@
             </intent-filter>
         </activity>
 
+        <!-- Mon Courrier : le widget dessiné dans un écran, pour le banc de test seulement. -->
+        <activity
+            android:name="net.thunderbird.feature.widget.message.list.WidgetPreviewActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar"
+            />
+
 
     </application>
 </manifest>

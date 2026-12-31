@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,12 +38,16 @@ import androidx.core.view.updatePadding
 import app.k9mail.legacy.message.controller.MessageReference
 import com.fsck.k9.ui.R
 import com.google.android.material.appbar.AppBarLayout
+import net.thunderbird.feature.navigation.drawer.api.look.Look
 import net.thunderbird.feature.navigation.drawer.api.look.LookColors
 import net.thunderbird.feature.navigation.drawer.api.look.LookIcon
 import net.thunderbird.feature.navigation.drawer.api.look.LookIcons
 import net.thunderbird.feature.navigation.drawer.api.look.LookPair
 import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 import net.thunderbird.feature.navigation.drawer.api.look.LookText
+import net.thunderbird.feature.navigation.drawer.api.look.lookCorners
+import net.thunderbird.feature.navigation.drawer.api.look.lookMainButton
+import net.thunderbird.feature.navigation.drawer.api.look.mainButton
 
 private const val TITLE_SP = 26f
 private const val TITLE_WEIGHT = 800
@@ -95,7 +98,7 @@ internal class LookWrite private constructor(
         val paper = (if (isCasiers) colors.bg else colors.card).toArgb()
         column.background = GradientDrawable().apply {
             setColor(paper)
-            if (!isCasiers) {
+            if (!isCasiers && LookStore.look != Look.ORIGAMI) {
                 val radius = SHEET_RADIUS_DP * density
                 cornerRadii = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
             }
@@ -183,21 +186,21 @@ internal class LookWrite private constructor(
             Row(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(colors.primary)
+                    .clip(lookMainButton(18.dp))
+                    .background(colors.mainButton.background)
                     .clickable { onSend.run() }
                     .heightIn(min = 56.dp),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                LookIcon(LookIcons.Send, colors.onPrimary, 22.dp)
+                LookIcon(LookIcons.Send, colors.mainButton.content, 22.dp)
                 Spacer(Modifier.width(10.dp))
-                LookText("Envoyer", colors.onPrimary, size = 17, weight = FontWeight.Bold, maxLines = 1)
+                LookText("Envoyer", colors.mainButton.content, size = 17, weight = FontWeight.Bold, maxLines = 1)
             }
             Box(
                 modifier = Modifier
                     .size(56.dp)
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(lookCorners(18.dp))
                     .background(if (colors.fill == colors.card) colors.bg else colors.fill)
                     .clickable { onLater.run() },
                 contentAlignment = Alignment.Center,

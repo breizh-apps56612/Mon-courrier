@@ -47,8 +47,8 @@ internal object WidgetBoxStore {
 
 /** The looks of the widget, switched by the « ⇆ » button of its header. */
 internal enum class WidgetMode(val label: String) {
-    /** The widget of before, in the colours of the app's theme. */
-    THEME("Widget d'avant"),
+    /** The widget drawn for the look of the app. */
+    THEME("Widget du thème"),
     WORD_OF_THE_DAY("Mot du jour"),
     MOSAIC("Mosaïque"),
     ;

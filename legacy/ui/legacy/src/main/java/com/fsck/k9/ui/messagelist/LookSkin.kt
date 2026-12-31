@@ -32,7 +32,9 @@ import net.thunderbird.feature.navigation.drawer.api.look.LookColors
 import net.thunderbird.feature.navigation.drawer.api.look.LookIcon
 import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 import net.thunderbird.feature.navigation.drawer.api.look.LookText
+import net.thunderbird.feature.navigation.drawer.api.look.SlantShape
 import net.thunderbird.feature.navigation.drawer.api.look.currentLookColors
+import net.thunderbird.feature.navigation.drawer.api.look.lookCorners
 import net.thunderbird.feature.navigation.drawer.api.look.lookIcon
 
 /*
@@ -42,13 +44,20 @@ import net.thunderbird.feature.navigation.drawer.api.look.lookIcon
  */
 
 private const val PILL_DP = 100
+private const val SMALL_DP = 8
 private val pillCorner = 14.dp
 private const val HALF = 0.45f
 
-/** The corners of the look: none for Casiers, softer than the original for Un par un. */
+/** The corners of the look: none for Casiers, softer than the original for Un par un, folded for L'origami. */
 @Composable
 internal fun lookShape(size: Dp): Shape = when {
     LookStore.look.isSquare -> RectangleShape
+    // Un petit trait reste droit, un bouton penche, une carte a son coin plié.
+    LookStore.look == Look.ORIGAMI -> when {
+        size.value >= PILL_DP -> SlantShape(startsStraight = true)
+        size.value < SMALL_DP -> RectangleShape
+        else -> lookCorners(size)
+    }
     LookStore.look != Look.CLASSIC -> RoundedCornerShape(
         when {
             size.value >= PILL_DP -> pillCorner
@@ -66,7 +75,10 @@ private val emojiIcons = mapOf(
     "✍️" to "edit", "⏸" to "pause", "⏳" to "hourglass", "✅" to "check_circle", "✓" to "check", "👋" to "mail",
     "🏷" to "tag", "✨" to "spark", "🧹" to "broom", "📜" to "log", "📭" to "unsubscribe", "☀️" to "sun",
     "🎤" to "mic", "⬇" to "download", "＋" to "add", "🧰" to "tools", "🔒" to "lock", "🌙" to "moon", "🌐" to "open_in_new",
-    "📶" to "sync", "🗑" to "delete", "⚠️" to "warning",
+    "📶" to "sync", "🔄" to "sync", "🗑" to "delete", "⚠️" to "warning", "🗂" to "folder", "✉️" to "mail", "🔖" to "tag",
+    "📍" to "pin", "🎒" to "bag", "💡" to "bulb", "💶" to "euro", "🗓" to "calendar", "🧠" to "chip", "🚗" to "car",
+    "🩺" to "health", "🏠" to "home", "💼" to "work", "🏛" to "bank", "📖" to "description", "🧮" to "analytics",
+    "⚙" to "settings",
 )
 
 /** The line icon for the emoji at the start of [text], and the rest of the text. */
@@ -88,6 +100,20 @@ internal fun ToolLabel(text: String, color: Color, modifier: Modifier = Modifier
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         LookIcon(icon, color, 20.dp, description = if (label.isEmpty()) spokenName(text) else null)
         if (label.isNotEmpty()) TextLabelLarge(text = label, color = color, maxLines = maxLines)
+    }
+}
+
+/** One line of details in a card of the AI, its emoji drawn as an icon of the look. */
+@Composable
+internal fun DetailLine(text: String, color: Color) {
+    val (icon, label) = splitIcon(text)
+    if (icon == null) {
+        LookText(text, color, size = 16, lineHeight = 1.3f)
+        return
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        LookIcon(icon, color, 20.dp)
+        LookText(label, color, Modifier.weight(1f), size = 16, lineHeight = 1.3f)
     }
 }
 

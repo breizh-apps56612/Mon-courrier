@@ -37,6 +37,7 @@ object MorningBrief {
     private const val PREFS = "mon_courrier_brief"
     private const val KEY = "brief"
     private const val AI_KEY = "ai:"
+    private const val KEY_REFUSED = "refused"
     private const val PARCEL_DAYS = 4
     private const val MAX_FACTS = 6
     private const val MAX_ACTIONS = 3
@@ -109,7 +110,9 @@ object MorningBrief {
         val aiText = p.getString(AI_KEY + signature, null)
         val brief = Brief(aiText ?: template, aiText != null, actions, promos, unread, now)
         save(context, brief)
-        if (aiText == null && chosen.isNotEmpty() && MailAi.isActive) {
+        // Un texte refusé reviendrait identique : il n'est pas redemandé tant que les faits ne changent pas.
+        val isRefused = p.getString(KEY_REFUSED, null) == signature
+        if (aiText == null && !isRefused && chosen.isNotEmpty() && MailAi.isActive) {
             pending = signature to factLines
             askAiSoon(context, 0L)
         }
@@ -253,6 +256,7 @@ object MorningBrief {
             }
             pending = null
             if (text == null) {
+                prefs(context).edit().putString(KEY_REFUSED, signature).apply()
                 Log.i(TAG, "réponse de l'IA refusée, le texte simple reste")
                 AiRegister.add(
                     AiRegister.Kind.INFO,

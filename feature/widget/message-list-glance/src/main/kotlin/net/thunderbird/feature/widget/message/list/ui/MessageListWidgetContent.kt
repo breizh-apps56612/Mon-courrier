@@ -36,6 +36,7 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import app.k9mail.core.ui.legacy.designsystem.atom.icon.Icons
 import com.fsck.k9.ui.messagelist.MorningBrief
+import com.fsck.k9.ui.messagelist.WidgetDays
 import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 import net.thunderbird.feature.widget.message.list.MessageListItem
 import net.thunderbird.feature.widget.message.list.R
@@ -58,6 +59,7 @@ internal fun MessageListWidgetContent(
     intents: WidgetIntents,
     picker: BoxPicker = BoxPicker.NONE,
     brief: MorningBrief.Brief? = null,
+    days: List<WidgetDays.Event> = emptyList(),
 ) {
     // Mon Courrier : trois looks au choix sur le widget (« ⇆ ») ; le widget d'avant par défaut (choix d'Alexis, 23 déc.).
     when (picker.mode) {
@@ -75,7 +77,7 @@ internal fun MessageListWidgetContent(
     }
     val palette = LookStore.palette
     if (palette != null) {
-        LookWidget(palette, data, isLoaded, intents, picker)
+        LookWidget(palette, data, isLoaded, intents, picker, days)
         return
     }
     if (picker.isOpen) {

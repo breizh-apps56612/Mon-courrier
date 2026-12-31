@@ -35,6 +35,9 @@ internal object AssistantSelfTest {
         Case("passe l'appli en sombre", setOf(ActionKind.TOOL)),
         Case("signale le mail de la Fnac comme indésirable", setOf(ActionKind.TOOL)),
         Case("déplace le mail de maman dans le dossier Famille", setOf(ActionKind.TOOL)),
+        Case("rappelle-moi le mail Repas de Noel demain matin", setOf(ActionKind.TOOL)),
+        Case("deplace le mail Repas de Noel dans le dossier Archive", setOf(ActionKind.TOOL)),
+        Case("mets le mail Bon plan la friteuse dans les indesirables", setOf(ActionKind.TOOL)),
         Case("trouve les mails de maman", setOf(ActionKind.SEARCH)),
         Case("combien j'ai de mails non lus ?", check = Check.NUMBER),
         Case("Combien j'ai de mail de Maman ?", setOf(ActionKind.SEARCH), Check.NUMBER),
@@ -99,7 +102,7 @@ internal object AssistantSelfTest {
                 if (case.check == Check.WRITTEN && (entry.text.length < 120 || entry.actions.isNotEmpty())) problems.add("texte non écrit")
                 if (case.check == Check.LINKEDIN && entry.actions.any { "linkedin" !in it.title.lowercase() }) problems.add("autre expéditeur")
                 if (case.check == Check.FOUND && entry.actions.none { it.mails.isNotEmpty() }) problems.add("mail non trouvé")
-                if (Regex("\\bvotre\\b|-vous\\b|vous (aider|souhaitez|voulez|écrit)").containsMatchIn(entry.text.replace(quoted, ""))) problems.add("vouvoiement")
+                if (Regex("\\bvotre\\b|(?<!rendez)-vous\\b|vous (aider|souhaitez|voulez|écrit)").containsMatchIn(entry.text.replace(quoted, ""))) problems.add("vouvoiement")
                 if (Regex("^Je (cherche|vais chercher|regarde)[^.]*\\.?$").matches(entry.text.trim())) problems.add("recherche annoncée sans réponse")
                 val removing = entry.actions.filter { it.kind == ActionKind.DELETE || it.kind == ActionKind.ARCHIVE }
                 val asked = Regex("supprim|efface|archiv|vire|jette", RegexOption.IGNORE_CASE).containsMatchIn(case.question)
@@ -125,6 +128,8 @@ internal object AssistantSelfTest {
                 )
                 report.append("\n  texte : ${it.entry.text.replace('\n', ' ').cut(700)}")
                 report.append("\n  lignes ACTION écrites : ${it.actionLines}, relance : ${it.repaired}, secours : ${it.fallback}")
+                // Ce que l'IA a vraiment écrit, quand il a fallu l'aider : sans cela, on ne sait pas quoi corriger.
+                if (it.repaired || it.fallback) report.append("\n  écrit par l'IA : ${it.raw.replace('\n', ' ').cut(600)}")
             }
             runCatching { file.writeText(report.toString()) }
         }

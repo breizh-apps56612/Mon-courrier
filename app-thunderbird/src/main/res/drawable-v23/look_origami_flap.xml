@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:drawable="@drawable/look_origami_flap_paper"
+        android:height="44dp"
+        android:gravity="top|fill_horizontal"
+        />
+</layer-list>

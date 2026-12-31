@@ -6,7 +6,7 @@ name: Passage approfondi de nuit
 on:
   workflow_dispatch:
   push:
-    branches: ["claude/project-thread-mm1wu6"]
+    branches: ["claude/**"]
     paths: ["tools/tests/nuit/declencheur.txt"]
 
 permissions:

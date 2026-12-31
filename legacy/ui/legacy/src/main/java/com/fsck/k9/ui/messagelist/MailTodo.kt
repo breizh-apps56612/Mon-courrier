@@ -66,6 +66,7 @@ internal object MailTodo {
     // Utilisés seulement sur le fil [executor].
     private val reads = HashMap<String, Read>()
     private var mails: List<Pair<String, MessageListItem>> = emptyList()
+    private var parcels: List<Pair<MessageListItem, Long>> = emptyList()
 
     private val toAsk = LinkedHashMap<String, Asked>()
     private var isAsking = false
@@ -151,6 +152,8 @@ internal object MailTodo {
         reads.keys.retainAll(known)
         forgetOldAnswers(known, now)
         askAi(now)
+        parcels = mails.filter { (key, _) -> sorts.getValue(key) == MailCategory.PARCELS }
+            .mapNotNull { (_, mail) -> mail.parcelDay(mail.subject.orEmpty(), now)?.let { mail to it } }
         val open = publish()
         // Le mot du jour du widget se réécrit avec ce qui vient d'être trouvé.
         appContext?.let { context ->
@@ -233,6 +236,10 @@ internal object MailTodo {
         val waiting = synchronized(toAsk) { toAsk.size }
         val newLabels = sorted.reversed().associate { it.mail.uniqueId to shortLabel(it.fact) }
         Log.i(TAG, "${sorted.size} à faire, ${done.size} faits, $waiting à vérifier par l'IA")
+        appContext?.let { context ->
+            runCatching { WidgetDays.update(context, sorted, parcels) }
+                .onFailure { Log.w(TAG, "jours du widget : ${it.javaClass.simpleName}") }
+        }
         main.post {
             labels = newLabels
             openFacts = facts

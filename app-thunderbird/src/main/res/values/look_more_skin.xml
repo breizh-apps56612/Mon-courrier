@@ -723,4 +723,256 @@
         <item name="switchStyle">@style/Widget.LookMosaique.Switch</item>
         <item name="preferenceTheme">@style/PreferenceThemeOverlay.LookMosaique</item>
     </style>
+
+    <!-- Origami -->
+    <style name="MaterialAlertDialog.LookOrigami.Panel" parent="MaterialAlertDialog.Material3.Title.Panel">
+        <item name="android:background">@drawable/look_origami_flap</item>
+        <item name="android:paddingTop">52dp</item>
+    </style>
+    <style name="TextAppearance.LookOrigami.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge">
+        <item name="fontFamily">@font/look_origami</item>
+        <item name="android:fontFamily">@font/look_origami</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.LookOrigami.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium">
+        <item name="fontFamily">@font/look_origami</item>
+        <item name="android:fontFamily">@font/look_origami</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.LookOrigami.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="fontFamily">@font/look_origami</item>
+        <item name="android:fontFamily">@font/look_origami</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.LookOrigami.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="fontFamily">@font/look_origami</item>
+        <item name="android:fontFamily">@font/look_origami</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.LookOrigami.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="fontFamily">@font/look_origami</item>
+        <item name="android:fontFamily">@font/look_origami</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.LookOrigami.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">@font/look_origami</item>
+        <item name="android:fontFamily">@font/look_origami</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">22sp</item>
+    </style>
+    <style name="TextAppearance.LookOrigami.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/look_origami</item>
+        <item name="android:fontFamily">@font/look_origami</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">24sp</item>
+    </style>
+    <style name="TextAppearance.LookOrigami.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/look_origami</item>
+        <item name="android:fontFamily">@font/look_origami</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">17sp</item>
+    </style>
+    <style name="TextAppearance.LookOrigami.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="fontFamily">@font/look_origami</item>
+        <item name="android:fontFamily">@font/look_origami</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.LookOrigami.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="fontFamily">@font/look_origami</item>
+        <item name="android:fontFamily">@font/look_origami</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.LookOrigami.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="fontFamily">@font/look_origami</item>
+        <item name="android:fontFamily">@font/look_origami</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.LookOrigami.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="fontFamily">@font/look_origami</item>
+        <item name="android:fontFamily">@font/look_origami</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.LookOrigami.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="fontFamily">@font/look_origami</item>
+        <item name="android:fontFamily">@font/look_origami</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.LookOrigami.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="fontFamily">@font/look_origami</item>
+        <item name="android:fontFamily">@font/look_origami</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.LookOrigami.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="fontFamily">@font/look_origami</item>
+        <item name="android:fontFamily">@font/look_origami</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="ShapeAppearance.LookOrigami.ExtraSmall" parent="">
+        <item name="cornerFamily">cut</item>
+        <item name="cornerSize">0dp</item>
+        <item name="cornerSizeTopRight">12dp</item>
+    </style>
+    <style name="ShapeAppearance.LookOrigami.Small" parent="">
+        <item name="cornerFamily">cut</item>
+        <item name="cornerSize">0dp</item>
+        <item name="cornerSizeTopRight">12dp</item>
+    </style>
+    <style name="ShapeAppearance.LookOrigami.Medium" parent="">
+        <item name="cornerFamily">cut</item>
+        <item name="cornerSize">0dp</item>
+        <item name="cornerSizeTopRight">14dp</item>
+    </style>
+    <style name="ShapeAppearance.LookOrigami.Large" parent="">
+        <item name="cornerFamily">cut</item>
+        <item name="cornerSize">0dp</item>
+        <item name="cornerSizeTopRight">14dp</item>
+    </style>
+    <style name="ShapeAppearance.LookOrigami.ExtraLarge" parent="">
+        <item name="cornerFamily">cut</item>
+        <item name="cornerSize">0dp</item>
+        <item name="cornerSizeTopRight">0dp</item>
+    </style>
+    <style name="ShapeAppearance.LookOrigami.Button" parent="">
+        <item name="cornerFamily">cut</item>
+        <item name="cornerSize">0dp</item>
+        <item name="cornerSizeTopRight">14dp</item>
+    </style>
+    <style name="Widget.LookOrigami.Button" parent="Widget.Material3.Button">
+        <item name="shapeAppearance">@style/ShapeAppearance.LookOrigami.Button</item>
+        <item name="android:textAppearance">@style/TextAppearance.LookOrigami.LabelLarge</item>
+    </style>
+    <style name="Widget.LookOrigami.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="shapeAppearance">@style/ShapeAppearance.LookOrigami.Button</item>
+        <item name="android:textAppearance">@style/TextAppearance.LookOrigami.LabelLarge</item>
+    </style>
+    <style name="Widget.LookOrigami.Button.Text" parent="Widget.Material3.Button.TextButton">
+        <item name="shapeAppearance">@style/ShapeAppearance.LookOrigami.Button</item>
+        <item name="android:textAppearance">@style/TextAppearance.LookOrigami.LabelLarge</item>
+    </style>
+    <style name="Widget.LookOrigami.Button.DialogText" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="shapeAppearance">@style/ShapeAppearance.LookOrigami.Button</item>
+        <item name="android:textAppearance">@style/TextAppearance.LookOrigami.LabelLarge</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+    <style name="Widget.LookOrigami.Button.DialogMain" parent="Widget.LookOrigami.Button">
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:minWidth">88dp</item>
+    </style>
+
+    <style name="MaterialAlertDialog.LookOrigami" parent="MaterialAlertDialog.Material3">
+        <item name="shapeAppearance">@style/ShapeAppearance.LookOrigami.ExtraLarge</item>
+        <item name="shapeAppearanceOverlay">@null</item>
+    </style>
+    <style name="MaterialAlertDialog.LookOrigami.Title" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:textAppearance">@style/TextAppearance.LookOrigami.HeadlineSmall</item>
+    </style>
+    <style name="ThemeOverlay.LookOrigami.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="alertDialogStyle">@style/MaterialAlertDialog.LookOrigami</item>
+        <item name="materialAlertDialogTitlePanelStyle">@style/MaterialAlertDialog.LookOrigami.Panel</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/MaterialAlertDialog.LookOrigami.Title</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.LookOrigami.Button.DialogMain</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.LookOrigami.Button.DialogText</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.LookOrigami.Button.DialogText</item>
+    </style>
+
+    <style name="Widget.LookOrigami.PopupMenu" parent="Widget.Material3.PopupMenu">
+        <item name="android:popupBackground">@drawable/look_origami_popup</item>
+    </style>
+    <style name="Widget.LookOrigami.PopupMenu.Overflow" parent="Widget.Material3.PopupMenu.Overflow">
+        <item name="android:popupBackground">@drawable/look_origami_popup</item>
+    </style>
+
+    <style name="Widget.LookOrigami.Switch" parent="Widget.AppCompat.CompoundButton.Switch">
+        <item name="android:thumb">@drawable/look_un_par_un_switch_thumb</item>
+        <item name="track">@drawable/look_un_par_un_switch_track</item>
+        <item name="thumbTint">@null</item>
+        <item name="trackTint">@null</item>
+        <item name="switchMinWidth">48dp</item>
+        <item name="android:background">@null</item>
+    </style>
+
+    <style name="PreferenceThemeOverlay.LookOrigami" parent="PreferenceThemeOverlay">
+        <item name="preferenceCategoryTitleTextAppearance">@style/TextAppearance.LookOrigami.TitleMedium</item>
+        <item name="preferenceCategoryTitleTextColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="Theme.Thunderbird.LookOrigami.Light" parent="Theme.Thunderbird.Light">
+        <item name="android:fontFamily">@font/look_origami</item>
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.LookOrigami.DisplayLarge</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.LookOrigami.DisplayMedium</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.LookOrigami.DisplaySmall</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.LookOrigami.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.LookOrigami.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.LookOrigami.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.LookOrigami.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.LookOrigami.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.LookOrigami.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.LookOrigami.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.LookOrigami.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.LookOrigami.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.LookOrigami.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.LookOrigami.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.LookOrigami.LabelSmall</item>
+        <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.LookOrigami.ExtraSmall</item>
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.LookOrigami.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.LookOrigami.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.LookOrigami.Large</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.LookOrigami.ExtraLarge</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.LookOrigami.Small</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.LookOrigami.Medium</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.LookOrigami.Large</item>
+        <item name="dialogCornerRadius">0dp</item>
+        <item name="materialButtonStyle">@style/Widget.LookOrigami.Button</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.LookOrigami.Button.Outlined</item>
+        <item name="borderlessButtonStyle">@style/Widget.LookOrigami.Button.Text</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.LookOrigami.AlertDialog</item>
+        <item name="popupMenuStyle">@style/Widget.LookOrigami.PopupMenu</item>
+        <item name="actionOverflowMenuStyle">@style/Widget.LookOrigami.PopupMenu.Overflow</item>
+        <item name="switchStyle">@style/Widget.LookOrigami.Switch</item>
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay.LookOrigami</item>
+    </style>
+
+    <style name="Theme.Thunderbird.LookOrigami.Dark" parent="Theme.Thunderbird.Dark">
+        <item name="android:fontFamily">@font/look_origami</item>
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.LookOrigami.DisplayLarge</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.LookOrigami.DisplayMedium</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.LookOrigami.DisplaySmall</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.LookOrigami.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.LookOrigami.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.LookOrigami.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.LookOrigami.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.LookOrigami.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.LookOrigami.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.LookOrigami.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.LookOrigami.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.LookOrigami.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.LookOrigami.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.LookOrigami.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.LookOrigami.LabelSmall</item>
+        <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.LookOrigami.ExtraSmall</item>
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.LookOrigami.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.LookOrigami.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.LookOrigami.Large</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.LookOrigami.ExtraLarge</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.LookOrigami.Small</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.LookOrigami.Medium</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.LookOrigami.Large</item>
+        <item name="dialogCornerRadius">0dp</item>
+        <item name="materialButtonStyle">@style/Widget.LookOrigami.Button</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.LookOrigami.Button.Outlined</item>
+        <item name="borderlessButtonStyle">@style/Widget.LookOrigami.Button.Text</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.LookOrigami.AlertDialog</item>
+        <item name="popupMenuStyle">@style/Widget.LookOrigami.PopupMenu</item>
+        <item name="actionOverflowMenuStyle">@style/Widget.LookOrigami.PopupMenu.Overflow</item>
+        <item name="switchStyle">@style/Widget.LookOrigami.Switch</item>
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay.LookOrigami</item>
+    </style>
 </resources>

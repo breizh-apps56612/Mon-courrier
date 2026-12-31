@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,13 +48,20 @@ import com.fsck.k9.ui.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import net.thunderbird.feature.navigation.drawer.api.look.FoldedFigure
+import net.thunderbird.feature.navigation.drawer.api.look.Look
 import net.thunderbird.feature.navigation.drawer.api.look.LookColors
 import net.thunderbird.feature.navigation.drawer.api.look.LookIcon
 import net.thunderbird.feature.navigation.drawer.api.look.LookIcons
 import net.thunderbird.feature.navigation.drawer.api.look.LookPair
 import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 import net.thunderbird.feature.navigation.drawer.api.look.LookText
+import net.thunderbird.feature.navigation.drawer.api.look.categoryShade
+import net.thunderbird.feature.navigation.drawer.api.look.foldedShade
 import net.thunderbird.feature.navigation.drawer.api.look.fontResource
+import net.thunderbird.feature.navigation.drawer.api.look.lookCorners
+import net.thunderbird.feature.navigation.drawer.api.look.lookMainButton
+import net.thunderbird.feature.navigation.drawer.api.look.mainButton
 
 private const val SUBJECT_SP = 30f
 private const val SENDER_SP = 17f
@@ -86,6 +92,7 @@ internal class LookRead private constructor(
     private val actions: LookReadActions,
 ) {
     private val isCasiers = LookStore.look.isSquare
+    private val isOrigami = LookStore.look == Look.ORIGAMI
     private var sort: MailSort? by mutableStateOf(null)
     private var facts: List<Pair<String, String>> by mutableStateOf(emptyList())
 
@@ -124,11 +131,15 @@ internal class LookRead private constructor(
         val path = sort?.let { sort ->
             listOf(sort.category.label, sort.sub, sort.detail).filter { it.isNotBlank() }.joinToString(" › ")
         }.orEmpty()
-        val bars = if (isCasiers) LookBars(pair.background, colors.fill) else LookBars(colors.bg, colors.card)
+        val bars = when {
+            isCasiers -> LookBars(pair.background, colors.fill)
+            isOrigami -> LookBars(pair.background, colors.card)
+            else -> LookBars(colors.bg, colors.card)
+        }
         LookHome.applyReadBars(
             activity = fragment.requireActivity(),
             bars = bars,
-            content = if (isCasiers) pair.content else colors.ink,
+            content = if (isCasiers || isOrigami) pair.content else colors.ink,
             title = path,
             menu = menu,
         )
@@ -156,7 +167,7 @@ internal class LookRead private constructor(
         val scroll = root.findViewById<ViewGroup>(R.id.message_scrollview)
         scroll.getChildAt(0).background = GradientDrawable().apply {
             setColor(paper.toArgb())
-            if (!isCasiers) {
+            if (!isCasiers && !isOrigami) {
                 val radius = context.px(SHEET_RADIUS_DP).toFloat()
                 cornerRadii = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
             }
@@ -188,7 +199,7 @@ internal class LookRead private constructor(
         root.findViewById<View>(R.id.attachment_summary_container).apply {
             background = GradientDrawable().apply {
                 setColor(attachmentPaper)
-                if (!isCasiers) cornerRadius = context.px(20).toFloat()
+                if (!isCasiers && !isOrigami) cornerRadius = context.px(20).toFloat()
             }
             updatePadding(top = context.px(14), bottom = context.px(14))
             updateLayoutParams<ViewGroup.MarginLayoutParams> {
@@ -199,7 +210,27 @@ internal class LookRead private constructor(
         val header = root.findViewById<LinearLayout>(R.id.header_container)
         val factsIndex = header.indexOfChild(root.findViewById(R.id.attachment_summary_container))
         header.addView(composeView(context) { Facts() }, factsIndex, wide())
+        if (isOrigami) header.addView(composeView(context) { FoldedBand() }, 0, wide())
         root.addView(composeView(context) { ActionBar() }, wide())
+    }
+
+    /** L'origami: the paper of the category under the top bar, with its folded figure. */
+    @Composable
+    private fun FoldedBand() {
+        val category = sort?.category
+        val shade = colors.categoryShade(category?.name)
+        Box(
+            modifier = Modifier
+                .padding(bottom = 14.dp)
+                .fillMaxWidth()
+                .height(92.dp)
+                .background(pair.background)
+                .foldedShade(shade)
+                .padding(end = 34.dp, bottom = 6.dp),
+            contentAlignment = Alignment.CenterEnd,
+        ) {
+            FoldedFigure(category.figure(), 86.dp)
+        }
     }
 
     @Composable
@@ -219,7 +250,7 @@ internal class LookRead private constructor(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = 20.dp, end = 20.dp, bottom = 12.dp)
-                .clip(RoundedCornerShape(20.dp))
+                .clip(lookCorners(20.dp))
                 .background(colors.bg)
                 .padding(horizontal = 18.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -289,16 +320,16 @@ internal class LookRead private constructor(
             Row(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(colors.primary)
+                    .clip(lookMainButton(18.dp))
+                    .background(colors.mainButton.background)
                     .clickable { decide(actions.reply) }
                     .heightIn(min = 56.dp),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                LookIcon(LookIcons.Reply, colors.onPrimary, 22.dp)
+                LookIcon(LookIcons.Reply, colors.mainButton.content, 22.dp)
                 Spacer(Modifier.width(8.dp))
-                LookText("Répondre", colors.onPrimary, size = 17, weight = FontWeight.Bold, maxLines = 1)
+                LookText("Répondre", colors.mainButton.content, size = 17, weight = FontWeight.Bold, maxLines = 1)
             }
             SquareButton("Archiver", LookIcons.Archive) { decide(actions.archive) }
             SquareButton("Plus tard", LookIcons.Clock, actions.later)
@@ -311,7 +342,7 @@ internal class LookRead private constructor(
         Box(
             modifier = Modifier
                 .size(56.dp)
-                .clip(RoundedCornerShape(18.dp))
+                .clip(lookCorners(18.dp))
                 .background(if (colors.fill == colors.card) colors.bg else colors.fill)
                 .clickable(onClick = onClick),
             contentAlignment = Alignment.Center,

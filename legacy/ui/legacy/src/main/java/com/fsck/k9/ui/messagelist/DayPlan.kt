@@ -22,7 +22,6 @@ import androidx.compose.ui.unit.dp
 import app.k9mail.legacy.message.controller.MessageReference
 import com.fsck.k9.activity.MessageHomeActivity
 import net.thunderbird.feature.navigation.drawer.api.look.LookIcons
-import net.thunderbird.feature.navigation.drawer.api.look.LookText
 import net.thunderbird.feature.navigation.drawer.api.look.lookIcon
 import org.json.JSONArray
 import org.json.JSONObject
@@ -163,23 +162,23 @@ private fun DayTile(context: Context, event: DayEvent, now: Long) {
     AiTile(
         label = "Le jour J",
         sentence = "${DayRules.whenLabel(event, now)} : ${event.title}",
-        tint = AiTint.day,
+        tint = AiTint.DAY,
         actions = listOfNotNull(
             event.place.takeIf { it.isNotEmpty() }?.let { place ->
-                AiAction("Y aller", "ouvrir le plan", lookIcon("compass"), AiTint.say) {
+                AiAction("Y aller", "ouvrir le plan", lookIcon("compass"), AiTint.SAY) {
                     openOutside(context, mapIntent(place), "Aucune application de plan trouvée.")
                 }
             },
             if (event.hasFile) {
-                AiAction(if (event.kind == StoryStep.Kind.TRAVEL) "Billet" else "Fichier", "l'ouvrir", lookIcon("ticket"), AiTint.reply) {
+                AiAction(if (event.kind == StoryStep.Kind.TRAVEL) "Billet" else "Fichier", "l'ouvrir", lookIcon("ticket"), AiTint.REPLY) {
                     context.startActivity(TodoActivity.fileIntent(context, event.mail.ref))
                 }
             } else {
-                AiAction("Agenda", "l'y noter", lookIcon("ticket"), AiTint.reply) {
+                AiAction("Agenda", "l'y noter", lookIcon("ticket"), AiTint.REPLY) {
                     addToCalendar(context, event.title, event.mail.sender, event.at, event.hasTime)
                 }
             },
-            AiAction("Mail", "le relire", LookIcons.Next, AiTint.quiet) {
+            AiAction("Mail", "le relire", LookIcons.Next, AiTint.QUIET) {
                 MessageReference.parse(event.mail.ref)
                     ?.let { context.startActivity(MessageHomeActivity.actionDisplayMessageIntent(context, it)) }
             },
@@ -189,9 +188,9 @@ private fun DayTile(context: Context, event: DayEvent, now: Long) {
         } else {
             {
                 Column(
-                    Modifier.fillMaxWidth().background(AiTint.quiet).padding(horizontal = 16.dp, vertical = 12.dp),
+                    Modifier.fillMaxWidth().background(AiTint.QUIET.pair.background).padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) { details.forEach { LookText(it, AiTint.text, size = 16, lineHeight = 1.3f) } }
+                ) { details.forEach { DetailLine(it, AiTint.QUIET.pair.content) } }
             }
         },
     )

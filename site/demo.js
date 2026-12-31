@@ -1,5 +1,5 @@
 /* La démo de l'appli : mêmes écrans que LookCasiers.kt, LookUnParUn.kt, LookRead.kt, LookMenu.kt, AiHome.kt, InsightView.kt,
-   LookPaysage.kt, LookCadran.kt, LookMosaique.kt et LookMoreMenu.kt. */
+   LookPaysage.kt, LookCadran.kt, LookMosaique.kt, LookOrigami.kt et LookMoreMenu.kt. */
 const ICONS = {
   menu: 'M4 7h16M4 12h16M4 17h10', search: 'M4.5 11a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0M16 16l4.500 4.500',
   back: 'M20 12H5m6-6.500L4.500 12l6.500 6.500', pen: 'M4 20l1-4.500L16.500 4a2 2 0 0 1 3 3L8.500 19z',
@@ -16,11 +16,24 @@ const ICONS = {
   done: 'M3.500 12a8.500 8.500 0 1 0 17 0a8.500 8.500 0 1 0 -17 0M8.500 12.500l2.500 2.500 4.500-5.500',
   ticket: 'M3.500 6.500h17V10a2 2 0 0 0 0 4v3.500h-17V14a2 2 0 0 0 0-4zM14 7v2M14 11v2M14 15v2', copy: 'M8.500 8.500h11v11h-11zM15.500 8.500v-4h-11v11h4',
   folder: 'M3.5 5.5h6l2 2.5h9v11h-17z', image: 'M4 4.5h16v15H4zM4 16l4.5-4.5 4 4 3-3L20 17M15 8.5v0.3', compass: 'M12 3.5c4 0 6.500 2.800 6.500 6.300C18.500 14.500 12 20.500 12 20.500S5.500 14.500 5.500 9.800C5.500 6.300 8 3.500 12 3.500zM9.800 9.800a2.200 2.200 0 1 0 4.400 0a2.200 2.200 0 1 0 -4.400 0', shield: 'M12 3.500l7.500 2.500v5.500c0 4.500-3 7.500-7.500 9-4.500-1.500-7.500-4.500-7.500-9V6z',
+  pin: 'M12 20.5c-4-4.3-6-7.4-6-10.3a6 6 0 0 1 12 0c0 2.9-2 6-6 10.3zM9.8 10a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0', bag: 'M5.500 20V11a6.5 6.5 0 0 1 13 0v9zM9.5 5V3.500h5V5M8.5 20v-5.500h7V20M9 10.500h6', euro: 'M17 6a7 7 0 1 0 0 12M5 10h9M5 14h9', mail: 'M4 5.500h16v13H4zM4 6.500l8 6 8-6',
   bell: 'M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4', grid: 'M4 4h7v7H4zM13.500 4H20v4h-6.500zM13.500 10.500H20V20h-6.500zM4 13.500h7V20H4z',
 };
 const icon = (name, size = 22, label) => `<svg class="i" width="${size}" height="${size}" viewBox="0 0 24 24" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><path d="${ICONS[name]}"/></svg>`;
 
-const LOOKS = ['casiers', 'unparun', 'paysage', 'cadran', 'mosaique'];
+const LOOKS = ['casiers', 'unparun', 'paysage', 'cadran', 'mosaique', 'origami'];
+// Les pliages de LookFigures.kt : couleur, puis points dans un carré de 100.
+const FIGURES = {
+  crane: ['DDE4EE 6 26 30 46 40 40', 'B4C0D3 6 26 2 32 14 33', 'FFFFFF 30 46 58 4 62 52', 'DDE4EE 62 52 58 4 78 38', 'B4C0D3 30 46 62 52 50 74', 'FFFFFF 62 52 98 22 70 60', 'DDE4EE 50 74 62 52 70 60'],
+  boat: ['FFFFFF 4 56 96 56 78 80 22 80', 'B4C0D3 22 80 50 56 78 80', 'DDE4EE 50 10 50 54 20 54', 'FFFFFF 50 10 50 54 80 54'],
+  plane: ['FFFFFF 2 46 98 10 40 58', 'B4C0D3 98 10 40 58 46 84', 'DDE4EE 98 10 46 84 58 62', 'FFFFFF 98 10 58 62 80 72'],
+  box: ['DDE4EE 50 16 92 34 50 52 8 34', 'FFFFFF 8 34 50 52 50 92 8 72', 'B4C0D3 92 34 50 52 50 92 92 72', 'FFFFFF 30 25 40 21 82 39 72 43'],
+  fox: ['DDE4EE 8 8 42 36 12 50', 'B4C0D3 92 8 58 36 88 50', 'FFFFFF 42 36 58 36 50 86', 'FFFFFF 12 50 42 36 50 86', 'DDE4EE 88 50 58 36 50 86', '14243A 42 76 58 76 50 90', '14243A 27 50 38 52 33 57', '14243A 73 50 62 52 67 57'],
+  fish: ['FFFFFF 4 50 40 22 40 78', 'DDE4EE 40 22 72 50 40 50', 'B4C0D3 40 78 72 50 40 50', 'FFFFFF 72 50 96 28 88 50', 'DDE4EE 72 50 96 72 88 50'],
+  butterfly: ['FFFFFF 47 44 4 12 10 52', 'B4C0D3 47 44 10 52 34 58', 'DDE4EE 47 48 34 58 18 60', 'FFFFFF 47 48 18 62 30 88', 'DDE4EE 53 44 96 12 90 52', 'B4C0D3 53 44 90 52 66 58', 'FFFFFF 53 48 66 58 82 60', 'DDE4EE 53 48 82 62 70 88', '14243A 50 28 54 48 50 78 46 48'],
+  bolt: ['FFFFFF 58 4 22 54 48 54', 'DDE4EE 48 54 78 44 40 96', 'B4C0D3 58 4 48 54 78 44'],
+};
+const figure = (name, size) => `<svg class="fig" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">${FIGURES[name].map((f) => `<polygon fill="#${f.slice(0, 6)}" points="${f.slice(7)}"/>`).join('')}</svg>`;
 const Demo = (() => {
   const CATS = [['PEOPLE', 'Personnes'], ['BANK', 'Banque et factures'], ['PARCELS', 'Colis'], ['SERVICES', 'Services et comptes'], ['SOCIAL', 'Réseaux sociaux'], ['PROMO', 'Promos']];
   const NAME = Object.fromEntries(CATS);
@@ -40,7 +53,7 @@ const Demo = (() => {
   const START = [
     { who: 'Maman', subj: 'Repas de famille', prev: `On se retrouve ${week(3)} à 19 h à la maison. Tu peux apporter le dessert ?`, time: '08:30', cat: 'PEOPLE', sub: 'Famille', unread: 1, label: 'Réponse attendue', task: ['Répondre à Maman', 1], due: [3, 'MEETING', '19 h'], ai: `Repas de famille ${week(3)} à 19 h, à la maison. Maman te demande d’apporter le dessert.`, replies: 1, moves: [YES, NO, AGENDA(`${week(3)} à 19 h`)], body: ['Coucou,', `On se retrouve ${week(3)} à 19 h à la maison. Tu peux apporter le dessert ? Ta tante vient avec les enfants, on sera neuf.`, 'Bisous, Maman'] },
     { who: 'Relais du Bourg', subj: 'Ton colis t’attend', prev: 'Il est arrivé au point relais. Pense à prendre une pièce d’identité.', time: '08:05', cat: 'PARCELS', sub: 'À retirer', unread: 1, ai: 'Ton colis est au point relais. Il te faudra une pièce d’identité.', moves: [REMIND('demain à 9 h')] },
-    { who: 'Cabinet du Lac', subj: 'Rappel de ton rendez-vous', prev: `Chez le dentiste ${full(2)} à 14 h 30.`, time: '07:50', cat: 'SERVICES', sub: 'Santé et rendez-vous', unread: 1, folder: 'Santé', label: `Rendez-vous le ${short(2)}`, due: [2, 'MEETING', '14 h 30'], facts: [['Rendez-vous', `${cap(full(2))} à 14 h 30`]], ai: `Rendez-vous chez le dentiste ${week(2)} à 14 h 30.`, moves: [['Y aller', 'ouvrir le plan', 'compass', 'say', 'Dans l’appli, ton appli de plan s’ouvre sur cette adresse.'], AGENDA(`${week(2)} à 14 h 30`)],
+    { who: 'Cabinet du Lac', subj: 'Rappel de ton rendez-vous', prev: `Chez le dentiste ${full(2)} à 14 h 30.`, time: '07:50', cat: 'SERVICES', sub: 'Santé et rendez-vous', unread: 1, folder: 'Santé', label: `Rendez-vous le ${short(2)}`, due: [2, 'MEETING', '14 h 30'], facts: [['Rendez-vous', `${cap(full(2))} à 14 h 30`]], ai: `Rendez-vous chez le dentiste ${week(2)} à 14 h 30.`, moves: [['Y aller', 'ouvrir le plan', 'compass', 'day', 'Dans l’appli, ton appli de plan s’ouvre sur cette adresse.'], AGENDA(`${week(2)} à 14 h 30`)],
       body: ['Bonjour,', `Nous t’attendons ${full(2)} à 14 h 30, au 12 rue des Lilas.`, 'Pense à prendre ta carte Vitale.', 'À bientôt, Cabinet du Lac'] },
     { who: 'Volt Énergie', subj: `Ta facture ${ofMonth}`, prev: `Montant : 64,20 €, à régler avant le ${date(6)}. La facture est en pièce jointe.`, time: '07:12', cat: 'BANK', sub: 'Factures', detail: 'Énergie', unread: 1, file: 1, facts: [['Montant', '64,20 €']], folder: 'Logement', amount: '64,20 €', due: [6, 'PAY'], label: `À payer avant le ${short(6)}`, task: ['Payer 64,20 € à Volt Énergie', 3], ai: `64,20 € à payer avant le ${date(6)}.`, moves: [REMIND(`${week(4)} à 9 h`), AGENDA(date(6)), ['C’est payé', 'ne plus en parler', 'check', 'quiet']],
       risk: ['8 € de frais de retard s’ajoutent.', 'Passé ce délai, des frais de retard de 8 € s’appliquent.'], body: ['Bonjour,', `Montant : 64,20 €, à régler avant le ${date(6)}. La facture est en pièce jointe.`, 'Passé ce délai, des frais de retard de 8 € s’appliquent.', 'À bientôt, Volt Énergie'] },
@@ -48,7 +61,7 @@ const Demo = (() => {
     { who: 'Boutique Lilas', subj: '20 % sur la maison', prev: 'Dernière semaine pour en profiter.', time: '06:00', cat: 'PROMO', sub: 'Offres et soldes', unread: 1 },
     { who: 'Réseau Pro', subj: '2 personnes ont vu ton profil', prev: 'Découvre qui s’intéresse à toi.', time: '05:30', cat: 'SOCIAL', sub: 'Réseau Pro', unread: 1 },
     { who: 'Nolwenn', subj: 'Photos de la randonnée', prev: 'Voici les photos de dimanche. On remet ça le mois prochain ?', time: 'Hier', cat: 'PEOPLE', sub: 'Amis', unread: 1, file: 1, label: 'Réponse attendue', task: ['Répondre à Nolwenn', 1], ai: 'Nolwenn envoie les photos de dimanche et propose une autre randonnée le mois prochain.', replies: 1, moves: [YES, NO] },
-    { who: 'Ciné Maison', subj: 'Ton essai gratuit se termine bientôt', prev: `Il se termine le ${date(5)}. Ensuite, 9,99 € par mois.`, time: 'Hier', cat: 'SERVICES', sub: 'Contrats et abonnements', contract: ['Fin d’essai gratuit', `Ton essai gratuit chez Ciné Maison se termine le ${date(5)}.`, '💶 Ensuite, 9,99 € par mois'], ai: `Ton essai gratuit se termine le ${date(5)}, puis l’abonnement coûte 9,99 € par mois.`, moves: [REMIND(`${week(4)} à 9 h`), AGENDA(date(5))] },
+    { who: 'Ciné Maison', subj: 'Ton essai gratuit se termine bientôt', prev: `Il se termine le ${date(5)}. Ensuite, 9,99 € par mois.`, time: 'Hier', cat: 'SERVICES', sub: 'Contrats et abonnements', contract: ['Fin d’essai gratuit', `Ton essai gratuit chez Ciné Maison se termine le ${date(5)}.`, 'euro|Ensuite, 9,99 € par mois'], ai: `Ton essai gratuit se termine le ${date(5)}, puis l’abonnement coûte 9,99 € par mois.`, moves: [REMIND(`${week(4)} à 9 h`), AGENDA(date(5))] },
     { who: 'Club de foot', subj: 'Entraînements du mois prochain', prev: 'Reprise le mois prochain à 18 h 30, au stade.', time: 'Hier', cat: 'PEOPLE', sub: 'Associations', ai: 'Les entraînements reprennent le mois prochain, à 18 h 30.' },
     { who: 'Fibre Ouest', subj: `Facture internet ${ofMonth}`, prev: `Prélèvement de 29,99 € le ${date(9)}.`, time: 'Hier', cat: 'BANK', sub: 'Factures', detail: 'Internet', file: 1, folder: 'Logement', facts: [['Montant', '29,99 €']], ai: `29,99 € seront prélevés le ${date(9)}.` },
     { who: 'Boutique Lilas', subj: 'Merci pour ta commande', prev: 'On prépare ton colis.', time: 'Hier', cat: 'PARCELS', sub: 'Commandes' },
@@ -58,7 +71,7 @@ const Demo = (() => {
   ];
   const root = document.getElementById('demo');
   let look = 'casiers', mails, s;
-  const reset = () => { mails = START.map((m, id) => ({ ...m, id })); s = { page: 'home', cat: null, sub: null, detail: null, mail: null, from: 'home', pick: null, toast: null, undo: null, lists: 1, hill: null, day: null, turn: 0, tile: null }; };
+  const reset = () => { mails = START.map((m, id) => ({ ...m, id })); s = { page: 'home', cat: null, sub: null, detail: null, mail: null, from: 'home', pick: null, toast: null, undo: null, lists: 1, hill: null, day: null, turn: 0, tile: null, pleat: null }; };
   reset();
 
   const here = () => mails.filter((m) => !m.gone);
@@ -74,7 +87,7 @@ const Demo = (() => {
   const shown = () => (s.cat ? of(s.cat) : here()).filter((m) => (!s.sub || m.sub === s.sub) && (!s.detail || m.detail === s.detail));
 
   /* Ce que l'IA dit d'elle-même : AiHome.kt et InsightView.kt */
-  const tile = (label, sentence, moves = [], more = '', tint = 'say', foot = '') => `<div class="ai"><div class="t-${tint}"><small>${icon('spark', 16)}${label}</small>${sentence ? `<p>${sentence}</p>` : ''}</div>${more}
+  const tile = (label, sentence, moves = [], more = '', tint = 'say', foot = '') => `<div class="ai k-${tint}"><div class="t-${tint}">${look === 'paysage' && tint === 'say' ? `<svg class="wave" viewBox="0 -36 390 56" preserveAspectRatio="none" aria-hidden="true"><path d="${WAVES[0]}"/></svg>` : ''}<small>${icon('spark', 16)}${label}</small>${sentence ? `<p>${sentence}</p>` : ''}</div>${more}
     ${moves.length ? `<div class="moves">${moves.map(([t, d, i, c, a]) => `<button class="t-${c}" ${a}>${icon(i)}<span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div>` : ''}${foot}</div>`;
   const contracts = () => here().filter((m) => m.contract && !m.settled), meetings = () => here().filter((m) => m.due && m.due[1] === 'MEETING' && !m.met);
   const waiting = () => tasks().length + contracts().length + meetings().length;
@@ -92,13 +105,13 @@ const Demo = (() => {
       ['J’y vais', 'par la première', 'next', 'reply', act('open', first.id)], ['C’est réglé', 'passer à la suite', 'check', 'day', act('done', first.id)], ['Passer', 'pas celle-là', 'clock', 'quiet', act('skip', first.id)],
     ], `<div class="t-quiet steps">${list.map((m) => `<button ${act('open', m.id)}><b>${m.task[0]}</b><small>environ ${m.task[1]} min</small></button>`).join('')}</div>`);
   };
-  const lines = (list) => `<div class="t-quiet facts2">${list.map((x) => `<p>${x}</p>`).join('')}</div>`;
+  const lines = (list) => `<div class="t-quiet facts2">${list.map((x) => x.split('|')).map(([i, x]) => `<p>${icon(i, 20)}<span>${x}</span></p>`).join('')}</div>`;
   const dayTiles = () => meetings().filter((m) => m.cat === 'SERVICES').map((m) => tile('Le jour J', `${cap(full(m.due[0]))} à ${m.due[2]} : ${m.subj}`, [
     ['Y aller', 'ouvrir le plan', 'compass', 'say', act('say', 'Dans l’appli, ton appli de plan s’ouvre sur cette adresse.')], ['Agenda', 'l’y noter', 'ticket', 'reply', act('say', 'Dans l’appli, ton agenda s’ouvre déjà rempli.')], ['Mail', 'le relire', 'next', 'quiet', act('open', m.id)],
-  ], lines(['📍 12 rue des Lilas', '🎒 À prendre : carte Vitale']), 'day')).join('');
+  ], lines(['pin|12 rue des Lilas', 'bag|À prendre : carte Vitale']), 'day')).join('');
   const contractTiles = () => contracts().map((m) => tile(`Le gardien des contrats · ${m.contract[0]}`, m.contract[1], [
     ['Résilier', 'la lettre est prête à relire', 'reply', 'reply', act('say', 'Dans l’appli, l’IA écrit la lettre et tu la relis avant de l’envoyer.')], ['Mail', 'le relire', 'next', 'quiet', act('open', m.id)], ['Je garde', 'ne plus en parler', 'check', 'day', act('keep', m.id)],
-  ], lines([m.contract[2], '✉️ Vérifie à qui part la lettre : certaines entreprises ne lisent pas les réponses à leurs mails.']), 'clock')).join('');
+  ], lines([m.contract[2], 'mail|Vérifie à qui part la lettre : certaines entreprises ne lisent pas les réponses à leurs mails.']), 'clock')).join('');
   /* À faire : TodoActivity.kt, DayPlan.kt et ContractGuard.kt */
   const todoPage = () => {
     const part = (title, name, list) => (list.length ? `<h4>${icon(name)}${title} (${list.length})</h4>${list.map((m) => `<button class="job" ${act('open', m.id)}><b>${m.who}</b><span>${m.ai}</span><span>${m.subj}</span></button><div class="pills"><button class="main" ${act('say', 'Dans l’appli, un rappel arrive par une notification.')}>Me le rappeler</button><button ${act(name === 'clock' ? 'met' : 'done', m.id)}>C’est fait</button></div>`).join('')}` : '');
@@ -158,7 +171,7 @@ const Demo = (() => {
       <div class="scroll sheet">${shown().map((m) => row(m)).join('') || '<p class="empty">Rien ici pour le moment.</p>'}</div>`;
   };
   /* Ce que les trois autres apparences ont en commun : LookMore.kt */
-  const HOME = { unparun: ['check', 'À traiter'], paysage: ['image', 'Paysage'], cadran: ['clock', 'Mes jours'], mosaique: ['rows', 'Mosaïque'] };
+  const HOME = { unparun: ['check', 'À traiter'], paysage: ['image', 'Paysage'], cadran: ['clock', 'Mes jours'], mosaique: ['rows', 'Mosaïque'], origami: ['rows', 'Plis'] };
   const rank = (m) => (m.due && m.due[1] !== 'PARCEL' && m.due[0] <= 3) || (m.cat === 'PEOPLE' && (m.unread || (m.task && !m.done))) ? 0 : m.due && m.due[1] !== 'PARCEL' ? 1 : 2;
   const important = (limit) => {
     const first = here().filter((m) => todo().includes(m) || (m.task && !m.done) || (m.due && m.due[1] !== 'PARCEL'));
@@ -179,7 +192,7 @@ const Demo = (() => {
     const list = important(4), m = list.find((x) => x.id === s.hill) || list[0], n = todo().length, text = m && (m.ai || m.subj);
     const ground = [1, 2, 3, 5];
     return `<div class="scroll land"><div class="sky"><div class="line"><b class="wind">${unreadText()}, ${!n ? 'grand beau temps' : n <= 3 ? 'temps calme' : 'le vent se lève'}</b>${buttons()}</div>
-      ${m ? `<p class="from2">${m.who}, ${why(m).replace(/^./, (x) => x.toLowerCase())}</p><h3 class="${text.length > 75 ? 'long' : ''}">${text}</h3><div class="flow">${pill('Ouvrir', act('open', m.id), 'main')}${m.cat === 'PEOPLE' ? pill('Répondre', act('answer', m.id)) : ''}${pill('Archiver', act('archive', m.id))}${pill('Plus tard', act('later', m.id))}</div>` : `<h3>Rien à l’horizon.</h3>${again()}`}</div>
+      ${m ? `<p class="from2">${m.who}, ${why(m).replace(/^./, (x) => x.toLowerCase())}</p><h3 class="${text.length > 45 ? 'long' : ''}">${text}</h3><div class="flow">${pill('Ouvrir', act('open', m.id), 'main')}${m.cat === 'PEOPLE' ? pill('Répondre', act('answer', m.id)) : ''}${pill('Archiver', act('archive', m.id))}</div>` : `<h3>Rien à l’horizon.</h3>${again()}`}</div>
       <div class="hills"><i class="sun"></i>${hill(0, 0, act('cat'), `<b>Voir tous mes mails</b><b>${here().length}</b>${icon('next', 20)}`, 'far')}
       ${list.slice().reverse().map((x, i) => { const p = i + 4 - list.length; return hill(ground[p], p + 1, act('hill', x.id), `<span><b>${x.who}</b><em>${x.subj}</em></span>${x === m ? '<i class="dot"></i>' : ''}`, `h${p}`); }).join('')}
       ${s.lists ? `<div class="near">${listsCard()}</div>` : ''}</div></div>`;
@@ -214,6 +227,24 @@ const Demo = (() => {
       <div class="m-bar"><button ${act('say', 'Dans l’appli, l’Assistant s’ouvre ici.')}>${icon('spark')}Demande ce que tu veux</button><button class="write" aria-label="Écrire" ${act('say', 'Dans l’appli, tu écris ton mail ici.')}>${icon('pen', 24)}</button></div>`;
   };
 
+  /* L'origami */
+  const FIG = { PEOPLE: 'crane', PARCELS: 'box', BANK: 'bolt', SOCIAL: 'butterfly', PROMO: 'fox', SERVICES: 'plane' };
+  const PAPER = ['PEOPLE', 'PARCELS', 'BANK', 'SERVICES', 'SOCIAL'];
+  const sheet = (i) => `${pal(PAPER[(i + 5) % 5])};--sh:var(--S${i % 5})`;
+  const oHome = () => {
+    const first = important(5), rest = here().filter((m) => !first.includes(m)), n = unread(here());
+    const openOne = ([...first, ...rest].find((m) => m.id === s.pleat) || first[0] || {}).id;
+    const pleat = (m, i) => {
+      const text = m.ai || m.subj;
+      return m.id === openOne
+        ? `<div class="pleat open ${i % 2 ? 'up' : ''}" style="${sheet(i)}"><button ${act('open', m.id)}><b>${m.who}, ${m.time.toLowerCase()}</b><strong class="${text.length > 60 ? 'long' : ''}">${text}</strong></button><div><button class="strip" ${act('open', m.id)}>Déplier</button>${figure(FIG[m.cat], 104)}</div></div>`
+        : `<button class="pleat ${i % 2 ? 'up' : ''} ${m.unread ? 'new' : ''}" style="${sheet(i)}" ${act('pleat', m.id)}><span><b>${m.who}</b><em>${m.subj}</em></span>${figure(FIG[m.cat], 44)}</button>`;
+    };
+    return `<div class="scroll folds"><div class="line o-top"><div><h3>${!first.length ? 'Rien de plié' : !n ? 'Tout est lu' : n === 1 ? '1 non lu' : `${n} non lus`}</h3>${first.length ? '<p>Touche un pli pour l’ouvrir</p>' : ''}</div>${buttons()}</div>
+      ${first.map(pleat).join('') || again()}${listsCard()}${whole()}${rest.map(pleat).join('')}</div>
+      <div class="o-bar"><button ${act('say', 'Dans l’appli, l’Assistant s’ouvre ici.')}>${icon('spark', 23)}Assistant</button><button class="write" ${act('say', 'Dans l’appli, tu écris ton mail ici.')}>${icon('pen', 23)}Écrire</button></div>`;
+  };
+
   const nav = () => {
     const it = (a, n, l, on) => `<button ${a} ${on ? 'aria-current="page"' : ''}>${icon(n)}${l}</button>`;
     return `<div class="u-nav">${it(act('home'), ...HOME[look], s.page === 'home')}${it(act('cat'), 'inbox', 'Boîte', s.page === 'list')}<button class="write" aria-label="Écrire" ${act('say', 'Dans l’appli, tu écris ton mail ici.')}>${icon('pen', 24)}</button>${it(act('say', 'Dans l’appli, l’Assistant s’ouvre ici.'), 'spark', 'Assistant')}${it(act('menu'), 'menu', 'Menu')}</div>`;
@@ -230,8 +261,8 @@ const Demo = (() => {
     const m = mails[s.mail], path = [NAME[m.cat], m.sub, m.detail].filter(Boolean).join(' › ');
     const body = m.body || ['Bonjour,', m.prev, `À bientôt, ${m.who}`];
     const b = (a, n, l) => `<button ${act(a, m.id)} aria-label="${l}">${icon(n)}<span>${l}</span></button>`;
-    return `<div class="r-top" ${look === 'casiers' ? `style="${pal(m.cat)}"` : ''}>${ib('back', 'Retour', act('close'))}<span>${path}</span></div>
-      <div class="scroll paper"><h3>${m.subj}</h3>${aiMail(m)}<div class="chips">${chips()}</div><p class="from"><b>${m.who}</b><small>${m.time}</small></p>
+    return `<div class="r-top" ${look === 'casiers' || look === 'origami' ? `style="${pal(m.cat)}"` : ''}>${ib('back', 'Retour', act('close'))}<span>${path}</span></div>
+      <div class="scroll paper">${look === 'origami' ? `<div class="band" style="${sheet(PAPER.indexOf(m.cat))}${m.cat === 'PROMO' ? ';background-color:var(--PROMO);--sh:var(--S5)' : ''}">${figure(FIG[m.cat], 86)}</div>` : ''}<h3>${m.subj}</h3>${aiMail(m)}<div class="chips">${chips()}</div><p class="from"><b>${m.who}</b><small>${m.time}</small></p>
       ${m.facts ? `<div class="facts">${m.facts.map(([k, v]) => `<p><small>${k} dans ce mail</small><b>${v}</b></p>`).join('')}</div>` : ''}${body.map((p) => `<p>${p}</p>`).join('')}</div>
       <div class="r-bar"><button class="main" ${look === 'casiers' ? `style="${pal(m.cat)}"` : ''} ${act('answer', m.id)}>${icon('reply')}Répondre</button>${b('archive', 'archive', 'Archiver')}${b('later', 'clock', 'Plus tard')}${b('trash', 'trash', 'Jeter')}</div>`;
   };
@@ -240,16 +271,16 @@ const Demo = (() => {
     const folders = [['inbox', 'Réception', n], ['send', 'Envoyés'], ['draft', 'Brouillons'], ['archive', 'Archives'], ['spam', 'Indésirables'], ['trash', 'Corbeille']];
     const tools = [['search', 'Chercher'], ['clip', 'Fichiers'], ['spark', 'Assistant'], ['spark', 'L’IA'], ['broom', 'Ménage'], ['tools', 'Outils'], ['rows', 'Règles et IA'], ['palette', 'Apparence'], ['gear', 'Réglages']];
     return `<div class="scroll menu"><div class="m-top"><h3>Menu</h3>${ib('close', 'Fermer le menu', act('home'), 28)}</div><p class="acc">moi@exemple.fr</p><div class="ai-top">${aiMenu()}</div>
-      <div class="folders">${look === 'cadran' ? `<div class="mid"><strong>${n}</strong><b>${n > 1 ? 'non lus' : 'non lu'}</b></div>` : ''}${folders.map(([i, t, c], k) => `<button style="${look === 'paysage' ? `--h:var(--S${k});color:var(--S${k}t)` : look === 'cadran' ? `${spot(k, 6, 1)};${pal(['PEOPLE', 'PARCELS', 'PROMO', 'SERVICES', 'BANK', 'SOCIAL'][k])}` : look === 'mosaique' && k < 4 ? pal(['S0', 'BANK', 'PARCELS', 'PEOPLE'][k]) : ''}" ${k ? act('say', `Dans l’appli, le dossier ${t} s’ouvre.`) : act('home')}>${look === 'paysage' ? `<svg viewBox="0 -36 390 56" preserveAspectRatio="none" aria-hidden="true"><path d="${WAVES[k % 2]}"/></svg>` : ''}${icon(i, 26)}<b>${t}</b>${c ? `<strong>${c}</strong>` : ''}</button>`).join('')}</div>
+      <div class="folders">${look === 'cadran' ? `<div class="mid"><strong>${n}</strong><b>${n > 1 ? 'non lus' : 'non lu'}</b></div>` : ''}${folders.map(([i, t, c], k) => `<button style="${look === 'paysage' ? `--h:var(--S${k});color:var(--S${k}t)` : look === 'cadran' ? `${spot(k, 6, 1)};${pal(['PEOPLE', 'PARCELS', 'PROMO', 'SERVICES', 'BANK', 'SOCIAL'][k])}` : look === 'mosaique' && k < 4 ? pal(['S0', 'BANK', 'PARCELS', 'PEOPLE'][k]) : look === 'origami' ? sheet([0, 3, 2, 4, 1, 0][k]) : ''}" ${k ? act('say', `Dans l’appli, le dossier ${t} s’ouvre.`) : act('home')}>${look === 'paysage' ? `<svg viewBox="0 -36 390 56" preserveAspectRatio="none" aria-hidden="true"><path d="${WAVES[k % 2]}"/></svg>` : ''}${look === 'origami' ? figure(['crane', 'plane', 'fox', 'box', 'fish', 'boat'][k], k ? 58 : 112) : icon(i, 26)}<b>${t}</b>${c && look === 'origami' ? `<small>${unreadText()}</small>` : c ? `<strong>${c}</strong>` : ''}</button>`).join('')}</div>
       <div class="tools">${tools.map(([i, t]) => `<button ${t === 'Apparence' ? act('look') : act('say', `Dans l’appli, ${t} s’ouvre ici.`)}>${icon(i)}<span>${t}</span></button>`).join('')}</div></div>`;
   };
 
   function draw(keep) {
     const old = root.querySelector('.scroll'), y = keep && old ? old.scrollTop : 0;
     const c = look === 'casiers';
-    const view = s.page === 'home' ? { casiers: cHome, unparun: uHome, paysage: pHome, cadran: dHome, mosaique: mHome }[look]() : s.page === 'list' ? (c ? cList() : uList()) : s.page === 'read' ? read() : s.page === 'todo' ? todoPage() : menu();
+    const view = s.page === 'home' ? { casiers: cHome, unparun: uHome, paysage: pHome, cadran: dHome, mosaique: mHome, origami: oHome }[look]() : s.page === 'list' ? (c ? cList() : uList()) : s.page === 'read' ? read() : s.page === 'todo' ? todoPage() : menu();
     root.className = `screen ${c ? 'casiers' : look === 'unparun' ? 'unparun solo' : `unparun ${look}`} p-${s.page}`;
-    root.innerHTML = view + (!c && (s.page === 'list' || (s.page === 'home' && look !== 'mosaique')) ? nav() : '') + `<div class="toast" role="status" ${s.toast ? '' : 'hidden'}><span>${s.toast || ''}</span>${s.undo !== null ? `<button ${act('undo')}>Annuler</button>` : ''}</div>`;
+    root.innerHTML = view + (!c && (s.page === 'list' || (s.page === 'home' && !['mosaique', 'origami'].includes(look))) ? nav() : '') + `<div class="toast" role="status" ${s.toast ? '' : 'hidden'}><span>${s.toast || ''}</span>${s.undo !== null ? `<button ${act('undo')}>Annuler</button>` : ''}</div>`;
     if (y) root.querySelector('.scroll').scrollTop = y;
   }
   let timer;
@@ -275,6 +306,7 @@ const Demo = (() => {
     hill: (v) => { s.hill = +v; },
     day: (v) => { s.turn = s.day === +v || (s.day === null && events()[0]?.due[0] === +v) ? s.turn + 1 : 0; s.day = +v; },
     tile: (v) => { s.tile = s.tile === +v ? null : +v; },
+    pleat: (v) => { s.pleat = +v; },
     skip: (v) => { mails[v].skip = 1; },
     lists: () => { s.lists = 0; },
     undo: () => { mails[s.undo.id] = s.undo.was; s.toast = null; s.undo = null; },
@@ -287,7 +319,7 @@ const Demo = (() => {
     const { a, v } = b.dataset, was = s.page, typed = e.detail === 0;
     if (actions[a](v) === true) return;
     if (was !== s.page && !['archive', 'later', 'trash'].includes(a)) { s.toast = null; s.undo = null; }
-    draw(was === s.page && ['say', 'answer', 'pick', 'done', 'skip', 'lists', 'keep', 'met', 'hill', 'day', 'tile'].includes(a));
+    draw(was === s.page && ['say', 'answer', 'pick', 'done', 'skip', 'lists', 'keep', 'met', 'hill', 'day', 'tile', 'pleat'].includes(a));
     if (typed) { // au clavier, garder la place
       const same = [...root.querySelectorAll('[data-a]')].find((x) => x.dataset.a === a && x.dataset.v === v);
       (same || root.querySelector('button')).focus();

@@ -4,6 +4,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -13,8 +14,10 @@ private const val DRAWN_WIDTH = 390f
  * Le paysage: a hill behind a line of the screen. Its wavy top rises above the line, and it goes on [below] it, so that
  * the next line draws its own hill in front. The waves alternate with [index].
  */
+fun Modifier.hill(color: Color, index: Int, below: Dp = 60.dp): Modifier = drawBehind { drawHill(color, index, below) }
+
 @Suppress("MagicNumber")
-fun Modifier.hill(color: Color, index: Int, below: Dp = 60.dp): Modifier = drawBehind {
+internal fun DrawScope.drawHill(color: Color, index: Int, below: Dp) {
     val unit = 1.dp.toPx()
     fun x(value: Float) = value / DRAWN_WIDTH * size.width
     val path = Path().apply {

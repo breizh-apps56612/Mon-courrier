@@ -19,6 +19,7 @@ import com.fsck.k9.activity.MessageHomeActivity
 import com.fsck.k9.activity.MessageHomeActivity.Companion.intentDisplaySearch
 import com.fsck.k9.activity.compose.MessageActions
 import com.fsck.k9.ui.messagelist.MorningBrief
+import com.fsck.k9.ui.messagelist.WidgetDays
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -61,6 +62,9 @@ internal class MessageListWidget : GlanceAppWidget(), KoinComponent {
         // What each mailbox shows (key: WidgetBoxStore value). A widget on screen follows its box on its own.
         // Le mot du jour, written by the app (see MorningBrief); the same for every widget.
         private val brief = MutableStateFlow<MorningBrief.Brief?>(null)
+
+        // The days ahead of Le cadran, written by the app (see WidgetDays); the same for every widget.
+        private val days = MutableStateFlow<List<WidgetDays.Event>>(emptyList())
 
         private val shown = MutableStateFlow<Map<String, WidgetMailData>>(emptyMap())
 
@@ -113,6 +117,7 @@ internal class MessageListWidget : GlanceAppWidget(), KoinComponent {
         val readAt = loadedAt[startBox]
         if (readAt == null || SystemClock.elapsedRealtime() - readAt > FRESH_MS) reloadBox(startBox)
         if (brief.value == null) brief.value = MorningBrief.read(context)
+        days.value = WidgetDays.read(context)
         MorningBrief.prepare(context)
 
         provideContent {
@@ -120,6 +125,7 @@ internal class MessageListWidget : GlanceAppWidget(), KoinComponent {
             val boxes by boxOf.collectAsState()
             val open by menuOpen.collectAsState()
             val word by brief.collectAsState()
+            val ahead by days.collectAsState()
             val modes by modeOf.collectAsState()
             val box = boxes[appWidgetId] ?: startBox
             val intents = remember(box) { createIntents(context, box) }
@@ -131,6 +137,7 @@ internal class MessageListWidget : GlanceAppWidget(), KoinComponent {
                 intents = intents,
                 picker = picker,
                 brief = word,
+                days = ahead,
             )
         }
     }
@@ -173,6 +180,11 @@ internal class MessageListWidget : GlanceAppWidget(), KoinComponent {
         val newBrief = MorningBrief.read(context)
         if (newBrief != brief.value) {
             brief.value = newBrief
+            changed = true
+        }
+        val newDays = WidgetDays.read(context)
+        if (newDays != days.value) {
+            days.value = newDays
             changed = true
         }
         MorningBrief.prepare(context)
@@ -225,7 +237,10 @@ internal class MessageListWidget : GlanceAppWidget(), KoinComponent {
         messageListLoader.getWidgetData(messageListConfig, MESSAGE_COUNT)?.copy(boxName = boxName)
     }
 
-    private fun createIntents(context: Context, box: String): WidgetIntents {
+    /** What the widget shows of a mailbox, and its tap targets, for the preview of the widget. */
+    internal suspend fun dataOf(box: String): WidgetMailData = load(box) ?: WidgetMailData.EMPTY
+
+    internal fun createIntents(context: Context, box: String): WidgetIntents {
         val openApp = intentDisplaySearch(
             context = context,
             search = searchOf(box),

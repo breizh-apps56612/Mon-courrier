@@ -358,6 +358,7 @@ object MonCourrierApp {
         if (started) return
         started = true
         AppStops.watch(app)
+        LiveSync.init(app)
         Thread {
             runCatching { AppStops.note(app) }
             runCatching { SmartNotifications.scheduleDigest(app) }

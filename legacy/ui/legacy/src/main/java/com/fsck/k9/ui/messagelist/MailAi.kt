@@ -541,7 +541,8 @@ object MailAi {
                 if (pending.size >= MAX_PER_PASS) break
                 val k = key(mail.sender, mail.name, mail.subject)
                 // Un mail rangé avant les sous-sous-filtres repasse une fois pour recevoir son troisième niveau.
-                val known = synchronized(results) { results[k]?.detail?.isNotBlank() == true }
+                // S'il n'a rien trouvé à y mettre, il n'est pas relu à chaque ouverture de l'appli.
+                val known = synchronized(results) { results[k]?.let { it.detail.isNotBlank() || k in readAt } == true }
                 if (!known && k !in tried && !pending.containsKey(k)) pending[k] = mail
             }
             if (pending.isEmpty() || running) return
@@ -795,7 +796,8 @@ object MailAi {
     /** True when the AI sorted this mail before it gave a third level: it will be read again. */
     fun needsDetail(sender: String, name: String, subject: String): Boolean {
         if (!enabled) return false
-        return synchronized(results) { results[key(sender, name, subject)]?.detail?.isBlank() == true }
+        val k = key(sender, name, subject)
+        return synchronized(results) { results[k]?.detail?.isBlank() == true && k !in readAt }
     }
 
     // Les noms du troisième niveau déjà donnés par l'IA : « amazon.fr » et « Amazon » deviennent la même pastille.

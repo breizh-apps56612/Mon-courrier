@@ -41,6 +41,7 @@ internal object ScamView {
     private const val LIKELY_PAPER = 0xFFFECACA.toInt()
     private const val LIKELY_INK = 0xFF5A0A0A.toInt()
     private const val CORNER_DP = 16
+    private const val ALERT_WEIGHT = 600
     private const val PADDING_DP = 24
     private const val MAX_AI_CHARS = 4_000
 
@@ -97,6 +98,7 @@ internal object ScamView {
             cornerRadius = if (LookStore.look.isSquare) 0f else CORNER_DP * density
         }
         alert.setTextColor(if (verdict.isLikelyScam) LIKELY_INK else WATCH_INK)
+        if (LookStore.palette != null) alert.useLookFont(ALERT_WEIGHT)
         alert.text = buildString {
             appendLine("⚠️ ${title(verdict)}")
             verdict.reasons.firstOrNull()?.let { appendLine(it) }

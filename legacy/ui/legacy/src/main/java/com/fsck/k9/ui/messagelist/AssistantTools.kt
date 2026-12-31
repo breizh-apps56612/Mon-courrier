@@ -50,6 +50,7 @@ internal class AppTool(
  */
 internal object AssistantTools {
     private const val MAX_LISTED = 12
+    private const val MIN_SUBJECT = 6
     private const val MOVE_TRIES = 15
     private const val MOVE_WAIT_MS = 1_000L
 
@@ -64,6 +65,7 @@ internal object AssistantTools {
         "dossiers" to Screen("Les dossiers de ta vie") { LifeFoldersActivity.open(it) },
         "registre" to Screen("Registre de l'IA") { AiLiveActivity.open(it, AiTab.REGISTER) },
         "mesures" to Screen("Mesures de l'IA (vitesse, mémoire, batterie)") { AiLiveActivity.open(it, AiTab.MEASURE) },
+        "direct" to Screen("Synchronisation en direct") { LiveSyncView.show(it) },
         "journal" to Screen("Journal des actions") { it.showJournal() },
         "apparence" to screen("Apparence (thème, couleurs, clair ou sombre)", LookActivity::class.java),
         "desabonnements" to Screen("Désabonnements") { UnsubscribeActivity.open(it) },
@@ -92,6 +94,7 @@ internal object AssistantTools {
         "theme" to "apparence", "comptes" to "reglages", "parametres" to "reglages", "fichiers" to "pieces_jointes",
         "a_supprimer" to "corbeille", "confiance" to "liste_confiance", "desabonnement" to "desabonnements",
         "suppression_automatique" to "suppression_auto", "mesure" to "mesures", "batterie" to "mesures", "vitesse" to "mesures",
+        "synchronisation" to "direct", "synchronisation_en_direct" to "direct",
     )
 
     /** What the AI reads about these functions. Kept short: each line is read again at every new conversation. */
@@ -104,6 +107,7 @@ internal object AssistantTools {
         |  "confiance" ou "liste_noire" (l'expéditeur), "indesirable" (dossier des indésirables),
         |  "deplacer" (avec "dossier" : un vrai dossier du compte ; pour une catégorie de l'appli, c'est "creer_filtre").
         |  Exemple, « réponds à Sophie que c'est bon » : ACTION {"action":"repondre","de":"Sophie","idee":"dire que c'est bon"}
+        |  Exemple, « rappelle-moi le mail Devis cuisine demain » : ACTION {"action":"rappeler","objet":"Devis cuisine","quand":"AAAA-MM-JJ 08:00"}
         |- "ecrire" : prépare un nouveau mail. Champs : "a", "objet", "texte" (le mail entier). Rien ne part : la personne relit et envoie.
         |- "relever" : va chercher les nouveaux mails.
         |- "regler" : "reglage" et "valeur" : "notifications" (oui/non), "heure_resume" (0 à 23), "prevenir" (oui/non, avec "categorie"),
@@ -163,7 +167,77 @@ internal object AssistantTools {
             .filter { subject.isEmpty() || subject in plain(it.subject.orEmpty()) }
         if (current != null && among(listOf(current)).isNotEmpty()) return current
         if (plain(from).isEmpty() && subject.isEmpty()) return null
-        return among(mails).maxByOrNull { it.messageDate }
+        return among(mails).maxByOrNull { it.messageDate } ?: current?.takeIf {
+            // L'IA écrit parfois l'objet à la place de l'expéditeur, ou l'objet avec un mot de trop.
+            val real = plain(it.subject.orEmpty())
+            listOf(plain(from), subject).any { asked -> asked.length >= MIN_SUBJECT && (asked in real || (real.length >= MIN_SUBJECT && real in asked)) }
+        }
+    }
+
+    private fun words(text: String) = MailRulesStore.normalize(text).split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
+
+    // Ces mots disent quand ou quoi faire : à eux seuls, ils ne nomment pas un mail.
+    private val notSubjects = setOf(
+        "demain", "matin", "soir", "midi", "aujourd", "semaine", "prochaine", "prochain", "lundi", "mardi", "mercredi", "jeudi",
+        "vendredi", "samedi", "dimanche", "mail", "mails", "message", "dossier", "dans", "avec", "pour", "indesirable",
+        "indesirables", "spam", "rappelle", "deplace", "mets", "comme",
+    )
+
+    /**
+     * The mail the person names by its subject: the longest run of words found in both, with at least two real words. The
+     * newest one when several fit. Null when the question names no subject.
+     */
+    fun namedIn(question: String, mails: List<MessageListItem>): MessageListItem? =
+        mails.map { it to sharedWords(question, it.subject.orEmpty()) }.filter { it.second > 0 }
+            .maxWithOrNull(compareBy({ it.second }, { it.first.messageDate }))?.first
+
+    /** How many letters the longest run of words common to [question] and [subject] holds. 0 when it names nothing. */
+    fun sharedWords(question: String, subject: String): Int {
+        val asked = words(question)
+        val real = words(subject)
+        var best = 0
+        for (i in asked.indices) {
+            for (j in real.indices) {
+                var length = 0
+                while (i + length < asked.size && j + length < real.size && asked[i + length] == real[j + length]) length++
+                val run = asked.subList(i, i + length)
+                if (run.count { it.length > 3 && it !in notSubjects } >= 2) best = maxOf(best, run.sumOf { it.length })
+            }
+        }
+        return best
+    }
+
+    private val undoWords = Regex("^(non |en fait |finalement )*(annule|annuler|defais|remets (le|la|les|ca))\\b")
+    private val undoRest = setOf(
+        "non", "en", "fait", "finalement", "annule", "annuler", "defais", "remets", "le", "la", "les", "l", "ca", "cela", "c", "ce",
+        "n", "etait", "est", "pas", "un", "une", "de", "du", "moi", "tout", "stp", "s", "il", "te", "plait", "derniere", "dernier",
+        "action", "deplacement", "rappel", "changement", "reglage", "theme", "indesirable", "suppression", "archivage", "filtre",
+        "mail", "mails", "comme", "avant", "erreur", "place", "a", "sa",
+    )
+
+    /** « Annule », « annule le déplacement » : the last action, and nothing else. « Annule mon rendez-vous » is not that. */
+    fun asksUndo(question: String): Boolean {
+        val asked = words(question)
+        return undoWords.containsMatchIn(asked.joinToString(" ")) && asked.all { it in undoRest }
+    }
+
+    private val folderAsked = Regex("\\bdossier\\s+[«\"“]?\\s*([^«»\"“”.,;!?]+)", RegexOption.IGNORE_CASE)
+
+    /**
+     * Last resort, when the AI understood but did not write the function: the card for [mail], from the words of the
+     * request. The person still confirms, and chooses the time of a reminder.
+     */
+    fun fromWords(question: String, mails: List<MessageListItem>, mail: MessageListItem): ProposedAction? {
+        val plain = MailRulesStore.normalize(question)
+        val folder = folderAsked.find(question)?.groupValues?.get(1)?.trim()
+        val json = when {
+            "indesirable" in plain || Regex("\\bspam").containsMatchIn(plain) -> JSONObject().put("action", "indesirable")
+            Regex("\\brappel").containsMatchIn(plain) -> JSONObject().put("action", "rappeler")
+            folder != null && Regex("\\b(deplace|mets|range)").containsMatchIn(plain) ->
+                JSONObject().put("action", "deplacer").put("dossier", folder)
+            else -> return null
+        }
+        return fromJson(json, mails, mail)
     }
 
     /** The mails of the sender [asked], all of them when nobody is named. */
@@ -346,7 +420,9 @@ internal object AssistantTools {
 
     private fun spam(mail: MessageListItem): ProposedAction {
         val title = "Signaler comme indésirable : ${mail.displayName}"
+        // Beaucoup de serveurs n'annoncent pas ce dossier : on le reconnaît alors à son nom.
         val folder = mail.account.spamFolderId
+            ?: foldersOf(mail).firstOrNull { plain(it.first.substringAfterLast('/').substringAfterLast('.')) in spamNames }?.second
             ?: return ProposedAction(
                 ActionKind.TOOL,
                 title,
@@ -356,6 +432,9 @@ internal object AssistantTools {
         if (!canMove(mail)) return ProposedAction(ActionKind.TOOL, title, problem = "Ce compte ne permet pas de déplacer ce mail.")
         return moveCard(title, "Indésirable", mail, "Indésirables" to folder)
     }
+
+    private val spamNames =
+        setOf("spam", "junk", "junkemail", "junkmail", "indesirable", "indesirables", "courrierindesirable", "pourriel", "pourriels")
 
     private fun moveCard(title: String, confirm: String, mail: MessageListItem, folder: Pair<String, FolderId>): ProposedAction {
         val source = mail.folderId

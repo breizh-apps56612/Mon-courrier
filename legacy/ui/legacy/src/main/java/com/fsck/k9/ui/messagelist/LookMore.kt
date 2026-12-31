@@ -34,10 +34,11 @@ import net.thunderbird.feature.navigation.drawer.api.look.LookPage
 import net.thunderbird.feature.navigation.drawer.api.look.LookPair
 import net.thunderbird.feature.navigation.drawer.api.look.LookStore
 import net.thunderbird.feature.navigation.drawer.api.look.LookText
+import net.thunderbird.feature.navigation.drawer.api.look.SlantShape
 import net.thunderbird.feature.navigation.drawer.api.look.lookIcon
 
 /*
- * The looks added in December 2026: Le paysage, Le cadran and La mosaïque. Each one has its own home screen (a file
+ * The looks added in December 2026: Le paysage, Le cadran, La mosaïque and L'origami. Each one has its own home screen (a file
  * each) and its own menu (LookMoreMenu.kt). The lists of a category, the reading and the writing screens are the ones
  * of Un par un, in the colours and the font of the look.
  */
@@ -50,8 +51,8 @@ private const val PILL_LABEL = 28
 /** The colours behind the clock and the buttons of the phone, for every look. */
 internal fun homeBars(page: LookPage, colors: LookColors): LookBars = when {
     LookStore.look.isSquare -> casiersBars(page, colors)
-    // L'accueil de La mosaïque n'a pas la barre du bas des autres.
-    LookStore.look == Look.MOSAIQUE && page == LookPage.Home -> LookBars(colors.bg, colors.bg)
+    // Les accueils de La mosaïque et de L'origami n'ont pas la barre du bas des autres.
+    (LookStore.look == Look.MOSAIQUE || LookStore.look == Look.ORIGAMI) && page == LookPage.Home -> LookBars(colors.bg, colors.bg)
     else -> LookBars(colors.bg, colors.night)
 }
 
@@ -71,6 +72,7 @@ internal fun MoreLooksScreen(inbox: LookInbox?, page: LookPage, colors: LookColo
                     when (look) {
                         Look.PAYSAGE -> PaysageHome(inbox, colors, actions)
                         Look.CADRAN -> CadranHome(inbox, colors, actions)
+                        Look.ORIGAMI -> OrigamiHome(inbox, colors, actions)
                         else -> MosaiqueHome(inbox, colors, actions)
                     }
                 }
@@ -79,7 +81,9 @@ internal fun MoreLooksScreen(inbox: LookInbox?, page: LookPage, colors: LookColo
         when {
             look == Look.PAYSAGE -> BottomNav(page, colors, actions, "Paysage", lookIcon("image") ?: LookIcons.Check)
             look == Look.CADRAN -> BottomNav(page, colors, actions, "Mes jours", LookIcons.Clock)
+            page is LookPage.Mails && look == Look.ORIGAMI -> BottomNav(page, colors, actions, "Plis", LookIcons.Rows)
             page is LookPage.Mails -> BottomNav(page, colors, actions, "Mosaïque", LookIcons.Rows)
+            look == Look.ORIGAMI -> OrigamiBar(colors, actions)
             else -> MosaiqueBar(colors, actions)
         }
     }
@@ -148,8 +152,12 @@ private fun format(pattern: String, at: Long) = SimpleDateFormat(pattern, Locale
 /** The day a parcel arrives, read in the subject and the first words of its mail. */
 internal fun LookMail.parcelDay(now: Long): Long? {
     if (sort.category != MailCategory.PARCELS || isSuspicious) return null
-    val text = TodoRules.plain("$subject. ${item.previewText}")
-    return TodoRules.dates(text, item.messageDate).firstOrNull { it.at >= TodoRules.startOfDay(now) }?.at
+    return item.parcelDay(subject, now)
+}
+
+internal fun MessageListItem.parcelDay(subject: String, now: Long): Long? {
+    val text = TodoRules.plain("$subject. $previewText")
+    return TodoRules.dates(text, messageDate).firstOrNull { it.at >= TodoRules.startOfDay(now) }?.at
 }
 
 /** Search and menu, at the top right of the home screens. */
@@ -166,7 +174,7 @@ internal fun HomeButtons(color: Color, actions: LookActions) {
 internal fun LookPill(label: String, pair: LookPair, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(
         modifier
-            .clip(CircleShape)
+            .clip(if (LookStore.look == Look.ORIGAMI) SlantShape(startsStraight = true) else CircleShape)
             .background(pair.background)
             .clickable(onClick = onClick)
             .heightIn(min = 48.dp)

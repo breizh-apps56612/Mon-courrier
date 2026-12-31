@@ -255,6 +255,11 @@ class ToolsActivity : BaseActivity() {
                     }
                 }
 
+                ToolHeading("🔄 Synchronisation en direct")
+                ToolCard("Mes boîtes en direct", "Voir si les mails arrivent aussitôt, et ce qui bloque sinon") {
+                    LiveSyncView.show(this@ToolsActivity)
+                }
+
                 ToolHeading("🔔 Notifications intelligentes")
                 TextBodySmall(
                     text = if (enabled) {

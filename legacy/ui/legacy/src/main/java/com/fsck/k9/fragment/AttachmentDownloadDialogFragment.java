@@ -3,14 +3,18 @@ package com.fsck.k9.fragment;
 
 import android.app.Activity;
 import android.app.Dialog;
-import android.app.ProgressDialog;
 import android.content.DialogInterface;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.TextView;
 import androidx.fragment.app.DialogFragment;
 
 import com.fsck.k9.controller.MessagingController;
 import app.k9mail.legacy.message.controller.MessagingListener;
 import app.k9mail.legacy.message.controller.SimpleMessagingListener;
+import com.fsck.k9.ui.R;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 
 public class AttachmentDownloadDialogFragment extends DialogFragment {
@@ -41,25 +45,33 @@ public class AttachmentDownloadDialogFragment extends DialogFragment {
 
         final SizeUnit sizeUnit = SizeUnit.getAppropriateFor(size);
 
-        ProgressDialog dialog = new ProgressDialog(getActivity());
-        dialog.setMessage(message);
-        dialog.setMax(sizeUnit.valueInSizeUnit(size));
-        dialog.setProgressStyle(ProgressDialog.STYLE_HORIZONTAL);
-        dialog.setProgress(0);
-        dialog.setProgressNumberFormat("%1d/%2d " + sizeUnit.shortName);
-        dialog.show();
+        int max = sizeUnit.valueInSizeUnit(size);
+        View view = getLayoutInflater().inflate(R.layout.attachment_download_dialog, null);
+        LinearProgressIndicator bar = view.findViewById(R.id.downloadProgress);
+        TextView count = view.findViewById(R.id.downloadCount);
+        ((TextView) view.findViewById(R.id.downloadMessage)).setText(message);
+        bar.setMax(max);
+        count.setText(countText(0, max, sizeUnit));
 
         messagingListener = new SimpleMessagingListener() {
             @Override
             public void updateProgress(int progress) {
-                dialog.setProgress(sizeUnit.valueInSizeUnit(progress));
+                int done = sizeUnit.valueInSizeUnit(progress);
+                view.post(() -> {
+                    bar.setProgressCompat(done, false);
+                    count.setText(countText(done, max, sizeUnit));
+                });
             }
         };
 
         messagingController = MessagingController.getInstance();
         messagingController.addListener(messagingListener);
 
-        return dialog;
+        return new MaterialAlertDialogBuilder(requireContext()).setView(view).create();
+    }
+
+    private static String countText(int done, int max, SizeUnit sizeUnit) {
+        return done + "/" + max + " " + sizeUnit.shortName;
     }
 
     @Override

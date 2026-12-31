@@ -1,6 +1,7 @@
 package net.thunderbird.android.provider
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -100,7 +101,20 @@ private const val B_EXTRA_LARGE = 28
 
 /** Square corners for Casiers, generous ones for Un par un. */
 private val Look.shapes: ThemeShapes
-    get() = if (isSquare) squareShapes else roundShapes
+    get() = when {
+        isSquare -> squareShapes
+        this == Look.ORIGAMI -> foldedShapes
+        else -> roundShapes
+    }
+
+/** The top corner folded, as on the sheets of L'origami. */
+private val foldedShapes = ThemeShapes(
+    extraSmall = CutCornerShape(topEnd = B_SMALL.dp),
+    small = CutCornerShape(topEnd = B_SMALL.dp),
+    medium = CutCornerShape(topEnd = B_MEDIUM.dp),
+    large = CutCornerShape(topEnd = B_MEDIUM.dp),
+    extraLarge = CutCornerShape(topEnd = B_LARGE.dp),
+)
 
 private val squareShapes = RoundedCornerShape(0.dp).let { ThemeShapes(it, it, it, it, it) }
 

@@ -60,6 +60,31 @@ class AssistantToolsTest : RobolectricTest() {
     }
 
     @Test
+    fun `a mail is named by the words of its subject`() {
+        val question = "rappelle-moi le mail Repas de Noel demain matin"
+        assertThat(AssistantTools.sharedWords(question, "Repas de Noël") > 0).isTrue()
+        assertThat(AssistantTools.sharedWords("mets le mail Bon plan la friteuse dans les indesirables", "Bon plan : la friteuse à -40 %") > 0).isTrue()
+        assertThat(AssistantTools.sharedWords(question, "Livraison demain matin")).isEqualTo(0)
+        assertThat(AssistantTools.sharedWords("signale le mail de la Fnac", "Les soldes de la Fnac")).isEqualTo(0)
+    }
+
+    @Test
+    fun `the examples given again name the mail`() {
+        val text = AssistantBrain.examplesFor("rappelle-moi le mail Repas de Noel", "Maman", "Repas de \"Noël\"")
+        assertThat(text.contains("\"de\":\"Maman\",\"objet\":\"Repas de \\\"Noël\\\"\"")).isTrue()
+    }
+
+    @Test
+    fun `undo is about the last action only`() {
+        listOf("annule", "Annule le déplacement", "annule, ce n'etait pas un indesirable", "non, remets-le").forEach {
+            assertThat(AssistantTools.asksUndo(it)).isTrue()
+        }
+        listOf("annule mon rendez-vous chez le dentiste", "comment annuler ?", "le déplacement").forEach {
+            assertThat(AssistantTools.asksUndo(it)).isEqualTo(false)
+        }
+    }
+
+    @Test
     fun `a folder is chosen only when its name is clear`() {
         val folders = listOf("Famille" to 1, "Famille Noël" to 2, "Travail" to 3)
         assertThat(AssistantTools.folderNamed("famille", folders)?.second).isEqualTo(1)
