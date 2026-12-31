@@ -139,18 +139,40 @@ internal object AssistantMailFacts {
      * (« salaire », « bulletin de paie »). [asked] is what the AI wrote, or null when it did not look.
      */
     fun forTotal(question: String, asked: Request?, mailbox: Mailbox): Request {
-        val from = asked?.from?.ifEmpty { null } ?: fromQuestion(question, mailbox.load())?.from.orEmpty()
+        // Le nom écrit par la personne d'abord : l'IA a déjà cherché « Boutique Exemple » pour « Librairie Exemple ».
+        val from = fromQuestion(question, mailbox.load())?.from ?: asked?.from.orEmpty()
         val family = AssistantFigures.family(question)
         val precision = AssistantFigures.precision(question)
         val precise = family.orEmpty().split(" | ").joinToString(" | ") { "$it $precision" }
         val text = when {
             from.isNotEmpty() -> asked?.text.orEmpty()
             // « Ma facture d'eau » : seulement celle-là, s'il y en a une.
+            family != null && precision.isNotEmpty() && AssistantFigures.isStrict(family) -> precise
             family != null && precision.isNotEmpty() && groups(precise).any { mailbox.holding(it).isNotEmpty() } -> precise
             family != null -> listOfNotNull(asked?.text?.ifEmpty { null }, family).joinToString(" | ")
             else -> asked?.text?.ifEmpty { null } ?: AssistantFigures.topic(question)
         }
         return Request(from = from, text = text, period = asked?.period?.ifEmpty { null } ?: question, amounts = true)
+    }
+
+    /** The amounts of two subjects, to compare them or take one from the other. The AI chooses the right mail of each. */
+    fun compare(subjects: List<String>, question: String, mailbox: Mailbox): Found {
+        val precision = AssistantFigures.precision(question).split(' ').filter { it.isNotEmpty() }
+        val found = subjects.map { terms ->
+            // « facture d'eau » : seulement les mails qui parlent aussi d'eau, s'il y en a.
+            val precise = precision.firstNotNullOfOrNull { word ->
+                terms.split(" | ").joinToString(" | ") { "$it $word" }.takeIf { text -> groups(text).any { mailbox.holding(it).isNotEmpty() } }
+            }
+            val one = look(Request(text = precise ?: terms, amounts = true), question, mailbox)
+            one to mailbox.memory.basis
+        }
+        val mails = found.filter { it.first.total != null }.flatMap { it.second }.distinctBy { it.messageReference.toIdentityString() }
+        mailbox.memory.basis = mails
+        mailbox.memory.amountsList = ""
+        val facts = found.joinToString("\n\n") { it.first.facts.substringBefore("\nRelis la liste") } +
+            "\n\nChoisis dans chaque liste le montant demandé (regarde le mois et le sujet, pas le total), puis fais le calcul avec " +
+            "ACTION {\"action\":\"calculer\",\"operation\":\"premier montant - second montant\"}, en recopiant les vrais montants."
+        return Found(mails.size, facts, found.joinToString("\n") { it.first.plainAnswer }, ProposedAction(ActionKind.SEARCH, "Sources : ${mails(mails.size)}", mails))
     }
 
     /** The mails that answer « c'est quand mon rendez-vous ? » when the AI did not look. Null when there is none. */
