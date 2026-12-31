@@ -55,6 +55,21 @@ def attendre(sujet, visible, delai):
     return None
 
 
+def verifier_etat(quand):
+    """« Mes boîtes en direct » annonce l'écoute. Avant la coupure : elle relance tout et cacherait un mauvais départ."""
+    if not menu_outil("Outils"):
+        verifier(False, f"L'écran d'état annonce le direct {quand}", "menu Outils introuvable")
+        return
+    for _ in range(10):
+        if appuyer("Mes boîtes en direct", exact=False):
+            break
+        adb("shell", "input", "swipe", "500", "1700", "500", "900", "400")
+    time.sleep(3)
+    xml = capture("etat-" + quand.replace(" ", "-"))
+    verifier(chercher(xml, "✓ en direct", exact=False) is not None, f"L'écran d'état annonce le direct {quand}")
+    appuyer("Fermer")
+
+
 def main():
     ouvrir_appli()
     time.sleep(10)
@@ -70,6 +85,10 @@ def main():
         verifier(combien == 1 and duree is not None and duree <= RAPIDE,
                  "Un mail supprimé sur un autre appareil disparaît", f"{duree} s, {combien} supprimé(s)")
 
+    verifier_etat("des le depart")
+    ouvrir_appli()
+    time.sleep(5)
+
     adb("shell", "cmd", "connectivity", "airplane-mode", "enable")
     time.sleep(20)
     envoyer("Direct apres coupure")
@@ -78,15 +97,7 @@ def main():
     capture("apres-coupure")
     verifier(duree is not None and duree <= 90, "Le direct reprend après une coupure de réseau", f"{duree} s")
 
-    if menu_outil("Outils"):
-        for _ in range(10):
-            if appuyer("Mes boîtes en direct", exact=False):
-                break
-            adb("shell", "input", "swipe", "500", "1700", "500", "900", "400")
-        time.sleep(3)
-        xml = capture("etat")
-        verifier(chercher(xml, "✓ en direct", exact=False) is not None, "L'écran d'état annonce le direct")
-        appuyer("Fermer")
+    verifier_etat("apres la coupure")
 
 
 if __name__ == "__main__":
