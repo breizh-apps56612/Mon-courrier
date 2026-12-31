@@ -3,9 +3,10 @@
 @font-face{font-family:Albert;src:url(polices/albert-sans.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Red Hat";src:url(polices/red-hat-display.woff2) format("woff2");font-weight:300 900;font-display:swap}
 @font-face{font-family:Lexend;src:url(polices/lexend.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Kumbh;src:url(polices/kumbh-sans.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{--font:Bricolage,system-ui,sans-serif;--gut:clamp(20px,4vw,56px);--r:0px;--bg:#fff;--ink:#10211D;--line:4px}
 [data-look=unparun]{--font:Schibsted,system-ui,sans-serif;--r:18px}
-[data-theme=paysage]{--font:Albert,system-ui,sans-serif}[data-theme=cadran]{--font:"Red Hat",system-ui,sans-serif}[data-theme=mosaique]{--font:Lexend,system-ui,sans-serif}
+[data-theme=paysage]{--font:Albert,system-ui,sans-serif}[data-theme=cadran]{--font:"Red Hat",system-ui,sans-serif}[data-theme=mosaique]{--font:Lexend,system-ui,sans-serif}[data-theme=origami]{--font:Kumbh,system-ui,sans-serif;--r:0px}
 [data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;overflow-anchor:none;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
@@ -204,11 +205,18 @@ footer p{max-width:62em}.links{display:flex;flex-wrap:wrap;gap:4px 24px;margin-t
 .u-nav{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;background:var(--night);color:var(--onNight);padding:6px 6px 10px}.u-nav button{display:grid;justify-items:center;align-content:center;gap:3px;min-height:54px;font-size:13px;font-weight:600}.u-nav [aria-current]{color:var(--accent)}
 .screen .u-nav .write{background:var(--accent);color:var(--onAccent);width:56px;min-height:48px;margin:auto;border-radius:18px}
 
-/* Démo : ce que dit l'IA, mêmes couleurs dans les deux thèmes (AiTint) */
-.ai{display:grid;gap:3px;background:#111827;color:#fff;border-radius:var(--r);overflow:hidden}
+/* Démo : ce que dit l'IA, aux couleurs de chaque apparence (LookAi.kt) */
+.casiers{--say:var(--accent);--sayt:var(--onAccent);--warn:var(--PROMO);--warnt:var(--PROMOt);--reply:var(--PEOPLE);--replyt:var(--PEOPLEt);--day:var(--SOCIAL);--dayt:var(--SOCIALt);--clock:var(--BANK);--clockt:var(--BANKt);--quiet:var(--back1);--quiett:var(--ink);}
+.solo{--say:var(--night);--sayt:var(--onNight);--warn:var(--accent);--warnt:var(--onAccent);--reply:var(--accent);--replyt:var(--onAccent);--day:var(--back2);--dayt:var(--ink);--clock:var(--back2);--clockt:var(--ink);--quiet:var(--back1);--quiett:var(--ink);}
+.paysage{--say:var(--night);--sayt:var(--onNight);--warn:var(--accent);--warnt:var(--onAccent);--reply:var(--S3);--replyt:var(--S3t);--day:var(--S1);--dayt:var(--S1t);--clock:var(--S2);--clockt:var(--S2t);--quiet:var(--back1);--quiett:var(--ink);}
+.cadran{--say:var(--night);--sayt:var(--onNight);--warn:var(--accent);--warnt:var(--onAccent);--reply:var(--PEOPLE);--replyt:var(--PEOPLEt);--day:var(--SERVICES);--dayt:var(--SERVICESt);--clock:var(--BANK);--clockt:var(--BANKt);--quiet:var(--back1);--quiett:var(--ink);}
+.mosaique{--say:var(--S0);--sayt:var(--S0t);--warn:var(--BANK);--warnt:var(--BANKt);--reply:var(--PEOPLE);--replyt:var(--PEOPLEt);--day:var(--SERVICES);--dayt:var(--SERVICESt);--clock:var(--PARCELS);--clockt:var(--PARCELSt);--quiet:var(--back1);--quiett:var(--ink);}
+.origami{--say:var(--PARCELS);--sayt:var(--PARCELSt);--warn:var(--BANK);--warnt:var(--BANKt);--reply:var(--PEOPLE);--replyt:var(--PEOPLEt);--day:var(--SERVICES);--dayt:var(--SERVICESt);--clock:var(--SOCIAL);--clockt:var(--SOCIALt);--quiet:var(--back1);--quiett:var(--ink);}
+.ai{position:relative;display:grid;gap:3px;border-radius:var(--r);overflow:hidden}.casiers .ai{background:var(--rule)}
 .ai-top{padding:4px 20px 16px}.paper .ai{margin-top:14px}
-.t-say{background:#0F766E}.t-warn{background:#BE185D}.t-reply{background:#6D28D9}.t-day{background:#1D4ED8}.t-clock{background:#B45309}.t-quiet{background:#374151}
-.ai>div:first-child{padding:14px 16px}.ai small{font-size:13px;color:#F3F4F6}.ai>div:first-child small{display:flex;gap:6px;align-items:flex-start;font-weight:600}
+.t-say{background:var(--say);color:var(--sayt)}.t-warn{background:var(--warn);color:var(--warnt)}.t-reply{background:var(--reply);color:var(--replyt)}.t-day{background:var(--day);color:var(--dayt)}.t-clock{background:var(--clock);color:var(--clockt)}.t-quiet{background:var(--quiet);color:var(--quiett)}
+.solo .ai-top .t-say{background:var(--nightLine);color:var(--onNight)}
+.ai>div:first-child{padding:14px 16px}.ai small{font-size:13px;color:inherit}.ai>div:first-child small{display:flex;gap:6px;align-items:flex-start;font-weight:600}
 .ai p{font-size:19px;line-height:1.3;font-weight:500;margin-top:6px}
 .moves{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}.moves button{display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:88px;padding:10px}
 .moves b,.moves small{display:block;line-height:1.2}.moves b{font-size:15px}.moves small{font-size:12px}
@@ -241,21 +249,21 @@ footer p{max-width:62em}.links{display:flex;flex-wrap:wrap;gap:4px 24px;margin-t
 .solo .folders{padding:14px 20px 20px}.solo .folders button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;font-size:30px;line-height:1}.solo .folders .i{display:none}.solo .folders button:first-child{color:var(--accent)}
 .solo .tools{display:grid;grid-template-columns:1fr 1fr;margin:0 20px;padding:12px 0;border-top:1px solid var(--nightLine)}.solo .tools button{display:flex;align-items:center;gap:12px;min-height:50px;font-size:17px;font-weight:500}
 
-/* Les trois autres apparences : cinq choix sur deux lignes */
-.picks{grid-template-columns:repeat(6,minmax(0,1fr))}.pick{grid-column:span 3}.pick.more{grid-column:span 2;gap:14px}.more b{font-size:18px}.more small{font-size:14px}.more svg{width:58px}[data-look=casiers] .more svg{width:68px}
-.more svg{border-radius:calc(var(--r)*.5)}
-[data-look=casiers] .pick.more:nth-child(3){padding-inline-start:var(--gut)}
+/* Les trois autres apparences : six choix sur deux lignes */
+.picks{grid-template-columns:repeat(6,minmax(0,1fr))}.picks .pick{grid-column:span 2;gap:14px}.picks b{font-size:18px}.picks small{font-size:14px}.picks svg{width:58px}[data-look=casiers] .picks svg{width:68px}
+.picks svg{border-radius:calc(var(--r)*.5)}
+[data-look=casiers] .pick:nth-child(4){padding-inline-start:var(--gut)}
 
 /* Démo : ce que les trois autres apparences partagent */
 .cells .cell:last-child:nth-child(odd){grid-column:1/-1}
 .sky .pill{padding:0 14px}.tb{display:flex}.flow{display:flex;flex-wrap:wrap;gap:6px 4px}.screen .pill{width:auto;min-height:48px;margin:0;padding:0 18px;font-size:16px;font-weight:600;border-radius:30px}
 .top2{padding:14px 8px 0 24px}.screen .top2 h3{flex:1;font-size:25px;font-weight:800;line-height:1.1}
 .screen .whole{display:flex;align-items:center;gap:8px;width:100%;min-height:60px;padding:0 24px;font-size:17px}.whole b:first-child{flex:1}
-.facts2{padding:12px 16px;display:grid;gap:6px}.ai .facts2 p{margin:0;font-size:16px;line-height:1.3;font-weight:400}.todo .ai{margin-top:12px}
+.facts2{padding:12px 16px;display:grid;gap:6px}.facts2 span{flex:1}.ai .facts2 p{display:flex;gap:10px;margin:0;font-size:16px;line-height:1.3;font-weight:400}.todo .ai{margin-top:12px}
 .paysage .menu,.cadran .menu,.mosaique .menu{display:flex;flex-direction:column}.unparun:not(.solo) .tools{display:grid;grid-template-columns:1fr 1fr;align-content:start;column-gap:16px;padding:14px 20px 24px 24px;flex:1}.unparun:not(.solo) .tools button{display:flex;align-items:center;gap:12px;min-height:52px;font-size:17px;font-weight:500;line-height:1.15}
 
 /* Démo : Le paysage */
-.land{display:flex;flex-direction:column;justify-content:space-between}.sky{padding:12px 8px 66px 24px;position:relative}.sky .flow,.sky h3,.from2{padding-inline-end:16px}
+.land{display:flex;flex-direction:column;justify-content:space-between}.sky{padding:12px 8px 74px 24px;position:relative}.sky .flow,.sky h3,.from2{padding-inline-end:16px}
 [data-mode=dark] .sky{background:radial-gradient(circle at 8% 62%,var(--soft) 1.500px,transparent 2px),radial-gradient(circle at 30% 90%,var(--soft) 1.500px,transparent 2px),radial-gradient(circle at 52% 80%,var(--soft) 1.500px,transparent 2px),radial-gradient(circle at 66% 97%,var(--soft) 1.500px,transparent 2px),radial-gradient(circle at 93% 55%,var(--soft) 1.500px,transparent 2px)}
 .wind{font-size:17px;font-weight:600;color:var(--soft)}.from2{font-weight:700;color:var(--soft);margin-top:8px}.sky h3{font-size:27px;font-weight:700;line-height:1.2;margin:2px 0 14px}.sky h3.long{font-size:22px}
 .hills{position:relative}.sun{position:absolute;top:-70px;right:32px;width:80px;height:80px;border-radius:50%;background:var(--accent)}
@@ -291,6 +299,32 @@ footer p{max-width:62em}.links{display:flex;flex-wrap:wrap;gap:4px 24px;margin-t
 .mosaique .folders{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px}.screen.mosaique .folders button{position:relative;display:flex;flex-direction:column;gap:10px;min-height:92px;padding:16px;border-radius:24px;background:var(--card);font-size:18px}.mosaique .folders button:first-child{grid-column:1/-1;min-height:120px;font-size:26px}.mosaique .folders strong{position:absolute;right:16px;bottom:14px;font-size:40px;line-height:1}
 .mosaique .folders button[style*=S0]{background:var(--S0)}
 
+/* Démo : le décor de ce que dit l'IA */
+.ai .t-say{position:relative;isolation:isolate;overflow:hidden}.wave{position:absolute;z-index:-1;left:0;bottom:-10px;width:100%;height:56px;fill:var(--nightLine)}
+.cadran .ai>.t-say:first-child::after{content:"";position:absolute;z-index:-1;top:-50px;right:-36px;width:128px;height:128px;border:12px solid var(--nightLine);border-radius:50%}
+.mosaique .ai,.mosaique .moves{gap:8px}.mosaique .ai{border-radius:0}.mosaique :is(.ai>div:not(.moves),.moves button,.talk){border-radius:18px}
+
+/* Démo : L'origami */
+.origami :is(.ai,.job,.lists,.facts,.opts,.sheet,.toast,.r-bar button:not(.main),.pills button:not(.main),.lists button:not(.main)){border-radius:0;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}
+.screen.origami :is(.main,.strip){border-radius:0;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%);background:var(--accent);color:var(--onAccent)}
+.screen.origami .chips button{border:0;border-radius:0;background:#BDE7DC;color:#14243A;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}.screen.origami .chips button:nth-child(2){background:#F7B3C8}.screen.origami .chips button:nth-child(3){background:#F7BE38}
+.origami .ai.k-say{clip-path:polygon(0 0,calc(100% - 40px) 0,100% 40px,100% 100%,0 100%)}.origami .k-say>.t-say{background-image:linear-gradient(to bottom right,transparent 50%,color-mix(in srgb,var(--S1) 45%,transparent) 50%)}.origami .k-say>.t-say:first-child{padding-inline-end:44px}
+.origami .k-say>.t-say:first-child::after{content:"";position:absolute;top:0;right:0;width:40px;height:40px;background:var(--BANK);clip-path:polygon(0 0,100% 100%,0 100%)}.screen.origami .talk{background:var(--S1);color:#fff}
+.fig{flex:none}.o-top{padding:14px 10px 20px 22px}.o-top>div:first-child{flex:1}.screen .o-top h3{font-size:28px;line-height:1.15}.o-top p{color:var(--soft);font-weight:500}
+.screen .pleat,.band{background-image:linear-gradient(to top right,transparent 50%,color-mix(in srgb,var(--sh) 45%,transparent) 50%)!important}
+.screen .pleat{display:flex;align-items:center;gap:12px;width:calc(100% - 24px);margin:0 12px;min-height:78px;padding:10px 34px;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,16px 100%)}.screen .pleat.up{clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 100%,0 100%)}
+.pleat>span{flex:1}.pleat span b{display:block;font-size:19px;font-weight:600;line-height:1.2}.pleat.new span b{font-weight:700}.pleat em{display:block;font-weight:500;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.screen .pleat.open{flex-direction:column;align-items:stretch;justify-content:space-between;min-height:252px;padding:18px 30px 16px 34px}.pleat.open b{font-size:17px}.pleat strong{display:block;margin-top:4px;font-size:25px;line-height:1.18}.pleat strong.long{font-size:21px}.pleat.open>div{display:flex;align-items:flex-end;justify-content:space-between}
+.screen.origami .pleat .strip{background:#fff;color:#14243A;min-height:48px;padding:0 22px;font-size:17px;font-weight:700;margin-bottom:6px}
+.folds{padding-bottom:16px}.origami .folds .lists{margin:16px 12px 0;background:var(--card)}.origami .folds .whole{margin:4px 0}
+.o-bar{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 12px}.o-bar button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;font-size:17px;font-weight:700;background:var(--card);clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}.o-bar .write{background:var(--accent);color:var(--onAccent)}
+.origami .u-nav [aria-current]{color:var(--BANK)}.screen.origami .u-nav .write{border-radius:0;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
+.origami .paper{border-radius:0;padding-top:0}.band{display:flex;justify-content:flex-end;height:92px;margin:0 -20px 14px;padding:0 34px 6px 0}.origami .r-top{padding-bottom:12px}
+.origami .menu{display:flex;flex-direction:column}.origami .folders{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px}.screen.origami .folders button{display:flex;flex-direction:column;justify-content:space-between;min-height:132px;padding:12px 14px;font-size:17px;clip-path:polygon(0 0,calc(100% - 24px) 0,100% 24px,100% 100%,0 100%);background-image:linear-gradient(to bottom right,transparent 50%,color-mix(in srgb,var(--sh) 45%,transparent) 50%)!important}
+.screen.origami .folders button:first-child{display:grid;grid-template-columns:1fr auto;align-content:center;min-height:140px;padding:0 24px 0 20px;font-size:27px;line-height:1.2}.origami .folders button:first-child .fig{grid-area:1/2/3/3}.origami .folders button:first-child b{align-self:end}.origami .folders small{font-size:17px;font-weight:500}.origami .folders button:first-child,.origami .folders button:last-child{grid-column:1/-1}
+/* La page aux coins pliés */
+[data-theme=origami] :is(.pick,.card,.lane,.stay,.leave,.get ol,.list button,.mode,.domain,.dev){border-radius:0}[data-theme=origami] :is(.pick,.card,.lane,.stay,.leave,.get ol){clip-path:polygon(0 0,calc(100% - 24px) 0,100% 24px,100% 100%,0 100%)}[data-theme=origami] .btn:not(.ghost){clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}[data-theme=origami] :is(.deck::before,.deck::after){border-radius:0}
+
 /* Passage d'un thème à l'autre */
 ::view-transition-old(root){animation:none}
 ::view-transition-new(root){animation:reveal .55s cubic-bezier(.3,.7,.2,1)}
@@ -306,7 +340,7 @@ footer p{max-width:62em}.links{display:flex;flex-wrap:wrap;gap:4px 24px;margin-t
   .limits ul{grid-template-columns:1fr 1fr}
 }
 @media(max-width:620px){
-  .pick,.pick.more{flex-direction:column;align-items:flex-start;gap:12px}.pick.more small{display:none}.more b{font-size:16px}
+  .pick{flex-direction:column;align-items:flex-start;gap:12px}.picks small{display:none}.picks b{font-size:16px}
   [data-look=casiers] .pick{padding:16px}[data-look=casiers] .pick:first-child{padding-inline-start:20px}[data-look=unparun] .pick{padding:16px}
   .phone{height:720px;border-radius:40px;padding:7px}.screen{border-radius:33px}
   [data-look=casiers] .stage{padding-inline:12px}

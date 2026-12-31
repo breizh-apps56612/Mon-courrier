@@ -19,13 +19,13 @@ LISTE = "legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/"
 MENU = "feature/navigation/drawer/"
 LOOK = MENU + "api/src/main/kotlin/net/thunderbird/feature/navigation/drawer/api/look/"
 PALETTES = [LOOK + "LookPalettes.kt", LOOK + "LookPalettesMore.kt"]
-LOOKS = {"CASIERS": "casiers", "UN_PAR_UN": "unparun", "PAYSAGE": "paysage", "CADRAN": "cadran", "MOSAIQUE": "mosaique"}
+LOOKS = {"CASIERS": "casiers", "UN_PAR_UN": "unparun", "PAYSAGE": "paysage", "CADRAN": "cadran", "MOSAIQUE": "mosaique", "ORIGAMI": "origami"}
 SOURCES = [
     *(LISTE + f"{nom}.kt" for nom in ("LookCasiers", "LookUnParUn", "LookRead", "LookInbox", "LookHome", "AiMailActions", "AiIntroActivity", "AiHome", "InsightView", "TodoActivity", "LookActivity",
-                                    "LookMore", "LookPaysage", "LookCadran", "LookMosaique", "LookPreview", "DayPlan", "ContractGuard", "LifeFolders")),
+                                    "LookMore", "LookPaysage", "LookCadran", "LookMosaique", "LookOrigami", "LookPreview", "DayPlan", "ContractGuard", "LifeFolders")),
     MENU + "dropdown/src/main/kotlin/net/thunderbird/feature/navigation/drawer/dropdown/ui/LookMenu.kt",
     MENU + "dropdown/src/main/kotlin/net/thunderbird/feature/navigation/drawer/dropdown/ui/LookMoreMenu.kt",
-    *PALETTES, LOOK + "Look.kt", LOOK + "LookHills.kt", LOOK + "LookIcons.kt", LOOK + "LookIconSet.kt", LOOK + "LookIconPaths.kt",
+    *PALETTES, LOOK + "Look.kt", LOOK + "LookHills.kt", LOOK + "LookAi.kt", LOOK + "LookFold.kt", LOOK + "LookFigures.kt", LOOK + "LookIcons.kt", LOOK + "LookIconSet.kt", LOOK + "LookIconPaths.kt",
 ]
 RUNS = "repos/breizh-apps56612/mon-courrier/actions/workflows/tests.yml/runs?branch=dev&status=success&per_page=30"
 
@@ -70,8 +70,8 @@ def ecrire_palettes(commit):
             couleurs.setdefault("SERVICESt", couleurs["ink"])
             palette[mode] = couleurs
         palettes.append(palette)
-    if len(palettes) != 14:
-        sys.exit(f"{len(palettes)} palettes trouvées au lieu de 14 : les fichiers LookPalettes ont changé de forme.")
+    if len(palettes) != 15:
+        sys.exit(f"{len(palettes)} palettes trouvées au lieu de 15 : les fichiers LookPalettes ont changé de forme.")
     texte = json.dumps(palettes, ensure_ascii=False, indent=1)
     (SITE / "palettes.js").write_text(f"/* Tiré de LookPalettes.kt et LookPalettesMore.kt par verifier.py. */\nconst PALETTES = {texte};\n")
 
