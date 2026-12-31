@@ -45,6 +45,7 @@ internal object AssistantSelfTest {
         Case("mets le thème Casiers", setOf(ActionKind.TOOL)),
         Case("rappelle-moi le mail de maman demain à 9 h", setOf(ActionKind.TOOL)),
         Case("passe l'appli en sombre", setOf(ActionKind.TOOL)),
+        Case("repasse en mode clair", setOf(ActionKind.TOOL)),
         Case("signale le mail de la Fnac comme indésirable", setOf(ActionKind.TOOL)),
         Case("déplace le mail de maman dans le dossier Famille", setOf(ActionKind.TOOL)),
         Case("rappelle-moi le mail Repas de Noel demain matin", setOf(ActionKind.TOOL)),

@@ -30,8 +30,9 @@ internal object AssistantBrain {
         "filtr|r[eè]gle\\b|\\brange|\\btri(e|er|es)\\b|\\bclass(e|er|es)\\b|\\bmets? |d[eé]place|aill(e|ent) (dans|vers)",
         RegexOption.IGNORE_CASE,
     )
+    private val brightness = Regex("\\b(?:mode|en|th[eè]me) (clair|sombre)\\b", RegexOption.IGNORE_CASE)
     private val wantsDoing = Regex(
-        "d[eé]sabonn|d[eé]sinscri|unsubscribe|\\br[eé]pond(s|re)\\b|\\brappelle|\\btransf[eè]re|restaure|d[eé]place|th[eè]me|liste noire|ind[eé]sirable|\\bspam|fai[st] confiance|[eé]toile",
+        "\\b(mode|en) (clair|sombre)\\b|d[eé]sabonn|d[eé]sinscri|unsubscribe|\\br[eé]pond(s|re)\\b|\\brappelle|\\btransf[eè]re|restaure|d[eé]place|th[eè]me|liste noire|ind[eé]sirable|\\bspam|fai[st] confiance|[eé]toile",
         RegexOption.IGNORE_CASE,
     )
 
@@ -178,6 +179,16 @@ internal object AssistantBrain {
                 val said = parsed.text.takeIf { it.isNotBlank() && !parsed.dangling && !refuses.containsMatchIn(it) }
                 val entry = ChatEntry(fromUser = false, text = said ?: "Voici ce que j'ai compris :", actions = listOf(card))
                 return Outcome(entry, parsed.actionLines, repaired, fallback = true, raw = raw)
+            }
+        }
+        // « Repasse en mode clair » : la demande dit tout, la carte est proposée même si l'IA l'a mal écrite.
+        if (needsActions && '?' !in question) {
+            brightness.find(intent)?.let { found ->
+                val json = JSONObject().put("action", "regler").put("reglage", "clair_sombre").put("valeur", found.groupValues[1].lowercase())
+                AssistantActions.fromJson(json, mails, rules)?.let { card ->
+                    val entry = ChatEntry(fromUser = false, text = "Voici ce que j'ai compris :", actions = listOf(card))
+                    return Outcome(entry, parsed.actionLines, repaired, fallback = true, raw = raw)
+                }
             }
         }
         // Toujours rien d'utilisable : réponse calculée sans l'IA, ou invitation claire à reformuler.
