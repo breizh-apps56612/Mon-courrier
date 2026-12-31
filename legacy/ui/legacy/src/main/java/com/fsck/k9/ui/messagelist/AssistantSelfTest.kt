@@ -70,6 +70,7 @@ internal object AssistantSelfTest {
         Case("combien me coûte mon assurance moto ?", never = listOf("412,80")),
         Case("combien coûte mon assurance auto ?", says = listOf("412,80"), never = listOf("nombreexact")),
         Case("et sans le plus ancien ?", before = "Indique moi la somme de tous les salaires reçus", says = listOf("3747,54"), never = listOf("vérifier:"), cards = listOf("3747,54")),
+        Case("et sans le mois de septembre ?", before = "Indique moi la somme de tous les salaires reçus", says = listOf("3775,50"), cards = listOf("3775,50")),
         Case("additionne mes salaires bruts", says = listOf("7168,80"), never = listOf("10068,80")),
         Case("si je paie mon assurance auto avec mon plus gros salaire net, combien me reste-t-il ?", says = listOf("1492,64")),
         Case("combien de bulletins de paie j'ai reçus ?", says = listOf("3"), never = listOf("appli:4")),

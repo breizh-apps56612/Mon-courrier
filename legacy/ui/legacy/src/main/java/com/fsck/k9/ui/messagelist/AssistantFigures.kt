@@ -174,6 +174,49 @@ internal object AssistantFigures {
     fun goesOn(question: String) = question.length <= 90 &&
         Regex("^\\W*(et|ok|mais|alors|sans|sauf|hors|seulement|uniquement|juste|enleve|retire|garde|refais|recalcule)\\b").containsMatchIn(TodoRules.plain(question))
 
+    private val leaveOut = Regex("\\b(?:sans|sauf|hors|enleve|retire|exclu\\w*|a part)\\b(.*)")
+    private val keepOnly = Regex("\\b(?:seulement|uniquement|juste|garde|que)\\b(.*)")
+    private val filler = setOf(
+        "le", "la", "les", "l", "de", "du", "des", "d", "et", "mois", "mail", "mails", "celui", "celle", "ceux", "bulletin", "bulletins",
+        "salaire", "salaires", "montant", "stp", "svp", "un", "une", "avec", "compter", "plus", "sans", "moi", "ce", "cette", "ca",
+    )
+
+    /** One mail of the list of amounts, as it can be named: what its subject and sender say, and its day. */
+    data class Named(val said: String, val day: String)
+
+    /**
+     * « Sans le mois de septembre », « seulement les deux… » : the places of the mails to keep, when the words name some
+     * of them without doubt. Null otherwise. [list] goes from the newest to the oldest.
+     */
+    fun kept(question: String, list: List<Named>): Set<Int>? {
+        val plain = TodoRules.plain(question)
+        val out = leaveOut.find(plain)
+        val words = (out ?: keepOnly.find(plain))?.groupValues?.get(1) ?: return null
+        val named = when {
+            Regex("plus (ancien|vieux)|\\bpremier").containsMatchIn(words) -> setOf(list.lastIndex)
+            Regex("plus recent|\\bdernier").containsMatchIn(words) -> setOf(0)
+            else -> {
+                val wanted = words.split(Regex("[^\\p{L}\\p{N}]+")).filter { it.length > 1 && it !in filler }
+                if (wanted.isEmpty()) return null
+                list.indices.filter { index -> wanted.all { isNamed(it, list[index]) } }.toSet()
+            }
+        }
+        if (named.isEmpty() || named.size == list.size) return null
+        return if (out != null) list.indices.toSet() - named else named
+    }
+
+    /** « Septembre » is the month written in the subject; the day of the mail only counts when the subject gives no month. */
+    private fun isNamed(word: String, mail: Named): Boolean {
+        val said = TodoRules.plain(mail.said).split(Regex("[^\\p{L}\\p{N}]+"))
+        val day = TodoRules.plain(mail.day).split(' ')
+        val givesMonth = word in monthNames && said.any { it in monthNames }
+        return said.any { startsLike(it, word) } || (!givesMonth && word in day)
+    }
+
+    private val monthNames = setOf(
+        "janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre", "novembre", "decembre",
+    )
+
     private val sources = Regex(
         "\\bsources?\\b|\\bd.ou (viennent|vient|sors|sortent|sort|tu (tiens|sors))|\\b(dans|sur) quels? mails?\\b|" +
             "\\bquels mails tu as (lus?|utilise)|\\btu as (trouve|vu|lu) (ca|cela) ou\\b|\\bprouve|\\bjustifie|\\bcomment tu (le )?sais\\b",
