@@ -14,7 +14,8 @@ import sys
 
 TOUTES = ["socle", "suppression", "tri", "lecture", "ia", "assistant", "outils", "themes", "widget"]
 # « autotest » (20 questions pièges, ~30 min) : seulement quand l'assistant lui-même change, et chaque nuit.
-ORDRE = TOUTES + ["autotest"]
+# « chiffres » : seulement les questions dont la bonne réponse est connue, quelques minutes.
+ORDRE = TOUTES + ["autotest", "chiffres"]
 
 ML = r"legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/"
 

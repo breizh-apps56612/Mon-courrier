@@ -1,0 +1,39 @@
+MIME-Version: 1.0
+From: Service paie Armor Exemple <paie@armor-exemple.fr>
+Date: {{RECU-165}}
+Message-ID: <fr-31-paie-pdf@mon-courrier.demo>
+Subject: Votre bulletin de paie (document joint)
+To: Alexis <demo@example.com>
+Content-Type: multipart/mixed; boundary=PAIE
+
+--PAIE
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Votre bulletin de paie est en pièce jointe.
+
+Le service paie
+--PAIE
+Content-Type: application/pdf; name="Bulletin.pdf"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="Bulletin.pdf"
+
+JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2Jq
+CjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2Jq
+CjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA1OTUg
+ODQyXSAvQ29udGVudHMgNCAwIFIgL1Jlc291cmNlcyA8PCAvRm9udCA8PCAvRjEgNSAwIFIgPj4g
+Pj4gPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAzMzEgPj4Kc3RyZWFtCkJUIC9GMSAxMiBU
+ZiA2MCA3ODAgVGQgMjIgVEwKKEJVTExFVElOIERFIFBBSUUpIFRqIFQqCihBcm1vciBFeGVtcGxl
+KSBUaiBUKgooU2FsYWlyZSBkZSBiYXNlICAxNTEsNjcgaCAgMTUsNzUgIDIgMzg4LDgwKSBUaiBU
+KgooVG90YWwgYnJ1dCAgMiAzODgsODApIFRqIFQqCihOZXQgYSBwYXllciBhdmFudCBpbXBvdCBz
+dXIgbGUgcmV2ZW51ICAxIDkyMSwzMCkgVGogVCoKKEltcG90IHN1ciBsZSByZXZlbnUgcHJlbGV2
+ZSBhIGxhIHNvdXJjZSAgNTEsMjQpIFRqIFQqCihOZXQgcGF5ZSAgMSA4NzAsMDYpIFRqIFQqCihD
+dW11bCBpbXBvc2FibGUgIDE1IDIwNCwwMCkgVGogVCoKRVQKZW5kc3RyZWFtCmVuZG9iago1IDAg
+b2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBlMSAvQmFzZUZvbnQgL0hlbHZldGljYSA+
+PgplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4g
+CjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAw
+IG4gCjAwMDAwMDA2MjMgMDAwMDAgbiAKdHJhaWxlciA8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+
+CnN0YXJ0eHJlZgo2OTMKJSVFT0YK
+--PAIE--

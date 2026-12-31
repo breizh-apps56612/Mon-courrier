@@ -1,0 +1,19 @@
+MIME-Version: 1.0
+From: Service paie Armor Exemple <paie@armor-exemple.fr>
+Date: {{RECU-135}}
+Message-ID: <fr-30-paie@mon-courrier.demo>
+Subject: Votre bulletin de paie est disponible
+To: Alexis <demo@example.com>
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Votre bulletin de paie est disponible.
+
+Salaire brut : 2 430,00 €
+Net à payer : 1 905,44 €
+
+Le virement part aujourd'hui.
+
+Le service paie

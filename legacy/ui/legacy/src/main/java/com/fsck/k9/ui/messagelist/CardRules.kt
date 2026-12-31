@@ -5,7 +5,7 @@ internal data class MailCard(val sentence: String, val amounts: List<String> = e
     /** Every word is in the card, accents ignored. */
     fun holds(words: List<String>): Boolean {
         val tokens = FileTerms.fold("$sentence ${amounts.joinToString(" ")} ${dates.joinToString(" ")}").split(notWord)
-        return words.all { word -> tokens.any { it.startsWith(word) } }
+        return words.all { word -> tokens.any { AssistantFigures.startsLike(it, word) } }
     }
 
     private companion object {
