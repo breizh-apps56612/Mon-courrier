@@ -27,6 +27,7 @@ internal object AssistantMailFacts {
     private const val MIN_PREFIX = 4
     private const val MIN_NAME = 3
     private const val NOT_ABOUT_MAILS = "Si la demande ne parle pas de mails (un poème, une idée, une explication), oublie cette recherche et fais-la."
+    private const val NO_AMOUNT = "Dis franchement que tu n'as trouvé aucun mail là-dessus et ne donne aucun montant. Tu peux demander un autre mot ou un nom."
     private val address = Regex("[\\w.+-]+@[\\w.-]+")
 
     /** The mails the AI saw last, by number: « ouvre le 2 » still works some questions later. */
@@ -49,6 +50,10 @@ internal object AssistantMailFacts {
         /** The question answered last. */
         @Volatile
         var asked: String = ""
+
+        /** The list of amounts given last to the AI, to answer « et sans septembre ? ». */
+        @Volatile
+        var amountsList: String = ""
 
         /** Every number the person wrote or the app read: a figure that is not here comes from nowhere. */
         val numbers: MutableSet<BigDecimal> = java.util.Collections.synchronizedSet(mutableSetOf())
@@ -129,11 +134,15 @@ internal object AssistantMailFacts {
      * The request for a total: amounts are always read, and the app adds the other words mails use for the same thing
      * (« salaire », « bulletin de paie »). [asked] is what the AI wrote, or null when it did not look.
      */
-    fun forTotal(question: String, asked: Request?, mails: () -> List<MessageListItem>): Request {
-        val from = asked?.from?.ifEmpty { null } ?: fromQuestion(question, mails())?.from.orEmpty()
+    fun forTotal(question: String, asked: Request?, mailbox: Mailbox): Request {
+        val from = asked?.from?.ifEmpty { null } ?: fromQuestion(question, mailbox.load())?.from.orEmpty()
         val family = AssistantFigures.family(question)
+        val precision = AssistantFigures.precision(question)
+        val precise = family.orEmpty().split(" | ").joinToString(" | ") { "$it $precision" }
         val text = when {
             from.isNotEmpty() -> asked?.text.orEmpty()
+            // « Ma facture d'eau » : seulement celle-là, s'il y en a une.
+            family != null && precision.isNotEmpty() && groups(precise).any { mailbox.holding(it).isNotEmpty() } -> precise
             family != null -> listOfNotNull(asked?.text?.ifEmpty { null }, family).joinToString(" | ")
             else -> asked?.text?.ifEmpty { null } ?: AssistantFigures.topic(question)
         }
@@ -183,7 +192,8 @@ internal object AssistantMailFacts {
     fun find(request: Request, question: String, mailbox: Mailbox): Found {
         val found = look(request, question, mailbox)
         if (found.count > 0 || words(request.text).isEmpty()) return found
-        if (request.from.isEmpty()) return closest(request, question, mailbox) ?: found
+        // Pour une somme, un mail à peu près sur le sujet donnerait un faux montant.
+        if (request.from.isEmpty()) return if (request.amounts) found else closest(request, question, mailbox) ?: found
         val wider = look(request.copy(text = ""), question, mailbox)
         if (wider.count == 0) return found
         val note = "Aucun mail de cette personne ne contient « ${request.text} ». Voici donc tous ses mails.\n"
@@ -245,7 +255,7 @@ internal object AssistantMailFacts {
         mailbox.memory.shown = seen.take(MAX_AMOUNTS)
         mailbox.memory.basis = found.take(MAX_AMOUNTS)
         mailbox.memory.offered = if (mentions > 0) Request(text = request.from) else null
-        if (request.amounts && found.isNotEmpty()) return totalOf(readAmounts(found.take(MAX_AMOUNTS), mailbox), what, all.size, found.size, mailbox)
+        if (request.amounts && found.isNotEmpty()) return totalOf(readAmounts(found.take(MAX_AMOUNTS), question, mailbox), what, all.size, found.size, mailbox)
         val card = ProposedAction(
             ActionKind.SEARCH,
             "Trouvé : ${mails(found.size)}$what, sur les ${all.size} gardés sur ton téléphone" +
@@ -254,7 +264,8 @@ internal object AssistantMailFacts {
             query = listOf(request.from, request.text).filter { it.isNotEmpty() }.joinToString(" "),
         )
         val facts = facts(request, what, found, bySender.size, mentions, all.size) +
-            (if (found.isEmpty() && request.from.isEmpty()) "\n$NOT_ABOUT_MAILS" else "") +
+            (if (found.isEmpty() && request.amounts) "\n$NO_AMOUNT" else "") +
+            (if (found.isEmpty() && request.from.isEmpty() && !request.amounts) "\n$NOT_ABOUT_MAILS" else "") +
             (if (written > 0) "\nLa personne lui a écrit ${mails(written)}." else "") +
             lines(seen, words, mailbox)
         return Found(found.size, facts, answer(what, found, mentions), card)
@@ -291,20 +302,26 @@ internal object AssistantMailFacts {
         }
     }
 
-    private class Amount(val mail: MessageListItem, val sum: AssistantFigures.Sum?, val unread: Int, val suspicious: Boolean)
+    private class Amount(val mail: MessageListItem, val sum: AssistantFigures.Sum?, val unread: Int, val leftOut: String = "", val text: String = "")
 
     /** The amount of each mail: in its text, else in its attachments (a pay slip is often only a PDF). */
-    private fun readAmounts(mails: List<MessageListItem>, mailbox: Mailbox): List<Amount> {
+    private fun readAmounts(mails: List<MessageListItem>, question: String, mailbox: Mailbox): List<Amount> {
         val texts = mailbox.texts(mails.map { it.messageReference.toIdentityString() }.toSet())
+        val gross = AssistantFigures.asksGross(question)
         var filesRead = 0
         return mails.map { mail ->
-            val suspicious = mailbox.isSuspicious(mail)
-            val body = AssistantFigures.best("${mail.subject.orEmpty()}. ${texts[mail.messageReference.toIdentityString()] ?: mail.previewText}")
-            val isEnough = suspicious || !mail.hasAttachments || filesRead >= MAX_FILES_READ
+            val text = "${mail.subject.orEmpty()}. ${texts[mail.messageReference.toIdentityString()] ?: mail.previewText}"
+            val leftOut = when {
+                mailbox.isSuspicious(mail) -> "arnaque possible, pas compté"
+                AssistantFigures.isJobOffer(text) -> "offre d'emploi, pas compté"
+                else -> ""
+            }
+            val body = AssistantFigures.best(text, gross)
+            val isEnough = leftOut.isNotEmpty() || !mail.hasAttachments || filesRead >= MAX_FILES_READ
             val files = if (isEnough) Files() else mailbox.files(mail).also { filesRead++ }
-            val inFile = AssistantFigures.best(files.text)
+            val inFile = AssistantFigures.best(files.text, gross)
             val sum = listOfNotNull(body, inFile).maxByOrNull { it.score }
-            Amount(mail, sum.takeUnless { suspicious }, if (sum == null) files.unread else 0, suspicious)
+            Amount(mail, sum.takeIf { leftOut.isEmpty() }, if (sum == null) files.unread else 0, leftOut, text)
         }
     }
 
@@ -325,11 +342,13 @@ internal object AssistantMailFacts {
                 append("\n${index + 1}. ${day(amount.mail.messageDate)}, ${amount.mail.displayName} : ${amount.mail.subject.orEmpty().cut(70)} — ")
                 append(
                     when {
-                        amount.suspicious -> "arnaque possible, pas compté"
+                        amount.leftOut.isNotEmpty() -> amount.leftOut
                         amount.sum == null -> "aucun montant à compter"
                         else -> "${AssistantFigures.write(amount.sum.value)} (lu : « ${amount.sum.quote} »)" + (if (amount.sum.sure) "" else " [plusieurs montants, à vérifier]")
                     },
                 )
+                // Un ou deux mails : leur texte, pour la date limite ou le détail demandé avec le montant.
+                if (amounts.size <= WHOLE_MAILS) append(". Texte : ${amount.text.replace(Regex("\\s+"), " ").cut(WHOLE_CHARS)}")
                 twin(index, amounts)?.let { append(" [même montant que le n° ${it + 1}, à quelques jours : doublon possible, dis-le]") }
             }
             if (amounts.size > listed.size) append("\n… et ${amounts.size - listed.size} autres mails, comptés aussi s'ils ont un montant.")
@@ -339,11 +358,18 @@ internal object AssistantMailFacts {
                 append("\nAucun montant n'est écrit dans ces mails : dis-le franchement et ne donne aucun total.")
             } else {
                 append("\nTotal exact des ${counted.size} montants, calculé par l'appli : ${AssistantFigures.write(total)}.")
+                if (counted.size > 1) {
+                    val most = counted.maxBy { checkNotNull(it.sum).value }
+                    val least = counted.minBy { checkNotNull(it.sum).value }
+                    val average = total.divide(BigDecimal(counted.size), 2, java.math.RoundingMode.HALF_UP)
+                    append("\nLe plus grand : ${told(most)}. Le plus petit : ${told(least)}. Moyenne : ${AssistantFigures.write(average)}.")
+                }
                 append("\nRelis la liste : si un mail ne répond pas à la demande (une offre d'emploi, une publicité, un devis…), refais le total ")
                 append("avec les bons numéros seulement. Exemple : ACTION {\"action\":\"additionner\",\"numeros\":[1,3]}")
                 append("\nSinon, donne ce total et dis de quels mails il vient. Ne calcule jamais toi-même.")
             }
         }
+        memory.amountsList = facts
         val title = if (total == null) "Mails trouvés, sans montant : ${amounts.size}" else "Sources : ${mails(counted.size)}, total ${AssistantFigures.write(total)}"
         val answer = if (total == null) {
             "J'ai trouvé ${mails(amounts.size)}$what, mais aucun montant n'y est écrit. Je ne peux donc pas te donner de total."
@@ -353,6 +379,8 @@ internal object AssistantMailFacts {
         val shown = counted.ifEmpty { amounts }.map { it.mail }
         return Found(foundCount, facts, answer, ProposedAction(ActionKind.SEARCH, title, shown), total)
     }
+
+    private fun told(amount: Amount) = "${AssistantFigures.write(checkNotNull(amount.sum).value)}, « ${amount.mail.subject.orEmpty().cut(70)} »"
 
     /** An earlier line with the same amount a few days apart: the same payment may be told twice. */
     private fun twin(index: Int, amounts: List<Amount>): Int? {

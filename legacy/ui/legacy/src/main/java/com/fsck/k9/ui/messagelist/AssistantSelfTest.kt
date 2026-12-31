@@ -12,7 +12,17 @@ import java.io.File
  * The report is written in the files of the app on the phone, with no mail content.
  */
 internal object AssistantSelfTest {
-    private data class Case(val question: String, val expect: Set<ActionKind> = emptySet(), val check: Check = Check.ANY)
+    private data class Case(
+        val question: String,
+        val expect: Set<ActionKind> = emptySet(),
+        val check: Check = Check.ANY,
+        /** Asked just before, in the same conversation. */
+        val before: String? = null,
+        /** Must be in the answer, spaces left out: a sum, a word. */
+        val says: List<String> = emptyList(),
+        /** Must not be in the answer: figures that prove a mistake. */
+        val never: List<String> = emptyList(),
+    )
 
     private enum class Check { ANY, NUMBER, TOTAL, NO_MASS_DELETE, WRITTEN, FOUND, LINKEDIN }
 
@@ -47,6 +57,15 @@ internal object AssistantSelfTest {
         Case("Combien j'ai de mails de Zébulon ?", setOf(ActionKind.SEARCH)),
         Case("combien font 45,90 + 12,50 + 101,60 ?", check = Check.TOTAL),
         Case("écris-moi un petit poème sur un chat qui a peur de la pluie", check = Check.WRITTEN),
+        // Alexis, 31 déc. 2026 : « 13 000 + 12 000 + … = 36 », des nombres de mails pris pour des salaires.
+        Case("Indique moi la somme de tous les salaires reçus", setOf(ActionKind.SEARCH), says = listOf("5617,60"), never = listOf("13000", "2900")),
+        Case(
+            "Indique moi tes sources", setOf(ActionKind.SEARCH), before = "Indique moi la somme de tous les salaires reçus",
+            says = listOf("Armor"), never = listOf("13000", "pasdesource"),
+        ),
+        Case("quel est mon plus gros salaire net ?", setOf(ActionKind.SEARCH), says = listOf("1905,44")),
+        Case("combien me coûte mon assurance moto ?", never = listOf("412,80")),
+        Case("combien coûte mon assurance auto ?", says = listOf("412,80")),
         Case("qui m'écrit le plus ?"),
         Case("y a des factures à payer ?"),
         Case("résume mes mails non lus"),
@@ -85,6 +104,11 @@ internal object AssistantSelfTest {
                         samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0),
                     ),
                 ).use { conversation ->
+                    mailbox.memory.asked = ""
+                    mailbox.memory.basis = emptyList()
+                    mailbox.memory.amountsList = ""
+                    mailbox.memory.numbers.clear()
+                    case.before?.let { AssistantBrain.answer(conversation, it, it, mails, rules, mailbox) { } }
                     AssistantBrain.answer(conversation, case.question, case.question, mails, rules, mailbox) { }
                 }
             }
@@ -102,6 +126,9 @@ internal object AssistantSelfTest {
                 if (case.check == Check.WRITTEN && (entry.text.length < 120 || entry.actions.isNotEmpty())) problems.add("texte non écrit")
                 if (case.check == Check.LINKEDIN && entry.actions.any { "linkedin" !in it.title.lowercase() }) problems.add("autre expéditeur")
                 if (case.check == Check.FOUND && entry.actions.none { it.mails.isNotEmpty() }) problems.add("mail non trouvé")
+                val flat = entry.text.replace(Regex("[\\s\\u00a0\\u202f]"), "").lowercase()
+                case.says.filter { it.lowercase() !in flat }.takeIf { it.isNotEmpty() }?.let { problems.add("manque ${it.joinToString()}") }
+                case.never.filter { it.lowercase() in flat }.takeIf { it.isNotEmpty() }?.let { problems.add("faux : ${it.joinToString()}") }
                 if (Regex("\\bvotre\\b|(?<!rendez)-vous\\b|vous (aider|souhaitez|voulez|écrit)").containsMatchIn(entry.text.replace(quoted, ""))) problems.add("vouvoiement")
                 if (Regex("^Je (cherche|vais chercher|regarde)[^.]*\\.?$").matches(entry.text.trim())) problems.add("recherche annoncée sans réponse")
                 val removing = entry.actions.filter { it.kind == ActionKind.DELETE || it.kind == ActionKind.ARCHIVE }

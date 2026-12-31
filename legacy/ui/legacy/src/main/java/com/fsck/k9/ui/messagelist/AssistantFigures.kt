@@ -36,11 +36,14 @@ internal object AssistantFigures {
         "virement|versement|verse|prelevement|preleve|rembourse(ment)?|paiement|paye|au prix de|salaire|loyer|facture" to 50,
     ).map { (words, score) -> Regex("\\b($words)") to score }
 
-    private val notThisOne = Regex("\\b(brute?s?|imposables?|cumule?s?|hors taxes?|ht|remises?|economi\\w*|reduction|jusqu.a|a partir de|minimum|plafond|net social|tva)\\b[^\\d]{0,25}$")
-    private val notThisOneAfter = Regex("^[^\\d.;]{0,12}\\b(bruts?|ht|hors taxes?|de (remise|reduction)|d.economies?|offerts?)\\b")
+    private const val GROSS_SCORE = 100
+    private val grossBefore = Regex("\\bbrute?s?\\b[^\\d]{0,25}$")
+    private val grossAfter = Regex("^[^\\d.;]{0,12}\\bbruts?\\b")
+    private val notThisOne = Regex("\\b(imposables?|cumule?s?|hors taxes?|ht|remises?|economi\\w*|reduction|jusqu.a|a partir de|minimum|plafond|net social|tva)\\b[^\\d]{0,25}$")
+    private val notThisOneAfter = Regex("^[^\\d.;]{0,12}\\b(ht|hors taxes?|de (remise|reduction)|d.economies?|offerts?)\\b")
 
     /** The amount of this mail: the one after « net payé », « total TTC »… Null when the text gives none. */
-    fun best(text: String): Sum? {
+    fun best(text: String, gross: Boolean = false): Sum? {
         val clean = java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFC).replace(Regex("[\\s\\u00a0\\u202f]"), " ")
         val plain = TodoRules.plain(clean)
         val found = (money.findAll(plain) + cents.findAll(plain)).distinctBy { it.range.first }.mapNotNull { match ->
@@ -48,11 +51,12 @@ internal object AssistantFigures {
             val near = before.substring(before.indexOfLast { it.isDigit() } + 1)
             val value = value(match) ?: return@mapNotNull null
             val after = plain.drop(match.range.last + 1).take(LABEL_REACH).removePrefix(" ").removePrefix("€")
-            val label = labels.filter { (words, _) -> words.containsMatchIn(near) }.maxOfOrNull { it.second } ?: 0
+            val isGross = grossBefore.containsMatchIn(near) || grossAfter.containsMatchIn(after)
+            val label = if (gross && isGross) GROSS_SCORE else labels.filter { (words, _) -> words.containsMatchIn(near) }.maxOfOrNull { it.second } ?: 0
             val hasSign = money.matchesAt(plain, match.range.first)
             // Dans une fiche de paie, les montants n'ont pas de signe € : seuls ceux qui suivent un mot clair comptent.
             if (value.signum() == 0 || (!hasSign && label == 0)) return@mapNotNull null
-            if (notThisOne.containsMatchIn(near) || notThisOneAfter.containsMatchIn(after)) return@mapNotNull null
+            if (if (gross) !isGross else isGross || notThisOne.containsMatchIn(near) || notThisOneAfter.containsMatchIn(after)) return@mapNotNull null
             val end = (money.matchAt(plain, match.range.first) ?: match).range.last + 1
             val from = (match.range.first - QUOTE_BEFORE).coerceAtLeast(0)
             val quote = clean.substring(from.coerceAtMost(clean.length), end.coerceAtMost(clean.length))
@@ -125,6 +129,23 @@ internal object AssistantFigures {
         return "combien" in plain && paidWord.containsMatchIn(plain) && !(aboutMails.containsMatchIn(plain) && "combien de" in plain)
     }
 
+    private val comparison = Regex("\\bplus (gros|grosse|grand|grande|petit|petite|eleve|elevee|haut|bas|chere?)s?\\b|\\bmoyennes?\\b|\\bmaxim\\w*|\\bminim\\w*")
+
+    /** A total, or « mon plus gros salaire », « combien je paie en moyenne » : the amounts of several mails. */
+    fun asksAmounts(question: String): Boolean = asksTotal(question) ||
+        TodoRules.plain(question).let { comparison.containsMatchIn(it) && moneyWord.containsMatchIn(it) && !writing.containsMatchIn(it) }
+
+    fun asksGross(question: String) = Regex("\\bbrute?s?\\b").containsMatchIn(TodoRules.plain(question))
+
+    private val jobOffer = Regex("\\b(offres? d.emploi|postule[rz]?|recrut\\w*|candidat\\w*|(cdi|cdd)\\b[^.]{0,40}(poste|h/f)|(h/f|f/h))\\b")
+
+    /** A job offer speaks of a salary nobody received. */
+    fun isJobOffer(text: String) = jobOffer.containsMatchIn(TodoRules.plain(text))
+
+    /** « Et sans le mois de septembre ? » : about the list of amounts just given. */
+    fun goesOn(question: String) = question.length <= 90 &&
+        Regex("^\\W*(et|ok|mais|alors|sans|sauf|hors|seulement|uniquement|juste|enleve|retire|garde|refais|recalcule)\\b").containsMatchIn(TodoRules.plain(question))
+
     private val sources = Regex(
         "\\bsources?\\b|\\bd.ou (viennent|vient|sors|sortent|sort|tu (tiens|sors))|\\b(dans|sur) quels? mails?\\b|" +
             "\\bquels mails tu as (lus?|utilise)|\\btu as (trouve|vu|lu) (ca|cela) ou\\b|\\bprouve|\\bjustifie|\\bcomment tu (le )?sais\\b",
@@ -140,7 +161,7 @@ internal object AssistantFigures {
         "abonnements?" to "abonnement | mensualité | prélèvement",
         "depens\\w*|achats?|achet\\w*" to "commande | facture | achat",
         "factur\\w*" to "facture",
-    ).map { (words, terms) -> Regex("\\b($words)\\b") to terms }
+    ).map { (words, terms) -> Regex("\\b(?:$words)\\b") to terms }
 
     private val emptyWords = (
         "indique indiquer moi toi lui donne donner dis dire fais faire fait calcule calculer quel quelle quels quelles quand combien " +
@@ -150,6 +171,8 @@ internal object AssistantFigures {
             "mails message messages encore deja aussi bien stp svp merci peux tu veux voudrais savoir connaitre trouve cherche heure date " +
             "jour jours semaine mois annee annees dernier derniere derniers dernieres prochain prochaine ai as nos notre elle ils elles " +
             "ecrit ecrivent envoye nombre janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre " +
+            "dois doit doivent dire net nets nette nettes brut bruts brute brutes gros grosse grand grande petit petite eleve cher chere " +
+            "moyenne maximum minimum reste rester plus avant apres quoi ensemble detail puis suis " +
             "aujourd hui hier demain boite reception"
         ).split(' ').toSet()
 
@@ -159,6 +182,10 @@ internal object AssistantFigures {
 
     /** What to look for to answer a question about a total, with the other words that mails use for it. */
     fun topic(question: String): String = family(question) ?: topicWords(question).take(3).joinToString(" ")
+
+    /** What is said besides the family: « eau » in « ma facture d'eau ». */
+    fun precision(question: String): String = topicWords(question).filter { word -> families.none { it.first.matches(word) } }
+        .take(2).joinToString(" ")
 
     fun family(question: String): String? = TodoRules.plain(question).let { plain ->
         families.firstOrNull { it.first.containsMatchIn(plain) }?.second
@@ -170,17 +197,19 @@ internal object AssistantFigures {
     /** « C'est quand mon rendez-vous chez le dentiste ? » : the answer is in the mails, not in the head of the model. */
     fun asksMyFacts(question: String): Boolean {
         val plain = TodoRules.plain(question)
-        return asksFact.containsMatchIn(plain) && mine.containsMatchIn(plain) && !writing.containsMatchIn(plain) && !aboutMails.containsMatchIn(plain)
+        return asksFact.containsMatchIn(plain) && (mine.containsMatchIn(plain) || topicWords(question).size >= 2) && !writing.containsMatchIn(plain) && !aboutMails.containsMatchIn(plain)
     }
 
-    /** A word as it is looked for: « salaires » finds « salaire », but « paie » must not find « paiement ». */
-    fun pattern(word: String): String {
-        val stem = if (word.length > SHORT) word.trimEnd('s', 'x') else word
-        return Regex.escape(stem) + if (word.length <= SHORT) "[sx]?(?![\\p{L}\\p{N}])" else ""
-    }
+    // « paie » ne doit pas trouver « paiement », alors que « kiné » doit trouver « kinésithérapie ».
+    private val wholeWords = setOf("paie", "paies", "paye", "payes")
+
+    private fun stem(word: String) = if (word.length > SHORT) word.trimEnd('s', 'x') else word
+
+    /** A word as it is looked for: « salaires » finds « salaire ». */
+    fun pattern(word: String): String = if (word in wholeWords) "${Regex.escape(word.trimEnd('s'))}s?(?![\\p{L}\\p{N}])" else Regex.escape(stem(word))
 
     fun startsLike(token: String, word: String): Boolean =
-        if (word.length > SHORT) token.startsWith(word.trimEnd('s', 'x')) else token == word || token == word + "s" || token == word + "x"
+        if (word in wholeWords) token.trimEnd('s') == word.trimEnd('s') else token.startsWith(stem(word))
 
     private const val SHORT = 4
 

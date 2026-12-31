@@ -84,6 +84,8 @@ internal object AssistantBrain {
         if (AssistantFigures.asksSources(question)) {
             sources(conversation, question, mailbox, onSaid, onText)?.let { return it }
         }
+        // « Et sans le mois de septembre ? » continue la question d'avant : la liste des montants sert encore.
+        if (!AssistantFigures.goesOn(question)) memory.amountsList = ""
         memory.asked = question
         memory.basis = emptyList()
         val outcome = answerTo(conversation, question, modelText, mails, rules, mailbox, previous, onSaid, onText)
@@ -113,8 +115,8 @@ internal object AssistantBrain {
         val found = AssistantMailFacts.sources(mailbox)
         val before = mailbox.memory.asked
         if (found == null) {
-            if (!AssistantFigures.asksTotal(before)) return null
-            val request = AssistantMailFacts.forTotal(before, null, mailbox.load)
+            if (!AssistantFigures.asksAmounts(before)) return null
+            val request = AssistantMailFacts.forTotal(before, null, mailbox)
             return answerWith(Tool.Look(request), conversation, before, "", mailbox, onSaid, onText, NO_SOURCE)
         }
         mailbox.memory.learn(found.facts)
@@ -123,7 +125,9 @@ internal object AssistantBrain {
         val reply = conversation.sendStreaming(asked, onText)
         val text = split(reply).first
         val isWrong = text.isBlank() || AssistantFigures.unfounded(text, mailbox.memory.numbers).isNotEmpty()
-        val entry = ChatEntry(fromUser = false, text = if (isWrong) found.plainAnswer else text, actions = listOf(found.card))
+        // Ce que l'IA a écrit reste ; la liste exacte est ajoutée quand un chiffre ne vient pas des mails.
+        val shown = if (isWrong) listOf(text, found.plainAnswer).filter { it.isNotBlank() }.joinToString("\n\n") else text
+        val entry = ChatEntry(fromUser = false, text = shown, actions = listOf(found.card))
         return Outcome(entry, actionLines = 0, repaired = false, fallback = isWrong, raw = reply)
     }
 
@@ -226,6 +230,9 @@ internal object AssistantBrain {
         /** Adds the amounts of some of the mails just listed, by their number. */
         class Sum(val numbers: List<Int>) : Tool
 
+        /** The list of amounts given just before, for a question that goes on from it. */
+        object Again : Tool
+
         /** What the app already knows: things to do, reminders, bin, settings. */
         class See(val what: String) : Tool
     }
@@ -255,10 +262,15 @@ internal object AssistantBrain {
             return if (countsUnread) Tool.Look(AssistantMailFacts.Request(unread = true)) else it
         }
         // Un total d'argent : les montants viennent toujours des mails, jamais de la tête de l'IA.
-        if (AssistantFigures.asksTotal(question) && !FileTerms.asksOtherWork(intent)) {
+        if (AssistantFigures.asksAmounts(question) && !FileTerms.asksOtherWork(intent)) {
             val asked = toolIn(reply, question)
             if (asked is Tool.Compute && AssistantFigures.unknownOperands(asked.expression, mailbox.memory.numbers).isEmpty()) return asked
-            return Tool.Look(AssistantMailFacts.forTotal(question, (asked as? Tool.Look)?.request, mailbox.load))
+            return Tool.Look(AssistantMailFacts.forTotal(question, (asked as? Tool.Look)?.request, mailbox))
+        }
+        if (mailbox.memory.amountsList.isNotEmpty() && AssistantFigures.goesOn(question) && !FileTerms.asksOtherWork(intent)) {
+            val asked = toolIn(reply, question)
+            val isGiven = asked is Tool.Compute && AssistantFigures.unknownOperands(asked.expression, mailbox.memory.numbers).isEmpty()
+            return if (asked is Tool.Sum || asked is Tool.Look || isGiven) asked else Tool.Again
         }
         if (FileTerms.asksOtherWork(intent) || wantsFilters.containsMatchIn(intent)) return null
         // « Réponds à Sophie », « désabonne-moi » : une action. Chercher d'abord les mails la ferait perdre.
@@ -320,6 +332,8 @@ internal object AssistantBrain {
                     found = it
                     it.facts
                 } ?: "Ces numéros n'ont pas de montant. Utilise les numéros de la liste."
+                is Tool.Again -> "Voici de nouveau la liste d'avant :\n${memory.amountsList}\nLa question change ce qu'il faut compter : " +
+                    "écris une ligne ACTION additionner avec les numéros à garder."
                 is Tool.Open -> AssistantMailFacts.open(current.number, mailbox)
                 is Tool.See -> mailbox.see(current.what).also { results += it }
                 is Tool.Compute -> {
@@ -337,7 +351,7 @@ internal object AssistantBrain {
             if (!result.startsWith("Calcul refusé")) memory.learn(result)
             reply = conversation.sendStreaming("$result\n\n${nextStep(question, isLast = steps == MAX_STEPS)}", onText)
             tool = toolIn(reply, question)?.let {
-                if (isTotal && it is Tool.Look) Tool.Look(AssistantMailFacts.forTotal(question, it.request, mailbox.load)) else it
+                if (AssistantFigures.asksAmounts(question) && it is Tool.Look) Tool.Look(AssistantMailFacts.forTotal(question, it.request, mailbox)) else it
             }?.takeUnless { (it is Tool.Look && it.request in looks) || (it is Tool.See && it.what in seen) }
         }
         if (split(reply).second.isNotEmpty() && toolIn(reply, question) != null) {
@@ -372,7 +386,7 @@ internal object AssistantBrain {
         }
         // Le total juste est toujours dit, même quand l'IA l'oublie ou le recopie mal.
         found?.total?.let { total ->
-            if (isTotal && !isWrong && !computed && !AssistantFigures.holds(text, total)) {
+            if ((isTotal || looks.isEmpty()) && !isWrong && !computed && !AssistantFigures.holds(text, total)) {
                 text = "$text\n\nTotal exact, calculé par l'appli : ${AssistantFigures.write(total)}. Les mails comptés sont dans la liste ci-dessous."
             }
         }
