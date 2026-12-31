@@ -433,6 +433,16 @@ internal object AssistantMailFacts {
         return if (chosen.isEmpty()) null else sumOf(chosen, counted.map { it.value } - chosen.toSet(), memory)
     }
 
+    /** « Et sans septembre ? » read by the app itself, when the AI said it would do it and did not. */
+    fun sumAsked(question: String, mailbox: Mailbox): Found? {
+        val memory = mailbox.memory
+        val counted = memory.shown.filter { it.messageReference.toIdentityString() in memory.sums }
+        val names = counted.map { AssistantFigures.Named("${it.subject.orEmpty()} ${it.displayName}", day(it.messageDate)) }
+        val kept = AssistantFigures.kept(question, names) ?: return null
+        val chosen = counted.filterIndexed { index, _ -> index in kept }
+        return if (chosen.isEmpty()) null else sumOf(chosen, counted - chosen.toSet(), memory)
+    }
+
     private fun sumOf(chosen: List<MessageListItem>, left: List<MessageListItem>, memory: Memory): Found {
         val total = chosen.fold(BigDecimal.ZERO) { all, mail -> all + memory.sums.getValue(mail.messageReference.toIdentityString()).value }
         memory.basis = chosen
