@@ -253,7 +253,7 @@ internal object AssistantBrain {
         class Compare(val subjects: List<String>) : Tool
 
         /** The list of amounts given just before, for a question that goes on from it. */
-        object Again : Tool
+        class Again(val question: String) : Tool
 
         /** What the app already knows: things to do, reminders, bin, settings. */
         class See(val what: String) : Tool
@@ -302,7 +302,9 @@ internal object AssistantBrain {
         if (mailbox.memory.amountsList.isNotEmpty() && AssistantFigures.goesOn(question) && !FileTerms.asksOtherWork(intent)) {
             val asked = toolIn(reply, question)
             val isGiven = asked is Tool.Compute && AssistantFigures.unknownOperands(asked.expression, mailbox.memory.numbers).isEmpty()
-            return if (asked is Tool.Sum || asked is Tool.Look || isGiven) asked else Tool.Again
+            // « Je vais recalculer… » sans rien faire : l'appli lui donne le résultat, ou la liste quand la demande n'est pas claire.
+            if (AssistantMailFacts.sumAsked(question, mailbox) != null) return Tool.Again(question)
+            return if (asked is Tool.Sum || asked is Tool.Look || isGiven) asked else Tool.Again(question)
         }
         if (FileTerms.asksOtherWork(intent) || wantsFilters.containsMatchIn(intent)) return null
         // « Réponds à Sophie », « désabonne-moi » : une action. Chercher d'abord les mails la ferait perdre.
@@ -369,7 +371,10 @@ internal object AssistantBrain {
                     found = it
                     it.facts
                 }
-                is Tool.Again -> "Voici de nouveau la liste d'avant :\n${memory.amountsList}\nLa question change ce qu'il faut compter : " +
+                is Tool.Again -> AssistantMailFacts.sumAsked(current.question, mailbox)?.let {
+                    found = it
+                    it.facts
+                } ?: "Voici de nouveau la liste d'avant :\n${memory.amountsList}\nLa question change ce qu'il faut compter : " +
                     "regarde les dates et les expéditeurs, puis écris une ligne ACTION additionner, avec \"retirer\" (numéros à écarter) ou \"numeros\" (numéros à garder)."
                 is Tool.Open -> AssistantMailFacts.open(current.number, mailbox)
                 is Tool.See -> mailbox.see(current.what).also { results += it }
@@ -390,6 +395,15 @@ internal object AssistantBrain {
             tool = toolIn(reply, question)?.let {
                 if (AssistantFigures.asksAmounts(question) && it is Tool.Look) Tool.Look(AssistantMailFacts.forTotal(question, it.request, mailbox)) else it
             }?.takeUnless { (it is Tool.Look && it.request in looks) || (it is Tool.See && it.what in seen) }
+        }
+        // L'IA a eu la liste mais annonce seulement un nouveau calcul : le résultat lui est donné, elle le raconte.
+        if (memory.amountsList.isNotEmpty() && AssistantFigures.goesOn(question) && found?.total == null && !computed) {
+            AssistantMailFacts.sumAsked(question, mailbox)?.let {
+                found = it
+                memory.learn(it.facts)
+                onText("")
+                reply = conversation.sendStreaming("${it.facts}\n\nRéponds maintenant à « $question » avec ce résultat, sans ligne ACTION.", onText)
+            }
         }
         if (split(reply).second.isNotEmpty() && toolIn(reply, question) != null) {
             // L'IA redemande ce qu'elle a déjà : elle a seulement annoncé une recherche, il manque sa réponse.
