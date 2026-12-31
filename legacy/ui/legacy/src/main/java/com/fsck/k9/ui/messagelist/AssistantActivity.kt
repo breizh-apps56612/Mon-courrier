@@ -616,6 +616,7 @@ class AssistantActivity : BaseActivity() {
             memory = memory,
             see = { AssistantTools.facts(applicationContext, it) },
             files = ::readFiles,
+            isPartial = LocalMails::isPartial,
         )
     }
 

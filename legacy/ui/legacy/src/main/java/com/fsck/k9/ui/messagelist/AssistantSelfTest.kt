@@ -67,7 +67,7 @@ internal object AssistantSelfTest {
             says = listOf("Armor", "1842,10", "1905,44", "1870,06"), never = listOf("13000", "pasdesource"),
         ),
         Case("quel est mon plus gros salaire net ?", setOf(ActionKind.SEARCH), says = listOf("1905,44")),
-        Case("combien me coûte mon assurance moto ?", never = listOf("412,80")),
+        Case("combien me coûte mon assurance moto ?", says = listOf("gardéssurtontéléphone"), never = listOf("412,80")),
         Case("combien coûte mon assurance auto ?", says = listOf("412,80"), never = listOf("nombreexact")),
         Case("et sans le plus ancien ?", before = "Indique moi la somme de tous les salaires reçus", says = listOf("3747,54"), never = listOf("vérifier:"), cards = listOf("3747,54")),
         Case("et sans le mois de septembre ?", before = "Indique moi la somme de tous les salaires reçus", says = listOf("3775,50"), cards = listOf("3775,50")),
