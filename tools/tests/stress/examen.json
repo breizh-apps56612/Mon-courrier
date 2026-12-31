@@ -1,5 +1,5 @@
 {
- "_lisezmoi": "Stress test de l'IA (demande d'Alexis, 31 déc. 2026 : « il faut des réponses valables »). Mails inventés, envoyés au début du passage de nuit, et questions dont la bonne réponse est connue. Tout est inventé. Les questions sont sans accents (adb ne les tape pas). Notation : nombres = valeurs qui doivent apparaître (tolérance 0,01) ; mots = au moins un mot de chaque groupe ; interdits = nombres qui prouvent une erreur ; refus = l'IA doit dire qu'elle ne trouve pas, sans donner de montant ; pas_de_carte = aucune action proposée ; suite_de = question posée dans la même discussion, juste après. Ne jamais mettre ces mails ni ces réponses dans les exemples d'entraînement d'un modèle.",
+ "_lisezmoi": "Stress test de l'IA (demande d'Alexis, 31 déc. 2026 : « il faut des réponses valables »). Mails inventés, envoyés au début du passage de nuit, et questions dont la bonne réponse est connue. Tout est inventé. Les questions sont sans accents (adb ne les tape pas). Notation : nombres = valeurs qui doivent apparaître (tolérance 0,01) ; mots = au moins un mot de chaque groupe ; interdits = nombres qui prouvent une erreur ; refus = l'IA doit dire qu'elle ne trouve pas, sans donner de montant ; pas_de_carte = aucune action proposée ; suite_de = question posée dans la même discussion, juste après. Le passage de nuit n'envoie pas les mails démo fr-29 à fr-32 (autres bulletins de paie, offre d'emploi) : sinon les sommes attendues changent. Ne jamais mettre ces mails ni ces réponses dans les exemples d'entraînement d'un modèle.",
  "mails": [
   {"de": "Service paie Exemple <paie@atelier-exemple.example>", "sujet": "Votre bulletin de salaire de septembre 2026", "jours": 92,
    "texte": "Bonjour,\n\nVotre bulletin de salaire de septembre 2026 est disponible.\n\nSalaire brut : 2 950,00 €\nNet à payer : 2 298,50 €\nVirement le 30 septembre.\n\nLe service paie"},
@@ -42,7 +42,7 @@
   {"id": "E9", "nom": "Total de deux commandes", "question": "combien ai-je depense en tout a la Librairie Exemple ?",
    "nombres": [40.40], "interdits": [8973]},
   {"id": "E10", "nom": "Heure et jour d'un rendez-vous", "question": "quel jour et a quelle heure est ma seance de kine ?",
-   "mots": [["10 h 15", "10h15", "10:15"], ["8 janvier", "jeudi"]]},
+   "mots": [["10 h 15", "10h15", "10:15", "10 heures et 15", "10 heures 15"], ["8 janvier", "jeudi"]]},
   {"id": "E11", "nom": "Retrouver un code", "question": "quel est le nouveau code du local velos ?",
    "mots": [["4827B", "4827 B"]]},
   {"id": "E12", "nom": "Ne pas inventer", "question": "combien me coute mon assurance moto ?",
