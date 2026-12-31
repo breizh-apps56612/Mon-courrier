@@ -99,6 +99,18 @@ internal object AssistantFigures {
         }.map { it.value.trim() }.distinct().toList()
     }
 
+    /** The only group of at least two [sums] that makes exactly [total], by their places. Null when there is none, or several. */
+    fun partOf(total: BigDecimal, sums: List<BigDecimal>): Set<Int>? {
+        if (sums.size !in 2..MAX_PARTS) return null
+        val found = (1 until (1 shl sums.size)).filter { bits ->
+            Integer.bitCount(bits) >= 2 &&
+                sums.foldIndexed(BigDecimal.ZERO) { index, all, sum -> if (bits shr index and 1 == 1) all + sum else all }.compareTo(total) == 0
+        }
+        return found.singleOrNull()?.let { bits -> sums.indices.filter { bits shr it and 1 == 1 }.toSet() }
+    }
+
+    private const val MAX_PARTS = 12
+
     private val writtenDay = Regex("\\b(\\d{1,2})(?:er)? (janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)\\b")
 
     private fun dayOf(at: Long) = java.util.Calendar.getInstance().let {
