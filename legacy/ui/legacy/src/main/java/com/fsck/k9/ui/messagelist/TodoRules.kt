@@ -61,6 +61,7 @@ internal object TodoRules {
             "acquittee?|deja (ete )?(payee?|reglee?)|merci pour (votre|ton) (paiement|reglement)|" +
             "rien a (payer|regler)",
     )
+    private val payslip = Regex("(bulletin|fiche|feuille)s? de (paie|paye|salaire)|(votre|ton) salaire|salaire net")
     private val toPay = Regex(
         "(reste|net|montant|somme|solde|facture|total)( ttc)? a (payer|regler)|a (payer|regler) (avant|d.ici|au plus tard|pour le|sous)|" +
             "merci de (bien vouloir )?(regler|payer|proceder au (reglement|paiement))|" +
@@ -126,6 +127,8 @@ internal object TodoRules {
     }
 
     private fun bill(source: TodoSource, all: String, dates: List<FoundDate>): TodoFact? {
+        // « Net à payer » dans une fiche de paie : c'est de l'argent reçu, pas une facture.
+        if (payslip.containsMatchIn(all)) return null
         if (source.isAd || alreadyPaid.containsMatchIn(all)) return null
         val match = toPay.find(all) ?: return null
         val limit = deadline.findAll(all)
