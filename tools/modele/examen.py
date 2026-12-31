@@ -127,7 +127,7 @@ def main():
     from litert_lm import interfaces
 
     sortie = Path(o.sortie)
-    sortie.mkdir(parents=True, exist_ok=True)
+    (sortie / "cache").mkdir(parents=True, exist_ok=True)
     debut = time.time()
     moteur = litert_lm.Engine(o.modele, backend=interfaces.CPU(), max_num_tokens=8192, cache_dir=str(sortie / "cache"))
     print(f"Modèle chargé en {time.time() - debut:.0f} s", flush=True)
