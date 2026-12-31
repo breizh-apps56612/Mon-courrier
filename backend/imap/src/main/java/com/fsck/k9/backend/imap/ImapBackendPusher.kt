@@ -88,29 +88,27 @@ internal class ImapBackendPusher(
     }
 
     override fun updateFolders(folderServerIds: Collection<String>) {
-        updateFolders(folderServerIds, currentMaxPushFolders)
-    }
-
-    private fun updateFolders() {
-        val currentFolderServerIds = synchronized(lock) { currentFolderServerIds }
-        updateFolders(currentFolderServerIds, currentMaxPushFolders)
-    }
-
-    private fun updateFolders(folderServerIds: Collection<String>, maxPushFolders: Int) {
         logger.verbose(tag = TAG) { "ImapBackendPusher.updateFolders(): $folderServerIds" }
 
-        val pushFolderServerIds = if (folderServerIds.size > maxPushFolders) {
-            folderServerIds.take(maxPushFolders).also { pushFolderServerIds ->
-                logger.verbose(tag = TAG) { "..limiting Push to $maxPushFolders folders: $pushFolderServerIds" }
-            }
-        } else {
-            folderServerIds
-        }
+        synchronized(lock) { currentFolderServerIds = folderServerIds }
+        updateFolders()
+    }
 
+    // Mon Courrier: the list and the limit are read under the same lock that applies them. Read before it, an old empty
+    // list could overwrite the inbox at startup, and nothing listened until the next network change.
+    private fun updateFolders() {
         val stopFolderPushers: List<ImapFolderPusher>
         val startFolderPushers: List<ImapFolderPusher>
         synchronized(lock) {
-            currentFolderServerIds = folderServerIds
+            val folderServerIds = currentFolderServerIds
+            val maxPushFolders = currentMaxPushFolders
+            val pushFolderServerIds = if (folderServerIds.size > maxPushFolders) {
+                folderServerIds.take(maxPushFolders).also { pushFolderServerIds ->
+                    logger.verbose(tag = TAG) { "..limiting Push to $maxPushFolders folders: $pushFolderServerIds" }
+                }
+            } else {
+                folderServerIds
+            }
 
             val oldRunningFolderServerIds = pushFolders.keys
             val oldFolderServerIds = oldRunningFolderServerIds + pushFolderSleeping.keys
