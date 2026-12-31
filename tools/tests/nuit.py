@@ -7,7 +7,8 @@ les réponses de l'IA en entier, pas seulement des compteurs :
     annulations), avec l'effet vérifié sur le serveur quand c'est possible ;
   - le chargement et le déchargement du modèle (état affiché dans « IA en direct ») ;
   - le résumé d'une conversation de plusieurs mails (faits attendus dans le résumé) ;
-  - les apparences Le paysage, Le cadran et La mosaïque (ouverture, lecture, aucun plantage).
+  - les apparences Le paysage, Le cadran et La mosaïque (ouverture, lecture, aucun plantage) ;
+  - le stress test de l'IA et de l'appli (stress.py, questions et bonnes réponses dans stress/examen.json).
 Chaque test donne OK, KO, bizarre ou « non vérifié » (le banc n'a pas su faire le geste). Sorties : nuit.md, nuit.json.
 Les questions sont tapées sans accents : adb ne sait pas les taper.
 Usage : python3 tools/tests/nuit.py <apk> <dossier de sortie> [--modele fichier]
@@ -28,6 +29,7 @@ from banc import (  # noqa: E402
     DOSSIER_APPLI, PKG, activite, adb, appuyer, attendre, capture, chercher, choisir_theme, ecran, info, log, noeuds,
     ouvrir_appli, plantages, preparer, retour, saisir, textes, toucher,
 )
+import stress  # noqa: E402
 from cibles import voir_mail  # noqa: E402
 from feuille import MODELE, MODELE_NOM, MOI, OUT, SMTP, boite_serveur, dossiers_serveur, ouvrir_mail  # noqa: E402
 
@@ -400,6 +402,7 @@ def c1():
         debut = time.time()
         time.sleep(3)
         attendre(absent="L'IA lit le mail", delai=420)
+        attendre(absent="L'IA lit la conversation", delai=420)
         attendre(absent="J'écris", delai=120)
         time.sleep(2)
         duree = int(time.time() - debut)
@@ -455,6 +458,7 @@ def main():
         adb("push", MODELE, f"{DOSSIER_APPLI}/{MODELE_NOM}", timeout=900)
     adb("logcat", "-c", "-b", "crash")
     envoyer_fil()
+    stress.envoyer_mails()
     feuille.accueil()
     if MODELE and feuille.pastille("✨ IA"):
         time.sleep(2)
@@ -462,8 +466,17 @@ def main():
         appuyer("OK")
         log("[nuit] IA activée avec le modèle copié")
     ouvrir_appli()
-    for t in (c1, b1, a1, a2, a3, a4, a5, a6, a7, d):
+    for t in (c1, b1, a1, a2, a3, a4, a5, a6, a7):
         t()
+    moi = sys.modules[__name__]
+    stress.lancer_ia(moi)      # E : examen de l'IA noté sur le contenu des réponses
+    stress.lancer_appli(moi)   # F1 à F3 : rafale, défilement, ouvertures en série
+    d()
+    try:
+        stress.NUIT = moi
+        stress.f4_monkey()     # en dernier : les gestes au hasard peuvent tout changer
+    except Exception as e:
+        note("F4 2 000 gestes au hasard", "non vérifié", f"erreur du banc : {e!r}"[:250])
     crashs = plantages()
     note("Plantages pendant le passage", "OK" if not crashs else "KO", " | ".join(crashs)[:300] if crashs else "aucun")
     info("Passage de nuit", f"{len(RESULTATS)} résultats écrits dans nuit.md")
