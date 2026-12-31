@@ -22,6 +22,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.toSet
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.components.core.outcome.fold
 import net.thunderbird.core.android.account.LegacyAccount
@@ -58,6 +60,7 @@ class PushController internal constructor(
     private val coroutineDispatcher: CoroutineDispatcher = Executors.newSingleThreadExecutor().asCoroutineDispatcher(),
 ) {
     private val lock = Any()
+    private val updateMutex = Mutex()
     private var initializationStarted = false
     private val pushers = mutableMapOf<String, AccountPushController>()
 
@@ -191,8 +194,11 @@ class PushController internal constructor(
         }
     }
 
+    // Mon Courrier: one update at a time, otherwise one that began before push was enabled could end last and stop it.
+    private suspend fun updatePushers() = updateMutex.withLock { updatePushersLocked() }
+
     @Suppress("LongMethod", "CyclomaticComplexMethod")
-    private suspend fun updatePushers() {
+    private suspend fun updatePushersLocked() {
         logger.verbose(tag = TAG) { "PushController.updatePushers()" }
 
         val generalSettings = generalSettingsManager.getSettings()
