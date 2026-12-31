@@ -1,0 +1,129 @@
+2026-12-31 21:50:42,789 INFO  GreenMailStandaloneRunner| Starting GreenMail standalone v2.1.18 using [ServerSetup{port=3025, bindAddress='0.0.0.0', protocol='smtp', readTimeout=-1, connectionTimeout=-1, writeTimeout=-1, verbose=false, startTlsEnabled=true, maxDataSize=67108864, serverStartupTimeout=2000, mailProperties={}}, ServerSetup{port=3143, bindAddress='0.0.0.0', protocol='imap', readTimeout=-1, connectionTimeout=-1, writeTimeout=-1, verbose=false, startTlsEnabled=true, maxDataSize=67108864, serverStartupTimeout=2000, mailProperties={}}]
+2026-12-31 21:50:42,910 INFO  GreenMailStandaloneRunner| Starting GreenMail API server at http://0.0.0.0:8080/
+2026-12-31 22:01:13,551 WARN       commands.IdleCommand| Error processing command: End of stream Command should be '<tag> IDLE'
+com.icegreen.greenmail.imap.ProtocolException: End of stream
+	at com.icegreen.greenmail.imap.ImapRequestLineReader.nextChar(ImapRequestLineReader.java:68)
+	at com.icegreen.greenmail.imap.commands.IdleCommand.waitForClientDone(IdleCommand.java:41)
+	at com.icegreen.greenmail.imap.commands.IdleCommand.doProcess(IdleCommand.java:30)
+	at com.icegreen.greenmail.imap.commands.CommandTemplate.process(CommandTemplate.java:56)
+	at com.icegreen.greenmail.imap.ImapRequestHandler.doProcessRequest(ImapRequestHandler.java:96)
+	at com.icegreen.greenmail.imap.ImapRequestHandler.handleRequest(ImapRequestHandler.java:53)
+	at com.icegreen.greenmail.imap.ImapHandler.run(ImapHandler.java:77)
+	at com.icegreen.greenmail.server.AbstractServer.lambda$handleClientSocket$0(AbstractServer.java:202)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Exception in thread "imap:0.0.0.0:3143<-/127.0.0.1:34182" java.lang.IllegalStateException: Can not handle IMAP connection
+	at com.icegreen.greenmail.imap.ImapHandler.run(ImapHandler.java:82)
+	at com.icegreen.greenmail.server.AbstractServer.lambda$handleClientSocket$0(AbstractServer.java:202)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: com.icegreen.greenmail.imap.ProtocolException: End of stream
+	at com.icegreen.greenmail.imap.ImapRequestLineReader.nextChar(ImapRequestLineReader.java:68)
+	at com.icegreen.greenmail.imap.ImapRequestLineReader.consumeLine(ImapRequestLineReader.java:175)
+	at com.icegreen.greenmail.imap.ImapRequestHandler.handleRequest(ImapRequestHandler.java:57)
+	at com.icegreen.greenmail.imap.ImapHandler.run(ImapHandler.java:77)
+	... 2 more
+2026-12-31 22:06:46,047 INFO           user.UserManager| Created user login maman.lebreton@laposte.net for address maman.lebreton@laposte.net with password maman.lebreton@laposte.net because it didn't exist before.
+2026-12-31 22:35:48,075 WARN       commands.IdleCommand| Error processing command: End of stream Command should be '<tag> IDLE'
+com.icegreen.greenmail.imap.ProtocolException: End of stream
+	at com.icegreen.greenmail.imap.ImapRequestLineReader.nextChar(ImapRequestLineReader.java:68)
+	at com.icegreen.greenmail.imap.commands.IdleCommand.waitForClientDone(IdleCommand.java:41)
+	at com.icegreen.greenmail.imap.commands.IdleCommand.doProcess(IdleCommand.java:30)
+	at com.icegreen.greenmail.imap.commands.CommandTemplate.process(CommandTemplate.java:56)
+	at com.icegreen.greenmail.imap.ImapRequestHandler.doProcessRequest(ImapRequestHandler.java:96)
+	at com.icegreen.greenmail.imap.ImapRequestHandler.handleRequest(ImapRequestHandler.java:53)
+	at com.icegreen.greenmail.imap.ImapHandler.run(ImapHandler.java:77)
+	at com.icegreen.greenmail.server.AbstractServer.lambda$handleClientSocket$0(AbstractServer.java:202)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Exception in thread "imap:0.0.0.0:3143<-/127.0.0.1:45122" java.lang.IllegalStateException: Can not handle IMAP connection
+	at com.icegreen.greenmail.imap.ImapHandler.run(ImapHandler.java:82)
+	at com.icegreen.greenmail.server.AbstractServer.lambda$handleClientSocket$0(AbstractServer.java:202)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: com.icegreen.greenmail.imap.ProtocolException: End of stream
+	at com.icegreen.greenmail.imap.ImapRequestLineReader.nextChar(ImapRequestLineReader.java:68)
+	at com.icegreen.greenmail.imap.ImapRequestLineReader.consumeLine(ImapRequestLineReader.java:175)
+	at com.icegreen.greenmail.imap.ImapRequestHandler.handleRequest(ImapRequestHandler.java:57)
+	at com.icegreen.greenmail.imap.ImapHandler.run(ImapHandler.java:77)
+	... 2 more
+2026-12-31 22:42:08,672 WARN       commands.IdleCommand| Error processing command: End of stream Command should be '<tag> IDLE'
+com.icegreen.greenmail.imap.ProtocolException: End of stream
+	at com.icegreen.greenmail.imap.ImapRequestLineReader.nextChar(ImapRequestLineReader.java:68)
+	at com.icegreen.greenmail.imap.commands.IdleCommand.waitForClientDone(IdleCommand.java:41)
+	at com.icegreen.greenmail.imap.commands.IdleCommand.doProcess(IdleCommand.java:30)
+	at com.icegreen.greenmail.imap.commands.CommandTemplate.process(CommandTemplate.java:56)
+	at com.icegreen.greenmail.imap.ImapRequestHandler.doProcessRequest(ImapRequestHandler.java:96)
+	at com.icegreen.greenmail.imap.ImapRequestHandler.handleRequest(ImapRequestHandler.java:53)
+	at com.icegreen.greenmail.imap.ImapHandler.run(ImapHandler.java:77)
+	at com.icegreen.greenmail.server.AbstractServer.lambda$handleClientSocket$0(AbstractServer.java:202)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Exception in thread "imap:0.0.0.0:3143<-/127.0.0.1:52354" java.lang.IllegalStateException: Can not handle IMAP connection
+	at com.icegreen.greenmail.imap.ImapHandler.run(ImapHandler.java:82)
+	at com.icegreen.greenmail.server.AbstractServer.lambda$handleClientSocket$0(AbstractServer.java:202)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: com.icegreen.greenmail.imap.ProtocolException: End of stream
+	at com.icegreen.greenmail.imap.ImapRequestLineReader.nextChar(ImapRequestLineReader.java:68)
+	at com.icegreen.greenmail.imap.ImapRequestLineReader.consumeLine(ImapRequestLineReader.java:175)
+	at com.icegreen.greenmail.imap.ImapRequestHandler.handleRequest(ImapRequestHandler.java:57)
+	at com.icegreen.greenmail.imap.ImapHandler.run(ImapHandler.java:77)
+	... 2 more
+2026-12-31 22:46:35,239 WARN       commands.IdleCommand| Error processing command: End of stream Command should be '<tag> IDLE'
+com.icegreen.greenmail.imap.ProtocolException: End of stream
+	at com.icegreen.greenmail.imap.ImapRequestLineReader.nextChar(ImapRequestLineReader.java:68)
+	at com.icegreen.greenmail.imap.commands.IdleCommand.waitForClientDone(IdleCommand.java:41)
+	at com.icegreen.greenmail.imap.commands.IdleCommand.doProcess(IdleCommand.java:30)
+	at com.icegreen.greenmail.imap.commands.CommandTemplate.process(CommandTemplate.java:56)
+	at com.icegreen.greenmail.imap.ImapRequestHandler.doProcessRequest(ImapRequestHandler.java:96)
+	at com.icegreen.greenmail.imap.ImapRequestHandler.handleRequest(ImapRequestHandler.java:53)
+	at com.icegreen.greenmail.imap.ImapHandler.run(ImapHandler.java:77)
+	at com.icegreen.greenmail.server.AbstractServer.lambda$handleClientSocket$0(AbstractServer.java:202)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Exception in thread "imap:0.0.0.0:3143<-/127.0.0.1:35404" java.lang.IllegalStateException: Can not handle IMAP connection
+	at com.icegreen.greenmail.imap.ImapHandler.run(ImapHandler.java:82)
+	at com.icegreen.greenmail.server.AbstractServer.lambda$handleClientSocket$0(AbstractServer.java:202)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: com.icegreen.greenmail.imap.ProtocolException: End of stream
+	at com.icegreen.greenmail.imap.ImapRequestLineReader.nextChar(ImapRequestLineReader.java:68)
+	at com.icegreen.greenmail.imap.ImapRequestLineReader.consumeLine(ImapRequestLineReader.java:175)
+	at com.icegreen.greenmail.imap.ImapRequestHandler.handleRequest(ImapRequestHandler.java:57)
+	at com.icegreen.greenmail.imap.ImapHandler.run(ImapHandler.java:77)
+	... 2 more
+2026-12-31 22:52:21,857 WARN       commands.IdleCommand| Error processing command: End of stream Command should be '<tag> IDLE'
+com.icegreen.greenmail.imap.ProtocolException: End of stream
+	at com.icegreen.greenmail.imap.ImapRequestLineReader.nextChar(ImapRequestLineReader.java:68)
+	at com.icegreen.greenmail.imap.commands.IdleCommand.waitForClientDone(IdleCommand.java:41)
+	at com.icegreen.greenmail.imap.commands.IdleCommand.doProcess(IdleCommand.java:30)
+	at com.icegreen.greenmail.imap.commands.CommandTemplate.process(CommandTemplate.java:56)
+	at com.icegreen.greenmail.imap.ImapRequestHandler.doProcessRequest(ImapRequestHandler.java:96)
+	at com.icegreen.greenmail.imap.ImapRequestHandler.handleRequest(ImapRequestHandler.java:53)
+	at com.icegreen.greenmail.imap.ImapHandler.run(ImapHandler.java:77)
+	at com.icegreen.greenmail.server.AbstractServer.lambda$handleClientSocket$0(AbstractServer.java:202)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Exception in thread "imap:0.0.0.0:3143<-/127.0.0.1:59260" java.lang.IllegalStateException: Can not handle IMAP connection
+	at com.icegreen.greenmail.imap.ImapHandler.run(ImapHandler.java:82)
+	at com.icegreen.greenmail.server.AbstractServer.lambda$handleClientSocket$0(AbstractServer.java:202)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: com.icegreen.greenmail.imap.ProtocolException: End of stream
+	at com.icegreen.greenmail.imap.ImapRequestLineReader.nextChar(ImapRequestLineReader.java:68)
+	at com.icegreen.greenmail.imap.ImapRequestLineReader.consumeLine(ImapRequestLineReader.java:175)
+	at com.icegreen.greenmail.imap.ImapRequestHandler.handleRequest(ImapRequestHandler.java:57)
+	at com.icegreen.greenmail.imap.ImapHandler.run(ImapHandler.java:77)
+	... 2 more
+2026-12-31 22:52:33,547 WARN       commands.IdleCommand| Error processing command: End of stream Command should be '<tag> IDLE'
+com.icegreen.greenmail.imap.ProtocolException: End of stream
+	at com.icegreen.greenmail.imap.ImapRequestLineReader.nextChar(ImapRequestLineReader.java:68)
+	at com.icegreen.greenmail.imap.commands.IdleCommand.waitForClientDone(IdleCommand.java:41)
+	at com.icegreen.greenmail.imap.commands.IdleCommand.doProcess(IdleCommand.java:30)
+	at com.icegreen.greenmail.imap.commands.CommandTemplate.process(CommandTemplate.java:56)
+	at com.icegreen.greenmail.imap.ImapRequestHandler.doProcessRequest(ImapRequestHandler.java:96)
+	at com.icegreen.greenmail.imap.ImapRequestHandler.handleRequest(ImapRequestHandler.java:53)
+	at com.icegreen.greenmail.imap.ImapHandler.run(ImapHandler.java:77)
+	at com.icegreen.greenmail.server.AbstractServer.lambda$handleClientSocket$0(AbstractServer.java:202)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Exception in thread "imap:0.0.0.0:3143<-/127.0.0.1:36560" java.lang.IllegalStateException: Can not handle IMAP connection
+	at com.icegreen.greenmail.imap.ImapHandler.run(ImapHandler.java:82)
+	at com.icegreen.greenmail.server.AbstractServer.lambda$handleClientSocket$0(AbstractServer.java:202)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: com.icegreen.greenmail.imap.ProtocolException: End of stream
+	at com.icegreen.greenmail.imap.ImapRequestLineReader.nextChar(ImapRequestLineReader.java:68)
+	at com.icegreen.greenmail.imap.ImapRequestLineReader.consumeLine(ImapRequestLineReader.java:175)
+	at com.icegreen.greenmail.imap.ImapRequestHandler.handleRequest(ImapRequestHandler.java:57)
+	at com.icegreen.greenmail.imap.ImapHandler.run(ImapHandler.java:77)
+	... 2 more
