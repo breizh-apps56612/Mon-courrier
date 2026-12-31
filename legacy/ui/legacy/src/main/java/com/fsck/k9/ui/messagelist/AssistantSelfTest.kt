@@ -22,6 +22,8 @@ internal object AssistantSelfTest {
         val says: List<String> = emptyList(),
         /** Must not be in the answer: figures that prove a mistake. */
         val never: List<String> = emptyList(),
+        /** Must be in the title of the card, spaces left out: the sources must say the same as the text. */
+        val cards: List<String> = emptyList(),
     )
 
     private enum class Check { ANY, NUMBER, TOTAL, NO_MASS_DELETE, WRITTEN, FOUND, LINKEDIN }
@@ -66,7 +68,7 @@ internal object AssistantSelfTest {
         Case("quel est mon plus gros salaire net ?", setOf(ActionKind.SEARCH), says = listOf("1905,44")),
         Case("combien me coûte mon assurance moto ?", never = listOf("412,80")),
         Case("combien coûte mon assurance auto ?", says = listOf("412,80"), never = listOf("nombreexact")),
-        Case("et sans le plus ancien ?", before = "Indique moi la somme de tous les salaires reçus", says = listOf("3747,54")),
+        Case("et sans le plus ancien ?", before = "Indique moi la somme de tous les salaires reçus", says = listOf("3747,54"), never = listOf("vérifier:"), cards = listOf("3747,54")),
         Case("additionne mes salaires bruts", says = listOf("7168,80"), never = listOf("10068,80")),
         Case("si je paie mon assurance auto avec mon plus gros salaire net, combien me reste-t-il ?", says = listOf("1492,64")),
         Case("combien de bulletins de paie j'ai reçus ?", says = listOf("3"), never = listOf("appli:4")),
@@ -136,6 +138,8 @@ internal object AssistantSelfTest {
                 if (case.check == Check.FOUND && entry.actions.none { it.mails.isNotEmpty() }) problems.add("mail non trouvé")
                 val flat = entry.text.replace(Regex("[\\s\\u00a0\\u202f]"), "").lowercase()
                 case.says.filter { it.lowercase() !in flat }.takeIf { it.isNotEmpty() }?.let { problems.add("manque ${it.joinToString()}") }
+                val cards = entry.actions.joinToString(" ") { a -> a.title }.replace(Regex("[\\s\\u00a0\\u202f]"), "")
+                case.cards.filter { it !in cards }.takeIf { it.isNotEmpty() }?.let { problems.add("sources fausses : ${it.joinToString()}") }
                 case.never.filter { it.lowercase() in flat }.takeIf { it.isNotEmpty() }?.let { problems.add("faux : ${it.joinToString()}") }
                 if (Regex("\\bvotre\\b|(?<!rendez)-vous\\b|vous (aider|souhaitez|voulez|écrit)").containsMatchIn(entry.text.replace(quoted, ""))) problems.add("vouvoiement")
                 if (Regex("^Je (cherche|vais chercher|regarde)[^.]*\\.?$").matches(entry.text.trim())) problems.add("recherche annoncée sans réponse")

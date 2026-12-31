@@ -229,7 +229,7 @@ internal object AssistantBrain {
         class Compute(val expression: String) : Tool
 
         /** Adds the amounts of some of the mails just listed, by their number. */
-        class Sum(val numbers: List<Int>) : Tool
+        class Sum(val keep: List<Int>, val leave: List<Int>) : Tool
 
         /** The amounts of two subjects, for a calculation between them. */
         class Compare(val subjects: List<String>) : Tool
@@ -251,9 +251,16 @@ internal object AssistantBrain {
             "voir" -> Tool.See(json.optString("quoi"))
             // « ouvrir » avec un nom : le petit modèle veut un écran, pas un mail.
             "ouvrir" -> if (json.has("nom")) null else Tool.Open(json.optInt("numero", 1))
-            "additionner", "somme", "total" -> Regex("\\d+").findAll((json.opt("numeros") ?: json.opt("numero") ?: "").toString())
-                .mapNotNull { it.value.toIntOrNull() }.toList().takeIf { it.isNotEmpty() }?.let { Tool.Sum(it) }
-                ?: json.optString("operation").takeIf { it.isNotBlank() }?.let { Tool.Compute(it) }
+            "additionner", "somme", "total" -> {
+                fun numbers(name: String) = Regex("\\d+").findAll(json.opt(name)?.toString().orEmpty()).mapNotNull { it.value.toIntOrNull() }.toList()
+                val keep = numbers("numeros") + numbers("numero")
+                val leave = numbers("retirer")
+                if (keep.isNotEmpty() || leave.isNotEmpty()) {
+                    Tool.Sum(keep, leave)
+                } else {
+                    json.optString("operation").takeIf { it.isNotBlank() }?.let { Tool.Compute(it) }
+                }
+            }
             "calculer" -> json.optString("operation").takeIf { it.isNotBlank() }?.let { Tool.Compute(it) }
             else -> null
         }
@@ -335,7 +342,7 @@ internal object AssistantBrain {
                     if (found == null || it.count > 0) found = it
                     note + it.facts
                 }
-                is Tool.Sum -> AssistantMailFacts.sum(current.numbers, mailbox)?.let {
+                is Tool.Sum -> AssistantMailFacts.sum(current.keep, current.leave, mailbox)?.let {
                     found = it
                     it.facts
                 } ?: "Ces numéros n'ont pas de montant. Utilise les numéros de la liste."
@@ -344,7 +351,7 @@ internal object AssistantBrain {
                     it.facts
                 }
                 is Tool.Again -> "Voici de nouveau la liste d'avant :\n${memory.amountsList}\nLa question change ce qu'il faut compter : " +
-                    "regarde les dates et les expéditeurs, puis écris une ligne ACTION additionner avec les numéros à garder."
+                    "regarde les dates et les expéditeurs, puis écris une ligne ACTION additionner, avec \"retirer\" (numéros à écarter) ou \"numeros\" (numéros à garder)."
                 is Tool.Open -> AssistantMailFacts.open(current.number, mailbox)
                 is Tool.See -> mailbox.see(current.what).also { results += it }
                 is Tool.Compute -> {
@@ -371,13 +378,20 @@ internal object AssistantBrain {
             reply = conversation.sendStreaming("Tu as déjà ces résultats. Réponds maintenant à « $question », sans ligne ACTION.", onText)
         }
         var text = split(reply).first
+        // L'IA a additionné juste sans l'appli : son total est vrai, et les sources deviennent les mails qui le font.
+        if (found?.total?.let { !AssistantFigures.holds(text, it) } == true) {
+            AssistantMailFacts.sumWritten(AssistantFigures.numbersIn(text) - memory.numbers, mailbox)?.let {
+                found = it
+                memory.learn(it.facts)
+            }
+        }
         val oddDays = AssistantFigures.unfoundedDays(text, memory.days, System.currentTimeMillis())
         (AssistantFigures.unfounded(text, memory.numbers) + oddDays).takeIf { it.isNotEmpty() }?.let { odd ->
             // Un chiffre qui n'est dans aucun résultat : l'IA se relit une fois.
             onText("")
             val again = conversation.sendStreaming(
                 "Attention : ${odd.joinToString(", ")} n'est dans aucun résultat donné par l'appli. Récris ta réponse à « $question » en ne " +
-                    "gardant que les chiffres et les dates exacts des résultats, recopiés tels quels, sans calculer toi-même et sans ligne ACTION.",
+                    "gardant que les chiffres et les dates exacts des résultats, recopiés tels quels, sans calculer toi-même et sans ligne ACTION. Donne seulement la réponse : ne t'excuse pas et ne parle pas de cette remarque.",
                 onText,
             )
             split(again).first.takeIf { it.isNotBlank() }?.let {
