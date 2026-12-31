@@ -75,7 +75,7 @@ def main():
         choisies.update(zones)
     if choisies:
         choisies.add("socle")
-    ordre = [z for z in ORDRE if z in choisies]
+    ordre = ["socle", "chiffres"]  # TEMPORAIRE, branche seulement
     print("zones=" + ",".join(ordre))
     resume = "; ".join(raisons[:12]) + (f"; … (+{len(raisons) - 12})" if len(raisons) > 12 else "")
     print("raison=" + (resume or f"{len(fichiers)} fichier(s), aucun ne touche l'appli"))
