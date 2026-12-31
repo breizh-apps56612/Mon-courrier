@@ -504,7 +504,7 @@ internal object AssistantMailFacts {
         val more = if (mailbox.memory.limitTold) "" else " Pour remonter plus loin, touche « Charger… de plus » tout en bas de ta liste de mails, puis repose ta question."
         mailbox.memory.limitTold = true
         return "Regardé : ${if (all.size > 1) "les ${all.size} mails gardés" else "le seul mail gardé"} sur ton téléphone, depuis le ${day(oldest)}. " +
-            "Les mails plus anciens, restés sur le serveur, ne sont pas comptés.$more"
+            "Des mails plus anciens peuvent être restés sur le serveur : ils ne sont pas comptés.$more"
     }
 
     /** The whole text of the mail the AI wants to read, among those it saw last. Blocking. */
