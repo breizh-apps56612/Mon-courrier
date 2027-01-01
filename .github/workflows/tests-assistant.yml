@@ -17,8 +17,15 @@ jobs:
         run: |
           set +e
           # Maven refuse parfois un téléchargement (429) : nouvel essai dans ce seul cas.
+          cat > /tmp/miroir.init.gradle <<'G'
+          settingsEvaluated { s ->
+            def depots = s.dependencyResolutionManagement.repositories
+            def miroir = depots.maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2/') }
+            depots.remove(miroir); depots.addFirst(miroir)
+          }
+          G
           for essai in 1 2 3 4; do
-            ./gradlew :legacy:ui:legacy:testDebugUnitTest --tests '*messagelist.Assistant*' --tests '*messagelist.Card*' --continue --no-daemon > sortie.log 2>&1
+            ./gradlew -I /tmp/miroir.init.gradle :legacy:ui:legacy:testDebugUnitTest --tests '*messagelist.Assistant*' --tests '*messagelist.Card*' --continue --no-daemon > sortie.log 2>&1
             code=$?
             grep -q "status code 429" sortie.log || break
             sleep 60
