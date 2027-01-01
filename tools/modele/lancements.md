@@ -6,3 +6,4 @@ Un envoi qui change ce fichier, avec [kaggle] dans son message, lance le carnet.
 - 1er janvier 2027, 13 h 07, essai 2 : mêmes réglages (essai 1 refusé, compte Kaggle trop récent).
   Essai 2 arrêté : ni carte graphique ni Internet sur Kaggle (numéro de téléphone sans doute pas vérifié).
 - 1er janvier 2027, 13 h 18, essai 3 : mêmes réglages, téléphone vérifié.
+- 1er janvier 2027, 14 h 55, essai 4 : l'essai 3 a entraîné Gemma (85 min, erreur de contrôle 0,075), puis la conversion n'a pas pu installer ses outils. Corrigé avec uv, et un essai à blanc de la conversion passe maintenant avant l'entraînement.

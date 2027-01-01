@@ -4,8 +4,11 @@
 # peut fortement dégrader un petit modèle. Contexte de 8192 comme dans l'appli (MailAi).
 set -euo pipefail
 FUSION=$1; SORTIE=$2
-python3 -m venv /kaggle/tmp/venv-conversion
-/kaggle/tmp/venv-conversion/bin/pip install -q "litert-torch==0.12.0"
+# uv et pas « python3 -m venv » : le Python de Kaggle n'a pas de quoi mettre pip dans un nouvel environnement.
+if [ ! -x /kaggle/tmp/venv-conversion/bin/python ]; then
+  uv venv -q --python 3.12 /kaggle/tmp/venv-conversion
+  uv pip install -q --python /kaggle/tmp/venv-conversion/bin/python "litert-torch==0.12.0"
+fi
 CUDA_VISIBLE_DEVICES="" /kaggle/tmp/venv-conversion/bin/python -m litert_torch.generative.export_hf \
   --model="$FUSION" --output_dir="$SORTIE" --task=text_generation --target=cpu_gpu \
   --quantization_recipe=gemma4_mixed48_b32_octav --llm_metadata_max_num_tokens_override=8192 --bundle_litert_lm=True

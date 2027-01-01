@@ -50,4 +50,5 @@ vus = [x for x in entraineur.train_dataset[0]["labels"] if x != -100]
 assert vus, "Aucune réponse à apprendre : le gabarit de discussion ne correspond pas"
 print("Ce qui est appris dans le premier exemple :", compter.decode(vus)[:600])
 print(entraineur.train().metrics)
+modele.save_pretrained("/kaggle/working/lora")  # petit : permet de reprendre la suite sans tout réentraîner
 modele.save_pretrained_merged(sortie, jetons, save_method="merged_16bit")
