@@ -87,6 +87,7 @@ internal object NightSort {
         Log.i("MonCourrierIA", "tri de nuit : ${pass.read} mails lus, $moved changés, ${pass.left} restants")
         if (pass.read > 0) save(context, pass.read, moved, pass.left)
         note(mails.size, pass, moved)
+        PersonalNotes.write(context, until, stopped)
         readMails(until, stopped)
         val hasCardsLeft = pass.left == 0 && !pass.failed && MailCards.write(context, until, stopped)
         if (!hasCardsLeft) fillFolders(context, until, stopped)

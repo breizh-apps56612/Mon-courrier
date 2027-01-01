@@ -67,6 +67,7 @@ internal object AssistantTools {
         "mesures" to Screen("Mesures de l'IA (vitesse, mémoire, batterie)") { AiLiveActivity.open(it, AiTab.MEASURE) },
         "direct" to Screen("Synchronisation en direct") { LiveSyncView.show(it) },
         "journal" to Screen("Journal des actions") { it.showJournal() },
+        "carnet" to Screen("Ce que je sais de toi") { it.showNotes() },
         "apparence" to screen("Apparence (thème, couleurs, clair ou sombre)", LookActivity::class.java),
         "desabonnements" to Screen("Désabonnements") { UnsubscribeActivity.open(it) },
         "suppression_auto" to Screen("Suppression automatique") { AutoDeleteActivity.open(it) },
@@ -109,6 +110,9 @@ internal object AssistantTools {
         |  Exemple, « réponds à Sophie que c'est bon » : ACTION {"action":"repondre","de":"Sophie","idee":"dire que c'est bon"}
         |  Exemple, « rappelle-moi le mail Devis cuisine demain » : ACTION {"action":"rappeler","objet":"Devis cuisine","quand":"AAAA-MM-JJ 08:00"}
         |- "ecrire" : prépare un nouveau mail. Champs : "a", "objet", "texte" (le mail entier). Rien ne part : la personne relit et envoie.
+        |- "relire" : cherche dans vos conversations passées. Exemple, « tu m'avais dit quoi pour la chaudière ? » : ACTION {"action":"relire","texte":"chaudière"}
+        |- "retenir" : garde un fait que la personne dit sur elle. Exemple : ACTION {"action":"retenir","fait":"Ma sœur s'appelle Julie"}
+        |- "demander" : sa demande peut vouloir dire plusieurs choses. Exemple : ACTION {"action":"demander","question":"Tu veux quoi ?","choix":["Lire le mail","Y répondre"]}
         |- "relever" : va chercher les nouveaux mails.
         |- "regler" : "reglage" et "valeur" : "notifications" (oui/non), "heure_resume" (0 à 23), "prevenir" (oui/non, avec "categorie"),
         |  "clair_sombre" (clair, sombre, téléphone), "theme" (${Look.entries.joinToString(", ") { it.label }}), "imiter_mon_style" (oui/non).
@@ -136,6 +140,7 @@ internal object AssistantTools {
                 },
             )
             "ecrire" -> write(json, mails)
+            "retenir", "noter" -> json.optString("fait").trim().takeIf { it.isNotEmpty() }?.let(::remember)
             "restaurer" -> restore(json)
             "fait" -> todoDone(json, current)
             else -> onMail(action, json, mails, current)
@@ -147,7 +152,21 @@ internal object AssistantTools {
 
     private fun controller() = getKoin().get<MessagingController>()
 
-    private fun openScreen(name: String): ProposedAction? {
+    /** The card that keeps [fact] about the person. */
+    fun remember(fact: String) = card(
+        "Retenir : $fact",
+        AppTool("Retenir", "C'est noté. Tu peux l'effacer dans « Ce que je sais de toi ».") { activity ->
+            val context = activity.applicationContext
+            val before = PersonalNotes.all(context)
+            val note = PersonalNotes.add(context, fact, byHand = true)
+            ({
+                PersonalNotes.remove(context, note)
+                PersonalNotes.restore(context, before)
+            })
+        },
+    )
+
+    fun openScreen(name: String): ProposedAction? {
         val asked = key(name)
         val screen = screens[otherNames[asked] ?: asked] ?: return null
         return card(

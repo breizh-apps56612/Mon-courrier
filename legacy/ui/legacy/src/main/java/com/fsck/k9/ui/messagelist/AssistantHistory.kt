@@ -11,12 +11,13 @@ import org.json.JSONObject
  */
 internal object AssistantHistory {
     private const val FILE = "assistant_historique.json"
-    private const val MAX_CONVERSATIONS = 50
+    private const val MAX_CONVERSATIONS = 200
     private const val MAX_MESSAGES = 200
 
     data class Line(val fromUser: Boolean, val text: String)
 
-    data class Saved(val id: Long, val updated: Long, val title: String, val lines: List<Line>)
+    /** [summary] is the sentence of the AI on this conversation, and [bookedAt] the [updated] it had when the AI read it. */
+    data class Saved(val id: Long, val updated: Long, val title: String, val lines: List<Line>, val summary: String = "", val bookedAt: Long = 0)
 
     private fun file(context: Context) = File(context.filesDir, FILE)
 
@@ -34,6 +35,8 @@ internal object AssistantHistory {
                     val l = lines.getJSONObject(j)
                     Line(l.optBoolean("u"), l.optString("t"))
                 },
+                summary = o.optString("s"),
+                bookedAt = o.optLong("b"),
             )
         }.sortedByDescending { it.updated }
     }.getOrDefault(emptyList())
@@ -43,11 +46,22 @@ internal object AssistantHistory {
     fun save(context: Context, id: Long, lines: List<Line>) {
         if (lines.none { it.fromUser }) return
         val title = lines.first { it.fromUser }.text.replace('\n', ' ').cut(60)
-        val kept = all(context).filter { it.id != id }
-        val list = (listOf(Saved(id, System.currentTimeMillis(), title, lines.takeLast(MAX_MESSAGES))) + kept)
+        val before = all(context)
+        val old = before.firstOrNull { it.id == id }
+        // Rien de nouveau : la date et le résumé restent, l'IA n'a pas à relire.
+        if (old?.lines == lines.takeLast(MAX_MESSAGES)) return
+        val kept = before.filter { it.id != id }
+        val list = (listOf(Saved(id, System.currentTimeMillis(), title, lines.takeLast(MAX_MESSAGES), old?.summary.orEmpty(), old?.bookedAt ?: 0)) + kept)
             .take(MAX_CONVERSATIONS)
         write(context, list)
     }
+
+    /** The AI read [book]: [summary] is kept with it, unless the conversation went on meanwhile. */
+    @Synchronized
+    fun booked(context: Context, book: Saved, summary: String) = write(
+        context,
+        all(context).map { if (it.id == book.id) it.copy(summary = summary.ifEmpty { it.summary }, bookedAt = book.updated) else it },
+    )
 
     @Synchronized
     fun delete(context: Context, id: Long) = write(context, all(context).filter { it.id != id })
@@ -62,7 +76,7 @@ internal object AssistantHistory {
         list.forEach { saved ->
             val lines = JSONArray()
             saved.lines.forEach { lines.put(JSONObject().put("u", it.fromUser).put("t", it.text)) }
-            array.put(JSONObject().put("id", saved.id).put("at", saved.updated).put("title", saved.title).put("m", lines))
+            array.put(JSONObject().put("id", saved.id).put("at", saved.updated).put("title", saved.title).put("m", lines).put("s", saved.summary).put("b", saved.bookedAt))
         }
         val target = file(context)
         val temp = File(target.parentFile, "$FILE.tmp")
