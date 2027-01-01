@@ -16,8 +16,13 @@ jobs:
       - shell: bash
         run: |
           set +e
-          for essai in 1 2 3; do ./gradlew :legacy:ui:legacy:compileDebugUnitTestKotlin :legacy:ui:legacy:dependencies --configuration debugUnitTestRuntimeClasspath --no-daemon >/dev/null 2>&1 && break; sleep 60; done
-          ./gradlew :legacy:ui:legacy:testDebugUnitTest --tests '*messagelist.Assistant*' --tests '*messagelist.Card*' --continue --no-daemon 2>&1 | grep -vE '^(> Task|w: )' | tail -150
-          code=${PIPESTATUS[0]}
+          # Maven refuse parfois un téléchargement (429) : nouvel essai dans ce seul cas.
+          for essai in 1 2 3 4; do
+            ./gradlew :legacy:ui:legacy:testDebugUnitTest --tests '*messagelist.Assistant*' --tests '*messagelist.Card*' --continue --no-daemon > sortie.log 2>&1
+            code=$?
+            grep -q "status code 429" sortie.log || break
+            sleep 60
+          done
+          grep -vE '^(> Task|w: )' sortie.log | tail -60
           grep -h -A25 '<failure' legacy/ui/legacy/build/test-results/testDebugUnitTest/*.xml | grep -vE 'junit|gradle|java.base' | head -120
           exit $code
