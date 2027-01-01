@@ -3,7 +3,7 @@ name: Examen du modele d'IA
 # Note le modèle seul (sans appli ni émulateur) sur des mails inventés : tools/modele/. Sert à comparer le Gemma
 # officiel à un Gemma entraîné, avec les mêmes questions. Ne bloque rien et ne publie rien.
 # Un envoi dont le message contient [kaggle] lance à la place l'entraînement sur le compte Kaggle d'Alexis (carnet privé),
-# avec le secret KAGGLE_API_TOKEN, puis attend sa note.
+# avec le secret KAGGLE_API_TOKEN, puis attend sa note. [kaggle-suite] attend seulement un carnet déjà lancé.
 on:
   push:
     branches: ["claude/**"]
@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   examen:
-    if: github.repository == 'breizh-apps56612/mon-courrier' && !contains(github.event.head_commit.message, '[kaggle]')
+    if: github.repository == 'breizh-apps56612/mon-courrier' && !contains(github.event.head_commit.message, '[kaggle')
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -73,7 +73,7 @@ jobs:
         run: python3 tools/modele/bilan.py parts | tee -a "$GITHUB_STEP_SUMMARY"
 
   kaggle:
-    if: github.repository == 'breizh-apps56612/mon-courrier' && github.event_name == 'push' && contains(github.event.head_commit.message, '[kaggle]')
+    if: github.repository == 'breizh-apps56612/mon-courrier' && github.event_name == 'push' && contains(github.event.head_commit.message, '[kaggle')
     runs-on: ubuntu-latest
     timeout-minutes: 350
     env:
@@ -90,6 +90,7 @@ jobs:
           python-version: "3.12"
       - run: pip install --quiet kaggle==2.2.6
       - name: Lancer le carnet
+        if: "!contains(github.event.head_commit.message, '[kaggle-suite]')"
         run: bash tools/modele/kaggle.sh lancer
       - name: Attendre la fin et lire la note
         shell: bash
