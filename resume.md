@@ -1,0 +1,299 @@
+# Tests ciblés : socle, suppression, tri, lecture, ia, assistant, outils, themes, widget
+
+**Tout est vert**
+
+- ✅ Banc continu : vraies erreurs reconnues, texte des mails ignoré
+- ✅ Banc : le jour du rendez-vous suit la date du mail : ['Demain', "Aujourd'hui", 'Demain']
+- ✅ Banc : un champ mal rempli n'est pas annoncé juste
+- ✅ Banc : seuls de vrais mails comptent dans l'aperçu : [[], ['Votre colis arrive'], ["Soldes d'hiver"]]
+- ✅ Banc : un écran qui change pendant la lecture est relu : ('LookFirstActivity', 'choix du thème')
+- ✅ Installation de l'APK
+- ✅ Modèle d'IA copié dans l'appli : 2481831936 octets en 21 s
+- ✅ Lancement de l'appli
+- ✅ Compte démo configuré (demo@example.com)
+- ✅ Premier lancement : le choix du thème est le tout premier écran : 01-choix-theme.png
+- ✅ Premier lancement : choix du thème affiché
+- ✅ Premier lancement : présentation de l'IA affiché
+- ✅ Premier lancement : installation de l'IA affiché
+- ✅ Premier lancement : tour de l'appli affiché
+- ✅ Premier lancement : accueil « Un par un »
+- ✅ Thème Classique choisi pour les tests de la liste
+- ✅ Boîte de réception affiche les mails démo : mail « Repas de Noël » visible
+- ✅ Pastilles de tri visibles
+- ✅ Menu ouvert
+- ✅ Suppression automatique : désactivée au départ, aucun accord
+- ✅ Suppression automatique : la vieille promo est dans l'aperçu
+- ✅ Suppression automatique : ni proches, ni factures, ni colis, ni promo récente
+- ✅ Suppression automatique : l'accord peut être refusé
+- ✅ Suppression automatique : accord donné
+- ✅ Suppression automatique : accord affiché avec sa date
+- ✅ Suppression automatique : la vieille promo a quitté la liste
+- ✅ Suppression automatique : tout remettre
+- ✅ Suppression automatique : un mail remis n'est plus jamais repris
+- ✅ Suppression automatique : accord retiré
+- ✅ Suppression automatique : de nouveau désactivée
+- ✅ Suppression automatique : la promo est revenue dans la liste
+- ℹ️ Durée zone suppression : 335 s
+- ✅ Pastille « Colis »
+- ✅ Pastille « Banque et factures »
+- ✅ Pastille « Réseaux sociaux »
+- ✅ Pastille « Promos »
+- ✅ Pastille « Personnes »
+- ✅ Sous-filtres de Banque
+- ✅ Personnes : le mail d'Amélie y est
+- ✅ Personnes : la marque n'y est pas
+- ✅ Personnes : le filtre se retire
+- ✅ Écran des règles
+- ✅ Écran de ménage
+- ✅ Correction du tri : le mail passe dans Colis
+- ✅ Correction du tri : notée dans Mes outils
+- ✅ Correction oubliée : le mail quitte Colis
+- ℹ️ Durée zone tri : 475 s
+- ✅ Ouvrir un mail
+- ✅ Mail ouvert : la tuile de l'IA s'affiche d'elle-même
+- ✅ Menu d'un mail
+- ✅ Mail normal : pas d'alerte arnaque
+- ✅ Alerte arnaque affichée dans la liste
+- ✅ Vrais colis : pas d'alerte dans la liste
+- ✅ À faire : le mail suspect est écarté
+- ✅ Alerte arnaque affichée dans le mail
+- ✅ Alerte arnaque : la raison est expliquée
+- ✅ Liste de confiance : l'alerte disparaît
+- ✅ Listes publiques d'arnaques téléchargées
+- ℹ️ Durée zone lecture : 299 s
+- ✅ IA activée avec le modèle déjà présent
+- ✅ Assistant ouvert 12 fois pendant que l'IA lit : même processus du début à la fin (lecture encore en cours)
+- ✅ IA : tri des mails par Gemma : 62 s
+- ✅ IA : le tri reprend dans « IA en direct » ouvert depuis l'assistant : 373 s
+- ✅ Tri de nuit : le bouton change quand on le touche
+- ✅ IA : tri de nuit pendant la charge : tri de nuit : 11 mails lus, 3 changés, 0 restants (271 s)
+- ✅ IA : registre : bilan du jour
+- ✅ IA : registre : passage pendant la charge noté
+- ✅ IA : registre : chaque mail avec la place choisie : Alice : Message details demo
+→ Services et comptes › Autres › Alice / Alice : Thread
+→ Personnes › Conversations › Alice / Club photo : Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 
+→ Réseaux sociaux › Autres › Club photo
+- ✅ IA : registre : fonctionnement expliqué
+- ✅ IA : mesures : chargement et vitesse mesurés : 139 s ; Retour | Ce que fait l'IA | En direct | Registre | Mesures | Comment ça marche | ⏱ Mesurer l'IA sur ce téléphone | Environ une minute, plus si l'IA est sur le processeur. Débranche le téléphone pour mesurer aussi la batterie. L'IA lit un mail inventé, jamais les tiens. | 🧠 Modèle qui sera mesuré | L'IA habituelle. La plus forte n'est pas sur ton téléphone : touche pour la télécharger (3,5 Go). | M
+- ✅ IA : lecture du mail ouvert : 91 s
+- ✅ IA : réponses imaginées pour ce mail
+- ✅ Mail : « En parler » ouvre l'Assistant sur ce mail
+- ✅ IA : bilan du menu écrit par le modèle : 19 s
+- ✅ IA : résumé d'un mail : 35 s
+- ✅ IA : brouillon dans le style des mails envoyés : mails envoyés lus : 25 s : "✍️ Dans ton style, d'après 4 mail(s) envoyé(s), dont 2 à Maman.\n\nHello Maman !\n\nOui, ça me va super bien. Je t'apporte le dessert.\n\nBizz\nAlexis"
+- ✅ IA : brouillon dans le style des mails envoyés : ses mots repris : 25 s : "✍️ Dans ton style, d'après 4 mail(s) envoyé(s), dont 2 à Maman.\n\nHello Maman !\n\nOui, ça me va super bien. Je t'apporte le dessert.\n\nBizz\nAlexis"
+- ✅ IA : brouillon dans le style des mails envoyés : aucun fait repris des anciens mails : 25 s : "✍️ Dans ton style, d'après 4 mail(s) envoyé(s), dont 2 à Maman.\n\nHello Maman !\n\nOui, ça me va super bien. Je t'apporte le dessert.\n\nBizz\nAlexis"
+- ✅ IA : écrire un mail à partir d'une idée
+- ✅ IA : écrire un mail à partir d'une idée : ton adapté à un professionnel
+- ✅ IA : corriger les fautes
+- ✅ IA : corriger les fautes : texte remplacé
+- ✅ IA : corriger les fautes : texte d'avant remis
+- ℹ️ Durée zone ia : 1807 s
+- ✅ Assistant : ouverture
+- ✅ Assistant : contenu des pièces jointes : PDF et Word trouvés
+- ✅ Assistant : pas de fichier sans rapport
+- ✅ Assistant : reprend la recherche précédente
+- ✅ Assistant : « Combien j'ai de mail de Maman ? » : 106 s
+- ✅ Assistant : « Et de Decathlon ? » : 42 s
+- ✅ Assistant : « combien font 45,90 + 12,50 ? » : 70 s
+- ✅ Assistant : « Raconte moi une histoire de dix phrases sur un facteur » : 106 s
+- ✅ Assistant : une longue réponse s'affiche en entier : 644 caractères
+- ✅ Assistant : propose des filtres : 4 s
+- ✅ Assistant : demande de suppression : 81 s
+- ✅ Corbeille d'attente : tout restaurer
+- ✅ Assistant : journal des actions
+- ℹ️ Durée zone assistant : 691 s
+- ✅ À faire : facture et rendez-vous repérés
+- ✅ À faire : rappel posé
+- ✅ À faire : « C'est fait » retire la facture
+- ✅ À faire : remettre ce qui est fait
+- ✅ Le jour J : heure, adresse et papiers du rendez-vous
+- ✅ Contrats : essai, renouvellement et hausse de prix
+- ℹ️ Notification : Gardien des contrats : absente au moment du passage
+- ✅ Dossiers : voiture et santé remplis seuls
+- ✅ Dossiers : la facture du garage est dans Voiture
+- ✅ Recherche « la facture free de novembre » : 5 texte(s) de résultats, les bons mails y sont
+- ✅ Recherche « colis » : 17 texte(s) de résultats, les bons mails y sont
+- ✅ Recherche « mails de maman » : 5 texte(s) de résultats, les bons mails y sont
+- ✅ Recherche « photos de la rando » : 5 texte(s) de résultats, les bons mails y sont
+- ✅ Recherche « fete de l'ecole » : 5 texte(s) de résultats, les bons mails y sont
+- ✅ Recherche « paiement leboncoin » : 5 texte(s) de résultats, les bons mails y sont
+- ✅ Recherche « retrouve » : 9 texte(s) de résultats, les bons mails y sont
+- ✅ Recherche modifiée : résultats affichés depuis le haut : « Reçu de votre paiement à Leboncoin » visible sans remonter
+- ✅ Pièces jointes regroupées
+- ✅ Ouvrir le PDF « 🧾 Facture_Free_novembre_2026.pdf » : OK type=application/pdf taille=567 octets signature %PDF
+- ✅ Me le rappeler plus tard : mail caché
+- ✅ Mes outils
+- ✅ Mail reporté remis tout de suite
+- ✅ Désabonnements : rien de proposé sans raison
+- ℹ️ Durée zone outils : 891 s
+- ✅ Un par un : l'IA dans le menu, avec À faire et Registre
+- ✅ Un par un : menu plein écran
+- ✅ Un par un : clair puis sombre sans plantage
+- ✅ Un par un : widget theme : Toutes les boîtes | ⇆ Mot du jour | 37 non lus | Assistant | Chercher | Écrire | Club photo, 23 déc. | Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt | Bonjour, on se retrouve samedi matin pour photographier les vagues et les bateaux du port😀 à samedi ! | Répondre | PayPal | 19 déc.
+- ✅ Un par un : widget mot-du-jour : Toutes les boîtes | ⇆ Mosaïque | Assistant | Chercher | Écrire | ✦ TON COURRIER CET APRÈS-MIDI · 12:46 | Salut ! Il y a quelques choses importantes à gérer. Tu dois payer le garage du Port avant le quinze septembre. N'oublie pas aussi ton rendez-vous chez le dentiste le vingt et un septembre. | Répondre | Répondre | à Maman | Payer | Payer
+- ✅ Un par un : widget mosaique : Toutes les boîtes | ⇆ Widget du thème | Assistant | Chercher | Écrire | 6 | Personnes | 11 | Banque | 3 | Colis | 2
+- ✅ Un par un : widget mosaïque, les tuiles dans les trois tailles : Toutes les boîtes | ⇆ Widget du thème | Assistant | Chercher | Écrire | 6 | Personnes | 11 | Banque | 3 | Colis | 2 | Réseaux | 7 | Promos | C | Club photo | 23 déc. | Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt | P
+- ✅ Un par un : accès à la liste complète
+- ✅ Un par un : la carte jetée laisse la place
+- ✅ Un par un : Annuler proposé
+- ✅ Un par un : la carte est revenue
+- ✅ Un par un : la boîte en une phrase
+- ✅ Un par un : catégorie choisie dans la phrase
+- ✅ Un par un, lecture : bouton « Résumer »
+- ✅ Un par un, lecture : bouton « Qui est-ce ? »
+- ✅ Un par un, lecture : bouton « Répondre »
+- ✅ Un par un, lecture : bouton « Archiver »
+- ✅ Un par un, lecture : bouton « Plus tard »
+- ✅ Un par un, lecture : bouton « Jeter »
+- ✅ Un par un : retour à l'accueil
+- ✅ Un par un, écriture : bouton Envoyer en bas
+- ✅ Un par un, écriture : bouton Plus tard en bas
+- ✅ Un par un : écran outils
+- ✅ Un par un : écran fichiers
+- ✅ Un par un : écran a-faire
+- ✅ Un par un : écran recherche
+- ✅ Un par un : écran assistant
+- ✅ Un par un : écran ia-en-direct
+- ✅ Un par un : écran menage
+- ✅ Un par un : écran ia-presentation
+- ✅ Un par un : écran tour
+- ✅ Un par un : écran apparence
+- ✅ Un par un : écran reglages
+- ✅ Un par un : écran reglages-generaux
+- ✅ Un par un : écran actions-notifications
+- ✅ Casiers : l'IA dans le menu, avec À faire et Registre
+- ✅ Casiers : menu plein écran
+- ✅ Casiers : clair puis sombre sans plantage
+- ✅ Casiers : widget theme : Toutes les boîtes | ⇆ Mot du jour | 36 non lus | Assistant | Chercher | Écrire | 6 | Personnes | 10 | Banque | 3 | Colis
+- ✅ Casiers : widget mot-du-jour : Toutes les boîtes | ⇆ Mosaïque | Assistant | Chercher | Écrire | ✦ TON COURRIER CET APRÈS-MIDI · 12:50 | Salut ! Il y a quelques choses importantes à gérer. Tu dois payer le garage du Port avant le quinze septembre. N'oublie pas aussi ton rendez-vous chez le dentiste le vingt et un septembre. | Répondre | Répondre | à Maman | Payer | Payer
+- ✅ Casiers : widget mosaique : Toutes les boîtes | ⇆ Widget du thème | Assistant | Chercher | Écrire | 6 | Personnes | 10 | Banque | 3 | Colis | 2
+- ✅ Casiers : widget mosaïque, les tuiles dans les trois tailles : Toutes les boîtes | ⇆ Widget du thème | Assistant | Chercher | Écrire | 6 | Personnes | 10 | Banque | 3 | Colis | 2 | Réseaux | 7 | Promos | C | Club photo | 23 déc. | Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt | P
+- ✅ Casiers : casier « Derniers reçus »
+- ✅ Casiers : casier « Personnes »
+- ✅ Casiers : casier « Banque et factures »
+- ✅ Casiers : casier « Colis »
+- ✅ Casiers : casier « Réseaux sociaux »
+- ✅ Casiers : casier « Promos »
+- ✅ Casiers : « Repas de Noël » dans Personnes
+- ✅ Casiers, lecture : bouton « Résumer »
+- ✅ Casiers, lecture : bouton « Qui est-ce ? »
+- ✅ Casiers, lecture : bouton « Répondre »
+- ✅ Casiers, lecture : bouton « Archiver »
+- ✅ Casiers, lecture : bouton « Plus tard »
+- ✅ Casiers, lecture : bouton « Jeter »
+- ✅ Casiers : retour au casier après la lecture
+- ✅ Casiers : retour à l'accueil
+- ✅ Casiers, écriture : bouton Envoyer en bas
+- ✅ Casiers, écriture : bouton Plus tard en bas
+- ✅ Casiers : écran outils
+- ✅ Casiers : écran fichiers
+- ✅ Casiers : écran a-faire
+- ✅ Casiers : écran recherche
+- ✅ Casiers : écran assistant
+- ✅ Casiers : écran ia-en-direct
+- ✅ Casiers : écran menage
+- ✅ Casiers : écran ia-presentation
+- ✅ Casiers : écran tour
+- ✅ Casiers : écran apparence
+- ✅ Casiers : écran reglages
+- ✅ Casiers : écran reglages-generaux
+- ✅ Casiers : écran actions-notifications
+- ✅ Le paysage : l'IA dans le menu, avec À faire et Registre
+- ✅ Le paysage : menu plein écran
+- ✅ Le paysage : clair puis sombre sans plantage
+- ✅ Le paysage : widget theme : Toutes les boîtes | ⇆ Mot du jour | 35 non lus | Assistant | Chercher | Écrire | PayPal | Reçu de votre paiement à Leboncoin | Amélie Le Goff | Photos de la randonnée | Club photo | Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt
+- ✅ Le paysage : widget mot-du-jour : Toutes les boîtes | ⇆ Mosaïque | Assistant | Chercher | Écrire | ✦ TON COURRIER CET APRÈS-MIDI · 12:56 | Salut ! Il y a quelques choses importantes à gérer. Tu dois payer le garage du Port avant le quinze septembre. N'oublie pas aussi ton rendez-vous chez le dentiste le vingt et un septembre. | Répondre | Répondre | à Maman | Payer | Payer
+- ✅ Le paysage : widget mosaique : Toutes les boîtes | ⇆ Widget du thème | Assistant | Chercher | Écrire | 5 | Personnes | 10 | Banque | 3 | Colis | 2
+- ✅ Le paysage : widget mosaïque, les tuiles dans les trois tailles : Toutes les boîtes | ⇆ Widget du thème | Assistant | Chercher | Écrire | 5 | Personnes | 10 | Banque | 3 | Colis | 2 | Réseaux | 7 | Promos | C | Club photo | 23 déc. | Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt | P
+- ✅ Le paysage : son accueil s'affiche : 35 non lus, le vent se lève | Chercher | Ouvrir le menu | Club photo, quelqu'un t'écrit | Le club photo organise une sortie samedi pour photographier les vagues et les bateaux au bord de la mer. | Ouvrir | Répondre | Archiver | Voir tous mes mails | 39 | Cabinet du Dr Morvan | Confirmation de votre rendez-vous
+- ✅ Le paysage : accès à la liste complète
+- ✅ Le paysage, lecture : bouton « Résumer »
+- ✅ Le paysage, lecture : bouton « Qui est-ce ? »
+- ✅ Le paysage, lecture : bouton « Répondre »
+- ✅ Le paysage, lecture : bouton « Archiver »
+- ✅ Le paysage, lecture : bouton « Plus tard »
+- ✅ Le paysage, lecture : bouton « Jeter »
+- ✅ Le paysage, écriture : bouton Envoyer en bas
+- ✅ Le paysage, écriture : bouton Plus tard en bas
+- ✅ Le paysage : écran apparence
+- ✅ Le paysage : écran outils
+- ✅ Le paysage : écran a-faire
+- ✅ Le paysage : écran reglages
+- ✅ Le cadran : l'IA dans le menu, avec À faire et Registre
+- ✅ Le cadran : menu plein écran
+- ✅ Le cadran : clair puis sombre sans plantage
+- ✅ Le cadran : widget theme : Toutes les boîtes | ⇆ Mot du jour | 35 non lus | Assistant | Chercher | Écrire | 6 | 7 | 8 | 9 | 5 | 4
+- ✅ Le cadran : widget mot-du-jour : Toutes les boîtes | ⇆ Mosaïque | Assistant | Chercher | Écrire | ✦ TON COURRIER CET APRÈS-MIDI · 12:56 | Salut ! Il y a quelques choses importantes à gérer. Tu dois payer le garage du Port avant le quinze septembre. N'oublie pas aussi ton rendez-vous chez le dentiste le vingt et un septembre. | Répondre | Répondre | à Maman | Payer | Payer
+- ✅ Le cadran : widget mosaique : Toutes les boîtes | ⇆ Widget du thème | Assistant | Chercher | Écrire | 5 | Personnes | 10 | Banque | 3 | Colis | 2
+- ✅ Le cadran : widget mosaïque, les tuiles dans les trois tailles : Toutes les boîtes | ⇆ Widget du thème | Assistant | Chercher | Écrire | 5 | Personnes | 10 | Banque | 3 | Colis | 2 | Réseaux | 7 | Promos | C | Club photo | 23 déc. | Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt | P
+- ✅ Le cadran : son accueil s'affiche : Tes jours qui viennent | Chercher | Ouvrir le menu | Demain | Rendez-vous | Cabinet du Dr Morvan, 14 h 30 | 1 | auj. | 2 | sam. | 3 | dim.
+- ✅ Le cadran : accès à la liste complète
+- ✅ Le cadran, lecture : bouton « Résumer »
+- ✅ Le cadran, lecture : bouton « Qui est-ce ? »
+- ✅ Le cadran, lecture : bouton « Répondre »
+- ✅ Le cadran, lecture : bouton « Archiver »
+- ✅ Le cadran, lecture : bouton « Plus tard »
+- ✅ Le cadran, lecture : bouton « Jeter »
+- ✅ Le cadran, écriture : bouton Envoyer en bas
+- ✅ Le cadran, écriture : bouton Plus tard en bas
+- ✅ Le cadran : écran apparence
+- ✅ Le cadran : écran outils
+- ✅ Le cadran : écran a-faire
+- ✅ Le cadran : écran reglages
+- ✅ La mosaïque : l'IA dans le menu, avec À faire et Registre
+- ✅ La mosaïque : menu plein écran
+- ✅ La mosaïque : clair puis sombre sans plantage
+- ✅ La mosaïque : widget theme : Toutes les boîtes | ⇆ Mot du jour | 35 non lus | Assistant | Chercher | Écrire | Club photo, 23 déc. | Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt | Amélie Le Goff | Photos de la randonnée | 35 | non lus
+- ✅ La mosaïque : widget mot-du-jour : Toutes les boîtes | ⇆ Mosaïque | Assistant | Chercher | Écrire | ✦ TON COURRIER CET APRÈS-MIDI · 12:56 | Salut ! Il y a quelques choses importantes à gérer. Tu dois payer le garage du Port avant le quinze septembre. N'oublie pas aussi ton rendez-vous chez le dentiste le vingt et un septembre. | Répondre | Répondre | à Maman | Payer | Payer
+- ✅ La mosaïque : widget mosaique : Toutes les boîtes | ⇆ Widget du thème | Assistant | Chercher | Écrire | 5 | Personnes | 10 | Banque | 3 | Colis | 2
+- ✅ La mosaïque : widget mosaïque, les tuiles dans les trois tailles : Toutes les boîtes | ⇆ Widget du thème | Assistant | Chercher | Écrire | 5 | Personnes | 10 | Banque | 3 | Colis | 2 | Réseaux | 7 | Promos | C | Club photo | 23 déc. | Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt | P
+- ✅ La mosaïque : son accueil s'affiche : 6 choses à savoir | Chercher | Ouvrir le menu | Club photo, 12/2026 | Le club photo organise une sortie samedi pour photographier les vagues et les bateaux au bord de la mer. | Je viens | Je ne peux pas | Maman | Maman organise un repas de Noël le 24 à 19h et te demande d'apporter le dessert. | 12/2026 | Amélie Le Goff | Photos de la randonnée
+- ✅ La mosaïque : accès à la liste complète
+- ✅ La mosaïque, lecture : bouton « Résumer »
+- ✅ La mosaïque, lecture : bouton « Qui est-ce ? »
+- ✅ La mosaïque, lecture : bouton « Répondre »
+- ✅ La mosaïque, lecture : bouton « Archiver »
+- ✅ La mosaïque, lecture : bouton « Plus tard »
+- ✅ La mosaïque, lecture : bouton « Jeter »
+- ✅ La mosaïque, écriture : bouton Envoyer en bas
+- ✅ La mosaïque, écriture : bouton Plus tard en bas
+- ✅ La mosaïque : écran apparence
+- ✅ La mosaïque : écran outils
+- ✅ La mosaïque : écran a-faire
+- ✅ La mosaïque : écran reglages
+- ✅ L'origami : l'IA dans le menu, avec À faire et Registre
+- ✅ L'origami : menu plein écran
+- ✅ L'origami : clair puis sombre sans plantage
+- ✅ L'origami : widget theme : Toutes les boîtes | ⇆ Mot du jour | 35 non lus | Assistant | Chercher | Écrire | Club photo | Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt | Amélie Le Goff | Photos de la randonnée | PayPal | Reçu de votre paiement à Leboncoin
+- ✅ L'origami : widget mot-du-jour : Toutes les boîtes | ⇆ Mosaïque | Assistant | Chercher | Écrire | ✦ TON COURRIER CET APRÈS-MIDI · 12:56 | Salut ! Il y a quelques choses importantes à gérer. Tu dois payer le garage du Port avant le quinze septembre. N'oublie pas aussi ton rendez-vous chez le dentiste le vingt et un septembre. | Répondre | Répondre | à Maman | Payer | Payer
+- ✅ L'origami : widget mosaique : Toutes les boîtes | ⇆ Widget du thème | Assistant | Chercher | Écrire | 5 | Personnes | 10 | Banque | 3 | Colis | 2
+- ✅ L'origami : widget mosaïque, les tuiles dans les trois tailles : Toutes les boîtes | ⇆ Widget du thème | Assistant | Chercher | Écrire | 5 | Personnes | 10 | Banque | 3 | Colis | 2 | Réseaux | 7 | Promos | C | Club photo | 23 déc. | Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt | P
+- ✅ L'origami : son accueil s'affiche : 35 non lus | Touche un pli pour l'ouvrir | Chercher | Ouvrir le menu | Club photo, 12/2026 | Le club photo organise une sortie samedi pour photographier les vagues et les bateaux au bord de la mer. | Déplier | Maman | Repas de Noël | Amélie Le Goff | Photos de la randonnée | Cabinet du Dr Morvan
+- ✅ L'origami : accès à la liste complète
+- ✅ L'origami, lecture : bouton « Résumer »
+- ✅ L'origami, lecture : bouton « Qui est-ce ? »
+- ✅ L'origami, lecture : bouton « Répondre »
+- ✅ L'origami, lecture : bouton « Archiver »
+- ✅ L'origami, lecture : bouton « Plus tard »
+- ✅ L'origami, lecture : bouton « Jeter »
+- ✅ L'origami, écriture : bouton Envoyer en bas
+- ✅ L'origami, écriture : bouton Plus tard en bas
+- ✅ L'origami : écran apparence
+- ✅ L'origami : écran outils
+- ✅ L'origami : écran a-faire
+- ✅ L'origami : écran reglages
+- ✅ Un seul compte : pas de « Boîte unifiée » dans le menu
+- ✅ Boîte unifiée : deuxième compte démo ajouté
+- ✅ Casiers : « Boîte unifiée » dans le menu, pas encore ouverte
+- ✅ Casiers : le menu se ferme sur la boîte unifiée
+- ✅ Casiers : la boîte unifiée est bien celle affichée
+- ✅ Un par un : « Boîte unifiée » dans le menu, pas encore ouverte
+- ✅ Un par un : le menu se ferme sur la boîte unifiée
+- ✅ Un par un : la boîte unifiée est bien celle affichée
+- ℹ️ Durée zone themes : 2260 s
+- ℹ️ Widget : dessiné dans un écran du banc (zone themes) ; la pose sur l'écran d'accueil reste à vérifier sur le téléphone
+- ℹ️ Durée zone widget : 0 s
+- ✅ Thème sombre : liste lisible
+- ✅ Aucun plantage
+- ℹ️ Durée totale sur l'émulateur : 7080 s
