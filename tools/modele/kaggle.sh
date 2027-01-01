@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lance le carnet d'entraînement sur Kaggle (carnet privé, GPU T4 x2), ou attend sa fin : kaggle.sh lancer | attendre
+# Lance le carnet d'entraînement sur Kaggle (carnet privé, GPU T4 x2), ou attend sa fin : kaggle.sh lancer | etat | attendre
 # Demande KAGGLE_API_TOKEN. Le modèle entraîné (2,5 Go) reste sur Kaggle : seuls la note et le journal sont lus.
 set -euo pipefail
 ICI=$(cd "$(dirname "$0")" && pwd)
@@ -21,6 +21,14 @@ J
   kaggle kernels push -p "$D" | tee "$D/reponse.txt"
   # La commande peut finir sans erreur alors que Kaggle a refusé le carnet.
   ! grep -qiE "error|denied|not verified" "$D/reponse.txt"
+  ;;
+etat)
+  # Ce que le carnet en cours a déjà écrit : Kaggle le renvoie depuis le début, puis en direct, d'où la coupure.
+  kaggle kernels status "$CARNET" || true
+  L=$(mktemp)
+  timeout 75 kaggle kernels logs "$CARNET" --follow > "$L" 2>&1 || true
+  echo "$(date -u +%H:%M) UTC, $(wc -l < "$L") lignes. Les dernières utiles :"
+  tr '\r' '\n' < "$L" | grep -vE 'it/s|s/it|^[[:space:]]*$' | awk '!vu[$0]++' | cut -c1-600 | tail -140 || true
   ;;
 attendre)
   ETAT=inconnu

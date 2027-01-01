@@ -90,8 +90,12 @@ jobs:
           python-version: "3.12"
       - run: pip install --quiet kaggle==2.2.6
       - name: Lancer le carnet
-        if: "!contains(github.event.head_commit.message, '[kaggle-suite]')"
+        if: contains(github.event.head_commit.message, '[kaggle]')
         run: bash tools/modele/kaggle.sh lancer
+      - name: Lire où en est le carnet
+        if: contains(github.event.head_commit.message, '[kaggle-etat]')
+        run: bash tools/modele/kaggle.sh etat
       - name: Attendre la fin et lire la note
+        if: "!contains(github.event.head_commit.message, '[kaggle-etat]')"
         shell: bash
         run: bash tools/modele/kaggle.sh attendre | tee -a "$GITHUB_STEP_SUMMARY"
