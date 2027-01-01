@@ -28,7 +28,7 @@ etat)
   L=$(mktemp)
   timeout 75 kaggle kernels logs "$CARNET" --follow > "$L" 2>&1 || true
   echo "$(date -u +%H:%M) UTC, $(wc -l < "$L") lignes. Les dernières utiles :"
-  tr '\r' '\n' < "$L" | grep -vE 'it/s|s/it|^[[:space:]]*$' | awk '!vu[$0]++' | cut -c1-600 | tail -140 || true
+  tr '\r' '\n' < "$L" | grep -vE 'it/s|s/it|examples/s|^[[:space:]]*$|LiteRT-Torch|^Convert|START|_pytree|^Decomp' | awk '!vu[$0]++' | cut -c1-600 | tail -260 || true
   ;;
 attendre)
   ETAT=inconnu
