@@ -4,13 +4,13 @@ import assertk.assertThat
 import assertk.assertions.contains
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
+import com.fsck.k9.FakeLegacyAccount
 import com.fsck.k9.mail.Address
 import net.thunderbird.core.android.testing.RobolectricTest
 import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.message.MessageIdFactory
 import org.json.JSONObject
 import org.junit.Test
-import org.mockito.kotlin.mock
 
 private const val DAY = 86_400_000L
 
@@ -107,6 +107,30 @@ class AssistantMailFactsTest : RobolectricTest() {
         assertThat(AssistantMailFacts.fromAi(JSONObject("""{"action":"consulter","de":"tous"}"""), "alors ?")).isNull()
     }
 
+    @Test
+    fun `what the person said of a relative is used`() {
+        val box = AssistantMailFacts.Mailbox({ mailbox }, { MailCategory.PEOPLE }, { emptySet() }, meaningOf = { if (it == "maman") "Camille Durand" else null })
+        val request = AssistantMailFacts.Request(from = "maman")
+        assertThat(AssistantMailFacts.find(request, "combien de mails de maman ?", box).count).isEqualTo(3)
+    }
+
+    @Test
+    fun `people of the same name are given to choose from`() {
+        assertThat(find("""{"de":"Alex"}""").people).isEqualTo(listOf("Alex Petit", "Alex Roux"))
+        assertThat(find("""{"de":"Camille"}""").people).isEqualTo(emptyList<String>())
+    }
+
+    @Test
+    fun `a long mail is read in parts`() {
+        val long = List(30) { "Article $it. " + "texte du contrat ".repeat(20) }.joinToString("\n\n")
+        val box = AssistantMailFacts.Mailbox({ mailbox }, { MailCategory.PEOPLE }, { emptySet() }, texts = { keys -> keys.associateWith { long } })
+        box.memory.shown = listOf(mailbox.first())
+        val parts = AssistantMailFacts.parts(1, box)
+        assertThat(parts.size).isEqualTo(3)
+        assertThat(parts.first()).contains("Article 0.")
+        assertThat(parts.last()).contains("Article 29.")
+    }
+
     private fun fromQuestion(question: String) = AssistantMailFacts.fromQuestion(question, mailbox)?.from
 
     private fun find(json: String, question: String = "", holding: Set<String> = setOf(mailbox.last().messageReference.toIdentityString())) = AssistantMailFacts.find(
@@ -116,7 +140,7 @@ class AssistantMailFactsTest : RobolectricTest() {
     )
 
     private fun mail(name: String, address: String, daysAgo: Int, isRead: Boolean = true) = MessageListItem(
-        account = mock(),
+        account = FakeLegacyAccount.create(),
         subject = "irrelevant",
         threadCount = 0,
         messageDate = now - daysAgo * DAY,
