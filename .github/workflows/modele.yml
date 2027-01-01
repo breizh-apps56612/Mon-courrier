@@ -4,6 +4,7 @@ name: Examen du modele d'IA
 # officiel à un Gemma entraîné, avec les mêmes questions. Ne bloque rien et ne publie rien.
 # Un envoi dont le message contient [kaggle] lance à la place l'entraînement sur le compte Kaggle d'Alexis (carnet privé),
 # avec le secret KAGGLE_API_TOKEN, puis attend sa note. [kaggle-suite] attend seulement un carnet déjà lancé.
+# [kaggle-etat] montre seulement son journal.
 on:
   push:
     branches: ["claude/**"]
