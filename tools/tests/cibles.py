@@ -832,6 +832,41 @@ def conversation_assistant():
     appuyer("＋ Nouvelle", "Nouvelle")
 
 
+def aides_assistant():
+    """Demande d'Alexis (1er janv. 2027) : l'appli fait ce que l'IA fait mal (retenir, compter, dater, relire le passé)."""
+    def demander(phrase, nom, attendus, delai, neuve=True):
+        if neuve:
+            appuyer("＋ Nouvelle", "Nouvelle")
+            time.sleep(1)
+        if not (saisir(phrase) and appuyer("Envoyer")):
+            ko(f"Aides : « {phrase} »", "impossible d'écrire à l'assistant")
+            return
+        debut = time.time()
+        time.sleep(1)
+        attendre(absent="J'écris ma réponse", delai=delai)
+        duree = int(time.time() - debut)
+        xml = capture(nom)
+        absents = [t for t in attendus if chercher(xml, t, exact=False) is None]
+        verifier(xml and not absents, f"Aides : « {phrase} »", f"{duree} s" + (f", manque : {', '.join(absents)}" if absents else ""))
+
+    demander("Retiens que ma soeur est Camille Roux", "aide-retiens", ("Retenir : ma soeur est Camille Roux",), 20)
+    demander("Que sais-tu de moi ?", "aide-connu", ("ma soeur est Camille Roux",), 20)
+    demander("combien de mails non lus ?", "aide-compter", ("Trouvé : ",), 20)
+    demander("ouvre le journal", "aide-ouvrir", ("Journal des actions",), 20)
+    demander("combien font 20 + 22 ?", "aide-calcul", ("= 42",), 20)
+    demander("Maman veut quoi pour Noel ?", "aide-question", (), 600)
+    # La même question, sans relancer l'IA.
+    demander("Maman veut quoi pour Noel ?", "aide-gardee", ("Réponse trouvée à", "Refais"), 30)
+    demander("On avait parle de quoi pour Noel ?", "aide-passe", (), 600)
+    demander("mardi prochain on est le combien ?", "aide-date", (), 600)
+    if appuyer("🧠 Ce que je sais", "Ce que je sais", exact=False):
+        xml = capture("aide-carnet")
+        verifier(chercher(xml, "Camille Roux", exact=False) is not None, "Aides : carnet affiché")
+        appuyer("Fermer")
+    demander("Oublie que ma soeur est Camille Roux", "aide-oublie", ("Oublié : ma soeur",), 20)
+    appuyer("＋ Nouvelle", "Nouvelle")
+
+
 def zone_assistant():
     ouvrir_appli()
     if not ouvrir_assistant():
@@ -842,6 +877,7 @@ def zone_assistant():
     ok("Assistant : ouverture")
     zone_pieces_jointes_assistant()
     conversation_assistant()
+    aides_assistant()
     if appuyer("Propose-moi des filtres", exact=False):
         debut = time.time()
         fini = attendre(absent="J'écris ma réponse", delai=600)

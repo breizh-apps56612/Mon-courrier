@@ -653,7 +653,7 @@ class AssistantActivity : BaseActivity() {
                 return@Thread
             }
             main.post {
-                saidAlone = listOf(before, "« $question » : « ${alone.text.cut(400)} »").filter { it.isNotEmpty() }.takeLast(2).joinToString("\n")
+                saidAlone = listOf(before, "« $question » : « ${alone.text.cut(400).replace("\n", " ")} »").filter { it.isNotEmpty() }.takeLast(2).joinToString("\n")
                 aboutMail = about
                 busy.value = false
                 entries.add(alone)
