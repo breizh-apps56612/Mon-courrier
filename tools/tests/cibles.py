@@ -179,6 +179,15 @@ def verifier_motifs_erreur():
               '<node class="android.widget.TextView" text="Username" bounds="[0,0][50,10]"/></node></hierarchy>')
     abime, juste = (banc._champ_vaut(ecran_.format(t), "testeur", "Username") for t in ("testeur@banc.testesteur", "testeur"))
     verifier(juste and not abime, "Banc : un champ mal rempli n'est pas annoncé juste")
+    # Ticket 48 : le choix du thème s'ouvre entre la lecture du nom de l'écran et celle de son contenu.
+    noms, contenus = iter(("MainActivity", "LookFirstActivity", "LookFirstActivity")), iter(("vide", "choix du thème"))
+    vrais = banc.activite, banc.ecran
+    banc.activite, banc.ecran = (lambda: next(noms)), (lambda: next(contenus))
+    try:
+        lu = banc.activite_et_ecran()
+    finally:
+        banc.activite, banc.ecran = vrais
+    verifier(lu == ("LookFirstActivity", "choix du thème"), "Banc : un écran qui change pendant la lecture est relu", str(lu))
 
 
 def socle_fin():

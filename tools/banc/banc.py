@@ -389,11 +389,24 @@ BOUTONS = ["Ajouter un compte de courriel", "Add email account", "Get started", 
            "Ignorer", "Plus tard", "Later"]
 
 
+def activite_et_ecran():
+    """Activité et contenu de l'écran lus ensemble. Ticket 48 : au lancement, le nom lu était encore MainActivity
+    alors que l'écran montrait déjà le choix du thème ; le banc ne le reconnaissait pas et quittait l'appli."""
+    act = activite()
+    for _ in range(5):
+        xml = ecran()
+        apres = activite()
+        if apres == act:
+            break
+        log(f"[écran] changé pendant la lecture : {act} puis {apres}")
+        act = apres
+    return act, xml
+
+
 def configurer_compte(adresse="demo@example.com"):
     """Ajoute un compte démo (toute adresse @example.com, mails en dur). Passe aussi le tour du premier lancement."""
     for etape in range(30):
-        act = activite()
-        xml = ecran()
+        act, xml = activite_et_ecran()
         log(f"[étape {etape}] activité {act}")
         if "LookFirstActivity" in act:
             capture("choix-theme")
@@ -442,6 +455,8 @@ def configurer_compte(adresse="demo@example.com"):
                 continue
         n = chercher(ecran(), *BOUTONS)
         if n is None:
+            if activite() != act:  # un autre écran vient de s'ouvrir : le lire avant de faire « retour »
+                continue
             log("[bloqué] aucun bouton connu, retour arrière")
             retour()
             continue
