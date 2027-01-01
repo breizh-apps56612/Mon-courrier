@@ -13,4 +13,7 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew :legacy:ui:legacy:testDebugUnitTest --tests 'com.fsck.k9.ui.messagelist.*' --continue --no-daemon 2>&1 | grep -vE '^(> Task|w: )' | tail -150; exit ${PIPESTATUS[0]}
+      - shell: bash
+        run: |
+          ./gradlew :legacy:ui:legacy:testDebugUnitTest --tests 'com.fsck.k9.ui.messagelist.*' --continue --no-daemon 2>&1 | grep -vE '^(> Task|w: )' | tail -150
+          exit ${PIPESTATUS[0]}
