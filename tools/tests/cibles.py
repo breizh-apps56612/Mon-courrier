@@ -179,6 +179,10 @@ def verifier_motifs_erreur():
               '<node class="android.widget.TextView" text="Username" bounds="[0,0][50,10]"/></node></hierarchy>')
     abime, juste = (banc._champ_vaut(ecran_.format(t), "testeur", "Username") for t in ("testeur@banc.testesteur", "testeur"))
     verifier(juste and not abime, "Banc : un champ mal rempli n'est pas annoncé juste")
+    # Ticket 48 : la phrase sur les mails protégés n'est pas un mail, mais un vrai colis dans l'aperçu doit être vu.
+    phrase = "Protégés, ils restent : 1 qui parlent d'argent, de santé, d'impôts, de colis, de voyage ou d'un compte."
+    lus = [partirait_a_tort([phrase, t], date(2027, 1, 1)) for t in ("Bon plan : la friteuse à -40 %", "Votre colis arrive", "Soldes d'hiver")]
+    verifier(lus == [[], ["Votre colis arrive"], ["Soldes d'hiver"]], "Banc : seuls de vrais mails comptent dans l'aperçu", str(lus))
     # Ticket 48 : le choix du thème s'ouvre entre la lecture du nom de l'écran et celle de son contenu.
     noms, contenus = iter(("MainActivity", "LookFirstActivity", "LookFirstActivity")), iter(("vide", "choix du thème"))
     vrais = banc.activite, banc.ecran
@@ -1244,6 +1248,15 @@ def zone_outils():
     ouvrir_appli()
 
 
+def partirait_a_tort(vus, aujourdhui):
+    """Textes de l'aperçu (plus de 30 jours) qui montrent un mail à garder. La phrase « Protégés, ils restent : … »
+    cite les colis et l'argent sans être un mail (ticket 48) ; la promo de démonstration du 18 décembre finit par vieillir."""
+    gardes = ["Repas de Noël", "facture", "colis"]
+    if aujourdhui < date(2027, 1, 17):
+        gardes.append("Soldes d'hiver")
+    return [t for t in vus if not t.startswith("Protégés, ils restent") and any(m in t for m in gardes)]
+
+
 def suppression_auto():
     """Désactivée au départ, aperçu sans rien bouger, accord explicite, puis tout remettre et retirer l'accord.
     À lancer avant la zone assistant, qui met la vieille promo à supprimer et la restaure : elle est alors gardée pour toujours."""
@@ -1270,8 +1283,8 @@ def suppression_auto():
     vus = textes(xml)
     if not COMPTE_EXISTANT:  # sur le serveur de test, tous les mails viennent d'arriver : aucun n'est ancien
         verifier(any("friteuse" in t for t in vus), "Suppression automatique : la vieille promo est dans l'aperçu")
-    verifier(not any(m in t for t in vus for m in ("Repas de Noël", "facture", "Soldes d'hiver", "colis")),
-             "Suppression automatique : ni proches, ni factures, ni colis, ni promo récente")
+    a_tort = partirait_a_tort(vus, date.today())
+    verifier(not a_tort, "Suppression automatique : ni proches, ni factures, ni colis, ni promo récente", " | ".join(a_tort))
     if COMPTE_EXISTANT:
         retour(3)
         return
