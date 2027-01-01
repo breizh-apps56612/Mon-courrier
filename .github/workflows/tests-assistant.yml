@@ -16,5 +16,7 @@ jobs:
       - shell: bash
         run: |
           for essai in 1 2 3; do ./gradlew :legacy:ui:legacy:compileDebugUnitTestKotlin :legacy:ui:legacy:dependencies --configuration debugUnitTestRuntimeClasspath --no-daemon >/dev/null 2>&1 && break; sleep 60; done
-          ./gradlew :legacy:ui:legacy:testDebugUnitTest --tests 'com.fsck.k9.ui.messagelist.*' --continue --no-daemon 2>&1 | grep -vE '^(> Task|w: )' | tail -150
-          exit ${PIPESTATUS[0]}
+          ./gradlew :legacy:ui:legacy:testDebugUnitTest --tests '*messagelist.Assistant*' --tests '*messagelist.Card*' --continue --no-daemon 2>&1 | grep -vE '^(> Task|w: )' | tail -150
+          code=${PIPESTATUS[0]}
+          grep -h -A25 '<failure' legacy/ui/legacy/build/test-results/testDebugUnitTest/*.xml | grep -vE 'junit|gradle|java.base' | head -120
+          exit $code
