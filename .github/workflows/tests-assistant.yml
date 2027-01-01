@@ -15,6 +15,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - shell: bash
         run: |
+          set +e
           for essai in 1 2 3; do ./gradlew :legacy:ui:legacy:compileDebugUnitTestKotlin :legacy:ui:legacy:dependencies --configuration debugUnitTestRuntimeClasspath --no-daemon >/dev/null 2>&1 && break; sleep 60; done
           ./gradlew :legacy:ui:legacy:testDebugUnitTest --tests '*messagelist.Assistant*' --tests '*messagelist.Card*' --continue --no-daemon 2>&1 | grep -vE '^(> Task|w: )' | tail -150
           code=${PIPESTATUS[0]}

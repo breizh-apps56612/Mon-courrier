@@ -7,7 +7,7 @@ import assertk.assertions.isNull
 import com.fsck.k9.FakeLegacyAccount
 import com.fsck.k9.mail.Address
 import net.thunderbird.core.android.testing.RobolectricTest
-import net.thunderbird.feature.mail.folder.FolderIdFactory
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.message.MessageIdFactory
 import org.json.JSONObject
 import org.junit.Test
@@ -156,7 +156,7 @@ class AssistantMailFactsTest : RobolectricTest() {
         isForwarded = false,
         hasAttachments = false,
         uniqueId = daysAgo.toLong(),
-        folderId = FolderIdFactory.create(),
+        folderId = LegacyFolderIdFactory.of(FakeLegacyAccount.create().id.value, 1),
         messageUid = "$address-$daysAgo",
         messageId = MessageIdFactory.create(),
         threadRoot = 0,
