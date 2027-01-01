@@ -1,0 +1,5 @@
+# Entraînements lancés sur Kaggle
+
+Un envoi qui change ce fichier, avec [kaggle] dans son message, lance le carnet.
+
+- 1er janvier 2027, essai 1 : 1 000 exemples, LoRA r=16, une passe, recette gemma4_mixed48_b32_octav. Note à battre : 32/44.
