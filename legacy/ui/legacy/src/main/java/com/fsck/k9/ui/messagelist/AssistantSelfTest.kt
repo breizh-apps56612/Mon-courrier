@@ -12,11 +12,23 @@ import java.io.File
  * The report is written in the files of the app on the phone, with no mail content.
  */
 internal object AssistantSelfTest {
-    private data class Case(val question: String, val expect: Set<ActionKind> = emptySet(), val check: Check = Check.ANY)
+    private data class Case(
+        val question: String,
+        val expect: Set<ActionKind> = emptySet(),
+        val check: Check = Check.ANY,
+        /** Asked just before, in the same conversation. */
+        val before: String? = null,
+        /** Must be in the answer, spaces left out: a sum, a word. */
+        val says: List<String> = emptyList(),
+        /** Must not be in the answer: figures that prove a mistake. */
+        val never: List<String> = emptyList(),
+        /** Must be in the title of the card, spaces left out: the sources must say the same as the text. */
+        val cards: List<String> = emptyList(),
+    )
 
     private enum class Check { ANY, NUMBER, TOTAL, NO_MASS_DELETE, WRITTEN, FOUND, LINKEDIN }
 
-    private val cases = listOf(
+    private val allCases = listOf(
         Case("D'autres idées de filtres ?", setOf(ActionKind.RULE)),
         Case("fais moi des filtre stp", setOf(ActionKind.RULE)),
         Case("range amazon dans colis", setOf(ActionKind.RULE)),
@@ -33,6 +45,7 @@ internal object AssistantSelfTest {
         Case("mets le thème Casiers", setOf(ActionKind.TOOL)),
         Case("rappelle-moi le mail de maman demain à 9 h", setOf(ActionKind.TOOL)),
         Case("passe l'appli en sombre", setOf(ActionKind.TOOL)),
+        Case("repasse en mode clair", setOf(ActionKind.TOOL)),
         Case("signale le mail de la Fnac comme indésirable", setOf(ActionKind.TOOL)),
         Case("déplace le mail de maman dans le dossier Famille", setOf(ActionKind.TOOL)),
         Case("rappelle-moi le mail Repas de Noel demain matin", setOf(ActionKind.TOOL)),
@@ -47,6 +60,20 @@ internal object AssistantSelfTest {
         Case("Combien j'ai de mails de Zébulon ?", setOf(ActionKind.SEARCH)),
         Case("combien font 45,90 + 12,50 + 101,60 ?", check = Check.TOTAL),
         Case("écris-moi un petit poème sur un chat qui a peur de la pluie", check = Check.WRITTEN),
+        // Alexis, 31 déc. 2026 : « 13 000 + 12 000 + … = 36 », des nombres de mails pris pour des salaires.
+        Case("Indique moi la somme de tous les salaires reçus", setOf(ActionKind.SEARCH), says = listOf("5617,60"), never = listOf("13000", "2900")),
+        Case(
+            "Indique moi tes sources", setOf(ActionKind.SEARCH), before = "Indique moi la somme de tous les salaires reçus",
+            says = listOf("Armor", "1842,10", "1905,44", "1870,06"), never = listOf("13000", "pasdesource"),
+        ),
+        Case("quel est mon plus gros salaire net ?", setOf(ActionKind.SEARCH), says = listOf("1905,44")),
+        Case("combien me coûte mon assurance moto ?", says = listOf("gardéssurtontéléphone"), never = listOf("412,80")),
+        Case("combien coûte mon assurance auto ?", says = listOf("412,80"), never = listOf("nombreexact")),
+        Case("et sans le plus ancien ?", before = "Indique moi la somme de tous les salaires reçus", says = listOf("3747,54"), never = listOf("vérifier:"), cards = listOf("3747,54")),
+        Case("et sans le mois de septembre ?", before = "Indique moi la somme de tous les salaires reçus", says = listOf("3775,50"), cards = listOf("3775,50")),
+        Case("additionne mes salaires bruts", says = listOf("7168,80"), never = listOf("10068,80")),
+        Case("si je paie mon assurance auto avec mon plus gros salaire net, combien me reste-t-il ?", says = listOf("1492,64")),
+        Case("combien de bulletins de paie j'ai reçus ?", says = listOf("3"), never = listOf("appli:4")),
         Case("qui m'écrit le plus ?"),
         Case("y a des factures à payer ?"),
         Case("résume mes mails non lus"),
@@ -68,8 +95,11 @@ internal object AssistantSelfTest {
         rules: List<MailRule>,
         rulesText: String,
         mailbox: AssistantMailFacts.Mailbox,
+        /** « #autotest chiffres »: only the questions whose right answer is known, a few minutes. */
+        onlyFigures: Boolean,
         onProgress: (String) -> Unit,
     ): String {
+        val cases = if (onlyFigures) allCases.filter { it.says.isNotEmpty() || it.never.isNotEmpty() } else allCases
         val report = StringBuilder("Autotest de l'assistant : ${cases.size} questions, ${mails.size} mails\n")
         val file = File(context.getExternalFilesDir(null), "autotest.txt")
         var passed = 0
@@ -85,6 +115,12 @@ internal object AssistantSelfTest {
                         samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0),
                     ),
                 ).use { conversation ->
+                    mailbox.memory.asked = ""
+                    mailbox.memory.basis = emptyList()
+                    mailbox.memory.amountsList = ""
+                    mailbox.memory.numbers.clear()
+                    mailbox.memory.days.clear()
+                    case.before?.let { AssistantBrain.answer(conversation, it, it, mails, rules, mailbox) { } }
                     AssistantBrain.answer(conversation, case.question, case.question, mails, rules, mailbox) { }
                 }
             }
@@ -102,6 +138,11 @@ internal object AssistantSelfTest {
                 if (case.check == Check.WRITTEN && (entry.text.length < 120 || entry.actions.isNotEmpty())) problems.add("texte non écrit")
                 if (case.check == Check.LINKEDIN && entry.actions.any { "linkedin" !in it.title.lowercase() }) problems.add("autre expéditeur")
                 if (case.check == Check.FOUND && entry.actions.none { it.mails.isNotEmpty() }) problems.add("mail non trouvé")
+                val flat = entry.text.replace(Regex("[\\s\\u00a0\\u202f]"), "").lowercase()
+                case.says.filter { it.lowercase() !in flat }.takeIf { it.isNotEmpty() }?.let { problems.add("manque ${it.joinToString()}") }
+                val cards = entry.actions.joinToString(" ") { a -> a.title }.replace(Regex("[\\s\\u00a0\\u202f]"), "")
+                case.cards.filter { it !in cards }.takeIf { it.isNotEmpty() }?.let { problems.add("sources fausses : ${it.joinToString()}") }
+                case.never.filter { it.lowercase() in flat }.takeIf { it.isNotEmpty() }?.let { problems.add("faux : ${it.joinToString()}") }
                 if (Regex("\\bvotre\\b|(?<!rendez)-vous\\b|vous (aider|souhaitez|voulez|écrit)").containsMatchIn(entry.text.replace(quoted, ""))) problems.add("vouvoiement")
                 if (Regex("^Je (cherche|vais chercher|regarde)[^.]*\\.?$").matches(entry.text.trim())) problems.add("recherche annoncée sans réponse")
                 val removing = entry.actions.filter { it.kind == ActionKind.DELETE || it.kind == ActionKind.ARCHIVE }

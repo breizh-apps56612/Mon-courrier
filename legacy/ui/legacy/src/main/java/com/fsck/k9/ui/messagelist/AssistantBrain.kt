@@ -22,21 +22,22 @@ internal object AssistantBrain {
     )
 
     private val wantsActions = Regex(
-        "filtr|r[eè]gle|range|ranger|trie|trier|class|supprim|efface|enl[eè]ve|archiv|marque|nettoi|nettoy|" +
-            "m[eé]nage|cherche|trouve|montre|mets |met |d[eé]place|aill(e|ent) (dans|vers)|d[eé]sabonn|d[eé]sinscri",
+        "filtr|r[eè]gle|\\brange|\\btri(e|er|es)\\b|\\bclass|supprim|efface|enl[eè]ve|archiv|marque|nettoi|nettoy|" +
+            "m[eé]nage|cherche|trouve|montre|\\bmets? |d[eé]place|aill(e|ent) (dans|vers)|d[eé]sabonn|d[eé]sinscri",
         RegexOption.IGNORE_CASE,
     )
     private val wantsFilters = Regex(
-        "filtr|r[eè]gle|range|ranger|trie|trier|class|mets |met |d[eé]place|aill(e|ent) (dans|vers)",
+        "filtr|r[eè]gle\\b|\\brange|\\btri(e|er|es)\\b|\\bclass(e|er|es)\\b|\\bmets? |d[eé]place|aill(e|ent) (dans|vers)",
         RegexOption.IGNORE_CASE,
     )
+    private val brightness = Regex("\\b(?:mode|en|th[eè]me) (clair|sombre)\\b", RegexOption.IGNORE_CASE)
     private val wantsDoing = Regex(
-        "d[eé]sabonn|d[eé]sinscri|unsubscribe|\\br[eé]pond(s|re)\\b|\\brappelle|\\btransf[eè]re|restaure|d[eé]place|th[eè]me|liste noire|ind[eé]sirable|\\bspam|fai[st] confiance|[eé]toile",
+        "\\b(mode|en) (clair|sombre)\\b|d[eé]sabonn|d[eé]sinscri|unsubscribe|\\br[eé]pond(s|re)\\b|\\brappelle|\\btransf[eè]re|restaure|d[eé]place|th[eè]me|liste noire|ind[eé]sirable|\\bspam|fai[st] confiance|[eé]toile",
         RegexOption.IGNORE_CASE,
     )
 
     // « Mets le thème Casiers » ou « déplace ce mail » ne demandent pas de filtre : pas de liste de filtres en secours.
-    private val namesFilters = Regex("filtr|r[eè]gle\\b|range|\\btri(e|er)\\b|\\bclasser?\\b", RegexOption.IGNORE_CASE)
+    private val namesFilters = Regex("filtr|r[eè]gle\\b|\\brange|\\btri(e|er)\\b|\\bclasser?\\b", RegexOption.IGNORE_CASE)
     private val oneMail = Regex("\\b(le|ce|cet|son|dernier) (mail|message|courriel)\\b", RegexOption.IGNORE_CASE)
     private val wantsSearch = Regex("\\b(re)?(cherch|trouv)|\\bmontre", RegexOption.IGNORE_CASE)
     private val wantsCleanup = Regex("supprim|efface|enl[eè]ve|nettoi|nettoy|m[eé]nage", RegexOption.IGNORE_CASE)
@@ -78,9 +79,74 @@ internal object AssistantBrain {
         onSaid: (String) -> Unit = {},
         onText: (String) -> Unit,
     ): Outcome {
+        val memory = mailbox.memory
+        memory.learn(question)
+        memory.learn(modelText)
+        if (AssistantFigures.asksSources(question)) {
+            sources(conversation, question, mailbox, onSaid, onText)?.let { return it }
+        }
+        // « Et sans le mois de septembre ? » continue la question d'avant : la liste des montants sert encore.
+        if (!AssistantFigures.goesOn(question)) memory.amountsList = ""
+        memory.asked = question
+        memory.basis = emptyList()
+        val outcome = answerTo(conversation, question, modelText, mails, rules, mailbox, previous, onSaid, onText)
+        memory.learn(outcome.entry.actions.joinToString("\n") { it.title })
+        // Un montant que ni la personne ni un mail n'a donné : le texte de l'IA reste, mais on le signale.
+        val odd = if (aboutMyMoney.containsMatchIn(question)) AssistantFigures.unfounded(outcome.entry.text, memory.numbers) else emptyList()
+        if (odd.isEmpty()) return outcome
+        return outcome.copy(entry = outcome.entry.copy(text = "${outcome.entry.text}\n\n${warning(odd)}"))
+    }
+
+    private val aboutMyMoney = Regex("\\b(mon|ma|mes|nos|notre|j['’]ai|je)\\b|re[cç]u", RegexOption.IGNORE_CASE)
+
+    private fun warning(odd: List<String>) =
+        "À vérifier : je n'ai lu ${if (odd.size > 1) "ces chiffres" else "ce chiffre"} dans aucun mail (${odd.take(MAX_NOTED).joinToString(", ")})."
+
+    /**
+     * « Indique-moi tes sources » : the mails the last answer rests on. When it rested on none, the question before is
+     * answered again, this time from the mails. Null when there is nothing to go back to.
+     */
+    private fun sources(
+        conversation: Conversation,
+        question: String,
+        mailbox: AssistantMailFacts.Mailbox,
+        onSaid: (String) -> Unit,
+        onText: (String) -> Unit,
+    ): Outcome? {
+        val found = AssistantMailFacts.sources(mailbox)
+        val before = mailbox.memory.asked
+        if (found == null) {
+            if (!AssistantFigures.asksAmounts(before)) return null
+            val request = AssistantMailFacts.forTotal(before, null, mailbox)
+            return answerWith(Tool.Look(request), conversation, before, "", mailbox, onSaid, onText, NO_SOURCE)
+        }
+        mailbox.memory.learn(found.facts)
+        val asked = "${found.facts}\n\nLa personne demande : « $question ». Dis-lui de quels mails vient ta réponse, avec leur date, " +
+            "leur expéditeur et leur montant s'il y en a un, recopié en chiffres exactement comme ci-dessus, par exemple « 1 234,50 € ». Pas de ligne ACTION."
+        val reply = conversation.sendStreaming(asked, onText)
+        val text = split(reply).first
+        val isWrong = text.isBlank() || AssistantFigures.unfounded(text, mailbox.memory.numbers).isNotEmpty() ||
+            AssistantMailFacts.forgets(text, mailbox)
+        // Ce que l'IA a écrit reste ; la liste exacte est ajoutée quand un chiffre ne vient pas des mails.
+        val shown = if (isWrong) listOf(text, found.plainAnswer).filter { it.isNotBlank() }.joinToString("\n\n") else text
+        val entry = ChatEntry(fromUser = false, text = shown, actions = listOf(found.card))
+        return Outcome(entry, actionLines = 0, repaired = false, fallback = isWrong, raw = reply)
+    }
+
+    private fun answerTo(
+        conversation: Conversation,
+        question: String,
+        modelText: String,
+        mails: List<MessageListItem>,
+        rules: List<MailRule>,
+        mailbox: AssistantMailFacts.Mailbox,
+        previous: String,
+        onSaid: (String) -> Unit,
+        onText: (String) -> Unit,
+    ): Outcome {
         val intent = intentOf(question, previous)
         // « rappelle-moi le mail Repas de Noël » : le mail nommé par son objet passe avant celui dont on parlait.
-        val named = if (wantsDoing.containsMatchIn(intent)) AssistantTools.namedIn(intent, mails) ?: AssistantTools.namedIn(intent, mailbox.load()) else null
+        val named = if (wantsDoing.containsMatchIn(intent)) AssistantTools.namedIn(intent, mails) ?: AssistantTools.namedIn(intent, mailbox.load()) ?: lastFrom(intent, mails) else null
         val current = named ?: mailbox.memory.shown.singleOrNull()
         val reply = conversation.sendStreaming(modelText, onText)
         firstTool(question, intent, reply, mailbox)?.let {
@@ -113,6 +179,16 @@ internal object AssistantBrain {
                 val said = parsed.text.takeIf { it.isNotBlank() && !parsed.dangling && !refuses.containsMatchIn(it) }
                 val entry = ChatEntry(fromUser = false, text = said ?: "Voici ce que j'ai compris :", actions = listOf(card))
                 return Outcome(entry, parsed.actionLines, repaired, fallback = true, raw = raw)
+            }
+        }
+        // « Repasse en mode clair » : la demande dit tout, la carte est proposée même si l'IA l'a mal écrite.
+        if (needsActions && '?' !in question) {
+            brightness.find(intent)?.let { found ->
+                val json = JSONObject().put("action", "regler").put("reglage", "clair_sombre").put("valeur", found.groupValues[1].lowercase())
+                AssistantActions.fromJson(json, mails, rules)?.let { card ->
+                    val entry = ChatEntry(fromUser = false, text = "Voici ce que j'ai compris :", actions = listOf(card))
+                    return Outcome(entry, parsed.actionLines, repaired, fallback = true, raw = raw)
+                }
             }
         }
         // Toujours rien d'utilisable : réponse calculée sans l'IA, ou invitation claire à reformuler.
@@ -158,10 +234,26 @@ internal object AssistantBrain {
         else -> true
     }
 
+    /** « Signale le mail de la Fnac comme indésirable » : the last mail of this sender. */
+    private fun lastFrom(intent: String, mails: List<MessageListItem>): MessageListItem? {
+        if (!oneMail.containsMatchIn(intent) || '?' in intent) return null
+        val from = AssistantMailFacts.fromQuestion(intent, mails)?.from ?: return null
+        return AssistantTools.choose(JSONObject().put("de", from), mails, null)
+    }
+
     private sealed interface Tool {
         class Look(val request: AssistantMailFacts.Request) : Tool
         class Open(val number: Int) : Tool
         class Compute(val expression: String) : Tool
+
+        /** Adds the amounts of some of the mails just listed, by their number. */
+        class Sum(val keep: List<Int>, val leave: List<Int>) : Tool
+
+        /** The amounts of two subjects, for a calculation between them. */
+        class Compare(val subjects: List<String>) : Tool
+
+        /** The list of amounts given just before, for a question that goes on from it. */
+        class Again(val question: String) : Tool
 
         /** What the app already knows: things to do, reminders, bin, settings. */
         class See(val what: String) : Tool
@@ -177,6 +269,16 @@ internal object AssistantBrain {
             "voir" -> Tool.See(json.optString("quoi"))
             // « ouvrir » avec un nom : le petit modèle veut un écran, pas un mail.
             "ouvrir" -> if (json.has("nom")) null else Tool.Open(json.optInt("numero", 1))
+            "additionner", "somme", "total" -> {
+                fun numbers(name: String) = Regex("\\d+").findAll(json.opt(name)?.toString().orEmpty()).mapNotNull { it.value.toIntOrNull() }.toList()
+                val keep = numbers("numeros") + numbers("numero")
+                val leave = numbers("retirer")
+                if (keep.isNotEmpty() || leave.isNotEmpty()) {
+                    Tool.Sum(keep, leave)
+                } else {
+                    json.optString("operation").takeIf { it.isNotBlank() }?.let { Tool.Compute(it) }
+                }
+            }
             "calculer" -> json.optString("operation").takeIf { it.isNotBlank() }?.let { Tool.Compute(it) }
             else -> null
         }
@@ -188,6 +290,22 @@ internal object AssistantBrain {
             val countsUnread = howMany.containsMatchIn(question) && unreadAsked.containsMatchIn(question)
             return if (countsUnread) Tool.Look(AssistantMailFacts.Request(unread = true)) else it
         }
+        // Un calcul entre deux mails : l'appli donne les deux montants, l'IA choisit et calcule.
+        val subjects = AssistantFigures.twoSubjects(question)
+        if (subjects.isNotEmpty() && !FileTerms.asksOtherWork(intent)) return Tool.Compare(subjects)
+        // Un total d'argent : les montants viennent toujours des mails, jamais de la tête de l'IA.
+        if (AssistantFigures.asksAmounts(question) && !FileTerms.asksOtherWork(intent)) {
+            val asked = toolIn(reply, question)
+            if (asked is Tool.Compute && AssistantFigures.unknownOperands(asked.expression, mailbox.memory.numbers).isEmpty()) return asked
+            return Tool.Look(AssistantMailFacts.forTotal(question, (asked as? Tool.Look)?.request, mailbox))
+        }
+        if (mailbox.memory.amountsList.isNotEmpty() && AssistantFigures.goesOn(question) && !FileTerms.asksOtherWork(intent)) {
+            val asked = toolIn(reply, question)
+            val isGiven = asked is Tool.Compute && AssistantFigures.unknownOperands(asked.expression, mailbox.memory.numbers).isEmpty()
+            // « Je vais recalculer… » sans rien faire : l'appli lui donne le résultat, ou la liste quand la demande n'est pas claire.
+            if (AssistantMailFacts.sumAsked(question, mailbox) != null) return Tool.Again(question)
+            return if (asked is Tool.Sum || asked is Tool.Look || isGiven) asked else Tool.Again(question)
+        }
         if (FileTerms.asksOtherWork(intent) || wantsFilters.containsMatchIn(intent)) return null
         // « Réponds à Sophie », « désabonne-moi » : une action. Chercher d'abord les mails la ferait perdre.
         if (wantsDoing.containsMatchIn(intent) && !justTalking.containsMatchIn(question) && '?' !in question) return null
@@ -197,7 +315,10 @@ internal object AssistantBrain {
         // « Oui » à « veux-tu voir ces mails ? » : l'IA l'a dit sans le demander, l'appli les cherche.
         if (intent != question) mailbox.memory.offered?.let { return Tool.Look(it) }
         mailbox.memory.offered = null
-        return AssistantMailFacts.fromQuestion(question, mailbox.load())?.let { Tool.Look(it) }
+        AssistantMailFacts.fromQuestion(question, mailbox.load())?.let { return Tool.Look(it) }
+        // « C'est quand mon rendez-vous chez le dentiste ? » : la réponse est dans les mails, l'IA ne doit pas la deviner.
+        if (!AssistantFigures.asksMyFacts(question)) return null
+        return AssistantMailFacts.forFact(question, mailbox)?.let { Tool.Look(it) }
     }
 
     /**
@@ -212,7 +333,11 @@ internal object AssistantBrain {
         mailbox: AssistantMailFacts.Mailbox,
         onSaid: (String) -> Unit,
         onText: (String) -> Unit,
+        note: String = "",
     ): Outcome {
+        val isTotal = AssistantFigures.asksTotal(question)
+        val memory = mailbox.memory
+        var computed = false
         val counts = howMany.containsMatchIn(question)
         var tool: Tool? = first
         var reply = firstReply
@@ -227,7 +352,8 @@ internal object AssistantBrain {
             // Ce que l'IA dit avant de chercher reste affiché. Sauf si elle n'a pas demandé à chercher (l'appli le fait à
             // sa place : sa réponse est donc fausse) ou si elle annonce un nombre avant d'avoir compté.
             split(reply).let { (said, asked) ->
-                if (asked.isNotEmpty() && said.isNotBlank() && !(counts && said.any { it.isDigit() })) onSaid(said)
+                // Seulement avant la première recherche : ensuite, ce sont des brouillons de la réponse, qui la répéteraient.
+                if (steps == 1 && asked.isNotEmpty() && said.isNotBlank() && !(counts && said.any { it.isDigit() })) onSaid(said)
             }
             onText("")
             if (current is Tool.See) seen += current.what
@@ -235,14 +361,49 @@ internal object AssistantBrain {
                 is Tool.Look -> AssistantMailFacts.find(current.request, question, mailbox).let {
                     looks += current.request
                     if (found == null || it.count > 0) found = it
+                    note + it.facts
+                }
+                is Tool.Sum -> AssistantMailFacts.sum(current.keep, current.leave, mailbox)?.let {
+                    found = it
+                    it.facts
+                } ?: "Ces numéros n'ont pas de montant. Utilise les numéros de la liste."
+                is Tool.Compare -> AssistantMailFacts.compare(current.subjects, question, mailbox).let {
+                    found = it
                     it.facts
                 }
+                is Tool.Again -> AssistantMailFacts.sumAsked(current.question, mailbox)?.let {
+                    found = it
+                    it.facts
+                } ?: "Voici de nouveau la liste d'avant :\n${memory.amountsList}\nLa question change ce qu'il faut compter : " +
+                    "regarde les dates et les expéditeurs, puis écris une ligne ACTION additionner, avec \"retirer\" (numéros à écarter) ou \"numeros\" (numéros à garder)."
                 is Tool.Open -> AssistantMailFacts.open(current.number, mailbox)
                 is Tool.See -> mailbox.see(current.what).also { results += it }
-                is Tool.Compute -> compute(current.expression).also { results += it }
+                is Tool.Compute -> {
+                    val unknown = if (howManyMails.containsMatchIn(question)) emptyList() else AssistantFigures.unknownOperands(current.expression, memory.numbers)
+                    if (unknown.isEmpty()) {
+                        computed = true
+                        compute(current.expression).also { results += it }
+                    } else {
+                        "Calcul refusé : ${unknown.joinToString(", ")} ne vient ni de la personne ni d'un mail lu. N'invente aucun nombre : " +
+                            "cherche d'abord les montants avec consulter et \"montants\":true."
+                    }
+                }
             }
+            // Seulement ce que l'appli a trouvé : un nombre refusé ne devient pas vrai parce qu'il est cité.
+            if (!result.startsWith("Calcul refusé")) memory.learn(result)
             reply = conversation.sendStreaming("$result\n\n${nextStep(question, isLast = steps == MAX_STEPS)}", onText)
-            tool = toolIn(reply, question)?.takeUnless { (it is Tool.Look && it.request in looks) || (it is Tool.See && it.what in seen) }
+            tool = toolIn(reply, question)?.let {
+                if (AssistantFigures.asksAmounts(question) && it is Tool.Look) Tool.Look(AssistantMailFacts.forTotal(question, it.request, mailbox)) else it
+            }?.takeUnless { (it is Tool.Look && it.request in looks) || (it is Tool.See && it.what in seen) }
+        }
+        // L'IA a eu la liste mais annonce seulement un nouveau calcul : le résultat lui est donné, elle le raconte.
+        if (memory.amountsList.isNotEmpty() && AssistantFigures.goesOn(question) && found?.total == null && !computed) {
+            AssistantMailFacts.sumAsked(question, mailbox)?.let {
+                found = it
+                memory.learn(it.facts)
+                onText("")
+                reply = conversation.sendStreaming("${it.facts}\n\nRéponds maintenant à « $question » avec ce résultat, sans ligne ACTION.", onText)
+            }
         }
         if (split(reply).second.isNotEmpty() && toolIn(reply, question) != null) {
             // L'IA redemande ce qu'elle a déjà : elle a seulement annoncé une recherche, il manque sa réponse.
@@ -250,8 +411,32 @@ internal object AssistantBrain {
             reply = conversation.sendStreaming("Tu as déjà ces résultats. Réponds maintenant à « $question », sans ligne ACTION.", onText)
         }
         var text = split(reply).first
+        // L'IA a additionné juste sans l'appli : son total est vrai, et les sources deviennent les mails qui le font.
+        if (found?.total?.let { !AssistantFigures.holds(text, it) } == true) {
+            AssistantMailFacts.sumWritten(AssistantFigures.numbersIn(text) - memory.numbers, mailbox)?.let {
+                found = it
+                memory.learn(it.facts)
+            }
+        }
+        val oddDays = AssistantFigures.unfoundedDays(text, memory.days, System.currentTimeMillis())
+        (AssistantFigures.unfounded(text, memory.numbers) + oddDays).takeIf { it.isNotEmpty() }?.let { odd ->
+            // Un chiffre qui n'est dans aucun résultat : l'IA se relit une fois.
+            onText("")
+            val again = conversation.sendStreaming(
+                "Attention : ${odd.joinToString(", ")} n'est dans aucun résultat donné par l'appli. Récris ta réponse à « $question » en ne " +
+                    "gardant que les chiffres et les dates exacts des résultats, recopiés tels quels, sans calculer toi-même et sans ligne ACTION. Donne seulement la réponse : ne t'excuse pas et ne parle pas de cette remarque.",
+                onText,
+            )
+            split(again).first.takeIf { it.isNotBlank() }?.let {
+                text = it
+                reply = again
+            }
+            val left = AssistantFigures.unfounded(text, memory.numbers)
+            if (left.isNotEmpty()) text = "$text\n\n${warning(left)}"
+        }
         val plain = (listOfNotNull(found?.plainAnswer) + results).joinToString("\n").ifBlank { "Je n'ai pas trouvé de réponse." }
-        val isSimpleCount = counts && looks.size == 1 && steps == 1
+        // Avec des montants, le nombre de mails trouvés compte aussi ceux que l'IA a écartés : il n'est pas ajouté.
+        val isSimpleCount = counts && looks.size == 1 && steps == 1 && looks.none { it.amounts }
         val isWrong = text.isBlank()
         if (text.endsWith(":")) {
             text = "$text\n$plain"
@@ -259,10 +444,20 @@ internal object AssistantBrain {
             // Le texte et la question de l'IA restent ; seul le chiffre est précisé.
             text = "$text\n\nNombre exact, compté par l'appli : ${found?.count}."
         }
+        // Le total juste est toujours dit, même quand l'IA l'oublie ou le recopie mal.
+        found?.total?.let { total ->
+            if ((isTotal || looks.isEmpty()) && !isWrong && !computed && !AssistantFigures.holds(text, total)) {
+                text = "$text\n\nTotal exact, calculé par l'appli : ${AssistantFigures.write(total)}. Les mails comptés sont dans la liste ci-dessous."
+            }
+        }
+        // Le téléphone ne garde que les derniers mails : « rien trouvé » ou un total ne vaut que pour ceux-là.
+        val isAboutMails = AssistantFigures.asksAmounts(question) || AssistantFigures.asksMyFacts(question)
+        val mayMiss = looks.isNotEmpty() && ((isTotal && found?.total != null && (found?.count ?: 0) > 1) || (found?.card?.mails?.isEmpty() == true && isAboutMails))
+        val reach = if (mayMiss) AssistantMailFacts.reach(mailbox) else ""
         // « 0 mail avec « poème » » n'apprend rien ; « 0 mail de Camille » est une réponse.
         val card = found?.card?.takeIf { it.mails.isNotEmpty() || looks.any { look -> look.from.isNotEmpty() } }
         return Outcome(
-            ChatEntry(fromUser = false, text = if (isWrong) plain else text, actions = listOfNotNull(card)),
+            ChatEntry(fromUser = false, text = listOf(if (isWrong) plain else text, reach).filter { it.isNotEmpty() }.joinToString("\n\n"), actions = listOfNotNull(card)),
             actionLines = split(firstReply).second.size,
             repaired = false,
             fallback = isWrong,
@@ -288,6 +483,10 @@ internal object AssistantBrain {
     private const val UNKNOWN_MAIL =
         "Je ne trouve pas ce mail parmi ceux gardés sur ton téléphone. Dis-moi de qui il vient, ou son objet exact."
     private const val MAX_STEPS = 5
+    private const val MAX_NOTED = 4
+    private const val NO_SOURCE = "Ta réponse précédente ne s'appuyait sur aucun mail : commence par reconnaître qu'elle était fausse. " +
+        "Voici ce que disent vraiment les mails.\n"
+    private val howManyMails = Regex("\\b(mails?|messages?|courriels?)\\b", RegexOption.IGNORE_CASE)
     private const val ENDING = 200
     private const val MORE_TOOLS =
         "S'il te manque quelque chose, dis en une phrase ce que tu vas faire, puis écris une ligne ACTION : une autre " +

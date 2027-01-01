@@ -108,7 +108,7 @@ def socle_debut():
         raise
     adb("shell", "cmd", "locale", "set-app-locales", PKG, "--locales", "fr-FR")
     adb("shell", "pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS")
-    if MODELE and not NUIT and ("ia" in ZONES or "assistant" in ZONES):
+    if MODELE and not NUIT and any(z in ZONES for z in ("ia", "assistant", "chiffres")):
         adb("shell", "mkdir", "-p", DOSSIER_APPLI)
         debut = time.time()
         # La copie prend 15 à 20 s, mais se bloque parfois en route : on coupe et on recommence au lieu d'attendre 15 min.
@@ -179,6 +179,19 @@ def verifier_motifs_erreur():
               '<node class="android.widget.TextView" text="Username" bounds="[0,0][50,10]"/></node></hierarchy>')
     abime, juste = (banc._champ_vaut(ecran_.format(t), "testeur", "Username") for t in ("testeur@banc.testesteur", "testeur"))
     verifier(juste and not abime, "Banc : un champ mal rempli n'est pas annoncé juste")
+    # Ticket 48 : la phrase sur les mails protégés n'est pas un mail, mais un vrai colis dans l'aperçu doit être vu.
+    phrase = "Protégés, ils restent : 1 qui parlent d'argent, de santé, d'impôts, de colis, de voyage ou d'un compte."
+    lus = [partirait_a_tort([phrase, t], date(2027, 1, 1)) for t in ("Bon plan : la friteuse à -40 %", "Votre colis arrive", "Soldes d'hiver")]
+    verifier(lus == [[], ["Votre colis arrive"], ["Soldes d'hiver"]], "Banc : seuls de vrais mails comptent dans l'aperçu", str(lus))
+    # Ticket 48 : le choix du thème s'ouvre entre la lecture du nom de l'écran et celle de son contenu.
+    noms, contenus = iter(("MainActivity", "LookFirstActivity", "LookFirstActivity")), iter(("vide", "choix du thème"))
+    vrais = banc.activite, banc.ecran
+    banc.activite, banc.ecran = (lambda: next(noms)), (lambda: next(contenus))
+    try:
+        lu = banc.activite_et_ecran()
+    finally:
+        banc.activite, banc.ecran = vrais
+    verifier(lu == ("LookFirstActivity", "choix du thème"), "Banc : un écran qui change pendant la lecture est relu", str(lu))
 
 
 def socle_fin():
@@ -719,29 +732,42 @@ def mesures_ia():
     ouvrir_appli()
 
 
-def autotest():
+def autotest(demande="#autotest", nom="Assistant : 20 questions pièges"):
     """20 questions variées, mal écrites ou pièges, notées par l'appli elle-même (AssistantSelfTest)."""
     if champ_saisie() is None:
-        ko("Assistant : 20 questions pièges", "champ de saisie absent")
+        ko(nom, "champ de saisie absent")
         return
-    saisir("#autotest")
+    saisir(demande)
     appuyer("Envoyer")
     fichier = f"{DOSSIER_APPLI}/autotest.txt"
     debut, contenu = time.time(), ""
-    while time.time() - debut < 4200:
+    while time.time() - debut < 5400:
         contenu = adb("shell", "cat", fichier)
         if "Autotest terminé" in contenu:
             break
         if time.time() - debut > 120 and "No such file" in contenu:
-            info("Assistant : 20 questions pièges", "pas encore dans cette version de l'appli")
+            info(nom, "pas encore dans cette version de l'appli")
             return
         time.sleep(30)
     with open(os.path.join(OUT, "autotest.txt"), "w", encoding="utf-8") as f:
         f.write(contenu)
     resultat = next((l for l in contenu.splitlines() if l.startswith("Résultat")), "")
     capture("autotest")
-    verifier("Autotest terminé" in contenu and "échec" not in resultat.lower(), "Assistant : 20 questions pièges",
+    notes = re.search(r"(\d+)/(\d+)", resultat)
+    # Chiffres exacts : une seule réponse fausse suffit à échouer. Le grand autotest garde sa tolérance.
+    faux = "chiffres" in demande and not (notes and notes.group(1) == notes.group(2))
+    verifier("Autotest terminé" in contenu and "échec" not in resultat.lower() and not faux, nom,
              resultat or f"inachevé après {int(time.time() - debut)} s")
+
+
+def zone_chiffres():
+    """Sommes, sources, montants (Alexis, 31 déc. 2026 : « 36 » pour une somme de salaires). Bonnes réponses connues."""
+    ouvrir_appli()
+    if not ouvrir_assistant():
+        ko("Assistant : chiffres exacts", "bouton « ✨ Assistant » introuvable")
+        return
+    autotest("#autotest chiffres", "Assistant : chiffres exacts")
+    retour()
 
 
 def zone_pieces_jointes_assistant():
@@ -1222,6 +1248,15 @@ def zone_outils():
     ouvrir_appli()
 
 
+def partirait_a_tort(vus, aujourdhui):
+    """Textes de l'aperçu (plus de 30 jours) qui montrent un mail à garder. La phrase « Protégés, ils restent : … »
+    cite les colis et l'argent sans être un mail (ticket 48) ; la promo de démonstration du 18 décembre finit par vieillir."""
+    gardes = ["Repas de Noël", "facture", "colis"]
+    if aujourdhui < date(2027, 1, 17):
+        gardes.append("Soldes d'hiver")
+    return [t for t in vus if not t.startswith("Protégés, ils restent") and any(m in t for m in gardes)]
+
+
 def suppression_auto():
     """Désactivée au départ, aperçu sans rien bouger, accord explicite, puis tout remettre et retirer l'accord.
     À lancer avant la zone assistant, qui met la vieille promo à supprimer et la restaure : elle est alors gardée pour toujours."""
@@ -1248,8 +1283,8 @@ def suppression_auto():
     vus = textes(xml)
     if not COMPTE_EXISTANT:  # sur le serveur de test, tous les mails viennent d'arriver : aucun n'est ancien
         verifier(any("friteuse" in t for t in vus), "Suppression automatique : la vieille promo est dans l'aperçu")
-    verifier(not any(m in t for t in vus for m in ("Repas de Noël", "facture", "Soldes d'hiver", "colis")),
-             "Suppression automatique : ni proches, ni factures, ni colis, ni promo récente")
+    a_tort = partirait_a_tort(vus, date.today())
+    verifier(not a_tort, "Suppression automatique : ni proches, ni factures, ni colis, ni promo récente", " | ".join(a_tort))
     if COMPTE_EXISTANT:
         retour(3)
         return
@@ -1661,7 +1696,7 @@ def zone_widget():
     info("Widget", "dessiné dans un écran du banc (zone themes) ; la pose sur l'écran d'accueil reste à vérifier sur le téléphone")
 
 
-ZONES_TESTS = {"suppression": suppression_auto, "tri": zone_tri, "lecture": zone_lecture, "ia": zone_ia, "assistant": zone_assistant,
+ZONES_TESTS = {"suppression": suppression_auto, "tri": zone_tri, "lecture": zone_lecture, "ia": zone_ia, "assistant": zone_assistant, "chiffres": zone_chiffres,
                "outils": zone_outils, "themes": zone_themes, "widget": zone_widget,
                "desabonnement": zone_desabonnement}
 

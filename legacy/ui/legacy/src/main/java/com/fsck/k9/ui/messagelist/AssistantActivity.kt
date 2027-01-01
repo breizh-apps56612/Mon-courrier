@@ -84,6 +84,10 @@ class AssistantActivity : BaseActivity() {
 
     // Les derniers mails montrés à l'IA, et le texte du mail dont on parle quand l'assistant est ouvert depuis un mail.
     private var memory = AssistantMailFacts.Memory()
+
+    /** Downloads that failed for this question: without a connection, the app does not insist. */
+    @Volatile
+    private var failedFetches = 0
     private var aboutMail = ""
     private var aboutItem: MessageListItem? = null
 
@@ -461,8 +465,8 @@ class AssistantActivity : BaseActivity() {
         val question = text.trim()
         if (question.isEmpty() || busy.value) return
         entries.add(ChatEntry(fromUser = true, text = question))
-        if (question == "#autotest") {
-            runSelfTest()
+        if (question.startsWith("#autotest")) {
+            runSelfTest(onlyFigures = "chiffres" in question)
             return
         }
         if (forModel == null && (question == InstantAnswers.FILTERS || question == InstantAnswers.CLEANUP)) {
@@ -506,6 +510,7 @@ class AssistantActivity : BaseActivity() {
         val rules = MailRulesStore(this).rules()
         val rulesText = MailRulesStore(this).text
         val mailbox = wholeMailbox(rules)
+        failedFetches = 0
         val modelText = forModel ?: if (aboutMail.isEmpty()) question else "$aboutMail\n\n$question"
         aboutMail = ""
         val soFar = AssistantHistory.recap(historyLines().dropLast(1))
@@ -601,7 +606,7 @@ class AssistantActivity : BaseActivity() {
             load = { all },
             categoryOf = { MailSorter.sort(it, rules).category },
             holding = { words ->
-                val wanted = words.map { Regex("(^|[^\\p{L}\\p{N}])" + Regex.escape(it)) }
+                val wanted = words.map { Regex("(^|[^\\p{L}\\p{N}])" + AssistantFigures.pattern(it)) }
                 LocalMails.scanEverywhere { text -> wanted.all { it.containsMatchIn(text) } }
             },
             texts = LocalMails::fullTexts,
@@ -610,7 +615,23 @@ class AssistantActivity : BaseActivity() {
             cardOf = { MailCards.get(applicationContext, it) },
             memory = memory,
             see = { AssistantTools.facts(applicationContext, it) },
+            files = ::readFiles,
+            isPartial = LocalMails::isPartial,
         )
+    }
+
+    /** What the attachments of this mail say. The small ones left on the server are downloaded. Blocking. */
+    private fun readFiles(mail: MessageListItem): AssistantMailFacts.Files {
+        fun list() = attachments.read(mail, MailCategory.PEOPLE).filter { FileText.isReadable(it.name, it.mime) }.take(MAX_FILES)
+        var files = list()
+        val toFetch = files.filter { !it.local && it.size <= MAX_FETCHED_BYTES }
+        if (toFetch.isNotEmpty() && failedFetches < MAX_FAILED_FETCHES && !stopped) {
+            main.post { readingLabel.value = "Je lis les pièces jointes de ${mail.displayName}" }
+            toFetch.forEach { file -> if (!runCatching { attachments.fetch(file) }.getOrDefault(false)) failedFetches++ }
+            files = list()
+        }
+        val texts = files.map { if (it.local) attachments.text(it) else null }
+        return AssistantMailFacts.Files(texts.filterNotNull().joinToString(" . "), texts.count { it.isNullOrBlank() })
     }
 
     /** A question about the attachments: answered by the app itself, without waiting for the AI. */
@@ -743,7 +764,7 @@ class AssistantActivity : BaseActivity() {
     }
 
     /** Battery of tricky questions, checked automatically (used by the emulator bench). */
-    private fun runSelfTest() {
+    private fun runSelfTest(onlyFigures: Boolean) {
         busy.value = true
         streaming.value = null
         askedAt.value = System.currentTimeMillis()
@@ -756,7 +777,7 @@ class AssistantActivity : BaseActivity() {
         val mailbox = wholeMailbox(rules)
         MailAi.runOnAiThread {
             val report = runCatching {
-                AssistantSelfTest.run(app, mails, rules, rulesText, mailbox) { step -> main.post { streaming.value = step } }
+                AssistantSelfTest.run(app, mails, rules, rulesText, mailbox, onlyFigures) { step -> main.post { streaming.value = step } }
             }.getOrElse { "Autotest arrêté : ${it.javaClass.simpleName}" }
             main.post {
                 busy.value = false
@@ -927,6 +948,9 @@ class AssistantActivity : BaseActivity() {
         private const val DAY_MS = 24L * 60 * 60 * 1000
         private const val LEAVE_AI_MS = 30_000L
         private const val EXTRA_MAIL = "mail"
+        private const val MAX_FILES = 3
+        private const val MAX_FETCHED_BYTES = 3_000_000L
+        private const val MAX_FAILED_FETCHES = 2
 
         // Seulement le temps de recréer l'écran.
         private var kept: Kept? = null
