@@ -15,20 +15,15 @@ internal object FileText {
     private const val MAX_ENTRY_BYTES = 8 * 1024 * 1024
     private const val MAX_ENTRIES = 2_000
 
-    private val office = setOf("docx", "docm", "dotx", "xlsx", "xlsm", "pptx", "ppsx", "odt", "ods", "odp")
     private val plain = setOf(
-        "txt", "csv", "tsv", "log", "md", "ics", "vcf", "xml", "json", "html", "htm", "eml", "yml", "yaml", "ini",
-    )
-    private val officeEntry = Regex(
-        "word/(document|header\\d*|footer\\d*|footnotes)\\.xml|xl/sharedStrings\\.xml|xl/worksheets/[^/]+\\.xml|" +
-            "ppt/slides/slide\\d+\\.xml|content\\.xml",
+        "txt", "log", "md", "ics", "vcf", "xml", "json", "html", "htm", "eml", "yml", "yaml", "ini",
     )
 
     fun extension(name: String, mime: String): String {
         val fromName = name.substringAfterLast('.', "").lowercase()
         return when {
             fromName == "pdf" || mime.contains("pdf", ignoreCase = true) -> "pdf"
-            fromName in office || fromName in plain || fromName == "zip" -> fromName
+            fromName in DocumentReader.types || fromName in plain || fromName == "zip" -> fromName
             mime.startsWith("text/", ignoreCase = true) -> if (mime.contains("html", ignoreCase = true)) "html" else "txt"
             else -> fromName
         }
@@ -37,16 +32,16 @@ internal object FileText {
     /** The app knows how to read what is written in this kind of file. */
     fun isReadable(name: String, mime: String): Boolean {
         val type = extension(name, mime)
-        return type == "pdf" || type == "zip" || type in office || type in plain
+        return type == "pdf" || type == "zip" || type in DocumentReader.types || type in plain
     }
 
     fun read(file: File, name: String, mime: String): String {
         val type = extension(name, mime)
         return clean(
             when (type) {
-                in office -> file.inputStream().use(::officeText)
+                in DocumentReader.types -> DocumentReader.text(file, type)
                 "zip" -> file.inputStream().use(::zipNames)
-                "html", "htm", "xml" -> stripTags(decode(file.inputStream().use { limited(it) }), tagIsSpace = true)
+                "html", "htm", "xml" -> stripTags(decode(file.inputStream().use { limited(it) }))
                 else -> decode(file.inputStream().use { limited(it) })
             },
         )
@@ -57,24 +52,6 @@ internal object FileText {
         .replace(Regex("[\\s\\p{Z}\\p{Cntrl}]+"), " ")
         .trim()
 
-    private fun officeText(input: InputStream): String {
-        val out = StringBuilder()
-        ZipInputStream(input).use { zip ->
-            var count = 0
-            while (out.length < MAX_CHARS && count++ < MAX_ENTRIES) {
-                val entry = zip.nextEntry ?: break
-                if (!officeEntry.matches(entry.name)) continue
-                var xml = String(limited(zip), Charsets.UTF_8)
-                if (entry.name.startsWith("xl/worksheets/")) {
-                    // Les textes des cellules sont dans sharedStrings ; ici, seulement ceux écrits dans la feuille.
-                    xml = Regex("<is>.*?</is>", RegexOption.DOT_MATCHES_ALL).findAll(xml).joinToString(" ") { it.value }
-                }
-                out.append(stripTags(xml, tagIsSpace = false)).append(' ')
-            }
-        }
-        return out.toString()
-    }
-
     private fun zipNames(input: InputStream): String {
         val names = mutableListOf<String>()
         ZipInputStream(input).use { zip ->
@@ -83,7 +60,6 @@ internal object FileText {
         return names.joinToString(" ")
     }
 
-    private val blockEnd = Regex("</(w:p|a:p|text:p|text:h|si|is|w:tc|table:table-cell)>|<(w:tab|w:br|w:cr|a:br|text:tab|text:line-break|text:s)\\b[^>]*>")
     private val hidden = Regex("<(script|style)\\b.*?</\\1>", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
     private val tag = Regex("<[^>]*>")
     private val entity = Regex("&(#x?[0-9a-fA-F]+|[a-zA-Z]+);")
@@ -93,13 +69,8 @@ internal object FileText {
         "icirc" to "î", "ucirc" to "û", "ugrave" to "ù", "euro" to "€", "rsquo" to "’", "laquo" to "«", "raquo" to "»",
     )
 
-    /** In office files a word can be cut by tags, so only the ends of paragraphs and cells become spaces. */
-    private fun stripTags(xml: String, tagIsSpace: Boolean): String {
-        val text = if (tagIsSpace) {
-            hidden.replace(xml, " ").replace(tag, " ")
-        } else {
-            blockEnd.replace(xml, " ").replace(tag, "")
-        }
+    private fun stripTags(xml: String): String {
+        val text = hidden.replace(xml, " ").replace(tag, " ")
         return entity.replace(text) { m ->
             val code = m.groupValues[1]
             val number = when {
@@ -126,7 +97,7 @@ internal object FileText {
     }
 
     /** UTF-8 when it is valid, otherwise the old Windows encoding, frequent in French files. */
-    private fun decode(bytes: ByteArray): String = try {
+    fun decode(bytes: ByteArray): String = try {
         Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString().removePrefix("\uFEFF")
     } catch (e: CharacterCodingException) {
         String(bytes, Charset.forName("windows-1252"))

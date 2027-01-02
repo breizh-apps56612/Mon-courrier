@@ -32,7 +32,7 @@ RIEN = [
 CARTE = [
     (r"^tools/tests/|^tools/banc/|^\.github/workflows/tests\.yml$", TOUTES),  # le banc lui-même : tout revérifier
     (ML + r"(Assistant[^/]*|ActionJournal|InstantAnswers)\.kt$", ["assistant", "ia", "autotest"]),
-    (ML + r"(AttachmentSearch|AttachmentFiles|FileTerms|FileText)\.kt$", ["assistant", "outils"]),
+    (ML + r"(AttachmentSearch|AttachmentFiles|File[^/]*|DocumentReader)\.kt$", ["assistant", "outils"]),
     (ML + r"(MailAi|AiPower|AiIntroActivity|AiLive[^/]*|AiRegister[^/]*|AiMeasure[^/]*|AiWork|ModelDownloadService|MailSummaryDialog|ConversationDigest|Conversations|WritingHelp|WritingRules|QuickReplyDialog|WritingStyle|StyleProfile)\.kt$", ["ia", "lecture"]),
     (ML + r"(MailInsight|MailReport|InsightRules|InsightView|SendRules|SendCheck)\.kt$", ["lecture", "ia"]),
     (ML + r"(MailPromises|PromiseRules|AiHome|TimeRules|MailStories|StoryRules|DayPlan|DayRules|CodeRules|Heralds|Contract[^/]*|LifeFolder[^/]*|FolderRules)\.kt$", ["outils", "themes", "ia"]),

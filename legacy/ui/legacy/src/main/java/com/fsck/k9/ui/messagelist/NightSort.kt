@@ -31,6 +31,7 @@ internal object NightSort {
 
     // Le système arrête une tâche de fond au bout de 10 minutes : le tri avance par tranches.
     private const val SLICE_MS = 8 * 60_000L
+    private const val FILES_MS = 3 * 60_000L
 
     data class Report(val at: Long, val read: Int, val moved: Int, val left: Int)
 
@@ -65,15 +66,19 @@ internal object NightSort {
     /** Sorts for a few minutes. Returns true when there is more to do right after. Blocking. */
     fun run(context: Context, stopped: () -> Boolean): Boolean {
         val rules = MailRulesStore(context).rules() // Prépare aussi l'IA et les corrections.
+        val until = System.currentTimeMillis() + SLICE_MS
+        // Les pièces jointes se lisent sans l'IA : même si elle n'est pas installée.
+        val hasFilesLeft = isEnabled(context) && runCatching {
+            FileMemory.read(context, System.currentTimeMillis() + FILES_MS, { stopped() || !MailAi.mayKeepSorting() }, isCharging = true)
+        }.onFailure { Log.w("MonCourrierIA", "pièces jointes : ${it.javaClass.simpleName}") }.getOrDefault(false)
         if (!isEnabled(context) || !MailAi.isActive || !MailAi.mayKeepSorting()) {
             val reason = MailAi.pauseReason()
             if (MailAi.isActive && reason != null) {
                 AiRegister.add(AiRegister.Kind.PAUSED, "Tri pendant la charge reporté : $reason", quietMs = SAME_NIGHT_MS)
             }
             Log.i("MonCourrierIA", "tri de nuit reporté : IA active ${MailAi.isActive}, téléphone libre ${MailAi.mayKeepSorting()}")
-            return false
+            return hasFilesLeft && MailAi.mayKeepSorting()
         }
-        val until = System.currentTimeMillis() + SLICE_MS
         val mails = LocalMails.load().filter { mail ->
             MailSorter.sort(mail, rules).source != MailSort.Source.RULE &&
                 MailLessons.book.exact(mail.displayAddress?.address.orEmpty(), mail.subject.orEmpty()) == null
@@ -91,7 +96,7 @@ internal object NightSort {
         readMails(until, stopped)
         val hasCardsLeft = pass.left == 0 && !pass.failed && MailCards.write(context, until, stopped)
         if (!hasCardsLeft) fillFolders(context, until, stopped)
-        return (pass.left > 0 || MailInsight.left > 0 || hasCardsLeft) && !pass.failed && MailAi.mayKeepSorting()
+        return (pass.left > 0 || MailInsight.left > 0 || hasCardsLeft || hasFilesLeft) && !pass.failed && MailAi.mayKeepSorting()
     }
 
     /** Once the mails are sorted, the AI reads them to say what each asks for (see [MailInsight]). Blocking. */

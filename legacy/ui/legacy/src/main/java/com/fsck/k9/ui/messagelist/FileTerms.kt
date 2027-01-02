@@ -133,6 +133,19 @@ internal class FileTerms(
             return mention.containsMatchIn(q) && !otherWork.containsMatchIn(q)
         }
 
+        private val content = Regex(
+            "\\b(resume|dit|disent|dis moi|contient|parle|explique|combien|quand|quels?|quelles?|qui|quoi|pourquoi|comment|est ce|montant|lis|lire|traduis)\\b",
+        )
+
+        /** « Que dit le PDF de la mairie ? » : the person wants the answer, not the list of the files. */
+        fun asksContent(question: String): Boolean {
+            val q = fold(question).replace('-', ' ')
+            return isAboutFiles(question) && !searchVerb.containsMatchIn(q) && !canDo.containsMatchIn(q) && content.containsMatchIn(q)
+        }
+
+        // « Comment ça, tu peux pas fouiller en pièce jointe ? », « quels fichiers parlent de juin 2006 ? »
+        private val canDo = Regex("\\btu (ne )?(peux|sais)\\b|\\b(quels?|quelles?|combien (de|d.|j.ai de)) (sont les |mes )?(pieces?|pj|pdf|fichiers?|documents?|docs?)\\b")
+
         fun asksOtherWork(question: String) = otherWork.containsMatchIn(fold(question))
 
         /** An earlier question whose words can be used again (« et dans les pièces jointes ? »). */

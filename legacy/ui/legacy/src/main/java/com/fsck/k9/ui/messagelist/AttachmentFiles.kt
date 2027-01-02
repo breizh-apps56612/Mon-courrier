@@ -1,14 +1,15 @@
 package com.fsck.k9.ui.messagelist
 
-import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.widget.Toast
 import app.k9mail.legacy.message.controller.SimpleMessagingListener
 import com.fsck.k9.controller.MessagingController
-import com.fsck.k9.helper.MimeTypeUtil
 import com.fsck.k9.mail.FetchProfile
 import com.fsck.k9.mail.Message
 import com.fsck.k9.mail.Multipart
@@ -32,7 +33,8 @@ import net.thunderbird.feature.account.AccountId
 import org.koin.java.KoinJavaComponent.getKoin
 
 /** Lists, downloads, reads and opens the attachments of the mails kept on the phone. */
-internal class AttachmentFiles(private val activity: Activity) {
+internal class AttachmentFiles(private val context: Context) {
+    private val main = Handler(Looper.getMainLooper())
     private val localStores: LocalStoreProvider = getKoin().get()
     private val controller: MessagingController = getKoin().get()
     private var opening = false
@@ -46,6 +48,7 @@ internal class AttachmentFiles(private val activity: Activity) {
         folder.fetch(listOf(message), FetchProfile().apply { add(FetchProfile.Item.BODY) }, null)
         val parts = mutableListOf<Part>()
         collect(message, parts)
+        val names = mutableMapOf<String, Int>()
         parts.mapNotNull { part ->
             val local = part as? LocalPart ?: return@mapNotNull null
             val name = fileName(part) ?: return@mapNotNull null
@@ -57,6 +60,7 @@ internal class AttachmentFiles(private val activity: Activity) {
                 local.partId,
                 AttachmentsActivity.kindOf(name, part.mimeType.orEmpty(), category),
                 local = part.body != null,
+                place = names.merge(name, 1, Int::plus)!! - 1,
             )
         }
     }.getOrDefault(emptyList())
@@ -117,33 +121,16 @@ internal class AttachmentFiles(private val activity: Activity) {
     }
 
     private fun tempFileFor(uri: Uri): File {
-        return File(File(activity.cacheDir, "temp"), sha1(uri.toString()))
+        return File(File(context.cacheDir, "temp"), sha1(uri.toString()))
     }
 
     private fun sha1(value: String) = MessageDigest.getInstance("SHA-1").digest(value.toByteArray())
         .joinToString("") { "%02x".format(it) }
 
-    private fun isPdf(file: AttachmentFile) =
-        file.name.lowercase().endsWith(".pdf") || file.mime.lowercase().contains("pdf")
-
-    /**
-     * Type propre : « application/pdf » pour tout PDF, même annoncé « application/octet-stream » ou « x-pdf ». Un fichier
-     * annoncé sans type précis (octet-stream) prend le type de son extension (.jpg, .png, .docx…) : sinon la galerie
-     * ou l'appli de bureautique ne le reconnaît pas (vu par le banc sur une vraie boîte, 21 déc. 2026).
-     */
-    private fun mimeOf(file: AttachmentFile): String {
-        val declared = file.mime.substringBefore(';').trim().lowercase()
-        return when {
-            isPdf(file) -> "application/pdf"
-            declared.isBlank() || MimeTypeUtil.isDefaultMimeType(declared) -> MimeTypeUtil.getMimeTypeByExtension(file.name)
-            else -> declared
-        }
-    }
-
     /** Un fichier non vide ; pour un PDF, il doit commencer par « %PDF » (dans les 1024 premiers octets). */
     private fun looksValid(file: AttachmentFile, copy: File): Boolean {
         if (copy.length() == 0L) return false
-        if (!isPdf(file)) return true
+        if (FileKind.mimeOf(file.name, file.mime) != FileKind.PDF_TYPE) return true
         val head = copy.inputStream().use { input -> ByteArray(1024).let { buffer -> buffer.copyOf(input.read(buffer).coerceAtLeast(0)) } }
         return String(head, Charsets.ISO_8859_1).contains("%PDF")
     }
@@ -152,52 +139,54 @@ internal class AttachmentFiles(private val activity: Activity) {
         if (opening) return
         opening = true
         val internal = AttachmentProvider.getAttachmentUri(file.mail.messageReference.accountId, file.partId)
-        Toast.makeText(activity, "Ouverture de ${file.name}…", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, "Ouverture de ${file.name}…", Toast.LENGTH_SHORT).show()
         Thread {
             val outcome = runCatching {
                 val found = locate(file) ?: error("pièce jointe introuvable sur le téléphone")
                 if (found.second.body == null) {
-                    activity.runOnUiThread { Toast.makeText(activity, "Téléchargement depuis ta boîte mail…", Toast.LENGTH_LONG).show() }
+                    main.post { Toast.makeText(context, "Téléchargement depuis ta boîte mail…", Toast.LENGTH_LONG).show() }
                     if (!download(file, found.first, found.second)) error("le téléchargement a échoué (connexion ?)")
                 }
                 // Une ancienne copie (vide ou abîmée) ne doit jamais resservir.
                 tempFileFor(internal).delete()
-                var uri = AttachmentTempFileProvider.createTempUriForContentUri(activity, internal, file.name)
+                var uri = AttachmentTempFileProvider.createTempUriForContentUri(context, internal, file.name)
                 if (!looksValid(file, tempFileFor(internal))) {
                     // Copie locale vide ou abîmée : on la reprend depuis le serveur, une fois.
                     tempFileFor(internal).delete()
-                    activity.runOnUiThread { Toast.makeText(activity, "Téléchargement depuis ta boîte mail…", Toast.LENGTH_LONG).show() }
+                    main.post { Toast.makeText(context, "Téléchargement depuis ta boîte mail…", Toast.LENGTH_LONG).show() }
                     if (!download(file, found.first, found.second)) error("le téléchargement a échoué (connexion ?)")
-                    uri = AttachmentTempFileProvider.createTempUriForContentUri(activity, internal, file.name)
+                    uri = AttachmentTempFileProvider.createTempUriForContentUri(context, internal, file.name)
                     if (!looksValid(file, tempFileFor(internal))) {
                         tempFileFor(internal).delete()
                         error("le fichier reçu est vide ou abîmé")
                     }
                 }
                 // Le type doit voyager avec l'adresse : sans lui, Drive dit « Impossible d'afficher le PDF ».
-                AttachmentTempFileProvider.getMimeTypeUri(uri, mimeOf(file))
+                AttachmentTempFileProvider.getMimeTypeUri(uri, FileKind.mimeOf(file.name, file.mime))
             }
-            activity.runOnUiThread {
+            main.post {
                 opening = false
                 val uri = outcome.getOrNull()
                 if (uri == null) {
                     Toast.makeText(
-                        activity,
+                        context,
                         "Impossible d'ouvrir ce fichier : ${outcome.exceptionOrNull()?.message}. J'ouvre le mail.",
                         Toast.LENGTH_LONG,
                     ).show()
-                    openMail(activity, file.mail)
-                    return@runOnUiThread
+                    openMail(context, file.mail)
+                    return@post
                 }
+                // La liseuse de l'appli d'abord ; une autre appli seulement pour ce qu'elle ne sait pas montrer.
+                if (FileViewerActivity.open(context, internal, file.name, file.mime, file.mail.messageReference.toIdentityString(), isFromMail = false)) return@post
                 val intent = Intent(Intent.ACTION_VIEW)
-                    .setDataAndType(uri, mimeOf(file))
+                    .setDataAndType(uri, FileKind.mimeOf(file.name, file.mime))
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NEW_DOCUMENT)
                 try {
-                    activity.startActivity(intent)
+                    context.startActivity(intent)
                 } catch (e: ActivityNotFoundException) {
-                    Toast.makeText(activity, "Aucune appli pour ouvrir ce fichier : j'ouvre le mail.", Toast.LENGTH_SHORT).show()
-                    openMail(activity, file.mail)
+                    Toast.makeText(context, "Aucune appli pour ouvrir ce fichier : j'ouvre le mail.", Toast.LENGTH_SHORT).show()
+                    openMail(context, file.mail)
                 }
             }
         }.start()
@@ -209,38 +198,65 @@ internal class AttachmentFiles(private val activity: Activity) {
         return part.body != null || download(file, message, part)
     }
 
+    fun isPicture(file: AttachmentFile) = FileKind.of(file.name, file.mime) == FileKind.PICTURE
+
+    /** What [FileMemory] already knows of this file, without reading it. */
+    fun known(file: AttachmentFile): String = FileMemory.find(context, file)?.text.orEmpty()
+
     /**
-     * What is written in the file, read once and then kept in the cache of the app. Empty when there is no text in it
-     * (a photo, a scanned page). Null when the file cannot be read (password, damaged). Blocking.
+     * What is written in the file, read once and then kept by [FileMemory]. Empty when there is no text in it. Null when
+     * the file cannot be read (password, damaged, still on the server). The letters of a photo or of a scan are
+     * recognised only [withPictures]: it takes some seconds for each page. Blocking.
      */
-    @Suppress("TooGenericExceptionCaught")
-    fun text(file: AttachmentFile): String? {
-        val kept = File(textDir(), textKey(file))
-        if (kept.exists()) return kept.readText()
-        val copy = File.createTempFile("lecture", ".tmp", activity.cacheDir)
-        return try {
+    fun text(file: AttachmentFile, withPictures: Boolean = false): String? = synchronized(reading) {
+        val kept = FileMemory.find(context, file)
+        if (kept != null && kept.state != FileNote.State.READING && !(withPictures && kept.state == FileNote.State.PICTURE)) {
+            return kept.text.takeIf { kept.state != FileNote.State.UNREADABLE }
+        }
+        val copy = File.createTempFile("lecture", ".tmp", context.cacheDir)
+        try {
             val source = localStores.getInstance(file.mail.messageReference.accountId)
                 .getAttachmentDataSource(file.partId.toString()) ?: return null
             copy.outputStream().use { out -> source.writeTo(out) }
             // Rien reçu : le fichier n'est pas vraiment là, on ne retient pas « sans texte ».
-            if (copy.length() == 0L) return null
-            val text = if (FileText.extension(file.name, file.mime) == "pdf") pdfText(copy) else FileText.read(copy, file.name, file.mime)
-            val partial = File(textDir(), textKey(file) + ".part")
-            partial.writeText(text)
-            partial.renameTo(kept)
-            text
-        } catch (e: Throwable) {
-            // Un PDF géant peut manquer de mémoire : il est compté comme illisible, l'appli continue.
-            Log.w("MonCourrier", "Lecture d'une pièce jointe impossible : ${e.javaClass.simpleName}")
-            null
+            if (copy.length() == 0L || !FileMemory.begin(context, file)) return null
+            val (state, text) = readCopy(copy, file, withPictures)
+            FileMemory.save(context, file, state, text)
+            text.takeIf { state != FileNote.State.UNREADABLE }
         } finally {
             copy.delete()
         }
     }
 
+    @Suppress("TooGenericExceptionCaught")
+    private fun readCopy(copy: File, file: AttachmentFile, withPictures: Boolean): Pair<FileNote.State, String> = try {
+        val isPdf = FileText.extension(file.name, file.mime) == "pdf"
+        val written = when {
+            isPicture(file) -> ""
+            isPdf -> pdfText(copy)
+            FileText.isReadable(file.name, file.mime) -> FileText.read(copy, file.name, file.mime)
+            else -> error("type inconnu")
+        }
+        val isScan = isPicture(file) || (isPdf && written.length < MIN_TEXT)
+        val text = if (isScan && withPictures) {
+            FileOcr.open(context).use { if (isPdf) it.pdf(copy) else it.picture(copy) }.ifEmpty { written }
+        } else {
+            written
+        }
+        when {
+            isScan && !withPictures -> FileNote.State.PICTURE to text
+            text.isBlank() -> FileNote.State.NO_TEXT to ""
+            else -> FileNote.State.READ to text
+        }
+    } catch (e: Throwable) {
+        // Un PDF géant peut manquer de mémoire : il est compté comme illisible, l'appli continue.
+        Log.w("MonCourrier", "Lecture d'une pièce jointe impossible : ${e.javaClass.simpleName}")
+        FileNote.State.UNREADABLE to ""
+    }
+
     private fun pdfText(copy: File): String {
-        PDFBoxResourceLoader.init(activity.applicationContext)
-        val memory = MemoryUsageSetting.setupTempFileOnly().setTempDir(activity.cacheDir)
+        PDFBoxResourceLoader.init(context.applicationContext)
+        val memory = MemoryUsageSetting.setupTempFileOnly().setTempDir(context.cacheDir)
         return PDDocument.load(copy, memory).use { document ->
             val stripper = PDFTextStripper().apply {
                 sortByPosition = true
@@ -250,18 +266,11 @@ internal class AttachmentFiles(private val activity: Activity) {
         }
     }
 
-    /** Forgets the text of the files that are no longer on the phone. */
-    fun forgetOthers(files: List<AttachmentFile>) {
-        val keys = files.mapTo(mutableSetOf()) { textKey(it) }
-        textDir().listFiles()?.filter { it.name !in keys }?.forEach { it.delete() }
-    }
-
-    private fun textDir() = File(activity.cacheDir, "mon_courrier_pj_v1").apply { mkdirs() }
-
-    private fun textKey(file: AttachmentFile) =
-        sha1("${file.mail.messageReference.toIdentityString()}/${file.partId}/${file.name}")
-
     private companion object {
         const val MAX_PAGES = 150
+        const val MIN_TEXT = 15
+
+        /** One file is read at a time, whoever asks: two big PDF at once would fill the memory. */
+        val reading = Any()
     }
 }

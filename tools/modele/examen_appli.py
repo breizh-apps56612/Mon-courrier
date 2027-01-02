@@ -86,6 +86,9 @@ def main():
                           secondes=r["secondes"]))
         if len(QUESTIONS) <= r["n"] < len(QUESTIONS) + len(GARDEES):  # question gardée : la note seulement, pour ne pas régler l'appli dessus
             continue
+        for ligne in r["trace"]:
+            if ligne.startswith("[tiroir]"):
+                print("     " + ligne)
         print(f"{'NON' if fautes else 'OK '} [{q['famille']}] {' / '.join(q['tours'])} ({r['secondes']} s)" + (f"\n     {' ; '.join(fautes)}" if fautes else "")
               + f"\n     {vu[:600]!r}" + "".join(f"\n     [carte] {c['titre']} {c['probleme']}" for c in r["cartes"])
               + ("".join(f"\n       | {str(t)[:900]!r}" for t in r["trace"]) if fautes else ""))

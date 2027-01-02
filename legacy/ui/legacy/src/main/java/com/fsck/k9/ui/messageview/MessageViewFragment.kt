@@ -1434,6 +1434,7 @@ class MessageViewFragment :
             attachmentDisplayController = this,
             attachment = attachment,
             logger = logger,
+            mailReference = messageReference.toIdentityString(),
         )
     }
 

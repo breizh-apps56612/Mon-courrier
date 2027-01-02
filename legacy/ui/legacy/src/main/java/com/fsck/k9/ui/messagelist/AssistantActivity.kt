@@ -580,7 +580,7 @@ class AssistantActivity : BaseActivity() {
         if (forModel == null) {
             val awaited = awaitingFileTerms && !FileTerms.asksOtherWork(question)
             awaitingFileTerms = false
-            if (awaited || FileTerms.isAboutFiles(question)) {
+            if (awaited || (FileTerms.isAboutFiles(question) && !FileTerms.asksContent(question))) {
                 searchFiles(question)
                 return
             }
@@ -753,11 +753,44 @@ class AssistantActivity : BaseActivity() {
             memory = memory,
             see = { AssistantTools.facts(applicationContext, it) },
             files = ::readFiles,
+            holdingFiles = { words, onlyHead -> FileMemory.holding(applicationContext, all, words.map(::wordPattern), onlyHead).keys },
+            notes = ::notesOf,
+            fileHits = { mails, words -> fileHits(mails, words) },
             slips = { LocalMails.withFile(AssistantFigures::isSlipName) },
+            filed = { drawer ->
+                all.filter { MailCards.get(applicationContext, it)?.conclusion?.drawer == drawer }.map { it.messageReference.toIdentityString() }.toSet()
+            },
             isPartial = LocalMails::isPartial,
             meaningOf = { NoteRules.meaningOf(it, PersonalNotes.all(applicationContext)) },
             recall = { asked -> AssistantBook.facts(asked, AssistantHistory.all(applicationContext).filter { it.id != historyId }) },
         )
+    }
+
+    private fun wordPattern(word: String) = Regex("(^|[^\\p{L}\\p{N}])" + AssistantFigures.pattern(word))
+
+    /** What is remembered of the attachments of this mail. With [readNow], those nobody has read yet are read first. */
+    private fun notesOf(mail: MessageListItem, readNow: Boolean): List<FileNote> {
+        if (!readNow) return FileMemory.of(applicationContext, mail)
+        return FileMemory.texts(
+            applicationContext,
+            mail,
+            onRead = { file -> main.post { readingLabel.value = "Je lis « ${file.name.cut(40)} »" } },
+        ) { reader, file ->
+            val isTried = !stopped && file.size <= MAX_FETCHED_BYTES && failedFetches < MAX_FAILED_FETCHES
+            isTried && reader.fetch(file).also { if (!it) failedFetches++ }
+        }
+    }
+
+    /** The attachments of these mails that hold the words, with the passage. */
+    private fun fileHits(mails: List<MessageListItem>, words: List<String>): List<FileHit> {
+        val names = FileMemory.holding(applicationContext, mails, words.map(::wordPattern))
+        return mails.flatMap { mail ->
+            val wanted = names[mail.messageReference.toIdentityString()].orEmpty()
+            attachments.read(mail, MailCategory.PEOPLE).filter { it.name in wanted }.map { file ->
+                val note = FileMemory.find(applicationContext, file)
+                FileHit(file, AssistantFigures.excerpt(note?.text.orEmpty(), words, EXCERPT), score = 0, complete = true)
+            }
+        }
     }
 
     /** What the attachments of this mail say. The small ones left on the server are downloaded. Blocking. */
@@ -1088,6 +1121,7 @@ class AssistantActivity : BaseActivity() {
         private const val DAY_MS = 24L * 60 * 60 * 1000
         private const val LEAVE_AI_MS = 30_000L
         private const val EXTRA_MAIL = "mail"
+        private const val EXCERPT = 220
         private const val MAX_FILES = 12
         private const val MAX_FETCHED_BYTES = 3_000_000L
         private const val MAX_FAILED_FETCHES = 2

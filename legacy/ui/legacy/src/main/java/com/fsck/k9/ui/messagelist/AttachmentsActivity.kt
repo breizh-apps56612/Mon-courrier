@@ -41,6 +41,7 @@ class AttachmentsActivity : BaseActivity() {
     private val attachments by lazy { AttachmentFiles(this) }
     private val files = mutableStateOf<List<AttachmentFile>?>(null)
     private val progress = mutableStateOf("Lecture des mails…")
+    private val known = mutableStateOf<Map<AttachmentFile, FileNote>>(emptyMap())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -57,10 +58,20 @@ class AttachmentsActivity : BaseActivity() {
                 found += attachments.read(mail, MailSorter.sort(mail, rules).category)
             }
             runOnUiThread { files.value = found }
+            val notes = found.mapNotNull { file -> FileMemory.find(applicationContext, file)?.let { file to it } }.toMap()
+            // Un « document.pdf » qui commence par « Facture » est rangé avec les factures.
+            val sorted = found.map { file ->
+                val isInvoice = file.kind != AttachmentKind.TICKET && billHead.containsMatchIn(MailRulesStore.normalize(notes[file]?.text.orEmpty().cut(HEAD)))
+                if (isInvoice) file.copy(kind = AttachmentKind.INVOICE) else file
+            }
+            runOnUiThread {
+                known.value = found.indices.mapNotNull { index -> notes[found[index]]?.let { sorted[index] to it } }.toMap()
+                files.value = sorted
+            }
         }.start()
         findViewById<ComposeView>(R.id.cleanup_compose).setContent {
             themeProvider.WithTheme {
-                AttachmentsScreen(files.value, progress.value, onOpen = attachments::open, onMail = { openMail(this, it.mail) })
+                AttachmentsScreen(files.value, known.value, progress.value, onOpen = attachments::open, onMail = { openMail(this, it.mail) })
             }
         }
     }
@@ -72,7 +83,9 @@ class AttachmentsActivity : BaseActivity() {
 
     companion object {
         private const val MAX_MAILS = 400
+        private const val HEAD = 150
         private val invoice = Regex("factur|invoice|avis d.?echeance|releve|quittance|echeancier|avis d.?imposition|bulletin|fiche de paie|recu")
+        private val billHead = Regex("\\b(facture|bulletin de (paie|salaire)|quittance|avis d.(imposition|echeance))\\b")
         private val ticket = Regex("billet|ticket|boarding|embarquement|reservation|sncf|ouigo|tgv|vol |flight|carte d.?embarquement|e-billet|voucher|concert|place")
 
         fun kindOf(name: String, mime: String, category: MailCategory): AttachmentKind {
@@ -105,6 +118,8 @@ data class AttachmentFile(
     val kind: AttachmentKind,
     /** False when the file is still only on the mail server. */
     val local: Boolean = true,
+    /** 0, or more when the same mail has other files of the same name before this one. */
+    val place: Int = 0,
 )
 
 private val dayFormat = SimpleDateFormat("d MMM yyyy", Locale.FRENCH)
@@ -115,9 +130,21 @@ internal fun sizeLabel(size: Long): String = when {
     else -> String.format(Locale.FRENCH, "%.1f Mo", size / 1024.0 / 1024.0)
 }
 
+private const val PREVIEW = 110
+
+private fun memoryLine(known: Map<AttachmentFile, FileNote>): String {
+    val read = known.values.count { it.state == FileNote.State.READ }
+    return if (read == 0) {
+        "L'IA les lira pendant que tu utilises l'appli, puis pendant la charge."
+    } else {
+        "L'IA en a déjà lu et retenu $read : tu peux l'interroger dessus."
+    }
+}
+
 @Composable
 private fun AttachmentsScreen(
     files: List<AttachmentFile>?,
+    known: Map<AttachmentFile, FileNote>,
     progress: String,
     onOpen: (AttachmentFile) -> Unit,
     onMail: (AttachmentFile) -> Unit,
@@ -144,13 +171,13 @@ private fun AttachmentsScreen(
                 )
             } else {
                 TextBodySmall(
-                    text = "Touche un fichier pour l'ouvrir, ou « Mail » pour voir le mail qui l'a apporté.",
+                    text = "Touche un fichier pour l'ouvrir, ou « Mail » pour voir le mail qui l'a apporté. " + memoryLine(known),
                     color = BoltTheme.colors.onSurfaceVariant,
                 )
             }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(shown, key = { "${it.mail.messageReference.toIdentityString()}/${it.partId}" }) { file ->
-                    FileRow(file, onOpen = { onOpen(file) }, onMail = { onMail(file) })
+                    FileRow(file, known[file], onOpen = { onOpen(file) }, onMail = { onMail(file) })
                 }
             }
         }
@@ -158,7 +185,7 @@ private fun AttachmentsScreen(
 }
 
 @Composable
-private fun FileRow(file: AttachmentFile, onOpen: () -> Unit, onMail: () -> Unit) {
+private fun FileRow(file: AttachmentFile, note: FileNote?, onOpen: () -> Unit, onMail: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -178,6 +205,8 @@ private fun FileRow(file: AttachmentFile, onOpen: () -> Unit, onMail: () -> Unit
                 ).filter { it.isNotBlank() }.joinToString(" · "),
                 color = BoltTheme.colors.onSurfaceVariant,
             )
+            val about = note?.text.orEmpty().cut(PREVIEW)
+            if (about.isNotEmpty()) TextBodySmall(text = about, color = BoltTheme.colors.onSurface)
         }
         ToolPill("Mail", onClick = onMail)
     }

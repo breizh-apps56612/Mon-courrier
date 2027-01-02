@@ -228,6 +228,9 @@ internal object AssistantFigures {
         }
     }
 
+    /** « Bulletin de paie », « fiche de salaire »… is written there. */
+    fun saysSlip(text: String) = paySlip.containsMatchIn(TodoRules.plain(text))
+
     /** A file is a pay slip by its name: « Bulletin_paie_11.pdf ». */
     fun isSlipName(name: String) = slipName.containsMatchIn(TodoRules.plain(name))
 
