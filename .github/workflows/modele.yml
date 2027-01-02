@@ -1,0 +1,102 @@
+name: Examen du modele d'IA
+
+# Note le modèle seul (sans appli ni émulateur) sur des mails inventés : tools/modele/. Sert à comparer le Gemma
+# officiel à un Gemma entraîné, avec les mêmes questions. Ne bloque rien et ne publie rien.
+# Un envoi dont le message contient [kaggle] lance à la place l'entraînement sur le compte Kaggle d'Alexis (carnet privé),
+# avec le secret KAGGLE_API_TOKEN, puis attend sa note. [kaggle-suite] attend seulement un carnet déjà lancé.
+# [kaggle-etat] montre seulement son journal.
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["tools/modele/**", ".github/workflows/modele.yml"]
+  workflow_dispatch:
+    inputs:
+      modele:
+        description: "Adresse du fichier .litertlm (vide = le Gemma de l'appli)"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: modele-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  examen:
+    if: github.repository == 'breizh-apps56612/mon-courrier' && !contains(github.event.head_commit.message, '[kaggle')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Installer LiteRT-LM (même version que l'appli)
+        run: |
+          VERSION=$(grep -oP '^litert\S*\s*=\s*"\K[^"]+' gradle/libs.versions.toml | head -1)
+          pip install --quiet "litert-lm-api==${VERSION:?version introuvable}"
+      - name: Télécharger le modèle
+        env:
+          DEMANDE: ${{ github.event.inputs.modele }}
+        run: |
+          URL=${DEMANDE:-$(grep -oE 'https://huggingface.co/[^"]+' legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/AiPower.kt | head -1)}
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/modele.litertlm" "$URL"
+          ls -l "$RUNNER_TEMP/modele.litertlm"
+      - name: Examen, part ${{ matrix.part }}
+        run: python3 tools/modele/examen.py "$RUNNER_TEMP/modele.litertlm" "$RUNNER_TEMP/sortie" --part ${{ matrix.part }}/4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: examen-${{ matrix.part }}
+          path: ${{ runner.temp }}/sortie/examen.json
+          retention-days: 30
+
+  bilan:
+    needs: examen
+    if: always() && needs.examen.result != 'skipped' && needs.examen.result != 'cancelled'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: examen-*
+          path: parts
+      - name: Note et réponses ratées
+        run: python3 tools/modele/bilan.py parts | tee -a "$GITHUB_STEP_SUMMARY"
+
+  kaggle:
+    if: github.repository == 'breizh-apps56612/mon-courrier' && github.event_name == 'push' && contains(github.event.head_commit.message, '[kaggle')
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+    steps:
+      - name: Vérifier l'accès
+        run: |
+          if [ -z "$KAGGLE_API_TOKEN" ]; then echo "::error::Le secret KAGGLE_API_TOKEN n'est pas enregistré dans le dépôt"; exit 1; fi
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet kaggle==2.2.6
+      - name: Lancer le carnet
+        if: contains(github.event.head_commit.message, '[kaggle]')
+        run: bash tools/modele/kaggle.sh lancer
+      - name: Lire où en est le carnet
+        if: contains(github.event.head_commit.message, '[kaggle-etat]')
+        run: bash tools/modele/kaggle.sh etat
+      - name: Attendre la fin et lire la note
+        if: "!contains(github.event.head_commit.message, '[kaggle-etat]')"
+        shell: bash
+        run: bash tools/modele/kaggle.sh attendre | tee -a "$GITHUB_STEP_SUMMARY"

@@ -153,6 +153,16 @@ internal object MailFacts {
     /** The dates written in [text], as they are written. */
     fun dates(text: String): List<String> = date.findAll(text).map { it.value }.distinct().toList()
 
+    private val reference = Regex(
+        """\b(?:n°|no|num[eé]ro|r[eé]f(?:[eé]rence)?\.?|commande|dossier|contrat|client|facture|suivi|police)\s*(?:de (?:commande|dossier|contrat|client|suivi|facture) )?""" +
+            """(?:n°|:|#|est le)?\s*((?=[A-Z0-9/-]*\d)[A-Z0-9][A-Z0-9/-]{4,24})(?![\p{L}\d,])""",
+        RegexOption.IGNORE_CASE,
+    )
+
+    /** The parcel, file, customer and order numbers written in [text]. */
+    fun numbers(text: String): List<String> =
+        (tracking.findAll(text).map { it.value } + reference.findAll(text).map { it.groupValues[1] }.filter { !date.matches(it) }).distinct().toList()
+
     fun find(text: String): List<String> {
         val result = mutableListOf<String>()
         amount.findAll(text).map { it.value.replace(Regex("\\s+"), " ") }.distinct().take(5).toList()
