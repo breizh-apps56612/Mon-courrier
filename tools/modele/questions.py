@@ -11,6 +11,7 @@ from datetime import datetime
 
 from boite import Boite
 from questions_gardees import boite_c, gardees
+from questions_neuves import boite_d, neuves
 
 P, B, S, R, V, C = "Promos", "Banque et factures", "Services et comptes", "Réseaux sociaux", "Personnes", "Colis"
 
@@ -64,7 +65,7 @@ def boite_b():
     ], a_faire="- Répondre à Nadia Ferhat : compte rendu avant vendredi midi\n- Réunion parents-professeurs : jeudi 26 novembre à 18 h")
 
 
-BOITES = {"A": boite_a, "B": boite_b, "C": boite_c}
+BOITES = {"A": boite_a, "B": boite_b, "C": boite_c, "D": boite_d}
 
 
 def q(boite, famille, *tours, **attendu):
@@ -129,7 +130,8 @@ QUESTIONS = [
 
 # Jamais relues pour régler l'appli : voir questions_gardees.py.
 GARDEES = gardees(q)
-TOUTES = QUESTIONS + GARDEES
+# Pour trouver d'autres défauts : celles-ci sont relues, comme A et B.
+TOUTES = QUESTIONS + GARDEES + neuves(q)
 
 
 def sujet(boite, questions):

@@ -11,7 +11,7 @@ from pathlib import Path
 
 from boite import MOIS, plat
 from examen import nombres, noter
-from questions import GARDEES, QUESTIONS, TOUTES, sujet
+from questions import BOITES, GARDEES, QUESTIONS, TOUTES, sujet
 
 # Ce que la personne voit sur la carte, pour chaque action attendue.
 CARTES = {
@@ -70,7 +70,11 @@ def main():
         # Ce que la personne lit : la réponse, et les cartes dessous.
         vu = r["texte"]
         lu = [r["lu"]] + [c["titre"] for c in r["cartes"]]
-        fautes = noter(sans, vu, r["cartes"], lu, r["consignes"])
+        # Un objet de mail recopié (« Votre bulletin ») n'est pas du vouvoiement.
+        cite = vu
+        for objet in sorted({m["objet"] for m in BOITES[q["boite"]]().mails}, key=len, reverse=True):
+            cite = cite.replace(objet, f"« {objet} »")
+        fautes = noter(sans, cite, r["cartes"], lu, r["consignes"])
         gestes = [c for c in r["cartes"] if c["genre"] != "SEARCH"]
         if q.get("carte") and not any(convient(c, a) for c in gestes for a in q["carte"]):
             fautes.append("bonne action absente")
@@ -80,7 +84,7 @@ def main():
             fautes.append("erreur " + r["erreur"])
         bilan.append(dict(q=q["tours"], famille=q["famille"], boite=q["boite"], fautes=fautes, texte=vu, cartes=r["cartes"], trace=r["trace"],
                           secondes=r["secondes"]))
-        if r["n"] >= len(QUESTIONS):  # question gardée : la note seulement, pour ne pas régler l'appli dessus
+        if len(QUESTIONS) <= r["n"] < len(QUESTIONS) + len(GARDEES):  # question gardée : la note seulement, pour ne pas régler l'appli dessus
             continue
         print(f"{'NON' if fautes else 'OK '} [{q['famille']}] {' / '.join(q['tours'])} ({r['secondes']} s)" + (f"\n     {' ; '.join(fautes)}" if fautes else "")
               + f"\n     {vu[:600]!r}" + "".join(f"\n     [carte] {c['titre']} {c['probleme']}" for c in r["cartes"])

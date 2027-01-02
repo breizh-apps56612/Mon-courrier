@@ -136,6 +136,9 @@ class AssistantAidsTest {
         val poem = JSONObject("""{"action":"ecrire","objet":"Mamie","texte":"Bonne fête mamie, à très vite."}""")
         assertThat(AssistantSaid.correct("Voici :", listOf(poem), "écris un mot doux pour la fête de mamie", null, false))
             .isEqualTo("Voici :\n\nBonne fête mamie, à très vite." to emptyList<JSONObject>())
+        val letter = JSONObject("""{"action":"ecrire","a":"Luc","texte":"C'est d'accord."}""")
+        assertThat(AssistantSaid.correct("", listOf(letter), "réponds-lui que c'est d'accord", null, false).second.single().toMap())
+            .isEqualTo(mapOf("action" to "repondre", "de" to "Luc", "idee" to "C'est d'accord."))
         assertThat(AssistantSaid.correct("", listOf(poem), "écris un mail à mamie", null, false).second).isEqualTo(listOf(poem))
     }
 

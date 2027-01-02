@@ -197,9 +197,14 @@ internal object AssistantMailFacts {
         val mails = found.filter { it.first.total != null }.flatMap { it.second }.distinctBy { it.messageReference.toIdentityString() }
         mailbox.memory.basis = mails
         mailbox.memory.amountsList = ""
-        val facts = found.joinToString("\n\n") { it.first.facts.substringBefore("\nRelis la liste") } +
-            "\n\nChoisis dans chaque liste le montant demandé (regarde le mois et le sujet, pas le total), puis fais le calcul avec " +
-            "ACTION {\"action\":\"calculer\",\"operation\":\"premier montant - second montant\"}, en recopiant les vrais montants."
+        val isBalance = AssistantFigures.asksBalance(question)
+        val titles = if (isBalance) listOf("ce qu'il y a sur le compte (le solde le plus récent)", "ce qu'il faut payer") else subjects.map { it.substringBefore(" |") }
+        // Les totaux de chaque liste n'ont pas de sens ici : l'IA les a déjà pris pour le montant demandé.
+        val facts = found.zip(titles).joinToString("\n\n") { (one, title) ->
+            "LISTE, $title :\n" + one.first.facts.substringBefore("\nRelis la liste").substringBefore("\nTotal exact des")
+        } + "\n\nChoisis dans chaque liste le seul montant qui parle de « $question » (regarde le mois et le sujet, laisse les autres), puis fais le calcul avec " +
+            "ACTION {\"action\":\"calculer\",\"operation\":\"${if (isBalance) "solde - montant à payer" else "premier montant - second montant"}\"}, en recopiant les vrais montants." +
+            if (isBalance) " Un résultat négatif veut dire qu'il manque de l'argent : dis-le." else ""
         return Found(mails.size, facts, found.joinToString("\n") { it.first.plainAnswer }, ProposedAction(ActionKind.SEARCH, "Sources : ${mails(mails.size)}", mails))
     }
 

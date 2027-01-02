@@ -275,12 +275,16 @@ internal object AssistantFigures {
 
     private val balance = Regex("\\b(sur mon compte|mon solde|en banque|a la banque|sur le compte)\\b")
     private val aboutBalance = setOf("compte", "solde", "banque", "restera", "resterait", "resteront", "paie", "paies", "regler", "achete")
+
+    /** « Il me restera combien sur mon compte si je paie ça ? » */
+    fun asksBalance(question: String): Boolean = TodoRules.plain(question).let { balance.containsMatchIn(it) && between.containsMatchIn(it) }
+
     private val between = Regex("\\b(rest(e|era|erait|ent)|difference|ecart|de plus que|de moins que|assez pour|suffi\\w*|si je (paie|paye|regle))\\b")
 
     /** « Si je paie ma facture d'eau avec mon salaire, que me reste-t-il ? » : the amounts of two subjects, or none. */
     fun twoSubjects(question: String): List<String> {
         // « Il me restera combien sur mon compte si je paie la réparation ? » : le solde, et ce qu'il faut payer.
-        if (balance.containsMatchIn(TodoRules.plain(question)) && between.containsMatchIn(TodoRules.plain(question))) {
+        if (asksBalance(question)) {
             val other = family(question.replace(Regex("\\bpaie\\b"), "")) ?: topicWords(question).filter { it !in aboutBalance }.joinToString(" ")
             return if (other.isEmpty()) emptyList() else listOf("votre solde | solde compte", other)
         }

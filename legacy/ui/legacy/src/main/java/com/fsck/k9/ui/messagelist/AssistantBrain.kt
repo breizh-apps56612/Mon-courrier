@@ -153,8 +153,10 @@ internal object AssistantBrain {
         firstTool(question, intent, reply, mailbox)?.let {
             return answerWith(it, conversation, question, reply, mailbox, onSaid, onText)
         }
-        asking(reply)?.let { return Outcome(it, actionLines = 1, repaired = false, fallback = false, raw = reply) }
-        var parsed = usable(parse(reply, mails, rules, current), intent)
+        // « Le mail sur les frais de douane » est trouvé par son objet : demander lequel c'est ne sert à rien.
+        val asked = asking(reply)
+        if (asked != null && named == null) return Outcome(asked, actionLines = 1, repaired = false, fallback = false, raw = reply)
+        var parsed = usable(parse(reply, mails, rules, current), intent).let { if (asked == null) it else it.copy(text = "") }
         val needsActions = (wantsActions.containsMatchIn(intent) && !justTalking.containsMatchIn(question)) ||
             parsed.dangling || parsed.actionLines > 0 || (named != null && !justTalking.containsMatchIn(question) && '?' !in question)
         var repaired = false
