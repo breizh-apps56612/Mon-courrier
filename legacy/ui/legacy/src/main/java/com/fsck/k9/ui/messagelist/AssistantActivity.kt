@@ -757,6 +757,9 @@ class AssistantActivity : BaseActivity() {
             notes = ::notesOf,
             fileHits = { mails, words -> fileHits(mails, words) },
             slips = { LocalMails.withFile(AssistantFigures::isSlipName) },
+            filed = { drawer ->
+                all.filter { MailCards.get(applicationContext, it)?.conclusion?.drawer == drawer }.map { it.messageReference.toIdentityString() }.toSet()
+            },
             isPartial = LocalMails::isPartial,
             meaningOf = { NoteRules.meaningOf(it, PersonalNotes.all(applicationContext)) },
             recall = { asked -> AssistantBook.facts(asked, AssistantHistory.all(applicationContext).filter { it.id != historyId }) },

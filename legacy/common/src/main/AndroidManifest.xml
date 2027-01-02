@@ -206,6 +206,11 @@
             />
 
         <activity
+            android:name="com.fsck.k9.ui.messagelist.DrawersActivity"
+            android:label="Les tiroirs de l'IA"
+            />
+
+        <activity
             android:name="com.fsck.k9.ui.messagelist.AttachmentsActivity"
             android:label="Pièces jointes"
             />

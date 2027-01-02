@@ -33,7 +33,13 @@ internal data class Conclusion(
     val sure: Boolean = true,
     val byHand: Boolean = false,
     val missing: Int = 0,
-)
+) {
+    /** In a few words, for the AI and for the screen. */
+    val told: String
+        get() = "rangé dans « ${drawer.label} »" +
+            listOf(amount?.let { AssistantFigures.write(it) }.orEmpty(), month, if (proof.isEmpty()) "" else "d'après $proof", if (sure) "" else "à vérifier")
+                .filter { it.isNotEmpty() }.let { if (it.isEmpty()) "" else " : ${it.joinToString(", ")}" }
+}
 
 /** How the conclusions are drawn: the AI says what the mail is, the code reads the figures. No Android code here. */
 internal object DrawerRules {
@@ -75,6 +81,12 @@ internal object DrawerRules {
         3|rien|Journal Exemple|Article sur la façon de lire une fiche de paie.
     """.trimIndent()
 
+    /** The files as they were read. One that nobody could read keeps its name: « Bulletin_11.pdf » says what it is. */
+    fun written(notes: List<FileNote>) = notes.map { Written(it.name, if (it.state == FileNote.State.READ) it.text else "") }
+
+    /** The files still to be read. A locked or damaged one never will be: waiting for it would change nothing. */
+    fun missing(notes: List<FileNote>) = notes.count { it.state in setOf(FileNote.State.AWAY, FileNote.State.READING, FileNote.State.PICTURE) }
+
     private fun flat(text: String, size: Int) = text.replace(Regex("\\s+"), " ").trim().cut(size)
 
     /** What the AI is given of one mail. */
@@ -113,6 +125,8 @@ internal object DrawerRules {
         }
         val body = "$subject. $text"
         val isSentToAll = isAd || AssistantFigures.looksSentToAll(body)
+        // Un bulletin écrit dans le mail lui-même, avec son net : c'est un salaire, même si l'IA ne l'a pas vu.
+        salaryInMail(who, body, isSentToAll, missing).takeIf { it.drawer == Drawer.SALARY && it.sure }?.let { return it }
         val drawer = said?.drawer ?: Drawer.OTHER
         // Un bulletin est joint, mais son montant n'est pas lisible : c'est à la personne de le dire.
         val unread = files.firstOrNull { AssistantFigures.isSlipName(it.name) || AssistantFigures.saysSlip(it.text) }
@@ -152,6 +166,21 @@ internal object DrawerRules {
             val amount = one.amount
             one.sure && amount != null && (one.drawer != Drawer.SALARY || one.month.isEmpty() || seen.add(one.month to amount.stripTrailingZeros()))
         }
+    }
+
+    /** One line for each drawer that holds something. */
+    fun summary(all: List<Conclusion>): List<String> = Drawer.entries.filter { it.isMoney }.mapNotNull { drawer ->
+        val inside = all.filter { it.drawer == drawer }.ifEmpty { return@mapNotNull null }
+        "${drawer.label} : ${describe(inside)}"
+    }
+
+    /** « 5 mails, total 9 000 €, 1 à vérifier » */
+    fun describe(inside: List<Conclusion>): String {
+        val counted = counted(inside)
+        val total = counted.fold(BigDecimal.ZERO) { sum, index -> sum + (inside[index].amount ?: BigDecimal.ZERO) }
+        val doubts = inside.count { !it.sure }
+        return "${inside.size} mail${if (inside.size > 1) "s" else ""}" +
+            (if (counted.isEmpty()) "" else ", total ${AssistantFigures.write(total)}") + (if (doubts == 0) "" else ", $doubts à vérifier")
     }
 
     /** The drawer that answers a question about [family], see [AssistantFigures.family]. Null when several could. */

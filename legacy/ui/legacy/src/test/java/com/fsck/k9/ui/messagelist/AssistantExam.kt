@@ -75,6 +75,8 @@ class AssistantExam : RobolectricTest() {
         )
         val engine = Engine(EngineConfig(modelPath = checkNotNull(model), backend = Backend.CPU(), maxNumTokens = 8192, cacheDir = output.parent)).also { it.initialize() }
         val system = AssistantPrompt.build(inbox, rules, "")
+        // « Les tiroirs » : comme pendant la charge, le modèle lit toute la boîte avant la première question.
+        val filed = if (exam.optBoolean("tiroirs")) fill(engine, all, rules, texts, pieces, scams) else emptyMap()
         val answers = JSONArray()
         exam.getJSONArray("questions").objects().forEach { question ->
             val started = System.nanoTime()
@@ -91,7 +93,7 @@ class AssistantExam : RobolectricTest() {
                 isSuspicious = { it.messageReference.toIdentityString() in scams },
                 cardOf = { item ->
                     val text = "${item.subject}\n${texts[item.messageReference.toIdentityString()]}"
-                    MailCard("", MailFacts.amounts(text).take(3), MailFacts.dates(text).take(3), MailFacts.numbers(text).take(3))
+                    MailCard("", MailFacts.amounts(text).take(3), MailFacts.dates(text).take(3), MailFacts.numbers(text).take(3), filed[item.messageReference.toIdentityString()])
                 },
                 memory = memory,
                 files = { AssistantMailFacts.Files(listOfNotNull(pieces[it.messageReference.toIdentityString()]?.text)) },
@@ -105,9 +107,11 @@ class AssistantExam : RobolectricTest() {
                     }.keys
                 },
                 slips = { named },
+                filed = { drawer -> filed.filterValues { it.drawer == drawer }.keys },
                 see = { what -> if ("faire" in what) "À faire, repéré dans les mails :\n" + box.getString("a_faire") else "Rien." },
             )
             val trace = JSONArray()
+            if (answers.length() == 0) filed.entries.forEachIndexed { index, (_, one) -> trace.put("[tiroir] ${all[index].displayName}, ${all[index].subject} : ${one.told}") }
             val entries = mutableListOf<ChatEntry>()
             var entry = ChatEntry(fromUser = false, text = "")
             var failure = ""
@@ -163,6 +167,29 @@ class AssistantExam : RobolectricTest() {
         }
         engine.close()
     }
+
+    private fun fill(
+        engine: Engine,
+        all: List<MessageListItem>,
+        rules: List<MailRule>,
+        texts: Map<String, String>,
+        pieces: Map<String, FileNote>,
+        scams: Set<String>,
+    ): Map<String, Conclusion> = all.chunked(4).flatMap { batch ->
+        val keys = batch.map { it.messageReference.toIdentityString() }
+        val files = keys.map { DrawerRules.written(listOfNotNull(pieces[it])) }
+        val question = DrawerRules.question(batch.mapIndexed { i, mail -> DrawerRules.describe(mail.displayName.toString(), mail.subject.orEmpty(), texts.getValue(keys[i]), files[i]) })
+        val reply = engine.createConversation(
+            ConversationConfig(systemInstruction = contentsForModel(DrawerRules.PROMPT), samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0)),
+        ).use { it.sendStreaming(question) { } }
+        val said = DrawerRules.parse(reply, batch.size)
+        batch.mapIndexed { i, mail ->
+            keys[i] to DrawerRules.settle(
+                said[i], mail.displayName.toString(), mail.subject.orEmpty(), texts.getValue(keys[i]), files[i], missing = 0,
+                isAd = MailSorter.sort(mail, rules).category == MailCategory.PROMO, isScam = keys[i] in scams,
+            )
+        }
+    }.toMap()
 
     private fun mail(json: JSONObject, index: Int, now: Long) = MessageListItem(
         account = account,

@@ -17,6 +17,7 @@ internal object AssistantMailFacts {
     private const val MAX_AMOUNT_LINES = 20
     private const val MAX_DOUBTS = 12
     private const val MAX_LEFT_LINES = 3
+    private const val FILED_SCORE = 100
     private const val NOT_A_SALARY = "parle de salaire, mais n'en verse aucun : pas compté"
     private const val MAX_FILES_READ = 40
     private const val MAX_SLIPS_READ = 200
@@ -127,6 +128,8 @@ internal object AssistantMailFacts {
         val fileHits: (List<MessageListItem>, List<String>) -> List<FileHit> = { _, _ -> emptyList() },
         /** The mails with a pay slip attached, by the name of the file: the mail itself may not speak of it. Blocking. */
         val slips: () -> Set<String> = { emptySet() },
+        /** The mails the AI or the person put in this drawer, ahead of any question: see [MailCards]. Blocking. */
+        val filed: (Drawer) -> Set<String> = { emptySet() },
         /** An account keeps only its latest mails on the phone: the older ones, on the server, are not read. */
         val isPartial: () -> Boolean = { false },
         /** Who a word means for the person: « maman » gives a name or an address. */
@@ -346,7 +349,9 @@ internal object AssistantMailFacts {
         val inFiles = if (close != null || bySender.isEmpty()) emptySet() else groups.flatMap { mailbox.holdingFiles(it, request.amounts) }.toSet()
         // Un salaire est un document : un bulletin joint compte même si le mail n'en dit rien.
         val slips = if (close == null && bySender.isNotEmpty() && request.amounts && isSalary(request, question)) mailbox.slips() else emptySet()
-        val holding = inMails + inFiles + slips
+        // Ce que l'IA a déjà rangé en lisant les mails à l'avance répond, même quand le mot cherché n'y est pas écrit.
+        val drawer = if (request.amounts) drawerOf(request, question) else null
+        val holding = inMails + inFiles + slips + (if (close == null && drawer != null) mailbox.filed(drawer) else emptySet())
         val found = bySender.filter { mail ->
             (!request.unread || !mail.isRead) &&
                 (period.start == null || mail.messageDate >= period.start) &&
@@ -381,7 +386,7 @@ internal object AssistantMailFacts {
         mailbox.memory.offered = if (mentions > 0) Request(text = request.from) else null
         if (request.amounts && found.isNotEmpty()) {
             val isSalary = isSalary(request, question)
-            val read = readAmounts(found.take(MAX_AMOUNTS), question, isSalary, words, mailbox)
+            val read = readAmounts(found.take(MAX_AMOUNTS), question, drawer, words, mailbox)
             // Un salaire est un document : dès qu'il y a des bulletins, un simple mail qui parle d'un salaire ne compte plus.
             val hasSlips = isSalary && read.any { it.sum != null && !it.isDoubt }
             val doubts = if (hasSlips) emptyList() else read.filter { it.isDoubt }.take(MAX_DOUBTS)
@@ -464,6 +469,24 @@ internal object AssistantMailFacts {
         fun without(reason: String) = Amount(mail, null, 0, reason, text)
     }
 
+    /** The drawer that holds the whole answer: « mes factures », not « ma facture d'eau ». */
+    private fun drawerOf(request: Request, question: String): Drawer? =
+        if (isSalary(request, question)) Drawer.SALARY else DrawerRules.drawerOf(request.text.ifEmpty { null })
+
+    /** The amount of a mail already put in its drawer. Null when it is still to be read, or to be checked. */
+    private fun settled(mail: MessageListItem, drawer: Drawer?, mailbox: Mailbox): Amount? {
+        val done = mailbox.cardOf(mail)?.conclusion?.takeIf { drawer != null } ?: return null
+        val amount = done.amount
+        return when {
+            mailbox.isSuspicious(mail) -> null
+            done.drawer == drawer && done.sure && amount != null ->
+                Amount(mail, AssistantFigures.Sum(amount, done.quote.ifEmpty { "montant donné par toi" }, FILED_SCORE), 0, text = mail.previewText, month = done.month)
+            done.byHand && done.drawer != drawer -> Amount(mail, null, 0, "tu l'as rangé dans « ${done.drawer.label} », pas compté")
+            done.drawer == Drawer.NOTHING && done.missing == 0 -> Amount(mail, null, 0, if (drawer == Drawer.SALARY) NOT_A_SALARY else "publicité ou information, pas compté")
+            else -> null
+        }
+    }
+
     private fun isSalary(request: Request, question: String): Boolean {
         val asked = request.text.ifEmpty { AssistantFigures.family(question).orEmpty() }
         return AssistantFigures.family(asked)?.startsWith("salaire") == true
@@ -475,11 +498,14 @@ internal object AssistantMailFacts {
     }
 
     /** The amount of each mail: in its text, else in its attachments (a pay slip is often only a PDF). */
-    private fun readAmounts(mails: List<MessageListItem>, question: String, isSalary: Boolean, words: List<String>, mailbox: Mailbox): List<Amount> {
+    private fun readAmounts(mails: List<MessageListItem>, question: String, drawer: Drawer?, words: List<String>, mailbox: Mailbox): List<Amount> {
+        val isSalary = drawer == Drawer.SALARY
         val texts = mailbox.texts(mails.map { it.messageReference.toIdentityString() }.toSet())
         val gross = AssistantFigures.asksGross(question)
         var filesRead = 0
         return mails.map { mail ->
+            // Déjà lu et rangé par l'IA : le fichier n'est pas rouvert. Le brut, lui, n'est pas dans les tiroirs.
+            if (!gross) settled(mail, drawer, mailbox)?.let { return@map it }
             val text = "${mail.subject.orEmpty()}. ${texts[mail.messageReference.toIdentityString()] ?: mail.previewText}"
             val isScam = mailbox.isSuspicious(mail)
             val body = AssistantFigures.best(text, gross)
