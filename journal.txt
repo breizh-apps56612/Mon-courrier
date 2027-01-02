@@ -1,0 +1,238 @@
+[banc] zones : socle, suppression, tri, lecture, ia, assistant, outils, themes, widget, autotest
+[banc] OK   Banc continu : vraies erreurs reconnues, texte des mails ignoré
+[banc] OK   Banc : le jour du rendez-vous suit la date du mail : ['Demain', "Aujourd'hui", 'Demain']
+[banc] OK   Banc : un champ mal rempli n'est pas annoncé juste
+[banc] OK   Banc : seuls de vrais mails comptent dans l'aperçu : [[], ['Votre colis arrive'], ["Soldes d'hiver"]]
+[écran] changé pendant la lecture : MainActivity puis LookFirstActivity
+[banc] OK   Banc : un écran qui change pendant la lecture est relu : ('LookFirstActivity', 'choix du thème')
+[banc] OK   Installation de l'APK
+[banc] OK   Modèle d'IA copié dans l'appli : 2481831936 octets en 26 s
+[banc] OK   Lancement de l'appli
+[étape 0] activité net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.LookFirstActivity
+[capture] 01-choix-theme | textes : Bienvenue ! Choisis ton thème / Touche celui que tu préfères. Tu pourras en changer quand tu veux dans Menu > Apparence, où quatre autres t'attendent. / Une carte à la fois : tu réponds, tu ranges, et la suivante arrive. / Prendre Un par un / Un casier de couleur par catégorie, avec le nombre de mai
+[appui] Prendre Un par un
+[étape 1] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[capture] 02-installation-1 | textes : Mon Courrier / Un mail à la fois, et c'est réglé. / Ton courrier, rangé pour toi / Ajoute ton adresse mail : tes messages se rangent tout seuls par catégorie. / Commencer / J'ai une sauvegarde à importer
+[appui] Commencer
+[étape 2] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[saisie] demo@example.com
+[étape 3] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[capture] 03-installation-3 | textes : Mon Courrier / demo@example.com / Adresse courriel / Précédent / Suivant
+[appui] Suivant
+[étape 4] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[saisie] demo
+[appui] Suivant
+[étape 5] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[saisie] Alexis
+[appui] Suivant
+[étape 6] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[appui] Suivant
+[étape 7] activité net.thunderbird.android.debug/app.k9mail.feature.launcher.FeatureLauncherActivity
+[appui] Suivant
+[étape 8] activité net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.AiIntroActivity
+[capture] 04-presentation-ia | textes : Retour / L'IA de Mon Courrier / Une IA range ton courrier / Mon Courrier a sa propre IA, Gemma. Elle est gratuite et vit dans ton téléphone. / Elle trie / Chaque mail va dans la bonne catégorie, avec un sous-filtre et le nom de l'expéditeur. / Elle résume / Dans un mail, touche « Résumer » : l'essen
+[appui] Suivant
+[appui] Suivant
+[capture] 05-installation-ia | textes : Retour / L'IA de Mon Courrier / L'IA est prête / Elle est déjà sur ton téléphone. Il reste à l'activer. / Retour / Plus tard / Activer l'IA
+[appui] Plus tard
+[étape 9] activité net.thunderbird.android.debug/com.fsck.k9.ui.messagelist.TourActivity
+[capture] 06-tour | textes : Retour / Découvrir Mon Courrier / Bienvenue dans Mon Courrier / Ta boîte mail, triée et rangée pour toi. Ce petit tour te montre tout ce que l'appli sait faire. Tu pourras le revoir quand tu veux depuis « Mes outils », dans le menu à gauche. / Passer / Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[appui] Suivant
+[absent] ('Suivant',)
+[appui] Terminer
+[étape 10] activité net.thunderbird.android.debug/com.fsck.k9.activity.MessageHomeActivity
+[banc] OK   Compte démo configuré (demo@example.com)
+[banc] OK   Premier lancement : le choix du thème est le tout premier écran : 01-choix-theme.png
+[banc] OK   Premier lancement : choix du thème affiché
+[banc] OK   Premier lancement : présentation de l'IA affiché
+[banc] OK   Premier lancement : installation de l'IA affiché
+[banc] OK   Premier lancement : tour de l'appli affiché
+[capture] 07-accueil-un-par-un | textes : 14 mails t'attendent / Voir tous mes mails / 39 / Quelqu'un t'écrit / Club photo, 12/2026 / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / Bonjour, on se retrouve samedi matin pour photographier les vagues et les bateaux du port😀 à samedi ! / Répondre / 
+[banc] OK   Premier lancement : accueil « Un par un »
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] Apparence
+[absent] ('Classique',)
+[appui] Classique
+[accueil] pas sur l'écran d'accueil : retour
+[accueil] pas sur l'écran d'accueil : retour
+[banc] OK   Thème Classique choisi pour les tests de la liste
+[capture] 08-liste | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 39 / Pièces jointes 5 / Colis 4 / Banque et factures 9 / Mercredi 23 décembre 2026 / Sélectionner / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / 17:30 / Clu
+[banc] OK   Boîte de réception affiche les mails démo : mail « Repas de Noël » visible
+[banc] OK   Pastilles de tri visibles
+[appui] Ouvrir le menu
+[capture] 09-menu | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 39 / Pièces jointes 5 / Colis 4 / Banque et factures 9 / Mercredi 23 décembre 2026 / Sélectionner / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / 17:30 / Clu
+[banc] OK   Menu ouvert
+[zone] suppression
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] 🗑 Suppression automatique
+[capture] 10-suppression-auto-depart | textes : Retour / Suppression automatique / Désactivée / Touche un type de mails pour voir ce qui partirait. Je n'y touche que si tu donnes ton accord, type par type. Les mails vont dans « À supprimer », et c'est toi qui la vides. / Offres et soldes / Promotions, ventes flash, codes de réduction.
+Pas d'accor
+[banc] OK   Suppression automatique : désactivée au départ, aucun accord
+[appui] Offres et soldes
+[capture] 11-suppression-auto-apercu | textes : Retour / Suppression automatique / Offres et soldes / Voici ce qui partirait. Rien n'a bougé. Ton accord se donne en bas de la liste. / Plus de 30 jours / Plus de 90 jours / Plus de 180 jours / 1 mail : / Protégés, ils restent : 1 qui parlent d'argent, de santé, d'impôts, de colis, de voyage ou d'un
+[banc] OK   Suppression automatique : la vieille promo est dans l'aperçu
+[banc] OK   Suppression automatique : ni proches, ni factures, ni colis, ni promo récente
+[appui] Donner mon accord
+[capture] 12-suppression-auto-accord | textes : Donner ton accord ? / Tu autorises Mon Courrier à mettre dans « À supprimer », une fois par jour, les mails « Offres et soldes » de plus de 30 jours.
+
+Tout de suite : 1 mail de la liste.
+
+Compte : demo@example.com.
+
+Rien n'est effacé pour de bon : c'est toi qui vides « À supprimer ». Tu peux retirer
+[appui] Non
+[banc] OK   Suppression automatique : l'accord peut être refusé
+[appui] Donner mon accord
+[appui] Je suis d'accord
+[banc] OK   Suppression automatique : accord donné
+[capture] 13-suppression-auto-active | textes : Retour / Suppression automatique / Active, avec ton accord / Touche un type de mails pour voir ce qui partirait. Je n'y touche que si tu donnes ton accord, type par type. Les mails vont dans « À supprimer », et c'est toi qui la vides. / ✓ Offres et soldes / Promotions, ventes flash, codes de réducti
+[banc] OK   Suppression automatique : accord affiché avec sa date
+[absent] mail « friteuse », même en faisant défiler la liste
+[banc] OK   Suppression automatique : la vieille promo a quitté la liste
+[appui] Ouvrir le menu
+[appui] Outils
+[appui] 🗑 Suppression automatique
+[appui] Tout remettre dans ma boîte
+[banc] OK   Suppression automatique : tout remettre
+[appui] ✓ Offres et soldes
+[capture] 14-suppression-auto-remis | textes : Retour / Suppression automatique / Offres et soldes / Accord donné le 2 janvier, pour les mails de plus de 30 jours. Change la durée pour donner un autre accord. / Plus de 30 jours / Plus de 90 jours / Plus de 180 jours / Aucun mail ne partirait aujourd'hui. / Protégés, ils restent : 1 qui parlent d
+[banc] OK   Suppression automatique : un mail remis n'est plus jamais repris
+[appui] Retirer mon accord
+[banc] OK   Suppression automatique : accord retiré
+[banc] OK   Suppression automatique : de nouveau désactivée
+[banc] OK   Suppression automatique : la promo est revenue dans la liste
+[banc] INFO Durée zone suppression : 347 s
+[zone] tri
+[appui] Colis 4
+[capture] 15-puce-colis | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 39 / Pièces jointes 5 / Colis 4 / Banque et factures 9 / Tout « Colis » 4 / En route 2 / Livré ou à retirer 1 / Autres 1 / Samedi 19 décembre 2026 / Sélectionner / ⚠️ Méfiance · Dernier avis : paquet bloq
+[banc] OK   Pastille « Colis »
+[appui] Colis 4
+[appui] Banque et factures 9
+[capture] 16-puce-banque | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 39 / Pièces jointes 5 / Colis 4 / Banque et factures 9 / Tout « Banque et factures » 9 / Comptes et virements 1 / Samedi 19 décembre 2026 / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayP
+[banc] OK   Pastille « Banque et factures »
+[appui] Banque et factures 9
+[appui] Réseaux sociaux 2
+[capture] 17-puce-réseaux | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Banque et factures 9 / Services et comptes 3 / Réseaux sociaux 2 / Tout « Réseaux sociaux » 2 / Facebook 1 / LinkedIn 1 / Jeudi 17 décembre 2026 / Sélectionner / Vous avez 3 nouvelles invitations / 11:30 / LinkedIn – Bo
+[banc] OK   Pastille « Réseaux sociaux »
+[appui] Réseaux sociaux 2
+[appui] Promos 9
+[capture] 18-puce-promos | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Réseaux sociaux 2 / Promos 9 / Personnes 12 / Règles / Tout « Promos » 9 / Newsletters 1 / Notifications 3 / Vendredi 18 décembre 2026 / Sélectionner / Soldes d'hiver : jusqu'à -50 % sur le ski / 05:00 / Décathlon – Déc
+[banc] OK   Pastille « Promos »
+[appui] Promos 9
+[appui] Personnes 12
+[capture] 19-puce-personnes | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Réseaux sociaux 2 / Promos 9 / Personnes 12 / Règles / Tout « Personnes » 12 / Conversations 1 / Écoles, clubs et services 6 / Mercredi 23 décembre 2026 / Sélectionner / Sortie du club photo samedi prochain au bord de l
+[banc] OK   Pastille « Personnes »
+[appui] Personnes 12
+[appui] Banque et factures 9
+[capture] 20-sous-filtres-banque | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 39 / Pièces jointes 5 / Colis 4 / Banque et factures 9 / Tout « Banque et factures » 9 / Comptes et virements 1 / Samedi 19 décembre 2026 / Sélectionner / Reçu de votre paiement à Leboncoin / 08:30 / PayP
+[banc] OK   Sous-filtres de Banque
+[appui] Banque et factures 9
+[appui] Personnes 12
+[banc] OK   Personnes : le mail d'Amélie y est
+[absent] mail « on ouvre les ventes demain », même en faisant défiler la liste
+[banc] OK   Personnes : la marque n'y est pas
+[capture] 21-personnes-sans-marque | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Réseaux sociaux 2 / Promos 9 / Personnes 12 / Règles / Tout « Personnes » 12 / Conversations 1 / Écoles, clubs et services 6 / Mercredi 23 décembre 2026 / Sélectionner / Sortie du club photo samedi prochain au bord de l
+[appui] Tout « Personnes » 12
+[banc] OK   Personnes : le filtre se retire
+[appui] Tout
+[appui] Règles
+[capture] 22-regles | textes : Mes règles de tri / Une règle par ligne : condition = catégorie, condition = catégorie / sous-filtre, ou condition = catégorie / sous-filtre / sous-sous-filtre (créés s'ils n'existent pas).
+• mot : cherché dans l'expéditeur et l'objet
+• de:mot, objet:mot, texte:mot : cherché seulement là
+• mot1 | mo
+[banc] OK   Écran des règles
+[appui] Ouvrir le menu
+[absent] ('ménage',)
+[absent] ('ménage',)
+[absent] ('ménage',)
+[absent] ('ménage',)
+[absent] ('ménage',)
+[capture] 23-menu-sans-mnage | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Réseaux sociaux 2 / Promos 9 / Personnes 12 / Règles / ✨ IA / Mercredi 23 décembre 2026 / Sélectionner / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / 17:30 / Club photo – 
+[appui] Faire le ménage dans ma boîte
+[capture] 24-menage | textes : Retour / Ménage de ma boîte / Mails / 39 / Non lus / 39 / + de 3 mois / 19 / Tu peux ranger tout de suite / 11 mails (28 % de ta boîte) / Tout archiver / Colis 4 · 10 % / Banque et factures 9 · 23 % / Services et comptes 3 · 7 % / Propositions / Expéditeurs jamais ouverts : 9 / Au moins 3 mails, auc
+[banc] OK   Écran de ménage
+[appui] Colis 4
+[absent] mail « Planning des entraînements », même en faisant défiler la liste
+[appui] Colis 4
+[appui] Plus d'options
+[appui] Ranger ce mail ailleurs…
+[appui] Colis
+[appui] Suivant
+[appui] Ranger
+[appui] Colis 5
+[appui] Colis 5
+[banc] OK   Correction du tri : le mail passe dans Colis
+[capture] 25-correction-colis | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Tout / Non lus 38 / Pièces jointes 5 / Colis 5 / Banque et factures 9 / Mercredi 23 décembre 2026 / Sélectionner / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / 17:30 / Clu
+[appui] Ouvrir le menu
+[appui] Outils
+[capture] 26-outils-corrections | textes : Retour / Mes outils / Retrouver / 🔎 Rechercher avec mes mots / « la facture Free de novembre », « pdf de 2026 »… / 📎 Toutes mes pièces jointes / Factures, billets, PDF et photos au même endroit / ✅ À faire / Le jour J, contrats à surveiller, factures, rendez-vous et réponses attendues, repérés dans 
+[banc] OK   Correction du tri : notée dans Mes outils
+[capture] 27-outils-tri-qui-apprend | textes : Retour / Mes outils / Mon style d'écriture : imité / Les brouillons de l'IA ressemblent à tes mails envoyés. Touche pour voir ce qu'elle a compris / ⏰ Plus tard / Rien en attente. Dans un mail : menu ⋮ > « Me le rappeler plus tard ». En écrivant : menu ⋮ > « Envoyer plus tard ». / 🔄 Synchronisation 
+[appui] Club de foot de Vannes : Planning des entraînements de janvier
+→ Colis
+[appui] Oublier
+[appui] Colis 4
+[absent] mail « Planning des entraînements », même en faisant défiler la liste
+[appui] Colis 4
+[banc] OK   Correction oubliée : le mail quitte Colis
+[banc] INFO Durée zone tri : 472 s
+[zone] lecture
+[capture] 28-lecture-mail | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Repas de Noël / Repéré dans ce mail / On te demande : « Tu peux apporter le dessert ? » / Dire oui / réponse à relire / Dire non / avec un mot gentil / Rappel / dimanche 3 à 9 h / Résumer / Qui est-ce ? / Répondre avec l'IA / Maman / 18/12
+[banc] OK   Ouvrir un mail
+[banc] OK   Mail ouvert : la tuile de l'IA s'affiche d'elle-même
+[appui] Plus d'options
+[capture] 29-lecture-menu | textes : ✨ Résumer avec l'IA / 🔎 Qui est-ce ? / ⚠️ Est-ce une arnaque ? / ✨ Répondre avec l'IA / ⏰ Me le rappeler plus tard… / Ranger ce mail ailleurs… / Reclasser… / Afficher les en-têtes / Exporter en tant que EML / Imprimer / Afficher le courriel non mis en forme / Rédiger
+[banc] OK   Menu d'un mail
+[banc] OK   Mail normal : pas d'alerte arnaque
+[banc] OK   Alerte arnaque affichée dans la liste
+[absent] mail « Méfiance · Votre colis », même en faisant défiler la liste
+[banc] OK   Vrais colis : pas d'alerte dans la liste
+[appui] Ouvrir le menu
+[appui] À faire
+[capture] 30-a-faire-sans-arnaque | textes : Retour / À faire / Repéré dans ta boîte de réception. Touche une ligne pour ouvrir le mail.
+L'IA n'est pas active : seules les demandes écrites clairement sont repérées. / Le jour J / Demain à 14 h 30 : Cabinet du Dr Morvan / 📍 12 rue des Lilas, 35000 Rennes / 🎒 À prendre : carte Vitale, carte de mu
+[banc] OK   À faire : le mail suspect est écarté
+[capture] 31-arnaque-mail | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Dernier avis : paquet bloqué en douane / ⚠️ Ce mail ressemble beaucoup à une arnaque
+Un lien mène à une suite de chiffres (192.0.2.10) au lieu d'un vrai nom de site.
+Touche pour savoir pourquoi et quoi faire. / Résumer / Qui est-ce ? / Rép
+[banc] OK   Alerte arnaque affichée dans le mail
+[appui] ⚠️ Ce mail ressemble beaucoup à une arnaque
+Un lien mène à une suite de chiffres (192.0.2.10) au lieu d'un vrai nom de site.
+Touche pour savoir pourquoi et quoi faire.
+[capture] 32-arnaque-raisons | textes : ⚠️ Ce mail ressemble beaucoup à une arnaque / Envoyé par : info@suivi-express.example
+
+Pourquoi :
+• Un lien mène à une suite de chiffres (192.0.2.10) au lieu d'un vrai nom de site.
+• Il se présente comme Chronopost, mais l'adresse finit par « suivi-express.example », qui n'est pas une adresse connue
+[banc] OK   Alerte arnaque : la raison est expliquée
+[appui] C'est normal, lui faire confiance
+[capture] 33-arnaque-confiance | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Dernier avis : paquet bloqué en douane / Repéré dans ce mail / 1,99 € à payer. / Rappel / dimanche 3 à 9 h / C'est payé / ne plus en parler / Résumer / Qui est-ce ? / Répondre avec l'IA / Chronopost / 19/12/2026 / à moi / Répondre / Autres
+[banc] OK   Liste de confiance : l'alerte disparaît
+[appui] Ouvrir le menu
+[appui] Outils
+[capture] 34-outils-arnaques | textes : Retour / Mes outils / Retrouver / 🔎 Rechercher avec mes mots / « la facture Free de novembre », « pdf de 2026 »… / 📎 Toutes mes pièces jointes / Factures, billets, PDF et photos au même endroit / ✅ À faire / Le jour J, contrats à surveiller, factures, rendez-vous et réponses attendues, repérés dans 
+[appui] Mettre à jour maintenant
+[capture] 35-arnaques-listes | textes : Retour / Mes outils / 🗄 Les tiroirs de l'IA / Salaires, factures, assurances… : ce qu'elle retient en lisant tes mails à l'avance / 📜 Registre de l'IA / Quand elle travaille, ce qu'elle lit, comprend et propose, et pourquoi elle s'arrête / ⏱ Mesures de l'IA / Vitesse, mémoire, batterie et températur
+[banc] OK   Listes publiques d'arnaques téléchargées
+[banc] INFO Durée zone lecture : 297 s
+[zone] ia
+[appui] ✨ IA
+[capture] 36-ia-dialogue | textes : Tri par l'IA / Une IA (Gemma, de Google) range tes mails dans les catégories et les sous-filtres. Elle tourne entièrement sur ton téléphone : rien n'est envoyé sur Internet. Elle lit l'expéditeur, l'objet et le début du texte de chaque mail. Tes règles passent toujours avant elle.
+
+État : désactivée
+[appui] Activer
+[banc] OK   IA activée avec le modèle déjà présent
+[banc] OK   Assistant ouvert 12 fois pendant que l'IA lit : même processus du début à la fin (lecture encore en cours)
+[banc] OK   IA : tri des mails par Gemma : 63 s
+[capture] 37-liste-apres-tri-ia | textes : Ouvrir le menu / Boîte de réception / Rechercher / Trier par… / Plus d'options / Promos 9 / Personnes 12 / Règles / ✨ IA activée / 💬 Assistant / Mercredi 23 décembre 2026 / Sélectionner / Sortie du club photo samedi prochain au bord de la mer, rendez-vous au parking 📷 à bientôt / 17:30 / Club photo 
+[appui] ✨ Assistant
+[appui] 👁 IA en direct
