@@ -1,21 +1,12 @@
 {
   const doc = document.documentElement, $ = (q) => document.querySelector(q), all = (q) => [...document.querySelectorAll(q)];
   const FEATURES = [
-    { t: 'Le tri se fait tout seul', d: 'Personnes, banque, colis, services, réseaux sociaux, promos : chaque mail va dans sa catégorie, puis dans deux niveaux plus précis. Tes propres règles passent toujours avant.', x: 'Banque et factures › Factures › Énergie', i: 'grid', c: 'PEOPLE', w: 2 },
+    { t: 'Le tri se fait tout seul', d: 'Personnes, banque, colis, promos : chaque mail va dans sa catégorie. Tes propres règles passent toujours avant.', x: 'Banque et factures › Factures › Énergie', i: 'grid', c: 'PEOPLE', w: 2 },
     { t: 'Cherche avec tes mots', d: 'L’appli fouille aussi le texte complet des mails.', x: '« repas de Noël »', i: 'search', c: 'BANK' },
-    { t: 'Tous les fichiers', d: 'Factures, photos et documents reçus, réunis sur un seul écran.', x: 'facture-decembre.pdf', i: 'clip', c: 'PARCELS' },
     { t: 'Plus tard', d: 'Un mail disparaît et revient à l’heure que tu choisis. Tu peux aussi programmer un envoi.', x: 'Demain, 8 h', i: 'clock', c: 'SOCIAL' },
-    { t: 'Les notifications utiles', d: 'Personnes, banque et colis tout de suite. Le reste attend le résumé du soir. Un code de connexion se copie d’un geste.', x: 'Résumé à 18 h', i: 'bell', c: 'PROMO' },
-    { t: 'L’IA lit et te dit quoi faire', d: 'Une facture à payer, un rendez-vous, une réponse attendue : l’IA repère ce qui compte et propose les bons boutons sous le mail. Elle note tout ce qu’elle fait dans un registre.', x: 'À payer avant le 5 janvier', i: 'done', c: 'PEOPLE', w: 2 },
-    { t: 'Le jour J est prêt', d: 'Un rendez-vous ou un voyage approche : l’IA retrouve l’heure, l’adresse, les papiers à prendre et le billet, puis te prévient le matin même ou la veille.', x: 'Dentiste à 14 h 30, carte Vitale', i: 'compass', c: 'PARCELS', w: 2 },
-    { t: 'Le gardien des contrats', d: 'Fin d’essai gratuit, renouvellement, hausse de prix : tu es prévenu à temps, et la lettre pour résilier est prête à relire.', x: 'Essai gratuit bientôt fini', i: 'shield', c: 'PROMO' },
-    { t: 'Les dossiers de ta vie', d: 'Voiture, santé, école, logement : mails et fichiers se réunissent par sujet, sans rien déplacer.', x: 'Dossier Santé', i: 'folder', c: 'BANK' },
-    { t: 'Une alerte contre les arnaques', d: 'Un mail louche est signalé, avec les raisons. L’analyse se fait sur ton téléphone, et l’alerte peut se tromper.', x: 'Méfiance avec ce mail', i: 'spam', c: 'BANK', w: 2 },
-    { t: 'Moins de publicités', d: 'L’appli repère les listes que tu ne lis jamais. La demande de désabonnement part seulement avec ton accord.', x: '3 listes jamais lues', i: 'close', c: 'SOCIAL', w: 2 },
-    { t: 'Un ménage sans regret', d: 'L’appli propose quoi archiver et ne supprime rien sans ton accord. Ce que tu jettes attend dans « À supprimer », et tu peux tout reprendre tant que tu ne l’as pas vidé.', x: '12 promos déjà lues à archiver ?', i: 'broom', c: 'NIGHT', w: 2 },
-    { t: 'Un assistant qui demande avant d’agir', d: 'Tu lui parles en français. Il sait chercher, répondre, déplacer un mail, te désabonner ou changer de thème, et attend ton accord. Écris « annule » pour défaire sa dernière action.', x: '« Montre-moi mes factures de décembre »', i: 'spark', c: 'PARCELS', w: 2 },
-    { t: 'Écrire avec l’IA', d: 'Donne ton idée en quelques mots, l’IA écrit le mail. Elle peut aussi corriger, raccourcir ou adoucir ton texte, et résumer une longue conversation.', x: '« Demander un devis au plombier »', i: 'pen', c: 'SOCIAL', w: 2 },
-    { t: 'Un widget sur l’écran d’accueil', d: 'Les derniers mails et le compte de chaque catégorie, sans ouvrir l’appli. Tu peux aussi choisir une mosaïque, ou « Le mot du jour » écrit par l’IA.', x: '7 non lus', i: 'inbox', c: 'PEOPLE', w: 2 },
+    { t: 'Une alerte contre les arnaques', d: 'Un mail louche est signalé, avec les raisons. L’alerte peut se tromper.', x: 'Méfiance avec ce mail', i: 'spam', c: 'PROMO' },
+    { t: 'Tous les fichiers', d: 'Factures, photos et documents reçus, réunis sur un seul écran.', x: 'facture-decembre.pdf', i: 'clip', c: 'PARCELS' },
+    { t: 'Moins de pubs, un ménage sans regret', d: 'L’appli repère les listes que tu ne lis jamais et propose quoi archiver. Rien ne part sans ton accord, et tu peux tout reprendre dans « À supprimer ».', x: '3 listes jamais lues', i: 'broom', c: 'NIGHT', w: 2 },
   ];
   const state = { look: 'casiers', hue: { casiers: 'franc', unparun: 'nuit', paysage: 'plein_soleil', cadran: 'rose', mosaique: 'violette', origami: 'papiers' }, dark: matchMedia('(prefers-color-scheme: dark)').matches, card: 0 };
   const wanted = new URLSearchParams(location.search).get('theme');

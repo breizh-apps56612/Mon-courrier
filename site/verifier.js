@@ -59,6 +59,10 @@ const assert = require('assert');
     assert.match(await page.locator('#out-away').innerText(), /^Résumé prêt/);
     await wide();
 
+    assert.equal(await page.locator('.vs tbody tr').count(), 6);
+    assert.equal(await page.locator('.apps tbody tr').count(), 5);
+    for (const t of ['.vs', '.apps']) assert(await page.locator(t).evaluate((e) => [...e.querySelectorAll('tbody :is(th,td)')].every((c) => c.scrollWidth <= c.clientWidth + 1)), `${t} déborde`);
+
     // Les quatre autres apparences : accueil, geste propre à chacune, menu, puis la suivante.
     for (const [look, title, gesture, after] of [
       ['paysage', /Repas de famille/, '.h0', /Volt Énergie/],
