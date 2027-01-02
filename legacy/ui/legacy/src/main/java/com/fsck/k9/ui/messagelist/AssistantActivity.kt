@@ -89,6 +89,10 @@ class AssistantActivity : BaseActivity() {
     @Volatile
     private var failedFetches = 0
     private var aboutMail = ""
+
+    // Ce que l'appli a répondu sans l'IA : dit à l'IA avec la question suivante, pour qu'elle garde le fil.
+    @Volatile
+    private var saidAlone = ""
     private var aboutItem: MessageListItem? = null
 
     @Volatile
@@ -132,6 +136,7 @@ class AssistantActivity : BaseActivity() {
                         startActivity(android.content.Intent(this, AiLiveActivity::class.java))
                     },
                     onJournal = ::showJournal,
+                    onNotes = ::showNotes,
                     onReminders = {
                         startActivity(android.content.Intent(this, TodoActivity::class.java))
                     },
@@ -238,6 +243,7 @@ class AssistantActivity : BaseActivity() {
         awaitingFileTerms = false
         memory = AssistantMailFacts.Memory()
         aboutMail = ""
+        saidAlone = ""
         aboutItem = null
         resetConversation()
         entries.clear()
@@ -272,7 +278,10 @@ class AssistantActivity : BaseActivity() {
             .setNeutralButton("Tout effacer") { _, _ ->
                 com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                     .setMessage("Effacer toutes les conversations de l'historique ?")
-                    .setPositiveButton("Effacer") { _, _ -> AssistantHistory.clear(this) }
+                    .setPositiveButton("Effacer") { _, _ ->
+                        AssistantHistory.clear(this)
+                        AnswerShelf.clear(this)
+                    }
                     .setNegativeButton("Annuler", null)
                     .show()
             }
@@ -286,6 +295,7 @@ class AssistantActivity : BaseActivity() {
         recap = AssistantHistory.recap(saved.lines)
         memory = AssistantMailFacts.Memory()
         aboutMail = ""
+        saidAlone = ""
         aboutItem = null
         resetConversation()
         entries.clear()
@@ -343,6 +353,107 @@ class AssistantActivity : BaseActivity() {
             conversation = null
         }
     }
+
+    /** What the app knows about the person. Everything can be erased, and put back. */
+    internal fun showNotes() {
+        val notes = PersonalNotes.all(this).asReversed()
+        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setTitle("Ce que je sais de toi (${notes.size})")
+        if (notes.isEmpty()) {
+            dialog.setMessage(
+                "Rien pour l'instant. Écris par exemple : « Retiens que maman, c'est Claire Martin ». Pendant la charge, l'IA relit " +
+                    "aussi tes conversations pour retenir ce que tu dis de toi. Tout reste sur ton téléphone.",
+            ).setPositiveButton("OK", null).show()
+            return
+        }
+        dialog.setItems(notes.map { it.text + if (it.byHand) "" else "\nretenu d'une conversation" }.toTypedArray()) { _, which ->
+            forgetNotes(listOf(notes[which]), "Oublier « ${notes[which].text} » ?")
+        }
+            .setPositiveButton("Fermer", null)
+            .setNeutralButton("Tout oublier") { _, _ -> forgetNotes(notes, "Oublier tout ce que je sais de toi ?") }
+            .show()
+    }
+
+    private fun forgetNotes(notes: List<Note>, question: String) {
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setMessage(question)
+            .setPositiveButton("Oublier") { _, _ ->
+                notes.forEach { PersonalNotes.remove(this, it) }
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                    .setMessage("C'est oublié.")
+                    .setPositiveButton("OK", null)
+                    .setNegativeButton("Remettre") { _, _ -> PersonalNotes.restore(this, notes) }
+                    .show()
+            }
+            .setNegativeButton("Garder", null)
+            .show()
+    }
+
+    /** « Retiens que… », « oublie que… », « que sais-tu de moi ? » : the app does it, the AI is not needed. */
+    private fun answerAboutNotes(question: String): ChatEntry? {
+        NoteRules.asked(question)?.let { fact ->
+            val card = AssistantTools.remember(fact)
+            card.undo = card.tool?.run?.invoke(this)
+            card.state = ActionState.DONE
+            return ChatEntry(fromUser = false, text = "Je m'en souviendrai.", actions = listOf(card))
+        }
+        val notes = PersonalNotes.all(this)
+        if (NoteRules.asksKnown(question)) {
+            val text = if (notes.isEmpty()) "Rien pour l'instant. Écris « Retiens que… » et je le garde." else "Voici ce que j'ai retenu :\n" + notes.joinToString("\n") { "- ${it.text}" }
+            return ChatEntry(fromUser = false, text = text)
+        }
+        val note = NoteRules.unasked(question)?.let { NoteRules.closest(it, notes) } ?: return null
+        PersonalNotes.remove(this, note)
+        val card = ProposedAction(ActionKind.TOOL, "Oublié : ${note.text}", tool = AppTool("Oublier", "C'est oublié.") { null })
+        card.undo = { PersonalNotes.restore(this, listOf(note)) }
+        card.state = ActionState.DONE
+        return ChatEntry(fromUser = false, text = "J'ai oublié ça.", actions = listOf(card))
+    }
+
+    /** What the app answers alone. Null when the AI must answer. Blocking. */
+    private fun answerAlone(question: String, mailbox: AssistantMailFacts.Mailbox): ChatEntry? {
+        if (AssistantBook.asksPast(question)) {
+            val past = AssistantHistory.all(this).filter { it.id != historyId }
+            return AssistantBook.told(question, past)?.let { ChatEntry(fromUser = false, text = it) }
+        }
+        val way = AssistantRouter.of(question, { AssistantMailFacts.fromQuestion(it, mailbox.load()) }, AssistantTools::openScreen) ?: return null
+        return when (way) {
+            is AssistantRouter.Way.Say -> ChatEntry(fromUser = false, text = way.text)
+            is AssistantRouter.Way.Screen -> ChatEntry(fromUser = false, text = "Voici l'écran :", actions = listOf(way.card))
+            is AssistantRouter.Way.Count -> AssistantMailFacts.find(way.request, question, mailbox).let { found ->
+                // Aucun mail de ce nom : l'IA sait mieux expliquer, ou demander qui c'est.
+                if (found.count == 0 && way.request.from.isNotEmpty()) return null
+                mailbox.memory.learn(found.facts)
+                mailbox.memory.asked = question
+                ChatEntry(fromUser = false, text = found.plainAnswer, actions = listOf(found.card), choices = found.people.map { "Les mails de $it" })
+            }
+        }
+    }
+
+    /** The answer already found for this question, if no mail changed since. Blocking. */
+    private fun keptAnswer(question: String, stamp: String, mailbox: AssistantMailFacts.Mailbox): ChatEntry? {
+        val kept = AnswerShelf.get(this, question, stamp) ?: return null
+        val byKey = mailbox.load().associateBy { it.messageReference.toIdentityString() }
+        val mails = kept.mails.mapNotNull { byKey[it] }
+        if (mails.size != kept.mails.size) return null
+        mailbox.memory.shown = mails
+        mailbox.memory.basis = mails
+        mailbox.memory.asked = question
+        mailbox.memory.learn("$question\n${kept.text}\n${kept.title}")
+        val hour = java.text.SimpleDateFormat("H 'h' mm", java.util.Locale.FRENCH).format(java.util.Date(kept.at))
+        return ChatEntry(
+            fromUser = false,
+            text = "${kept.text}\n\n(Réponse trouvée à $hour, tes mails n'ont pas changé depuis.)",
+            actions = listOf(ProposedAction(ActionKind.SEARCH, kept.title, mails)),
+            choices = listOf(AnswerShelf.redo(question)),
+        )
+    }
+
+    /** What the app knows that helps the AI with this question: the real dates, and what the person said of themselves. */
+    private fun helpFor(question: String): String = listOf(
+        "Avant cette question, l'appli a déjà répondu :\n" to saidAlone,
+        "Dates calculées par l'appli, à recopier :\n" to AssistantDates.told(question, System.currentTimeMillis()),
+        "Ce que tu sais de la personne, à utiliser seulement si c'est utile :\n" to if (AssistantBook.asksPast(question)) "" else NoteRules.told(question, PersonalNotes.all(this)),
+    ).filter { it.second.isNotEmpty() }.joinToString("") { "${it.first}${it.second}\n\n" }
 
     internal fun showJournal() {
         val journal = ActionJournal.all(this)
@@ -462,7 +573,9 @@ class AssistantActivity : BaseActivity() {
 
     /** [forModel] replaces the question for the model while the person sees only [text]. */
     private fun send(text: String, forModel: String?) {
-        val question = text.trim()
+        val written = text.trim()
+        val redone = AnswerShelf.redone(written)
+        val question = redone ?: written
         if (question.isEmpty() || busy.value) return
         entries.add(ChatEntry(fromUser = true, text = question))
         if (question.startsWith("#autotest")) {
@@ -484,6 +597,13 @@ class AssistantActivity : BaseActivity() {
             return
         }
         if (forModel == null && AssistantTools.asksUndo(question) && undoLast()) return
+        if (forModel == null) {
+            answerAboutNotes(question)?.let {
+                entries.add(it)
+                saveHistory()
+                return
+            }
+        }
         if (forModel == null) {
             val awaited = awaitingFileTerms && !FileTerms.asksOtherWork(question)
             awaitingFileTerms = false
@@ -511,17 +631,60 @@ class AssistantActivity : BaseActivity() {
         val rulesText = MailRulesStore(this).text
         val mailbox = wholeMailbox(rules)
         failedFetches = 0
-        val modelText = forModel ?: if (aboutMail.isEmpty()) question else "$aboutMail\n\n$question"
+        // Une réponse gardée ne sert que pour une question qui se comprend seule, au début d'une conversation.
+        val standsAlone = forModel == null && aboutMail.isEmpty() && entries.count { it.fromUser } == 1
+        val help = if (forModel == null) helpFor(question) else ""
+        val before = saidAlone.lines().last()
+        saidAlone = ""
+        val modelText = forModel ?: listOf(aboutMail, help + question).filter { it.isNotEmpty() }.joinToString("\n\n")
+        val about = aboutMail
         aboutMail = ""
         val soFar = AssistantHistory.recap(historyLines().dropLast(1))
         val previous = entries.dropLast(1).lastOrNull { !it.fromUser }?.text.orEmpty()
         val earlier = entries.flatMap { entry -> entry.actions.map { it.query } }.filter { it.isNotBlank() }.toSet()
+        // « Combien de non lus ? » n'attend pas que l'IA soit prête.
+        Thread {
+            val stamp = if (standsAlone) runCatching { AnswerShelf.stamp(this, mailbox.load()) }.getOrDefault("") else ""
+            val alone = if (forModel != null || redone != null) {
+                null
+            } else {
+                runCatching { answerAlone(question, mailbox) ?: stamp.takeIf { it.isNotEmpty() }?.let { keptAnswer(question, it, mailbox) } }.getOrNull()
+            }
+            if (alone == null) {
+                main.post {
+                    askAi(AskedOnce(question, modelText, stamp, soFar, previous, earlier), mails, rules, rulesText, mailbox)
+                }
+                return@Thread
+            }
+            main.post {
+                saidAlone = listOf(before, "« $question » : « ${alone.text.cut(400).replace("\n", " ")} »").filter { it.isNotEmpty() }.takeLast(2).joinToString("\n")
+                aboutMail = about
+                busy.value = false
+                entries.add(alone)
+                saveHistory()
+            }
+        }.start()
+    }
+
+    /** One question for the AI. [stamp] is the state of the mails when its answer can be kept, or empty. */
+    private class AskedOnce(
+        val question: String,
+        val modelText: String,
+        val stamp: String,
+        val soFar: String,
+        val previous: String,
+        val earlier: Set<String>,
+    )
+
+    private fun askAi(asked: AskedOnce, mails: List<MessageListItem>, rules: List<MailRule>, rulesText: String, mailbox: AssistantMailFacts.Mailbox) {
+        val question = asked.question
+        val previous = asked.previous
         MailAi.runOnAiThread {
             val started = System.currentTimeMillis()
             fun ask(): ChatEntry {
                 val current = conversation?.takeIf { it.isAlive } ?: newConversation(mails, rules, rulesText)
                 val answer = AssistantBrain.answer(
-                    current, question, modelText, mails, rules, mailbox, previous,
+                    current, question, asked.modelText, mails, rules, mailbox, previous,
                     onSaid = { said ->
                         main.post {
                             streaming.value = null
@@ -529,7 +692,7 @@ class AssistantActivity : BaseActivity() {
                         }
                     },
                 ) { text -> main.post { streaming.value = text } }
-                return widen(withoutStaleSearch(answer.entry, question, earlier))
+                return widen(withoutStaleSearch(answer.entry, question, asked.earlier))
             }
             val reply = try {
                 val isGoingOn = conversation != null
@@ -538,7 +701,7 @@ class AssistantActivity : BaseActivity() {
                     // Discussion trop longue pour le modèle : elle continue avec un rappel de ce qui a été dit.
                     runCatching { conversation?.close() }
                     conversation = null
-                    recap = soFar
+                    recap = asked.soFar
                     ask()
                 }
             } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
@@ -547,6 +710,7 @@ class AssistantActivity : BaseActivity() {
                 conversation = null
                 null
             }
+            if (reply != null && asked.stamp.isNotEmpty()) AnswerShelf.put(this, question, asked.stamp, reply)
             AiRegister.add(
                 if (reply != null) AiRegister.Kind.ASKED else AiRegister.Kind.ERROR,
                 (if (reply != null) "Assistant : " else "Assistant, sans réponse : ") + "« ${question.cut(80)} »",
@@ -616,6 +780,9 @@ class AssistantActivity : BaseActivity() {
             memory = memory,
             see = { AssistantTools.facts(applicationContext, it) },
             files = ::readFiles,
+            isPartial = LocalMails::isPartial,
+            meaningOf = { NoteRules.meaningOf(it, PersonalNotes.all(applicationContext)) },
+            recall = { asked -> AssistantBook.facts(asked, AssistantHistory.all(applicationContext).filter { it.id != historyId }) },
         )
     }
 
@@ -994,6 +1161,8 @@ internal data class ChatEntry(
     val fromUser: Boolean,
     val text: String,
     val actions: List<ProposedAction> = emptyList(),
+    /** Answers the person can touch instead of writing. */
+    val choices: List<String> = emptyList(),
 )
 
 @Composable
@@ -1008,6 +1177,7 @@ private fun AssistantScreen(
     onNew: () -> Unit,
     onLive: () -> Unit,
     onJournal: () -> Unit,
+    onNotes: () -> Unit,
     onReminders: () -> Unit,
     onUnsubscribe: () -> Unit,
     onVoice: () -> Unit,
@@ -1021,7 +1191,8 @@ private fun AssistantScreen(
     var input by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
     LaunchedEffect(entries.size, busy, streaming?.length?.div(80)) {
-        if (entries.isNotEmpty()) listState.animateScrollToItem(entries.size - 1 + if (busy) 1 else 0)
+        val more = if (busy || entries.lastOrNull()?.choices.orEmpty().isNotEmpty()) 1 else 0
+        if (entries.isNotEmpty()) listState.animateScrollToItem(entries.size - 1 + more)
     }
     Surface(modifier = Modifier.fillMaxSize(), color = BoltTheme.colors.surface) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -1033,6 +1204,7 @@ private fun AssistantScreen(
                 Pill("＋ Nouvelle", filled = false, onClick = onNew)
                 Pill("👁 IA en direct", filled = false, onClick = onLive)
                 Pill("📜 Journal", filled = false, onClick = onJournal)
+                Pill("🧠 Ce que je sais", filled = false, onClick = onNotes)
                 Pill("✅ À faire", filled = false, onClick = onReminders)
                 Pill("📭 Désabonnement", filled = false, onClick = onUnsubscribe)
             }
@@ -1051,6 +1223,15 @@ private fun AssistantScreen(
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
             ) {
                 items(entries) { entry -> Bubble(entry, onConfirm, onUndo, onCancel, onOpenMail, onOpenFile) }
+                // Les choix ne servent que pour la dernière réponse.
+                val choices = entries.lastOrNull()?.choices.orEmpty()
+                if (!busy && choices.isNotEmpty()) {
+                    item {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            choices.forEach { choice -> Pill(choice, filled = false) { onSend(choice) } }
+                        }
+                    }
+                }
                 if (busy) {
                     item { LiveReply(streaming, askedAt, readingLabel) }
                 }

@@ -24,6 +24,7 @@ internal object AiWork {
         "Bilan" to "Bilan du menu",
         "Mot du jour" to "Mot du jour",
         "Mesure" to "Mesures",
+        "Conversation rangée" to "Tes conversations",
     )
 
     private fun labelOf(entry: AiRegister.Entry): String = when {

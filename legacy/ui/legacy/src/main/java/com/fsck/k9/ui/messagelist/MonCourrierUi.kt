@@ -165,6 +165,10 @@ internal object LocalMails {
         }.getOrDefault(emptyList()).filter { it !in left }
     }
 
+    /** True when an account keeps only its latest mails on the phone (0 means all of them). */
+    fun isPartial(): Boolean =
+        runCatching { getKoin().get<LegacyAccountManager>().findAll() }.getOrDefault(emptyList()).any { it.displayCount > 0 }
+
     /**
      * The mails of every folder of every account, sent mails included, newest first. A mail kept in two folders is
      * given once. Blocking.

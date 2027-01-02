@@ -51,6 +51,7 @@ internal object MailCards {
         if (mails.isEmpty()) return false
         val known = loaded(context)
         forgetGone(context, mails)
+        addNumbers(context, mails)
         val queue = ArrayDeque(
             mails.filter { mail -> synchronized(lock) { keyOf(mail) !in known } && !ScamStore.isSuspicious(mail) },
         )
@@ -81,7 +82,7 @@ internal object MailCards {
         val written = batch.map { mail ->
             val text = "${mail.subject.orEmpty()}\n${textOf(mail)}"
             // Les sommes et les dates sont lues par le code : le petit modèle se trompe parfois en les recopiant.
-            keyOf(mail) to MailCard(sentences[mail].orEmpty(), MailFacts.amounts(text).take(MAX_FACTS), MailFacts.dates(text).take(MAX_FACTS))
+            keyOf(mail) to MailCard(sentences[mail].orEmpty(), MailFacts.amounts(text).take(MAX_FACTS), MailFacts.dates(text).take(MAX_FACTS), MailFacts.numbers(text).take(MAX_FACTS))
         }
         synchronized(lock) { cards?.putAll(written) }
         file(context).appendText(written.joinToString("") { (key, card) -> encode(key, card) + "\n" })
@@ -119,12 +120,27 @@ internal object MailCards {
         }
     }
 
+    /** The cards written before the numbers were kept get them now: the code reads them, the AI is not needed. */
+    private fun addNumbers(context: Context, mails: List<MessageListItem>) {
+        val old = mails.filter { mail -> synchronized(lock) { cards?.get(keyOf(mail))?.numbers == null && cards?.containsKey(keyOf(mail)) == true } }
+        if (old.isEmpty()) return
+        val texts = LocalMails.fullTexts(old.map { it.messageReference.toIdentityString() }.toSet())
+        synchronized(lock) {
+            val all = cards ?: return
+            old.forEach { mail ->
+                val text = "${mail.subject.orEmpty()}\n${texts[mail.messageReference.toIdentityString()] ?: mail.previewText}"
+                all.computeIfPresent(keyOf(mail)) { _, card -> card.copy(numbers = MailFacts.numbers(text).take(MAX_FACTS)) }
+            }
+            file(context).writeText(all.entries.joinToString("") { (key, card) -> encode(key, card) + "\n" })
+        }
+    }
+
     private fun encode(key: String, card: MailCard) = JSONObject().put("k", key).put("s", card.sentence)
-        .put("m", JSONArray(card.amounts)).put("d", JSONArray(card.dates)).toString()
+        .put("m", JSONArray(card.amounts)).put("d", JSONArray(card.dates)).put("n", card.numbers?.let { JSONArray(it) }).toString()
 
     private fun decode(line: String): Pair<String, MailCard> {
         val json = JSONObject(line)
         fun list(name: String) = json.getJSONArray(name).let { array -> List(array.length()) { array.getString(it) } }
-        return json.getString("k") to MailCard(json.getString("s"), list("m"), list("d"))
+        return json.getString("k") to MailCard(json.getString("s"), list("m"), list("d"), if (json.has("n")) list("n") else null)
     }
 }
