@@ -2,6 +2,7 @@ package com.fsck.k9.ui.messagelist
 
 import assertk.assertThat
 import assertk.assertions.contains
+import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
 import com.fsck.k9.FakeLegacyAccount
@@ -22,6 +23,21 @@ class AssistantMailFactsTest : RobolectricTest() {
         mail("La Banque Postale", "avis@labanquepostale.example", 3) +
         mail("Alex Petit", "a.petit@example.org", 5) +
         mail("Alex Roux", "a.roux@example.org", 6)
+
+    @Test
+    fun `the action follows what the person asked`() {
+        val answer = JSONObject("""{"action":"repondre","de":"Mairie","idee":"Je te rappelle"}""")
+        val (_, kept) = AssistantSaid.correct("", listOf(answer), "rappelle-moi le mail de la mairie demain", java.util.GregorianCalendar(2027, 0, 1, 8, 0).timeInMillis, false)
+        assertThat(kept.single().getString("action")).isEqualTo("rappeler")
+        assertThat(kept.single().getString("quand")).isEqualTo("2027-01-01 08:00")
+        val poem = JSONObject("""{"action":"ecrire","objet":"Mamie","texte":"Bonne fête mamie, à très vite."}""")
+        assertThat(AssistantSaid.correct("Voici :", listOf(poem), "écris un mot doux pour la fête de mamie", null, false))
+            .isEqualTo("Voici :\n\nBonne fête mamie, à très vite." to emptyList<JSONObject>())
+        val letter = JSONObject("""{"action":"ecrire","a":"Luc","texte":"C'est d'accord."}""")
+        val reply = AssistantSaid.correct("", listOf(letter), "réponds-lui que c'est d'accord", null, false).second.single()
+        assertThat(listOf("action", "de", "idee").map { reply.getString(it) }).containsExactly("repondre", "Luc", "C'est d'accord.")
+        assertThat(AssistantSaid.correct("", listOf(poem), "écris un mail à mamie", null, false).second).isEqualTo(listOf(poem))
+    }
 
     @Test
     fun `the request of the AI is looked for in every mail`() {

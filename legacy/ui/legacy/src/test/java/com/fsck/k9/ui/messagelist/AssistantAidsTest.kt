@@ -10,7 +10,6 @@ import assertk.assertions.isFalse
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import java.util.Calendar
-import org.json.JSONObject
 import org.junit.Test
 
 /** What the app does for the AI: the book, the notes, the other words, the dates, the corrections, the checks. */
@@ -125,21 +124,6 @@ class AssistantAidsTest {
         assertThat(AssistantSaid.reminderAt("rappelle-moi le mail le 9 janvier à 14h", now, null)).isEqualTo(at(2027, 0, 9, 14))
         assertThat(AssistantSaid.reminderAt("rappelle-moi ce que Luc a dit mardi", now, null)).isNull()
         assertThat(AssistantSaid.reminderAt("la veille à 18 h", now, null)).isNull()
-    }
-
-    @Test
-    fun `the action follows what the person asked`() {
-        val answer = JSONObject("""{"action":"repondre","de":"Mairie","idee":"Je te rappelle"}""")
-        val (_, kept) = AssistantSaid.correct("", listOf(answer), "rappelle-moi le mail de la mairie demain", at(2027, 0, 1, 8), false)
-        assertThat(kept.single().getString("action")).isEqualTo("rappeler")
-        assertThat(kept.single().getString("quand")).isEqualTo("2027-01-01 08:00")
-        val poem = JSONObject("""{"action":"ecrire","objet":"Mamie","texte":"Bonne fête mamie, à très vite."}""")
-        assertThat(AssistantSaid.correct("Voici :", listOf(poem), "écris un mot doux pour la fête de mamie", null, false))
-            .isEqualTo("Voici :\n\nBonne fête mamie, à très vite." to emptyList<JSONObject>())
-        val letter = JSONObject("""{"action":"ecrire","a":"Luc","texte":"C'est d'accord."}""")
-        val reply = AssistantSaid.correct("", listOf(letter), "réponds-lui que c'est d'accord", null, false).second.single()
-        assertThat(listOf("action", "de", "idee").map { reply.getString(it) }).containsExactly("repondre", "Luc", "C'est d'accord.")
-        assertThat(AssistantSaid.correct("", listOf(poem), "écris un mail à mamie", null, false).second).isEqualTo(listOf(poem))
     }
 
     @Test
