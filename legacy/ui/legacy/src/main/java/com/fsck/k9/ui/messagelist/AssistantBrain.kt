@@ -220,9 +220,13 @@ internal object AssistantBrain {
     private fun asSaid(reply: String, question: String, current: MessageListItem?, mailbox: AssistantMailFacts.Mailbox): String {
         val (said, jsons) = split(reply)
         val orders = jsons.mapNotNull { lenient(it) }
-        if (orders.isEmpty() || orders.size != jsons.size) return reply
         val now = System.currentTimeMillis()
         val at = AssistantSaid.reminderAt(question, now, current?.let { AssistantMailFacts.eventOf(it, mailbox, now) })
+        if (orders.isEmpty() || orders.size != jsons.size) {
+            // Le moment est dit et le mail est connu : il n'y a rien à redemander.
+            if (at == null || current == null) return reply
+            return "ACTION ${AssistantSaid.correct("", listOf(JSONObject()), question, at, isTalkingOfMail = true).second.single()}"
+        }
         val (text, kept) = AssistantSaid.correct(said, orders, question, at, current != null)
         return if (text == said && kept == orders) reply else (listOf(text) + kept.map { "ACTION $it" }).filter { it.isNotBlank() }.joinToString("\n")
     }
@@ -351,14 +355,16 @@ internal object AssistantBrain {
         if (wantsDoing.containsMatchIn(intent) && !justTalking.containsMatchIn(question) && '?' !in question) return null
         toolIn(reply, question)?.let { return it }
         // L'IA a répondu sans regarder, alors que la question nomme un expéditeur : l'appli regarde pour elle.
-        if (split(reply).second.isNotEmpty()) return null
+        // Une recherche où l'IA n'a rien écrit à chercher compte comme pas de recherche.
+        val isBlind = split(reply).second.mapNotNull { lenient(it) }.let { all -> all.isNotEmpty() && all.all { it.optString("action") == "consulter" } }
+        if (split(reply).second.isNotEmpty() && !isBlind) return null
         // « Oui » à « veux-tu voir ces mails ? » : l'IA l'a dit sans le demander, l'appli les cherche.
         if (intent != question) mailbox.memory.offered?.let { return Tool.Look(it) }
         mailbox.memory.offered = null
         AssistantMailFacts.fromQuestion(question, mailbox.load())?.let { return Tool.Look(it) }
         // « C'est quand mon rendez-vous chez le dentiste ? » : la réponse est dans les mails, l'IA ne doit pas la deviner.
         // « Je dois payer les 1,99 € pour mon colis ? » : l'IA demande de quel colis il s'agit, alors que les mails le disent.
-        val isLost = '?' in reply.takeLast(ENDING) || refuses.containsMatchIn(reply)
+        val isLost = isBlind || '?' in reply.takeLast(ENDING) || refuses.containsMatchIn(reply)
         if (!AssistantFigures.asksMyFacts(question) && !(isLost && AssistantFigures.asksAboutMine(question))) return null
         return AssistantMailFacts.forFact(question, mailbox, isLost)?.let { Tool.Look(it) }
     }

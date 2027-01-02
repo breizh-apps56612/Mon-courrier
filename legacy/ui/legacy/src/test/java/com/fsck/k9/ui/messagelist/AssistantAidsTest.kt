@@ -7,6 +7,7 @@ import assertk.assertions.doesNotContain
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
+import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import java.util.Calendar
@@ -137,6 +138,13 @@ class AssistantAidsTest {
 
     private fun at(year: Int, month: Int, day: Int, hour: Int, minute: Int = 0) =
         Calendar.getInstance().apply { clear(); set(year, month, day, hour, minute) }.timeInMillis
+
+    @Test
+    fun `a model that repeats itself is stopped`() {
+        val rule = "\"regle\":\"de:Mairie de Kerlann & objet:Conseil municipal du mois\","
+        assertThat(AssistantCheck.loopStart("ACTION {" + rule.repeat(12))).isNotNull()
+        assertThat(AssistantCheck.loopStart((1..40).joinToString("\n") { "$it. Le $it mai, Mairie : compte rendu du conseil, rien à signaler" })).isNull()
+    }
 
     @Test
     fun `a mail cannot give orders to the AI`() {
