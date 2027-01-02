@@ -155,7 +155,9 @@ internal object AssistantBrain {
         }
         // « Le mail sur les frais de douane » est trouvé par son objet : demander lequel c'est ne sert à rien.
         val asked = asking(reply)
-        if (asked != null && named == null) return Outcome(asked, actionLines = 1, repaired = false, fallback = false, raw = reply)
+        // « Vire tous les mails de X » dit déjà tout : la carte est proposée au lieu de demander.
+        val isClear = asked != null && '?' !in question && guard(question, Parsed("", emptyList(), 0, false), mails, rules, intent).actions.any { it.mails.isNotEmpty() }
+        if (asked != null && named == null && !isClear) return Outcome(asked, actionLines = 1, repaired = false, fallback = false, raw = reply)
         var parsed = usable(parse(reply, mails, rules, current), intent).let { if (asked == null) it else it.copy(text = "") }
         val needsActions = (wantsActions.containsMatchIn(intent) && !justTalking.containsMatchIn(question)) ||
             parsed.dangling || parsed.actionLines > 0 || (named != null && !justTalking.containsMatchIn(question) && '?' !in question)
@@ -317,11 +319,12 @@ internal object AssistantBrain {
     }
 
     private fun firstTool(question: String, intent: String, reply: String, mailbox: AssistantMailFacts.Mailbox): Tool? {
+        // « Quoi de neuf ? » : les mails pas encore lus, pas seulement ce qu'il y a à faire.
+        if (whatIsNew.containsMatchIn(question)) return Tool.Look(AssistantMailFacts.Request(unread = true))
         (toolIn(reply, question) as? Tool.See)?.let {
             // « Combien de mails non lus ? » : l'IA demande parfois les choses à faire, qui ne donnent pas ce nombre.
             val countsUnread = howMany.containsMatchIn(question) && unreadAsked.containsMatchIn(question)
-            // « Quoi de neuf ? » : les mails pas encore lus, pas seulement ce qu'il y a à faire.
-            return if (countsUnread || whatIsNew.containsMatchIn(question)) Tool.Look(AssistantMailFacts.Request(unread = true)) else it
+            return if (countsUnread) Tool.Look(AssistantMailFacts.Request(unread = true)) else it
         }
         // « Tu m'avais dit quoi ? » : la réponse est dans une ancienne conversation.
         if (AssistantBook.asksPast(question)) return Tool.Recall(question)
@@ -552,7 +555,7 @@ internal object AssistantBrain {
     private fun nextStep(question: String, isLast: Boolean) = (if (isLast) "" else MORE_TOOLS) + """
         |Réponds maintenant à « $question » avec ces résultats, comme dans une conversation : explique ce que tu as trouvé,
         |avec les détails utiles, et développe si la question le mérite. Tutoie-la et donne les chiffres
-        |exacts ci-dessus. Si plusieurs personnes différentes portent ce nom, demande laquelle. Sinon, tu peux finir par une question qui propose une suite utile.
+        |exacts ci-dessus. Si ces résultats ne disent pas ce qui est demandé, commence par le dire franchement. Si plusieurs personnes différentes portent ce nom, demande laquelle. Sinon, tu peux finir par une question qui propose une suite utile.
     """.trimMargin()
 
     private fun compute(expression: String): String = ExactMath.compute(expression)
@@ -596,7 +599,7 @@ internal object AssistantBrain {
         RegexOption.IGNORE_CASE,
     )
     private val unreadAsked = Regex("\\b(non|pas)[- ](encore )?lus?\\b", RegexOption.IGNORE_CASE)
-    private val whatIsNew = Regex("quoi de neuf|du nouveau|nouveaux (mails|messages)", RegexOption.IGNORE_CASE)
+    private val whatIsNew = Regex("quoi de neuf|du nouveau dans mes", RegexOption.IGNORE_CASE)
     private val howMany = Regex("combien|how many|nombre de", RegexOption.IGNORE_CASE)
 
     /**

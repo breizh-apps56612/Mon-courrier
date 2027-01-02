@@ -269,12 +269,18 @@ internal object AssistantMailFacts {
             // « médecin » : aucun mail ne le dit, mais l'un parle de « docteur ».
             val wide = AssistantLexicon.widen(request.text)
             val other = if (wide.isEmpty()) found else look(request.copy(text = wide), question, mailbox)
-            return other.takeIf { it.count > 0 } ?: closest(request, question, mailbox) ?: found
+            return other.takeIf { it.count > 0 } ?: closest(request, question, mailbox) ?: fromWords(request, question, mailbox) ?: found
         }
         val wider = look(request.copy(text = ""), question, mailbox)
         if (wider.count == 0) return found
         val note = "Aucun mail de cette personne ne contient « ${request.text} ». Voici donc tous ses mails.\n"
         return Found(wider.count, note + wider.facts, wider.plainAnswer, wider.card, wider.total)
+    }
+
+    /** The word chosen by the AI (« vacances ») is in no mail: the words of the person, month included. */
+    private fun fromWords(request: Request, question: String, mailbox: Mailbox): Found? {
+        val words = AssistantFigures.wideWords(question).joinToString(" ")
+        return if (words == request.text) null else closest(request.copy(text = words), question, mailbox)
     }
 
     /** No mail holds every word: the mails that hold most of them. */

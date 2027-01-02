@@ -270,6 +270,9 @@ internal object AssistantFigures {
     fun topicWords(question: String): List<String> = TodoRules.plain(question).split(Regex("[^\\p{L}\\p{N}]+"))
         .filter { it.length >= MIN_WORD && it !in emptyWords && !gapWord.matches(it) && !it.all { c -> c.isDigit() } }.distinct()
 
+    /** The same with the months: « on dort où en juillet ? » is found by its month when nothing else is. */
+    fun wideWords(question: String): List<String> = (topicWords(question) + topicWordsAndMonths(TodoRules.plain(question)).filter { it in monthNames }).distinct()
+
     /** What to look for to answer a question about a total, with the other words that mails use for it. */
     fun topic(question: String): String = family(question) ?: topicWords(question).take(3).joinToString(" ")
 

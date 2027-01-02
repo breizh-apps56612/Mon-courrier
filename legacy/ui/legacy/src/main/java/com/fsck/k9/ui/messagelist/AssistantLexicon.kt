@@ -26,7 +26,7 @@ internal object AssistantLexicon {
         impot | fiscal | taxe | dgfip
         train | sncf | billet
         avion | vol | embarquement
-        hotel | hebergement | reservation | sejour | gite
+        hotel | hebergement | reservation | sejour | gite | nuit | dormir
         vacances | conges | sejour
         contrat | adhesion
         resiliation | resilier
