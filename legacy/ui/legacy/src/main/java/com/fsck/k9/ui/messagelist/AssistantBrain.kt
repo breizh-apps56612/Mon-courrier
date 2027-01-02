@@ -453,7 +453,10 @@ internal object AssistantBrain {
                     "regarde les dates et les expéditeurs, puis écris une ligne ACTION additionner, avec \"retirer\" (numéros à écarter) ou \"numeros\" (numéros à garder)."
                 is Tool.Open -> {
                     val parts = if (summary.containsMatchIn(question)) AssistantMailFacts.parts(current.number, mailbox) else emptyList()
-                    if (parts.isEmpty()) AssistantMailFacts.open(current.number, mailbox) else readParts(parts, conversation, memory)
+                    val read = if (parts.isEmpty()) AssistantMailFacts.open(current.number, mailbox) else readParts(parts, conversation, memory)
+                    // « Résume mes mails non lus » : l'IA en ouvre un et oublie les autres. La liste lui est redonnée avec.
+                    val others = found?.takeIf { it.count in 2..MAX_SUMMED && aboutSeveral(question) }
+                    if (others == null) read else "$read\n\n${others.facts}\n\nLa question porte sur ces ${others.count} mails, pas sur un seul : dis l'essentiel de chacun."
                 }
                 is Tool.Recall -> mailbox.recall(current.text)
                 is Tool.See -> mailbox.see(current.what).also { results += it }
@@ -525,6 +528,8 @@ internal object AssistantBrain {
             }
             if (strangers.isNotEmpty() && text.isNotBlank()) text = "$text\n\nÀ vérifier : je n'ai lu ce nom dans aucun mail (${strangers.take(MAX_NOTED).joinToString(", ")})."
         }
+        // « concernant votre facture » : recopié d'un mail. Un texte écrit pour quelqu'un d'autre garde son « vous ».
+        if (!forSomeoneElse.containsMatchIn(question)) text = FrenchPolish.familiar(text)
         val plain = (listOfNotNull(found?.plainAnswer) + results).joinToString("\n").ifBlank { "Je n'ai pas trouvé de réponse." }
         // Avec des montants, le nombre de mails trouvés compte aussi ceux que l'IA a écartés : il n'est pas ajouté.
         val isSimpleCount = counts && (howManyMails.containsMatchIn(question) || !asksPrice.containsMatchIn(question)) && looks.size == 1 && steps == 1 && looks.none { it.amounts }
@@ -563,6 +568,14 @@ internal object AssistantBrain {
             raw = "$firstReply\n--- $steps étapes ---\n$reply",
         )
     }
+
+    private const val MAX_SUMMED = 8
+    private val severalMails = Regex("\\b(mes|les|ces|des) (\\p{L}+ )?(mails?|messages?|courriers?)\\b", RegexOption.IGNORE_CASE)
+
+    /** « Résume mes mails non lus » is about all of them, not about the one the AI chose to open. */
+    internal fun aboutSeveral(question: String) = summary.containsMatchIn(question) && severalMails.containsMatchIn(question)
+
+    private val forSomeoneElse = Regex("[eé]cri|r[eé]pon|r[eé]dig|tradui|brouillon|dis[- ](lui|leur|[aà])", RegexOption.IGNORE_CASE)
 
     private val summary = Regex("r[eé]sum|en bref|l'essentiel|en gros|dit quoi|de quoi (il |[cç]a )?parle", RegexOption.IGNORE_CASE)
 

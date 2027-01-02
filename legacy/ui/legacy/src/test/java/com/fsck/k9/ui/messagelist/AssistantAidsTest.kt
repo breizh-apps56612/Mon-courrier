@@ -104,6 +104,20 @@ class AssistantAidsTest {
     }
 
     @Test
+    fun `words copied from a mail become familiar, its quotes stay`() {
+        assertThat(FrenchPolish.familiar("Aquavia, concernant votre facture d'eau. Votre échéance et votre colis."))
+            .isEqualTo("Aquavia, concernant ta facture d'eau. Ton échéance et ton colis.")
+        listOf("Le mail « Votre facture est prête » est arrivé.", "Il écrit \"votre compte\".", "votre Altesse")
+            .forEach { assertThat(FrenchPolish.familiar(it)).isEqualTo(it) }
+    }
+
+    @Test
+    fun `a summary of several mails is not about one mail`() {
+        listOf("Résume mes mails non lus", "résume les derniers messages").forEach { assertThat(AssistantBrain.aboutSeveral(it)).isEqualTo(true) }
+        listOf("Résume le mail de Nadia", "montre mes mails non lus").forEach { assertThat(AssistantBrain.aboutSeveral(it)).isEqualTo(false) }
+    }
+
+    @Test
     fun `what nobody gave is found and left out`() {
         val known = AssistantCheck.words("Sophie Durand t'a écrit pour le dîner")
         assertThat(AssistantCheck.unfoundedNames("Le mail de Sophie parle de Bertrand.", known)).containsExactly("Bertrand")

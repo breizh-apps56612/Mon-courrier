@@ -30,15 +30,29 @@ internal object FrenchPolish {
     private val markdown = Regex("(?m)^#{1,4} +|\\*\\*")
     private val star = Regex("(?m)^(\\s*)\\* +")
 
-    fun fix(text: String): String {
-        val plain = star.replace(markdown.replace(text, ""), "$1- ")
+    fun fix(text: String): String = outsideQuotes(star.replace(markdown.replace(text, ""), "$1- "), ::correct).trim()
+
+    private val feminine = "facture|commande|carte|livraison|place|demande|maison|voiture|banque|mutuelle|box|ligne|garantie|cotisation|taxe"
+    private val masculine = "colis|compte|contrat|billet|bulletin|passeport|loyer|paiement|abonnement|avis|espace|adresse|assurance|" +
+        "inscription|attestation|échéance|ordonnance|prélèvement|rendez-vous|dossier|solde|relevé|achat|train|logement|paquet"
+    private val yourFeminine = Regex("\\bvotre (?=(?:$feminine)\\b)", ignore)
+    private val yourMasculine = Regex("\\bvotre (?=(?:$masculine)(?!\\p{L}))", ignore)
+
+    /** « votre facture », copied from a mail, becomes « ta facture ». Only known words; the rest and what is quoted stay. */
+    fun familiar(text: String): String = outsideQuotes(text) { part ->
+        fun said(regex: Regex, word: String, from: String) =
+            regex.replace(from) { if (it.value.first().isUpperCase()) word.replaceFirstChar(Char::uppercaseChar) else word }
+        said(yourMasculine, "ton ", said(yourFeminine, "ta ", part))
+    }
+
+    private fun outsideQuotes(plain: String, change: (String) -> String): String {
         val fixed = StringBuilder()
         var at = 0
         quoted.findAll(plain).forEach { match ->
-            fixed.append(correct(plain.substring(at, match.range.first))).append(match.value)
+            fixed.append(change(plain.substring(at, match.range.first))).append(match.value)
             at = match.range.last + 1
         }
-        return fixed.append(correct(plain.substring(at))).toString().trim()
+        return fixed.append(change(plain.substring(at))).toString()
     }
 
     private fun correct(part: String) = fixes.fold(part) { text, (wrong, right) ->
