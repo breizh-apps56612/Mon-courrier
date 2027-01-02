@@ -121,6 +121,7 @@ def main():
     p.add_argument("sortie")
     p.add_argument("--nom", default="modèle")
     p.add_argument("--seulement", default="", help="familles séparées par des virgules")
+    p.add_argument("--contexte", type=int, default=8192, help="taille de contexte du modèle, en jetons")
     p.add_argument("--part", default="1/1", help="2/4 : la deuxième part sur quatre, pour aller plus vite à plusieurs")
     o = p.parse_args()
     import litert_lm
@@ -129,7 +130,7 @@ def main():
     sortie = Path(o.sortie)
     (sortie / "cache").mkdir(parents=True, exist_ok=True)
     debut = time.time()
-    moteur = litert_lm.Engine(o.modele, backend=interfaces.CPU(), max_num_tokens=8192, cache_dir=str(sortie / "cache"))
+    moteur = litert_lm.Engine(o.modele, backend=interfaces.CPU(), max_num_tokens=o.contexte, cache_dir=str(sortie / "cache"))
     print(f"Modèle chargé en {time.time() - debut:.0f} s", flush=True)
     familles = set(filter(None, o.seulement.split(",")))
     choisies = [q for q in QUESTIONS if not familles or q["famille"] in familles]
@@ -141,10 +142,12 @@ def main():
         for q in (q for q in choisies if q["boite"] == nom):
             boite, t0 = BOITES[nom](), time.time()
             conv = moteur.create_conversation(system_message=consignes, automatic_tool_calling=False,
+                                              extra_context={"enable_thinking": False},
                                               sampler_config=interfaces.SamplerConfig(top_k=1, top_p=1.0, temperature=0.0))
 
             def envoyer(t):
-                return str(conv.send_message(t))
+                # Certains modèles réfléchissent à voix haute avant de répondre : l'appli ne le montrerait pas.
+                return re.sub(r"(?s)^.*?</think>\s*", "", str(conv.send_message(t)))
 
             tout, lu_tout, etapes = [], [], 0
             try:

@@ -1,0 +1,70 @@
+name: Comparer des modeles candidats
+
+# Même examen que modele.yml, pour chaque modèle gratuit de tools/modele/candidats.json. Ne bloque rien.
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["tools/modele/candidats.json"]
+permissions:
+  contents: read
+jobs:
+  liste:
+    runs-on: ubuntu-latest
+    outputs:
+      modeles: ${{ steps.l.outputs.modeles }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: l
+        run: echo "modeles=$(python3 -c 'import json;print(json.dumps(json.load(open("tools/modele/candidats.json"))))')" >> "$GITHUB_OUTPUT"
+  examen:
+    needs: liste
+    name: ${{ matrix.m.nom }} (${{ matrix.part }}/3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        m: ${{ fromJson(needs.liste.outputs.modeles) }}
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: LiteRT-LM et modèle
+        run: |
+          VERSION=$(grep -oP '^litert\S*\s*=\s*"\K[^"]+' gradle/libs.versions.toml | head -1)
+          pip install --quiet "litert-lm-api==${VERSION:?version introuvable}"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/modele.litertlm" "https://huggingface.co/litert-community/${{ matrix.m.fichier }}"
+      - name: Examen
+        run: >-
+          python3 tools/modele/examen.py "$RUNNER_TEMP/modele.litertlm" "$RUNNER_TEMP/sortie" --nom "${{ matrix.m.nom }}"
+          --contexte ${{ matrix.m.contexte }} --part ${{ matrix.part }}/3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: candidat-${{ matrix.m.nom }}-${{ matrix.part }}
+          path: ${{ runner.temp }}/sortie/examen.json
+          retention-days: 30
+  bilan:
+    needs: examen
+    if: always() && needs.examen.result != 'cancelled'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: candidat-*
+          path: parts
+      - run: |
+          for m in $(python3 -c 'import json;print(*[x["nom"] for x in json.load(open("tools/modele/candidats.json"))])'); do
+            mkdir -p "un/$m"; cp -r parts/candidat-$m-* "un/$m/" 2>/dev/null
+            echo "######## $m"; python3 tools/modele/bilan.py "un/$m" || echo "pas de note"
+          done | tee -a "$GITHUB_STEP_SUMMARY"
