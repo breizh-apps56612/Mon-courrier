@@ -155,6 +155,7 @@ class DrawersActivity : BaseActivity() {
                     if (left > 0 && MailAi.isActive) ToolPill(if (isFilling) "Arrêter" else "Ranger maintenant", filled = !isFilling) { if (isFilling) stopFilling() else startFilling() }
                 }
             }
+            if (all != null && MailAi.isActive) item { ToolPill("Tout relire depuis zéro") { askRestart() } }
             val filed = all?.filed.orEmpty().groupBy { it.conclusion.drawer }
             items(Drawer.entries.filter { it in filed }, key = { it.name }) { drawer ->
                 val inside = filed.getValue(drawer).map { it.conclusion }
@@ -204,6 +205,22 @@ class DrawersActivity : BaseActivity() {
         reader.execute { MailCards.place(applicationContext, one.mail, conclusion) }
         reload()
         Toast.makeText(this, "C'est noté, l'Assistant en tiendra compte.", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun askRestart() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Tout relire depuis zéro ?")
+            .setMessage("L'IA vide ses tiroirs, puis relit chaque mail et chaque fichier. Tes mails ne bougent pas, et ce que tu as corrigé toi-même est gardé. Cela peut prendre longtemps : laisse cet écran ouvert, ou mets le téléphone en charge.")
+            .setPositiveButton("Tout relire") { _, _ ->
+                stopFilling()
+                reader.execute {
+                    runCatching { MailCards.restart(applicationContext) }
+                    runOnUiThread { if (!isFinishing) startFilling() }
+                }
+                reload()
+            }
+            .setNegativeButton("Annuler", null)
+            .show()
     }
 
     private fun askDrawer(one: MailCards.Filed) {

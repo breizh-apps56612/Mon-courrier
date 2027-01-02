@@ -156,14 +156,26 @@ internal object MailCards {
         var left = 0
         val filed = LocalMails.loadEverywhere().filter { !ScamStore.isSuspicious(it) }.mapNotNull { mail ->
             val card = get(context, mail)
-            val conclusion = card?.conclusion ?: run {
-                left++
-                FileMemory.of(context, mail).takeIf { it.isNotEmpty() }
-                    ?.let { conclude(mail, null, mail.previewText, it, rules) }?.takeIf { it.drawer == Drawer.SALARY && it.sure }
-            }
-            conclusion?.let { Filed(mail, it, card?.sentence.orEmpty()) }
+            if (card?.conclusion == null) left++
+            conclusionOf(context, mail, rules)?.let { Filed(mail, it, card?.sentence.orEmpty()) }
         }
         return Drawers(filed, left)
+    }
+
+    /** What is kept of this mail, or of its pay slip alone when the AI has not read the mail yet. Blocking. */
+    fun conclusionOf(context: Context, mail: MessageListItem, rules: List<MailRule>): Conclusion? = get(context, mail)?.conclusion
+        ?: FileMemory.of(context, mail).takeIf { it.isNotEmpty() }
+            ?.let { conclude(mail, null, mail.previewText, it, rules) }?.takeIf { it.drawer == Drawer.SALARY && it.sure }
+
+    /** Every mail and every file is read again. What the person corrected stays as they said. Blocking. */
+    fun restart(context: Context) {
+        val all = loaded(context)
+        synchronized(lock) {
+            all.entries.forEach { if (it.value.conclusion?.byHand != true) it.setValue(it.value.copy(conclusion = null)) }
+            lookedAgain.clear()
+            file(context).writeText(all.entries.joinToString("") { (key, card) -> encode(key, card) + "\n" })
+        }
+        FileMemory.clear(context)
     }
 
     /** The person puts this mail elsewhere, or says what is right: the AI never changes it again. Blocking. */

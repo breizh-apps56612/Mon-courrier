@@ -173,6 +173,13 @@ internal object FileMemory {
         return found
     }
 
+    /** Forgets everything that was read: the files themselves stay in the mails, and are read again. Blocking. */
+    fun clear(context: Context) {
+        db(context).delete("files", null, null)
+        db(context).delete("mails", null, null)
+        tried.clear()
+    }
+
     /** How many files are known by their text. */
     fun count(context: Context): Int =
         db(context).rawQuery("SELECT COUNT(*) FROM files WHERE state = 'READ'", null).use { if (it.moveToFirst()) it.getInt(0) else 0 }
