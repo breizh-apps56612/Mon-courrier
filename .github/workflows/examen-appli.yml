@@ -7,7 +7,7 @@ on:
     branches: ["claude/**"]
     paths:
       - "legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/Assistant*.kt"
-      - "legacy/ui/legacy/src/test/java/com/fsck/k9/ui/messagelist/AssistantExam.kt"
+      - "legacy/ui/legacy/src/test/java/com/fsck/k9/ui/messagelist/Assistant*.kt"
       - "tools/modele/examen_appli.py"
       - ".github/workflows/examen-appli.yml"
 permissions:
