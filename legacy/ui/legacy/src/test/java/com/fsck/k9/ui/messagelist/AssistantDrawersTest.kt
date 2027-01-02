@@ -29,6 +29,11 @@ class AssistantDrawersTest {
         assertThat(ad.drawer).isEqualTo(Drawer.NOTHING)
         assertThat(ad.amount).isEqualTo(null)
 
+        val offer = settle("1|paie|Emplois|Une offre.", "3 offres d'emploi près de chez vous", "Plombier (H/F), CDI. Salaire : 2 650 € par mois. Postulez.")
+        assertThat(offer.drawer).isEqualTo(Drawer.NOTHING)
+        val loan = settle("1|banque|Banque|Un prêt.", "Prêt personnel", "Empruntez jusqu'à 30 000 € dès 1 500 € de salaire.", isAd = true)
+        assertThat(loan.drawer).isEqualTo(Drawer.NOTHING)
+
         val friend = settle("1|paie|Maud|Maud a son salaire.", "Enfin !", "J'ai touché mon premier salaire, 1 450 € !")
         assertThat(friend.sure).isFalse()
     }

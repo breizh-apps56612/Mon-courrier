@@ -2,13 +2,13 @@ package com.fsck.k9.ui.messagelist
 
 import java.math.BigDecimal
 
-/** Where the AI puts what it understood of a mail. [code] is the word it writes. */
-internal enum class Drawer(val code: String, val label: String, val emoji: String, val isMoney: Boolean = true) {
-    SALARY("paie", "Salaires", "💶"),
-    BILL("facture", "Factures", "🧾"),
-    PURCHASE("achat", "Achats", "🛍"),
+/** Where the AI puts what it understood of a mail. [code] is the word it writes. The amounts of a drawer that [adds] make a total. */
+internal enum class Drawer(val code: String, val label: String, val emoji: String, val isMoney: Boolean = true, val adds: Boolean = false) {
+    SALARY("paie", "Salaires", "💶", adds = true),
+    BILL("facture", "Factures", "🧾", adds = true),
+    PURCHASE("achat", "Achats", "🛍", adds = true),
     BANK("banque", "Banque", "🏦"),
-    TAX("impot", "Impôts", "🏛"),
+    TAX("impot", "Impôts", "🏛", adds = true),
     INSURANCE("assurance", "Assurances", "🛡"),
     HEALTH("sante", "Santé", "🩺"),
     CONTRACT("contrat", "Contrats et abonnements", "📄"),
@@ -55,6 +55,9 @@ internal object DrawerRules {
     private const val MAX_WHO = 60
     private const val MAX_SENTENCE = 240
     private const val CLEAR = 55
+
+    // « Total payé », « montant prélevé » : dans un mail classé en pub, il faut au moins ça pour y croire.
+    private const val PAID = 80
 
     val PROMPT = """
         Tu lis les mails et les documents d'une personne et tu ranges chacun dans un tiroir, pour qu'elle le retrouve plus tard.
@@ -133,13 +136,15 @@ internal object DrawerRules {
         if (unread != null && (drawer == Drawer.SALARY || AssistantFigures.isSlipName(unread.name))) {
             return Conclusion(Drawer.SALARY, who, month = AssistantFigures.monthOf(unread.text), proof = unread.name, sure = false, missing = missing)
         }
+        // Le salaire d'une offre d'emploi n'a été versé à personne.
+        if (drawer == Drawer.SALARY && AssistantFigures.isJobOffer(body)) return Conclusion(Drawer.NOTHING, who, missing = missing)
         if (drawer == Drawer.SALARY) return salaryInMail(who, body, isSentToAll, missing)
         if (!drawer.isMoney) return Conclusion(drawer, who, missing = missing)
         val inMail = AssistantFigures.best(body)
         val inFile = files.mapNotNull { file -> AssistantFigures.best(file.text)?.let { file.name to it } }.maxByOrNull { it.second.score }
         val isFile = inFile != null && inFile.second.score > (inMail?.score ?: 0)
         val sum = if (isFile) inFile?.second else inMail
-        if (isAd && (sum == null || AssistantFigures.fit(sum, subject, emptyList(), isAd = true) != AssistantFigures.Fit.SURE)) return Conclusion(Drawer.NOTHING, who, missing = missing)
+        if (isAd && (sum == null || sum.score < PAID)) return Conclusion(Drawer.NOTHING, who, missing = missing)
         return Conclusion(
             drawer, who, sum?.value, sum?.quote.orEmpty(), proof = if (isFile) inFile?.first.orEmpty() else "",
             sure = sum == null || sum.sure || sum.score >= CLEAR, missing = missing,
@@ -180,7 +185,7 @@ internal object DrawerRules {
         val total = counted.fold(BigDecimal.ZERO) { sum, index -> sum + (inside[index].amount ?: BigDecimal.ZERO) }
         val doubts = inside.count { !it.sure }
         return "${inside.size} mail${if (inside.size > 1) "s" else ""}" +
-            (if (counted.isEmpty()) "" else ", total ${AssistantFigures.write(total)}") + (if (doubts == 0) "" else ", $doubts à vérifier")
+            (if (counted.isEmpty() || !inside.first().drawer.adds) "" else ", total ${AssistantFigures.write(total)}") + (if (doubts == 0) "" else ", $doubts à vérifier")
     }
 
     /** The drawer that answers a question about [family], see [AssistantFigures.family]. Null when several could. */
