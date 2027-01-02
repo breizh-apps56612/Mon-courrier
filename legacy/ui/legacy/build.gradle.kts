@@ -30,6 +30,8 @@ dependencies {
     implementation(libs.litertlm.android)
     // Mon Courrier : lecture du texte des PDF joints, sur le téléphone.
     implementation(libs.pdfbox.android)
+    // Mon Courrier : lecture des photos et des scans joints, sur le téléphone.
+    implementation(libs.tesseract.android)
     implementation(projects.feature.notification.api)
     // TODO: Remove AccountOauth dependency
     implementation(projects.feature.account.oauth)

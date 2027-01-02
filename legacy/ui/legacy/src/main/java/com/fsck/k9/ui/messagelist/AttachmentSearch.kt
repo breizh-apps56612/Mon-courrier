@@ -27,7 +27,6 @@ internal class AttachmentSearch(private val attachments: AttachmentFiles) {
             if (index % PROGRESS_STEP == 0) onProgress("Je liste les pièces jointes… ${index * 100 / mails.size} %")
             files += attachments.read(mail, MailCategory.PEOPLE)
         }
-        attachments.forgetOthers(files)
         return files
     }
 
@@ -45,7 +44,11 @@ internal class AttachmentSearch(private val attachments: AttachmentFiles) {
             }
             var content = ""
             when {
-                file.mime.startsWith("image/") -> withoutText++
+                attachments.isPicture(file) -> {
+                    // Seulement si l'appli a déjà reconnu ses lettres : ce serait trop long maintenant.
+                    content = attachments.known(file)
+                    if (content.length < MIN_TEXT) withoutText++
+                }
                 !FileText.isReadable(file.name, file.mime) -> unreadable++
                 !file.local -> missing += file
                 else -> {

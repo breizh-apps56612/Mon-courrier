@@ -13,6 +13,7 @@ import com.fsck.k9.mail.Part
 import com.fsck.k9.mailstore.AttachmentViewInfo
 import com.fsck.k9.provider.AttachmentTempFileProvider
 import com.fsck.k9.ui.R
+import com.fsck.k9.ui.messagelist.FileViewerActivity
 import java.io.IOException
 import kotlin.coroutines.resume
 import kotlinx.coroutines.CoroutineDispatcher
@@ -33,7 +34,8 @@ class AttachmentController internal constructor(
     private val attachmentDisplayController: AttachmentDisplayController,
     private val attachment: AttachmentViewInfo,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-    private val logger: Logger
+    private val logger: Logger,
+    private val mailReference: String? = null,
 ) {
     private val viewIntentFinder: ViewIntentFinder = ViewIntentFinder(context)
 
@@ -151,6 +153,8 @@ class AttachmentController internal constructor(
     }
 
     private suspend fun viewLocalAttachment() {
+        // Mon Courrier : la liseuse de l'appli d'abord, une autre appli pour ce qu'elle ne sait pas montrer.
+        if (FileViewerActivity.open(context, attachment.internalUri, attachment.displayName, attachment.mimeType, mailReference, isFromMail = true)) return
         val intent = withContext(ioDispatcher) { getBestViewIntent() }
         if (intent != null) {
             try {

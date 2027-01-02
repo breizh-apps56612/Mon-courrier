@@ -54,14 +54,16 @@ class AssistantExam : RobolectricTest() {
         val box = exam.getJSONObject("boite")
         val texts = mutableMapOf<String, String>()
         val scams = mutableSetOf<String>()
-        val pieces = mutableMapOf<String, String>()
+        val pieces = mutableMapOf<String, FileNote>()
         val named = mutableSetOf<String>()
         val all = box.getJSONArray("mails").objects().mapIndexed { index, json ->
             val item = mail(json, index, now)
             val key = item.messageReference.toIdentityString()
             texts[key] = json.getString("texte")
             if (json.optBoolean("arnaque")) scams += key
-            json.optString("piece").takeIf { it.isNotEmpty() }?.let { pieces[key] = it }
+            json.optString("piece").takeIf { it.isNotEmpty() }?.let {
+                pieces[key] = FileNote(json.optString("fichier").ifEmpty { "document.pdf" }, FileNote.State.READ, it)
+            }
             if (AssistantFigures.isSlipName(json.optString("fichier"))) named += key
             item
         }
@@ -92,7 +94,16 @@ class AssistantExam : RobolectricTest() {
                     MailCard("", MailFacts.amounts(text).take(3), MailFacts.dates(text).take(3), MailFacts.numbers(text).take(3))
                 },
                 memory = memory,
-                files = { AssistantMailFacts.Files(listOfNotNull(pieces[it.messageReference.toIdentityString()])) },
+                files = { AssistantMailFacts.Files(listOfNotNull(pieces[it.messageReference.toIdentityString()]?.text)) },
+                notes = { item, _ -> listOfNotNull(pieces[item.messageReference.toIdentityString()]) },
+                holdingFiles = { words, onlyHead ->
+                    val wanted = words.map { Regex("(^|[^\\p{L}\\p{N}])" + AssistantFigures.pattern(it)) }
+                    val mails = all.associate { it.messageReference.toIdentityString() to MailRulesStore.normalize("${it.displayName} ${it.subject}") }
+                    pieces.filter { (key, note) ->
+                        val plain = MailRulesStore.normalize("${note.name} ${note.text}").let { if (onlyHead) it.cut(note.name.length + 400) else it }
+                        wanted.any { it.containsMatchIn(plain) } && wanted.all { it.containsMatchIn(plain) || it.containsMatchIn(mails.getValue(key)) }
+                    }.keys
+                },
                 slips = { named },
                 see = { what -> if ("faire" in what) "À faire, repéré dans les mails :\n" + box.getString("a_faire") else "Rien." },
             )
@@ -112,7 +123,7 @@ class AssistantExam : RobolectricTest() {
                     for (i in 0 until turns.length()) {
                         val said = turns.getString(i)
                         trace.put("[personne] $said")
-                        val alone = AssistantAlone.screen(said) ?: if (FileTerms.isAboutFiles(said)) {
+                        val alone = AssistantAlone.screen(said) ?: if (FileTerms.isAboutFiles(said) && !FileTerms.asksContent(said)) {
                             ChatEntry(fromUser = false, text = "(fouille des pièces jointes)")
                         } else {
                             AssistantAlone.answer(said, mailbox, emptyList())

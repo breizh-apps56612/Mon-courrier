@@ -74,7 +74,10 @@ internal object LiveSync {
             object : Application.ActivityLifecycleCallbacks {
                 override fun onActivityStarted(activity: Activity) {
                     visibleScreens++
-                    if (visibleScreens == 1) start()
+                    if (visibleScreens == 1) {
+                        start()
+                        FileMemory.soon(app)
+                    }
                 }
 
                 override fun onActivityStopped(activity: Activity) {
