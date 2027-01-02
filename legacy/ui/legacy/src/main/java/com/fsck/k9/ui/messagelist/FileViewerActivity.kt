@@ -154,9 +154,9 @@ class FileViewerActivity : BaseActivity() {
         val message = copy.inputStream().use { MimeMessage.parseMimeMessage(it, true, getLogger()) }
         val head = listOf("De" to message.from.joinToString { it.toString() }, "Objet" to message.subject.orEmpty())
             .joinToString("") { (label, value) -> "<p><b>$label :</b> ${DocumentReader.escape(value)}</p>" }
-        val plain = MimeUtility.findFirstPartByMimeType(message, "text/plain")?.let { MessageExtractor().getTextFromPart(it) }
+        val plain = MimeUtility.findFirstPartByMimeType(message, "text/plain")?.let { MessageExtractor(getLogger()).getTextFromPart(it) }
         if (!plain.isNullOrBlank()) return Shown.Page(head + asText(plain), isPaper = true)
-        val html = MimeUtility.findFirstPartByMimeType(message, "text/html")?.let { MessageExtractor().getTextFromPart(it) }
+        val html = MimeUtility.findFirstPartByMimeType(message, "text/html")?.let { MessageExtractor(getLogger()).getTextFromPart(it) }
         return Shown.Page(head + html.orEmpty(), isPaper = false)
     }
 
