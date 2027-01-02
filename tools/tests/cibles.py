@@ -1197,12 +1197,65 @@ def dossiers_de_vie():
     ouvrir_appli()
 
 
+def tiroirs_de_l_ia():
+    """Un bulletin joint est dans « Salaires » avec son net, avant même que l'IA ait lu le mail ; on peut le déplacer."""
+    def salaires():
+        if not menu_outil("Outils", "outils"):
+            return None
+        carte = outil_visible("Les tiroirs de l'IA", pages=8)
+        if carte is None:
+            return None
+        toucher(carte)
+        return attendre("Salaires", delai=20)
+
+    # Les fichiers sont lus à l'avance, un peu après l'ouverture de l'appli : on revient voir.
+    trouve = None
+    for _ in range(4):
+        trouve = salaires()
+        if trouve:
+            break
+        capture("tiroirs-attente")
+        retour(2)
+        ouvrir_appli()
+        time.sleep(15)
+    if not trouve:
+        ko("Tiroirs de l'IA", "le tiroir « Salaires » n'apparaît pas")
+        return
+    xml = capture("tiroirs").replace("\u202f", " ").replace("\u00a0", " ")
+    verifier("870,06" in xml, "Tiroirs : le net du bulletin joint est dans « Salaires »")
+    if appuyer("Salaires", exact=False):
+        time.sleep(3)
+        xml = capture("tiroir-salaires")
+        verifier("Ouvrir le document" in xml, "Tiroirs : le bulletin s'ouvre depuis son tiroir")
+        if appuyer("Changer de tiroir"):
+            time.sleep(2)
+            capture("tiroirs-choix")
+            if appuyer("Santé", exact=False):
+                time.sleep(4)
+                retour()
+                time.sleep(2)
+                xml = capture("tiroirs-deplace")
+                verifier("Santé" in xml, "Tiroirs : un mail change de tiroir à la main")
+                # Remis à sa place : les autres vérifications comptent ce salaire.
+                if appuyer("Santé", exact=False) and attendre("Changer de tiroir", delai=10) and appuyer("Changer de tiroir"):
+                    time.sleep(2)
+                    appuyer("Salaires", exact=False)
+                    time.sleep(3)
+            else:
+                ko("Tiroirs : un mail change de tiroir à la main", "liste des tiroirs introuvable")
+        else:
+            ko("Tiroirs : un mail change de tiroir à la main", "bouton introuvable")
+    retour(3)
+    ouvrir_appli()
+
+
 def zone_outils():
     a_faire()
     jour_j_et_contrats()
     if COMPTE_EXISTANT:  # le compte démo ne reçoit jamais de nouveau mail
         code_en_un_geste()
     dossiers_de_vie()
+    tiroirs_de_l_ia()
     if menu_outil("Chercher", None):
         time.sleep(2)
         if champ_saisie() is None:  # le menu a bougé pendant l'appui : un autre écran s'est ouvert
