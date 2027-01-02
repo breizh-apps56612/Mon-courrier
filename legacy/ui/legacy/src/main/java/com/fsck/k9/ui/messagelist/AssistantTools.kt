@@ -102,7 +102,7 @@ internal object AssistantTools {
     /** What the AI reads about these functions. Kept short: each line is read again at every new conversation. */
     val prompt = """
         |- "voir" : te donne ce que l'appli sait déjà. "quoi" : "a_faire" (factures, rendez-vous, réponses attendues, contrats, promesses),
-        |  "rappels" (rappels et envois programmés), "corbeille", "reglages", "tiroirs" (ce que tu as déjà rangé : salaires, factures, assurances…). Exemple, « j'ai quoi à payer ? » : ACTION {"action":"voir","quoi":"a_faire"}
+        |  "rappels" (rappels et envois programmés), "corbeille", "reglages". Exemple, « j'ai quoi à payer ? » : ACTION {"action":"voir","quoi":"a_faire"}
         |- Sur UN mail (sans "de" : le mail dont vous parlez ; sinon "de" et "objet" facultatif) :
         |  "repondre" (avec "idee" : ce qu'il faut dire), "transferer", "rappeler" (avec "quand" : "AAAA-MM-JJ HH:MM"), "marquer_non_lu",
         |  "etoile", "sans_etoile", "fait" (chose à faire terminée), "restaurer" (sort de la corbeille), "qui_est_ce",

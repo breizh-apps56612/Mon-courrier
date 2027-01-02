@@ -8,10 +8,11 @@ import assertk.assertions.isEqualTo
 import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import net.thunderbird.core.android.testing.RobolectricTest
 import org.junit.Test
 
 /** What the app reads in the attachments, and the questions about them. */
-class AssistantFilesTest {
+class AssistantFilesTest : RobolectricTest() {
     private fun file(vararg parts: Pair<String, String>) = File.createTempFile("piece", ".zip").also { file ->
         file.deleteOnExit()
         ZipOutputStream(file.outputStream()).use { zip ->
