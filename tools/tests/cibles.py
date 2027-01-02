@@ -857,8 +857,8 @@ def aides_assistant():
     demander("Maman veut quoi pour Noel ?", "aide-question", (), 600)
     # La même question, sans relancer l'IA.
     demander("Maman veut quoi pour Noel ?", "aide-gardee", ("Réponse trouvée à", "Refais"), 30)
-    demander("On avait parle de quoi pour Noel ?", "aide-passe", (), 600)
-    demander("mardi prochain on est le combien ?", "aide-date", (), 600)
+    demander("On avait parle de quoi pour Noel ?", "aide-passe", ("Repas de No",), 30)
+    demander("mardi prochain on est le combien ?", "aide-date", ("Mardi prochain, c",), 30)
     if appuyer("🧠 Ce que je sais", "Ce que je sais", exact=False):
         xml = capture("aide-carnet")
         verifier(chercher(xml, "Camille Roux", exact=False) is not None, "Aides : carnet affiché")

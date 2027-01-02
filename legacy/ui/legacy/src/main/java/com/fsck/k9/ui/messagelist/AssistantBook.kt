@@ -82,5 +82,14 @@ internal object AssistantBook {
         }
     }
 
+    /** The same for the person, word for word: the AI mixes what was said with something else. Null when nothing was found. */
+    fun told(asked: String, saved: List<AssistantHistory.Saved>): String? {
+        val day = SimpleDateFormat("d MMMM", Locale.FRENCH)
+        return find(asked, saved).takeIf { it.isNotEmpty() }?.joinToString("\n\n") { page ->
+            "Le ${day.format(Date(page.at))}, tu m'as écrit : « ${page.said.cut(MAX_SAID)} »" +
+                if (page.answered.isBlank()) "" else "\nJe t'ai répondu :\n${page.answered.cut(MAX_ANSWERED)}"
+        }
+    }
+
     private val notWord = Regex("[^\\p{L}\\p{N}]+")
 }

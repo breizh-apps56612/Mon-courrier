@@ -20,6 +20,9 @@ internal object AssistantRouter {
     private val open = Regex("^(?:ouvre|ouvrir|affiche|va dans|emmene moi dans)(?: moi)? (?:(?:les|la|le|l|mes|ma|mon) )?(.+)$")
     private val sum = Regex("^(?:combien (?:font|fait)|calcule|ca fait combien)?[ :]*([\\d ,.()+*x×/÷-]+)[ =?]*$")
     private val today = Regex("^(?:on est |nous sommes )?(?:quel jour(?: on est| sommes nous| est on)?|quelle date(?: on est| sommes nous)?|on est quel jour|on est le combien|quelle est la date(?: du jour| d aujourd hui)?)(?: aujourd hui)?$")
+    private val whichDay = Regex("\\b(?:on (?:est|sera|etait) le combien|(?:c est|ca fait|ca tombe) (?:le combien|quelle date|quel jour|quand)|quelle date|quel jour|le combien)\\b")
+    private val dayWords = setOf("c", "est", "on", "sera", "etait", "ca", "tombe", "fait", "a", "la", "le", "et", "serons", "nous", "de", "du")
+    private val iso = Regex(" \\(\\d{4}-\\d{2}-\\d{2}\\)")
     private val separator = Regex("[^\\p{L}\\p{N}]+")
 
     /** Null when the AI must answer. [from] gives the sender named in a question, see [AssistantMailFacts.fromQuestion]. */
@@ -33,6 +36,14 @@ internal object AssistantRouter {
         sum.matchEntire(plain)?.groupValues?.get(1)?.trim()?.takeIf { Regex("\\d\\s*[+*x×/÷-]\\s*[\\d(]").containsMatchIn(it) }?.let { written ->
             val asked = written.replace(Regex("[x×]"), "*").replace('÷', '/')
             ExactMath.compute(asked)?.let { return Way.Say("$written = ${ExactMath.write(it)}") }
+        }
+        // « Mardi prochain, on est le combien ? » : rien d'autre que le jour et la question.
+        if (whichDay.containsMatchIn(flat)) AssistantDates.told(question, now).takeIf { it.isNotEmpty() && '\n' !in it }?.let { told ->
+            val moment = told.substringAfter("« ").substringBefore(" »")
+            if (whichDay.replace(flat, " ").replace(TodoRules.plain(moment).split(separator).joinToString(" "), " ").split(' ').all { it.isBlank() || it in dayWords }) {
+                val date = told.substringAfter("» : ").replace(iso, "")
+                return Way.Say("${moment.replaceFirstChar { it.uppercase() }}, c'est ${if (date.startsWith("du ")) "" else "le "}$date.")
+            }
         }
         if (count.containsMatchIn(flat)) {
             val isUnread = unread.containsMatchIn(flat)

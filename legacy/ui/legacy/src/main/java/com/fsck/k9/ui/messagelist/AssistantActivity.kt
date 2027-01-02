@@ -411,6 +411,10 @@ class AssistantActivity : BaseActivity() {
 
     /** What the app answers alone. Null when the AI must answer. Blocking. */
     private fun answerAlone(question: String, mailbox: AssistantMailFacts.Mailbox): ChatEntry? {
+        if (AssistantBook.asksPast(question)) {
+            val past = AssistantHistory.all(this).filter { it.id != historyId }
+            return AssistantBook.told(question, past)?.let { ChatEntry(fromUser = false, text = it) }
+        }
         val way = AssistantRouter.of(question, { AssistantMailFacts.fromQuestion(it, mailbox.load()) }, AssistantTools::openScreen) ?: return null
         return when (way) {
             is AssistantRouter.Way.Say -> ChatEntry(fromUser = false, text = way.text)
@@ -448,7 +452,7 @@ class AssistantActivity : BaseActivity() {
     private fun helpFor(question: String): String = listOf(
         "Avant cette question, l'appli a déjà répondu :\n" to saidAlone,
         "Dates calculées par l'appli, à recopier :\n" to AssistantDates.told(question, System.currentTimeMillis()),
-        "Ce que tu sais de la personne, à utiliser seulement si c'est utile :\n" to NoteRules.told(question, PersonalNotes.all(this)),
+        "Ce que tu sais de la personne, à utiliser seulement si c'est utile :\n" to if (AssistantBook.asksPast(question)) "" else NoteRules.told(question, PersonalNotes.all(this)),
     ).filter { it.second.isNotEmpty() }.joinToString("") { "${it.first}${it.second}\n\n" }
 
     internal fun showJournal() {

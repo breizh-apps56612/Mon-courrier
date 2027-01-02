@@ -18,6 +18,12 @@ class AssistantRouterTest {
         assertThat((way("combien de mails de Sophie ?") as AssistantRouter.Way.Count).request.from).isEqualTo("Sophie")
         assertThat((way("combien font 45,90 + 12,50 + 101,60 ?") as AssistantRouter.Way.Say).text).isEqualTo("45,90 + 12,50 + 101,60 = 160")
         assertThat((way("ouvre les réglages") as AssistantRouter.Way.Screen).card.title).isEqualTo("Réglages")
+        // Vendredi 1er janvier 2027.
+        val friday = java.util.Calendar.getInstance().apply { clear(); set(2027, 0, 1, 21, 0) }.timeInMillis
+        fun said(question: String) = (AssistantRouter.of(question, { null }, { null }, friday) as? AssistantRouter.Way.Say)?.text
+        assertThat(said("mardi prochain on est le combien ?")).isEqualTo("Mardi prochain, c'est le mardi 5 janvier 2027.")
+        assertThat(said("C'est quelle date, dans trois semaines ?")).isEqualTo("Dans trois semaines, c'est le vendredi 22 janvier 2027.")
+        assertThat(said("mardi prochain j'ai rendez-vous, c'est quand le dentiste ?")).isNull()
         assertThat(way("on est quel jour ?") is AssistantRouter.Way.Say).isEqualTo(true)
     }
 

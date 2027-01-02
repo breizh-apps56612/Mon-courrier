@@ -323,7 +323,7 @@ internal object AssistantMailFacts {
             (if (written > 0) "\nLa personne lui a écrit ${mails(written)}." else "") +
             lines(seen, words, mailbox)
         val people = if (request.from.isEmpty() || found.isEmpty()) emptyList() else senders(found).map { it.first }.takeIf { it.size in 2..MAX_NAMES }.orEmpty()
-        return Found(found.size, facts, answer(what, found, mentions), card, people = people)
+        return Found(found.size, facts, answer(what, found, mentions, request.unread), card, people = people)
     }
 
     private fun facts(request: Request, what: String, found: List<MessageListItem>, fromSender: Int, mentions: Int, total: Int) = buildString {
@@ -565,9 +565,14 @@ internal object AssistantMailFacts {
         }
     }
 
-    private fun answer(what: String, found: List<MessageListItem>, mentions: Int): String {
+    private fun answer(what: String, found: List<MessageListItem>, mentions: Int, isUnread: Boolean): String {
         if (found.isEmpty()) {
             return "Je ne trouve aucun mail$what." + if (mentions > 0) " Ce nom est quand même écrit dans ${mails(mentions)}." else ""
+        }
+        if (isUnread) {
+            val newest = found.first()
+            return "Tu as ${mails(found.size)}${what.replace(", non lus", "")} non lu${if (found.size > 1) "s" else ""}. Le dernier date du " +
+                "${day(newest.messageDate)} : « ${newest.subject.orEmpty().ifBlank { "sans objet" }.cut(80)} »."
         }
         val unread = found.count { !it.isRead }
         val last = found.first()

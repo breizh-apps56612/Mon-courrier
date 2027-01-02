@@ -71,6 +71,8 @@ jobs:
           if [ "$EVENEMENT" = workflow_dispatch ]; then
             echo "zones=${ZONES_DEMANDEES:-$TOUT}" >> "$GITHUB_OUTPUT"; exit 0
           fi
+          # Temporaire (branche claude/project-thread-fh4c0b) : zones choisies, sinon le passage dépasse sa durée.
+          if [ "$BRANCHE" = claude/project-thread-fh4c0b ]; then echo "zones=assistant,autotest" >> "$GITHUB_OUTPUT"; exit 0; fi
           BASE=$(derniere_verte push)
           if [ -z "$BASE" ] && [ -n "$AVANT" ] && ! [[ "$AVANT" =~ ^0+$ ]] && git cat-file -e "$AVANT^{commit}" 2>/dev/null; then BASE=$AVANT; fi
           if [ -z "$BASE" ] && [ "$BRANCHE" != dev ]; then BASE=$(git merge-base origin/dev HEAD 2>/dev/null || true); fi
