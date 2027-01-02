@@ -117,3 +117,20 @@ codeCoverage {
     branchCoverage = 2
     lineCoverage = 4
 }
+
+// Examen de l'Assistant entier (AssistantExam), sur un ordinateur : le moteur de l'IA pour Linux remplace celui d'Android.
+if (providers.gradleProperty("examenAssistant").isPresent) {
+    configurations.matching { it.name.endsWith("UnitTestRuntimeClasspath") }.configureEach {
+        exclude(group = "com.google.ai.edge.litertlm", module = "litertlm-android")
+    }
+    dependencies {
+        testRuntimeOnly("com.google.ai.edge.litertlm:litertlm-jvm:${libs.versions.litertlm.get()}")
+    }
+    tasks.withType<Test>().configureEach {
+        maxHeapSize = "3g"
+        outputs.upToDateWhen { false }
+        systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
+        testLogging.showStandardStreams = true
+        providers.environmentVariablesPrefixedBy("HORLOGE_").get().forEach { (name, value) -> environment(name.removePrefix("HORLOGE_"), value) }
+    }
+}
