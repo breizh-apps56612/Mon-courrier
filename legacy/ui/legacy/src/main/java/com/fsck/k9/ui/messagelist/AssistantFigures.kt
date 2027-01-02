@@ -394,10 +394,13 @@ internal object AssistantFigures {
         return asksFact.containsMatchIn(plain) && (mine.containsMatchIn(plain) || topicWords(question).size >= 2) && !writing.containsMatchIn(plain) && !aboutMails.containsMatchIn(plain)
     }
 
+    // « Le code pour récupérer mon paquet » : une question, même sans point d'interrogation.
+    private val nameOnly = Regex("^\\s*(le|la|les|l|mon|ma|mes)\\b")
+
     /** « Je dois payer les 1,99 € pour mon colis ? » : about something of the person, that a mail may tell. */
     fun asksAboutMine(question: String): Boolean {
         val plain = TodoRules.plain(question)
-        return '?' in question && mine.containsMatchIn(plain) && !writing.containsMatchIn(plain) && topicWords(question).isNotEmpty()
+        return ('?' in question || nameOnly.containsMatchIn(plain)) && mine.containsMatchIn(plain) && !writing.containsMatchIn(plain) && topicWords(question).isNotEmpty()
     }
 
     // « paie » ne doit pas trouver « paiement », alors que « kiné » doit trouver « kinésithérapie ».
