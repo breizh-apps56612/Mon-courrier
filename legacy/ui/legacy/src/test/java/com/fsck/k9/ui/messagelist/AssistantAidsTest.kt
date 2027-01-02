@@ -130,6 +130,7 @@ class AssistantAidsTest {
     fun `the difference between two months compares the right mails`() {
         val bills = listOf("Facture de mars", "Facture de février", "Facture de janvier").map { AssistantFigures.Named(it, "3 avril 2026") }
         assertThat(AssistantFigures.gap("quelle différence entre ma facture de mars et celle de janvier ?", bills)).isEqualTo(0 to 2)
+        assertThat(AssistantFigures.topicWords("ma facture d'eau a augmenté de combien")).containsExactly("facture", "eau")
         assertThat(AssistantFigures.gap("combien fait ma facture de mars ?", bills)).isNull()
         assertThat(AssistantFigures.twoSubjects("il me reste combien sur mon compte si je paie la tondeuse ?")).containsExactly("votre solde | solde compte", "tondeuse")
     }

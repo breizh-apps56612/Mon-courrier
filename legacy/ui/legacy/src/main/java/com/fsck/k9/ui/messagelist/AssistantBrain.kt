@@ -320,7 +320,8 @@ internal object AssistantBrain {
         (toolIn(reply, question) as? Tool.See)?.let {
             // « Combien de mails non lus ? » : l'IA demande parfois les choses à faire, qui ne donnent pas ce nombre.
             val countsUnread = howMany.containsMatchIn(question) && unreadAsked.containsMatchIn(question)
-            return if (countsUnread) Tool.Look(AssistantMailFacts.Request(unread = true)) else it
+            // « Quoi de neuf ? » : les mails pas encore lus, pas seulement ce qu'il y a à faire.
+            return if (countsUnread || whatIsNew.containsMatchIn(question)) Tool.Look(AssistantMailFacts.Request(unread = true)) else it
         }
         // « Tu m'avais dit quoi ? » : la réponse est dans une ancienne conversation.
         if (AssistantBook.asksPast(question)) return Tool.Recall(question)
@@ -595,6 +596,7 @@ internal object AssistantBrain {
         RegexOption.IGNORE_CASE,
     )
     private val unreadAsked = Regex("\\b(non|pas)[- ](encore )?lus?\\b", RegexOption.IGNORE_CASE)
+    private val whatIsNew = Regex("quoi de neuf|du nouveau|nouveaux (mails|messages)", RegexOption.IGNORE_CASE)
     private val howMany = Regex("combien|how many|nombre de", RegexOption.IGNORE_CASE)
 
     /**
