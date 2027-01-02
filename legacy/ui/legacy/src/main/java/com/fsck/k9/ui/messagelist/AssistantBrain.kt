@@ -459,7 +459,10 @@ internal object AssistantBrain {
                 is Tool.See -> mailbox.see(current.what).also { results += it }
                 is Tool.Compute -> {
                     val unknown = if (howManyMails.containsMatchIn(question)) emptyList() else AssistantFigures.unknownOperands(current.expression, memory.numbers)
-                    if (unknown.isEmpty()) {
+                    if (current.expression.none { it.isDigit() }) {
+                        // « Nadia attend quoi de moi ? » : l'IA voulait calculer un « compte rendu ».
+                        "Il n'y a rien à calculer ici. Réponds à la question avec ce que disent les mails déjà lus."
+                    } else if (unknown.isEmpty()) {
                         computed = true
                         compute(current.expression).also { results += it }
                     } else {
@@ -524,7 +527,7 @@ internal object AssistantBrain {
         }
         val plain = (listOfNotNull(found?.plainAnswer) + results).joinToString("\n").ifBlank { "Je n'ai pas trouvé de réponse." }
         // Avec des montants, le nombre de mails trouvés compte aussi ceux que l'IA a écartés : il n'est pas ajouté.
-        val isSimpleCount = counts && looks.size == 1 && steps == 1 && looks.none { it.amounts }
+        val isSimpleCount = counts && (howManyMails.containsMatchIn(question) || !asksPrice.containsMatchIn(question)) && looks.size == 1 && steps == 1 && looks.none { it.amounts }
         val isWrong = text.isBlank()
         if (text.endsWith(":")) {
             text = "$text\n$plain"
@@ -623,6 +626,9 @@ internal object AssistantBrain {
     private const val REMOVED = "J'ai retiré ce que je n'ai lu"
     private const val NO_SOURCE = "Ta réponse précédente ne s'appuyait sur aucun mail : commence par reconnaître qu'elle était fausse. " +
         "Voici ce que disent vraiment les mails.\n"
+
+    // « Mon loyer est de combien ? » : un prix, pas un nombre de mails.
+    private val asksPrice = Regex("\\b(est|de|[aà]|pour|dois|co[uû]te|vaut) combien\\b|\\bcombien (je|tu|on|il|elle|[cç]a|cela|co[uû]te\\w*|vaut|pour)\\b", RegexOption.IGNORE_CASE)
     private val howManyMails = Regex("\\b(mails?|messages?|courriels?)\\b", RegexOption.IGNORE_CASE)
     private const val ENDING = 200
     private const val MORE_TOOLS =
