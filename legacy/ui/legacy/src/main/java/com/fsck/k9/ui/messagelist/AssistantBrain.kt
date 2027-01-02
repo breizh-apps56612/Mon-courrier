@@ -31,6 +31,11 @@ internal object AssistantBrain {
         RegexOption.IGNORE_CASE,
     )
     private val brightness = Regex("\\b(?:mode|en|th[eè]me) (clair|sombre)\\b", RegexOption.IGNORE_CASE)
+    private val ordersReply = Regex("^\\s*(r[eé]ponds\\b|tu peux (lui |leur )?r[eé]pondre)", RegexOption.IGNORE_CASE)
+    private val toThem = Regex("\\b(lui|leur)\\b", RegexOption.IGNORE_CASE)
+
+    // « De quel mail s'agit-il ? » : sans objet quand la demande l'a déjà nommé.
+    private val asksWhichMail = Regex("\\b(de )?quel (mail|message|courriel)|\\blequel\\b|l['’]exp[eé]diteur ou l['’]objet", RegexOption.IGNORE_CASE)
     private val wantsDoing = Regex(
         "\\b(mode|en) (clair|sombre)\\b|d[eé]sabonn|d[eé]sinscri|unsubscribe|\\br[eé]pond(s|re)\\b|\\brappelle|\\btransf[eè]re|restaure|d[eé]place|th[eè]me|liste noire|ind[eé]sirable|\\bspam|fai[st] confiance|[eé]toile",
         RegexOption.IGNORE_CASE,
@@ -161,9 +166,14 @@ internal object AssistantBrain {
         var parsed = usable(parse(reply, mails, rules, current), intent).let { if (asked == null) it else it.copy(text = "") }
         val needsActions = (wantsActions.containsMatchIn(intent) && !justTalking.containsMatchIn(question)) ||
             parsed.dangling || parsed.actionLines > 0 || (named != null && !justTalking.containsMatchIn(question) && '?' !in question) ||
-            (brightness.containsMatchIn(intent) && !justTalking.containsMatchIn(question) && '?' !in question)
+            (brightness.containsMatchIn(intent) && !justTalking.containsMatchIn(question) && '?' !in question) ||
+            // « Réponds-lui que ce sera prêt jeudi » : « D'accord » ne suffit pas, il faut la réponse à relire.
+            (ordersReply.containsMatchIn(question) && '?' !in question)
         var repaired = false
         var raw = reply
+        val asksKnownMail = named != null && '?' !in question && parsed.actionLines == 0 && asksWhichMail.containsMatchIn(parsed.text)
+        if (asksKnownMail) parsed = parsed.copy(text = "")
+        val target = named ?: current.takeIf { ordersReply.containsMatchIn(question) && toThem.containsMatchIn(question) }
         // L'IA demande une précision : c'est une vraie réponse, on ne la force pas à agir.
         val asksBack = parsed.actionLines == 0 && '?' in parsed.text.takeLast(ENDING) && !wantsFilters.containsMatchIn(intent) &&
             // « Repasse en mode clair » dit tout.
@@ -171,7 +181,7 @@ internal object AssistantBrain {
         if (needsActions && parsed.actions.isEmpty() && !asksBack) {
             // Une seconde chance, avec le format rappelé et des exemples concrets.
             repaired = true
-            val again = runCatching { conversation.sendStreaming(repairPrompt(intent, mails, named), onText) }.getOrNull()
+            val again = runCatching { conversation.sendStreaming(repairPrompt(intent, mails, target), onText) }.getOrNull()
             if (again != null) {
                 raw += "\n--- relance ---\n$again"
                 val second = usable(parse(again, mails, rules, current), intent)
