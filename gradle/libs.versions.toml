@@ -120,6 +120,7 @@ jsonSchemaValidator = "3.0.9"
 okhttp = "5.5.1"
 litertlm = "0.21.0"
 pdfboxAndroid = "2.0.27.0"
+tesseractAndroid = "4.9.0"
 okio = "3.18.2"
 preferencesFix = "1.1.0"
 robolectric = "4.18.1"
@@ -319,6 +320,7 @@ mozilla-components-fetch-okhttp = { module = "org.mozilla.components:lib-fetch-o
 networknt-jsonSchemaValidator = { module = "com.networknt:json-schema-validator", version.ref = "jsonSchemaValidator" }
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
 pdfbox-android = { module = "com.tom-roush:pdfbox-android", version.ref = "pdfboxAndroid" }
+tesseract-android = { module = "cz.adaptech.tesseract4android:tesseract4android", version.ref = "tesseractAndroid" }
 litertlm-android = { module = "com.google.ai.edge.litertlm:litertlm-android", version.ref = "litertlm" }
 okhttp-mockwebserver = { module = "com.squareup.okhttp3:mockwebserver", version.ref = "okhttp" }
 okio = { module = "com.squareup.okio:okio", version.ref = "okio" }

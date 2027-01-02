@@ -231,7 +231,10 @@ object SmartSearch {
         if (phrase != null && all.isNotEmpty()) {
             phraseBodies += LocalMails.scanFullText { body -> phrase.containsMatchIn(body) }
         }
-        return BodyHits(phraseBodies.intersect(all), all)
+        // Un mail se trouve aussi par ce que dit sa pièce jointe.
+        val context: android.content.Context = org.koin.java.KoinJavaComponent.getKoin().get()
+        val inFiles = FileMemory.holding(context, LocalMails.load(), stems).keys
+        return BodyHits(phraseBodies.intersect(all), all + inFiles)
     }
 
     fun run(query: Query, mails: List<MessageListItem>, rules: List<MailRule>, bodies: BodyHits = BodyHits()): Result {

@@ -367,6 +367,12 @@ internal object AssistantBrain {
         // « Réponds à Sophie », « désabonne-moi » : une action. Chercher d'abord les mails la ferait perdre.
         if (wantsDoing.containsMatchIn(intent) && !justTalking.containsMatchIn(question) && '?' !in question) return null
         toolIn(reply, question)?.let { return it }
+        // « Que dit le PDF de la mairie ? » : les documents sont déjà lus, la réponse y est.
+        if (FileTerms.asksContent(question)) {
+            val words = FileTerms.of(question)?.words.orEmpty()
+            if (mailbox.memory.shown.size == 1 && (words.isEmpty() || mailbox.holding(words).isEmpty() && mailbox.holdingFiles(words, false).isEmpty())) return Tool.Open(1)
+            if (words.isNotEmpty()) return Tool.Look(AssistantMailFacts.Request(text = words.joinToString(" ")))
+        }
         // L'IA a répondu sans regarder, alors que la question nomme un expéditeur : l'appli regarde pour elle.
         // Une recherche où l'IA n'a rien écrit à chercher compte comme pas de recherche.
         val isBlind = split(reply).second.mapNotNull { lenient(it) }.let { all -> all.isNotEmpty() && all.all { it.optString("action") == "consulter" } }

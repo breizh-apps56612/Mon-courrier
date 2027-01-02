@@ -211,6 +211,13 @@
             />
 
         <activity
+            android:name="com.fsck.k9.ui.messagelist.FileViewerActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
+            android:exported="false"
+            android:label="Liseuse"
+            />
+
+        <activity
             android:name="com.fsck.k9.ui.messagelist.AiIntroActivity"
             android:label="L'IA de Mon Courrier"
             />
