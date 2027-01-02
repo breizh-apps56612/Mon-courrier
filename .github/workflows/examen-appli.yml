@@ -56,7 +56,7 @@ jobs:
             depots.remove(miroir); depots.addFirst(miroir)
           }
           G
-          G="./gradlew -I /tmp/miroir.init.gradle -PexamenAssistant --no-daemon --no-configuration-cache :legacy:ui:legacy:testDebugUnitTest"
+          G="./gradlew -I /tmp/miroir.init.gradle -PexamenAssistant --no-daemon --no-configuration-cache -Dorg.gradle.unsafe.isolated-projects=false :legacy:ui:legacy:testDebugUnitTest"
           # D'abord un test court, à la vraie heure : Robolectric télécharge ce qu'il lui faut.
           $G --tests '*AssistantToolsTest' > sortie.log 2>&1 || { grep -vE '^(> Task|w: )' sortie.log | tail -60; exit 1; }
           export EXAMEN_MODELE="$RUNNER_TEMP/modele.litertlm" TZ=Europe/Paris
