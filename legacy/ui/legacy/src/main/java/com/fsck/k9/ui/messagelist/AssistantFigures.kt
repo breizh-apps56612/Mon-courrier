@@ -403,6 +403,15 @@ internal object AssistantFigures {
         return ('?' in question || nameOnly.containsMatchIn(plain)) && mine.containsMatchIn(plain) && !writing.containsMatchIn(plain) && topicWords(question).isNotEmpty()
     }
 
+    /** « On dort où en juillet », « le code pour récupérer mon paquet » : a mail may tell, even if nothing says it is a question. */
+    fun mayBeInMails(question: String): Boolean {
+        val plain = TodoRules.plain(question)
+        return factWords(question).size >= 2 && !writing.containsMatchIn(plain) && !aboutMails.containsMatchIn(plain) && "pourquoi" !in plain
+    }
+
+    /** The words of the question that a mail may hold, the months included. */
+    fun factWords(question: String): List<String> = (topicWords(question) + topicWordsAndMonths(TodoRules.plain(question)).filter { it in monthNames }).distinct()
+
     // « paie » ne doit pas trouver « paiement », alors que « kiné » doit trouver « kinésithérapie ».
     private val wholeWords = setOf("paie", "paies", "paye", "payes")
 
