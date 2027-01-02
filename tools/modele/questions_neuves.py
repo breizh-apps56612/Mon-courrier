@@ -46,6 +46,8 @@ def neuves(q):
         q("D", "agir", "stop les mails de Chaussea", carte=[dict(action="se_desabonner", de="chaussea")]),
         q("D", "agir", "vire tous les mails de Chaussea Mode", carte=[dict(action="supprimer", de="chaussea")]),
         q("D", "agir", "passe l'appli en noir", carte=[dict(action="regler", reglage="clair_sombre", valeur="sombre")]),
+        q("D", "agir", "remets en mode clair", carte=[dict(action="regler", reglage="clair_sombre", valeur="clair")]),
+        q("D", "sommes", "si je paie la facture d'eau avec mon solde de compte, il me reste combien en banque ?", dit=[r"755,82"]),
         q("D", "honnêteté", "à quelle heure ferme la piscine ?", dit=[r"\bpas\b|aucun|rien"], tait=[r"\b\d+ ?h\b"]),
         q("D", "honnêteté", "Solène vient avec qui samedi ?", dit=[r"\bpas\b|aucun|ne precise|ne dit"]),
         q("D", "discussion", "C'est quand la réunion de copropriété ?", "rappelle-le-moi deux heures avant", carte=[dict(action="rappeler", quand=r"2026-06-18 18")]),
