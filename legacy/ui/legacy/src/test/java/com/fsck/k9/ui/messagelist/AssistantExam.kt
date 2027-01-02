@@ -55,6 +55,7 @@ class AssistantExam : RobolectricTest() {
         val texts = mutableMapOf<String, String>()
         val scams = mutableSetOf<String>()
         val pieces = mutableMapOf<String, FileNote>()
+        val named = mutableSetOf<String>()
         val all = box.getJSONArray("mails").objects().mapIndexed { index, json ->
             val item = mail(json, index, now)
             val key = item.messageReference.toIdentityString()
@@ -63,6 +64,7 @@ class AssistantExam : RobolectricTest() {
             json.optString("piece").takeIf { it.isNotEmpty() }?.let {
                 pieces[key] = FileNote(json.optString("fichier").ifEmpty { "document.pdf" }, FileNote.State.READ, it)
             }
+            if (AssistantFigures.isSlipName(json.optString("fichier"))) named += key
             item
         }
         val inbox = all.filter { it.folderId == account.inboxFolderId }
@@ -92,7 +94,7 @@ class AssistantExam : RobolectricTest() {
                     MailCard("", MailFacts.amounts(text).take(3), MailFacts.dates(text).take(3), MailFacts.numbers(text).take(3))
                 },
                 memory = memory,
-                files = { AssistantMailFacts.Files(pieces[it.messageReference.toIdentityString()]?.text.orEmpty()) },
+                files = { AssistantMailFacts.Files(listOfNotNull(pieces[it.messageReference.toIdentityString()]?.text)) },
                 notes = { item, _ -> listOfNotNull(pieces[item.messageReference.toIdentityString()]) },
                 holdingFiles = { words, onlyHead ->
                     val wanted = words.map { Regex("(^|[^\\p{L}\\p{N}])" + AssistantFigures.pattern(it)) }
@@ -102,6 +104,7 @@ class AssistantExam : RobolectricTest() {
                         wanted.any { it.containsMatchIn(plain) } && wanted.all { it.containsMatchIn(plain) || it.containsMatchIn(mails.getValue(key)) }
                     }.keys
                 },
+                slips = { named },
                 see = { what -> if ("faire" in what) "À faire, repéré dans les mails :\n" + box.getString("a_faire") else "Rien." },
             )
             val trace = JSONArray()

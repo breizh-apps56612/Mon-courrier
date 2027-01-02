@@ -756,6 +756,7 @@ class AssistantActivity : BaseActivity() {
             holdingFiles = { words, onlyHead -> FileMemory.holding(applicationContext, all, words.map(::wordPattern), onlyHead).keys },
             notes = ::notesOf,
             fileHits = { mails, words -> fileHits(mails, words) },
+            slips = { LocalMails.withFile(AssistantFigures::isSlipName) },
             isPartial = LocalMails::isPartial,
             meaningOf = { NoteRules.meaningOf(it, PersonalNotes.all(applicationContext)) },
             recall = { asked -> AssistantBook.facts(asked, AssistantHistory.all(applicationContext).filter { it.id != historyId }) },
@@ -800,7 +801,7 @@ class AssistantActivity : BaseActivity() {
             files = list()
         }
         val texts = files.map { if (it.local) attachments.text(it) else null }
-        return AssistantMailFacts.Files(texts.filterNotNull().joinToString(" . "), texts.count { it.isNullOrBlank() })
+        return AssistantMailFacts.Files(texts.filterNotNull(), texts.count { it.isNullOrBlank() })
     }
 
     /** A question about the attachments: answered by the app itself, without waiting for the AI. */
@@ -1118,7 +1119,7 @@ class AssistantActivity : BaseActivity() {
         private const val LEAVE_AI_MS = 30_000L
         private const val EXTRA_MAIL = "mail"
         private const val EXCERPT = 220
-        private const val MAX_FILES = 3
+        private const val MAX_FILES = 12
         private const val MAX_FETCHED_BYTES = 3_000_000L
         private const val MAX_FAILED_FETCHES = 2
 

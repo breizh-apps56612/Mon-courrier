@@ -21,6 +21,28 @@ class AssistantFiguresTest {
         assertThat(best("Jusqu'à 50 € de remise")).isNull()
     }
 
+    private fun salary(text: String, file: String = "", isAd: Boolean = false): String {
+        val inFile = AssistantFigures.best(file)
+        val sum = listOfNotNull(AssistantFigures.best(text), inFile).maxByOrNull { it.score } ?: return "rien"
+        return "${AssistantFigures.write(sum.value)} ${AssistantFigures.salaryFit(sum, "$text $file", sum === inFile, isAd || AssistantFigures.looksSentToAll(text))}"
+    }
+
+    @Test
+    fun `a mail that speaks of salaries is not a salary`() {
+        assertThat(salary("Gardez vos bulletins de paie. SA au capital de 4 812 300 500 euros")).isEqualTo("rien")
+        assertThat(salary("La domiciliation de votre salaire. SA au capital de 48 250 310,40 €")).isEqualTo("rien")
+        assertThat(salary("Le salaire des dirigeants. Abonnez-vous pour 34 €. Se désabonner")).isEqualTo("34 € NO")
+        assertThat(salary("En France, le salaire net médian est de 2 190 €")).isEqualTo("2 190 € NO")
+        assertThat(salary("J'ai touché mon salaire, 1 450 € !")).isEqualTo("1 450 € DOUBT")
+        assertThat(salary("BULLETIN DE SALAIRE", "BULLETIN DE PAIE Salaire de base 151,67 15,20 2 305,38 Net payé le 30/11/2026 : 1 744,10 Cumul brut 20 000,00"))
+            .isEqualTo("1 744,10 € SURE")
+        assertThat(listOf("Bulletin_paie_10.pdf", "BULLETIN DE SALAIRE.pdf", "paiement.pdf", "facture.pdf").map { AssistantFigures.isSlipName(it) })
+            .containsExactly(true, true, false, false)
+        val slips = listOf("BULLETIN DE PAIE octobre 2026 Net payé 1 800,00", "BULLETIN DE PAIE novembre 2026 Net payé 1 800,00")
+        assertThat(AssistantFigures.slipsIn(slips + slips, gross = false)?.let { AssistantFigures.write(it.value) }).isEqualTo("3 600 €")
+        assertThat(salary("Votre bulletin de paie est disponible. Salaire net versé le 30 décembre : 2 145,30 €")).isEqualTo("2 145,30 € SURE")
+    }
+
     @Test
     fun `figures from nowhere are seen`() {
         val known = AssistantFigures.numbersIn("1 842,10 € et 1 870,06, total 3 712,16 €")
