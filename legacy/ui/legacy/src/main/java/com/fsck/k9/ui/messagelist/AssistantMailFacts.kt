@@ -181,6 +181,8 @@ internal object AssistantMailFacts {
         return Request(from = from, text = text, period = if (AssistantFigures.asksGap(question)) "" else asked?.period?.ifEmpty { null } ?: question, amounts = true)
     }
 
+    private val totalLine = Regex("\nTotal exact des[^\n]*")
+
     /** The amounts of two subjects, to compare them or take one from the other. The AI chooses the right mail of each. */
     fun compare(subjects: List<String>, question: String, mailbox: Mailbox): Found {
         val precision = AssistantFigures.precision(question).split(' ').filter { it.isNotEmpty() }
@@ -199,9 +201,10 @@ internal object AssistantMailFacts {
         mailbox.memory.amountsList = ""
         val isBalance = AssistantFigures.asksBalance(question)
         val titles = if (isBalance) listOf("ce qu'il y a sur le compte (le solde le plus récent)", "ce qu'il faut payer") else subjects.map { it.substringBefore(" |") }
-        // Les totaux de chaque liste n'ont pas de sens ici : l'IA les a déjà pris pour le montant demandé.
+        // Les totaux de chaque liste n'ont pas de sens ici : l'IA les a déjà pris pour le montant demandé. Le plus grand et le
+        // plus petit restent : « mon plus gros salaire ».
         val facts = found.zip(titles).joinToString("\n\n") { (one, title) ->
-            "LISTE, $title :\n" + one.first.facts.substringBefore("\nRelis la liste").substringBefore("\nTotal exact des")
+            "LISTE, $title :\n" + one.first.facts.substringBefore("\nRelis la liste").replace(totalLine, "")
         } + "\n\nChoisis dans chaque liste le seul montant qui parle de « $question » (regarde le mois et le sujet, laisse les autres), puis fais le calcul avec " +
             "ACTION {\"action\":\"calculer\",\"operation\":\"${if (isBalance) "solde - montant à payer" else "premier montant - second montant"}\"}, en recopiant les vrais montants." +
             if (isBalance) " Un résultat négatif veut dire qu'il manque de l'argent : dis-le." else ""

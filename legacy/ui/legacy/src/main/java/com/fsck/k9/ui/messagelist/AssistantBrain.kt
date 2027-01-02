@@ -160,11 +160,14 @@ internal object AssistantBrain {
         if (asked != null && named == null && !isClear) return Outcome(asked, actionLines = 1, repaired = false, fallback = false, raw = reply)
         var parsed = usable(parse(reply, mails, rules, current), intent).let { if (asked == null) it else it.copy(text = "") }
         val needsActions = (wantsActions.containsMatchIn(intent) && !justTalking.containsMatchIn(question)) ||
-            parsed.dangling || parsed.actionLines > 0 || (named != null && !justTalking.containsMatchIn(question) && '?' !in question)
+            parsed.dangling || parsed.actionLines > 0 || (named != null && !justTalking.containsMatchIn(question) && '?' !in question) ||
+            (brightness.containsMatchIn(intent) && !justTalking.containsMatchIn(question) && '?' !in question)
         var repaired = false
         var raw = reply
         // L'IA demande une précision : c'est une vraie réponse, on ne la force pas à agir.
-        val asksBack = parsed.actionLines == 0 && '?' in parsed.text.takeLast(ENDING) && !wantsFilters.containsMatchIn(intent)
+        val asksBack = parsed.actionLines == 0 && '?' in parsed.text.takeLast(ENDING) && !wantsFilters.containsMatchIn(intent) &&
+            // « Repasse en mode clair » dit tout.
+            ('?' in question || !brightness.containsMatchIn(intent))
         if (needsActions && parsed.actions.isEmpty() && !asksBack) {
             // Une seconde chance, avec le format rappelé et des exemples concrets.
             repaired = true
