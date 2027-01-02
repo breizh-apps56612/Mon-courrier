@@ -19,6 +19,7 @@ internal object AssistantMailFacts {
     private const val MAX_LEFT_LINES = 3
     private const val NOT_A_SALARY = "parle de salaire, mais n'en verse aucun : pas compté"
     private const val MAX_FILES_READ = 40
+    private const val MAX_SLIPS_READ = 200
     private const val WHOLE_MAILS = 2
     private const val WHOLE_CHARS = 1_200
     private const val EXCERPT_CHARS = 260
@@ -93,7 +94,9 @@ internal object AssistantMailFacts {
     }
 
     /** What is written in the attachments of a mail. [unread] counts those that could not be read. */
-    class Files(val text: String = "", val unread: Int = 0)
+    class Files(val texts: List<String> = emptyList(), val unread: Int = 0) {
+        val text get() = texts.joinToString(" . ")
+    }
 
     /**
      * The mails of the phone. [holding] gives the references of the mails whose whole text holds every word, [texts]
@@ -112,6 +115,8 @@ internal object AssistantMailFacts {
         val see: (String) -> String = { "" },
         /** The text of the attachments of a mail (a pay slip, a bill). Blocking. */
         val files: (MessageListItem) -> Files = { Files() },
+        /** The mails with a pay slip attached, by the name of the file: the mail itself may not speak of it. Blocking. */
+        val slips: () -> Set<String> = { emptySet() },
         /** An account keeps only its latest mails on the phone: the older ones, on the server, are not read. */
         val isPartial: () -> Boolean = { false },
         /** Who a word means for the person: « maman » gives a name or an address. */
@@ -323,7 +328,9 @@ internal object AssistantMailFacts {
         val period = if (request.period.isEmpty()) SmartSearch.Query() else SmartSearch.parse(FileTerms.fold(request.period))
         val groups = groups(request.text)
         val words = groups.flatten()
-        val holding = close ?: if (bySender.isEmpty()) emptySet() else groups.flatMap { mailbox.holding(it) }.toSet()
+        val holding = close ?: if (bySender.isEmpty()) emptySet() else groups.flatMap { mailbox.holding(it) }.toSet() +
+            // Un salaire est un document : un bulletin joint compte même si le mail n'en dit rien.
+            (if (request.amounts && isSalary(request, question)) mailbox.slips() else emptySet())
         val found = bySender.filter { mail ->
             (!request.unread || !mail.isRead) &&
                 (period.start == null || mail.messageDate >= period.start) &&
@@ -359,7 +366,9 @@ internal object AssistantMailFacts {
         if (request.amounts && found.isNotEmpty()) {
             val isSalary = isSalary(request, question)
             val read = readAmounts(found.take(MAX_AMOUNTS), question, isSalary, words, mailbox)
-            val doubts = read.filter { it.isDoubt }.take(MAX_DOUBTS)
+            // Un salaire est un document : dès qu'il y a des bulletins, un simple mail qui parle d'un salaire ne compte plus.
+            val hasSlips = isSalary && read.any { it.sum != null && !it.isDoubt }
+            val doubts = if (hasSlips) emptyList() else read.filter { it.isDoubt }.take(MAX_DOUBTS)
             fun total(yes: Set<Int>) = read.map { amount ->
                 val isCounted = !amount.isDoubt || keepsDoubts || doubts.indexOf(amount) + 1 in yes
                 if (isCounted) amount else amount.without(if (isSalary) NOT_A_SALARY else "rien ne dit que c'est ce qui est demandé")
@@ -451,9 +460,10 @@ internal object AssistantMailFacts {
             val text = "${mail.subject.orEmpty()}. ${texts[mail.messageReference.toIdentityString()] ?: mail.previewText}"
             val isScam = mailbox.isSuspicious(mail)
             val body = AssistantFigures.best(text, gross)
-            val files = if (isScam || !mail.hasAttachments || filesRead >= MAX_FILES_READ) Files() else mailbox.files(mail).also { filesRead++ }
-            val inFile = AssistantFigures.best(files.text, gross)
-            val sum = listOfNotNull(body, inFile).maxByOrNull { it.score }
+            val files = if (isScam || !mail.hasAttachments || filesRead >= (if (isSalary) MAX_SLIPS_READ else MAX_FILES_READ)) Files() else mailbox.files(mail).also { filesRead++ }
+            val slips = if (isSalary) AssistantFigures.slipsIn(files.texts, gross) else null
+            val inFile = slips ?: AssistantFigures.best(files.text, gross)
+            val sum = slips ?: listOfNotNull(body, inFile).maxByOrNull { it.score }
             val isAd = mailbox.categoryOf(mail) == MailCategory.PROMO || (isSalary && AssistantFigures.looksSentToAll(text))
             val fit = when {
                 sum == null -> AssistantFigures.Fit.NO

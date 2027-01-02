@@ -207,7 +207,6 @@ internal object AssistantFigures {
     private val paySlip = Regex("\\b(bulletins?|fiches?|feuilles?) de (paies?|paye|salaires?)\\b")
     private val salaryWord = Regex("\\b(salaires?|paies?|paye|remunerations?)\\b")
     private val netPay = Regex("\\b(salaires?|paies?|paye|remunerations?)( mensuel\\w*)? net\\w*|\\bnet (verse|paye|percu|a payer)|\\bsalaire (verse|vire)")
-    private val toYou = Regex("\\b(votre|vos|ton|tes) (salaires?|paies?|remunerations?)\\b")
     private val inGeneral = Regex("\\b(moyens?|moyenne|median\\w*|smic|minimum|annuel\\w*|par an|simul\\w*|estim\\w*|exemples?|pretentions?|jusqu.a|a partir de|francais|cadres?|en france|grille)\\b")
     private val adWords = Regex("\\b(desabonn\\w*|desinscri\\w*|newsletter|version en ligne|(votre|ton) navigateur|ne plus recevoir)\\b")
 
@@ -216,18 +215,32 @@ internal object AssistantFigures {
 
     /**
      * A newsletter that speaks of pay slips is not a salary (2 janv. 2027: the capital of two companies was added). For a
-     * salary, the amount must be the net pay of a pay slip, or be said to be the salary of the person. [all] is everything the
-     * mail and its attachments say.
+     * salary, the amount must be the net pay of a pay slip; any other salary is left to the AI. [all] is everything the mail
+     * and its attachments say.
      */
     fun salaryFit(sum: Sum, all: String, isInFile: Boolean, isAd: Boolean): Fit {
         val isSlip = paySlip.containsMatchIn(TodoRules.plain(all))
         return when {
             isInFile && isSlip -> if (sum.score >= NET_IN_FILE) Fit.SURE else Fit.NO
-            isSlip && sum.score >= NET_SCORE -> Fit.SURE
+            isSlip && sum.score >= NET_SCORE -> if (isAd || inGeneral.containsMatchIn(sum.around)) Fit.DOUBT else Fit.SURE
             isAd || inGeneral.containsMatchIn(sum.around) || !salaryWord.containsMatchIn(sum.around) -> Fit.NO
-            (isSlip || toYou.containsMatchIn(sum.around)) && netPay.containsMatchIn(sum.around) -> Fit.SURE
+            isSlip && netPay.containsMatchIn(sum.around) -> Fit.SURE
             else -> Fit.DOUBT
         }
+    }
+
+    /** A file is a pay slip by its name: « Bulletin_paie_11.pdf ». */
+    fun isSlipName(name: String) = slipName.containsMatchIn(TodoRules.plain(name))
+
+    private val slipName = Regex("(bulletins?|fiches?|feuilles?)[ _.-]*(de[ _.-]*)?(paies?|paye|salaires?)|(^|[^a-z])(bulletins?|bdp|paies?|salaires?)([^a-z]|$)")
+
+    /** The net pay written in the pay slips attached to one mail, each slip once. Null when none can be read for sure. */
+    fun slipsIn(files: List<String>, gross: Boolean): Sum? {
+        val slips = files.filter { paySlip.containsMatchIn(TodoRules.plain(it)) }
+            .mapNotNull { text -> best(text, gross)?.takeIf { it.score >= NET_IN_FILE }?.let { monthOf(text) to it } }
+            .distinctBy { it.first to it.second.value }.map { it.second }
+        if (slips.size < 2) return slips.firstOrNull()
+        return Sum(slips.fold(BigDecimal.ZERO) { all, slip -> all + slip.value }, slips.joinToString(" + ") { it.quote }, slips.minOf { it.score }, around = slips.first().around)
     }
 
     /** The same for anything else: [words] are those looked for, none when only a sender was asked. */

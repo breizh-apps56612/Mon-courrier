@@ -36,6 +36,10 @@ class AssistantFiguresTest {
         assertThat(salary("J'ai touché mon salaire, 1 450 € !")).isEqualTo("1 450 € DOUBT")
         assertThat(salary("BULLETIN DE SALAIRE", "BULLETIN DE PAIE Salaire de base 151,67 15,20 2 305,38 Net payé le 30/11/2026 : 1 744,10 Cumul brut 20 000,00"))
             .isEqualTo("1 744,10 € SURE")
+        assertThat(listOf("Bulletin_paie_10.pdf", "BULLETIN DE SALAIRE.pdf", "paiement.pdf", "facture.pdf").map { AssistantFigures.isSlipName(it) })
+            .containsExactly(true, true, false, false)
+        val slips = listOf("BULLETIN DE PAIE octobre 2026 Net payé 1 800,00", "BULLETIN DE PAIE novembre 2026 Net payé 1 800,00")
+        assertThat(AssistantFigures.slipsIn(slips + slips, gross = false)?.let { AssistantFigures.write(it.value) }).isEqualTo("3 600 €")
         assertThat(salary("Votre bulletin de paie est disponible. Salaire net versé le 30 décembre : 2 145,30 €")).isEqualTo("2 145,30 € SURE")
     }
 

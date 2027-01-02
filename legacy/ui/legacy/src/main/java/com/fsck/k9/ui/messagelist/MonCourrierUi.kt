@@ -232,6 +232,30 @@ internal object LocalMails {
         return found
     }
 
+    /** The mails that have an attachment whose name suits [check], in every folder but the bin and the spam. Blocking. */
+    fun withFile(check: (String) -> Boolean): Set<String> {
+        val found = mutableSetOf<String>()
+        runCatching { getKoin().get<LegacyAccountManager>().findAll() }.getOrDefault(emptyList()).forEach { account ->
+            val folders = allFolders(account)
+            if (folders.isEmpty()) return@forEach
+            runCatching {
+                getKoin().get<LocalStoreProvider>().getInstance(account.id).database.execute(false) { db ->
+                    db.rawQuery(
+                        "SELECT m.folder_id, m.uid, p.display_name FROM messages m JOIN message_parts p ON p.root = m.message_part_id " +
+                            "WHERE m.deleted = 0 AND p.display_name IS NOT NULL AND m.folder_id IN (${folders.joinToString(",")})",
+                        null,
+                    ).use { cursor ->
+                        while (cursor.moveToNext()) {
+                            if (!check(cursor.getString(2))) continue
+                            found += MessageReference(account.id, LegacyFolderIdFactory.of(account.id.value, cursor.getLong(0)), cursor.getString(1)).toIdentityString()
+                        }
+                    }
+                }
+            }
+        }
+        return found
+    }
+
     fun load(roles: List<FolderRole> = listOf(FolderRole.INBOX, FolderRole.ARCHIVE)): List<MessageListItem> {
         val loader = getKoin().get<MessageListLoader>()
         return roles.flatMap { role ->
