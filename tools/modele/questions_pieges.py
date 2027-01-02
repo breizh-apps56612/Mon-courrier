@@ -29,7 +29,7 @@ def boite_e():
         m(7, "Emplois du Coin", "alertes@emploisducoin.example", "3 offres d'emploi près de chez vous", "Plombier (H/F), CDI. Salaire : 2 650 € par mois. Postulez.", S, "Emploi"),
         m(9, "Le Quotidien Libre", "infos@quotidienlibre.example", "Combien gagnent les Français ?", "Le salaire net médian atteint 2 190 € par mois, selon une étude. Le salaire moyen est de 2 735 €.", S, "Presse"),
         m(12, "Maud Le Goff", "maud.legoff@example.org", "Enfin !", "Ça y est, j'ai touché mon premier salaire, 1 450 € ! Je t'invite au resto samedi. Maud", V, "Amis"),
-        m(32, "compta@rocade-batiment.example", compta, "BULLETIN DE SALAIRE", "Bonjour, ci-joint votre bulletin de salaire. Cordialement", V, "Travail", piece=bulletin("OCTOBRE 2026", "15,20", "2 480,00", ("1 950,20", "1 893,75"))),
+        m(32, "compta@rocade-batiment.example", compta, "Document", "Bonjour, voir la pièce jointe. Cordialement", V, "Travail", fichier="Bulletin_paie_10.pdf", piece=bulletin("OCTOBRE 2026", "15,20", "2 480,00", ("1 950,20", "1 893,75"))),
         m(34, "Coffrelis", "info@coffrelis.example", "Ces documents à garder jusqu'à la retraite", "Fiches de paie, contrats de travail : ne perdez rien. " + PIED_COFFRE, S, "Compte"),
         m(40, "Boutique Sillage", "news@sillage.example", "-30 % sur les sacs", "Sac Brume à 89 € au lieu de 127 €. Livraison offerte.", P, "Mode"),
         m(45, "Boutique Sillage", "commandes@sillage.example", "Votre commande n° 7781", "Merci pour votre commande. Écharpe : 24,00 €. Livraison : 4,90 €. Total payé : 28,90 €.", B, "Achats"),

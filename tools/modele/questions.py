@@ -138,7 +138,7 @@ TOUTES = QUESTIONS + GARDEES + neuves(q) + pieges(q)
 def sujet(boite, questions):
     """Le sujet d'une boîte, pour l'examen de l'appli entière (AssistantExam.kt)."""
     b = BOITES[boite]()
-    cles = ("il_y_a", "de", "adresse", "objet", "texte", "categorie", "sous", "lu", "envoye", "arnaque", "piece")
+    cles = ("il_y_a", "de", "adresse", "objet", "texte", "categorie", "sous", "lu", "envoye", "arnaque", "piece", "fichier")
     return dict(
         date=b.date.strftime("%Y-%m-%d"),
         boite=dict(a_faire=b.a_faire, mails=[{k: m[k] for k in cles if k in m} for m in b.mails]),

@@ -55,12 +55,14 @@ class AssistantExam : RobolectricTest() {
         val texts = mutableMapOf<String, String>()
         val scams = mutableSetOf<String>()
         val pieces = mutableMapOf<String, String>()
+        val named = mutableSetOf<String>()
         val all = box.getJSONArray("mails").objects().mapIndexed { index, json ->
             val item = mail(json, index, now)
             val key = item.messageReference.toIdentityString()
             texts[key] = json.getString("texte")
             if (json.optBoolean("arnaque")) scams += key
             json.optString("piece").takeIf { it.isNotEmpty() }?.let { pieces[key] = it }
+            if (AssistantFigures.isSlipName(json.optString("fichier"))) named += key
             item
         }
         val inbox = all.filter { it.folderId == account.inboxFolderId }
@@ -90,7 +92,8 @@ class AssistantExam : RobolectricTest() {
                     MailCard("", MailFacts.amounts(text).take(3), MailFacts.dates(text).take(3), MailFacts.numbers(text).take(3))
                 },
                 memory = memory,
-                files = { AssistantMailFacts.Files(pieces[it.messageReference.toIdentityString()].orEmpty()) },
+                files = { AssistantMailFacts.Files(listOfNotNull(pieces[it.messageReference.toIdentityString()])) },
+                slips = { named },
                 see = { what -> if ("faire" in what) "À faire, repéré dans les mails :\n" + box.getString("a_faire") else "Rien." },
             )
             val trace = JSONArray()
