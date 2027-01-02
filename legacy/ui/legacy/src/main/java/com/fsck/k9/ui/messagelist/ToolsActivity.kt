@@ -196,6 +196,10 @@ class ToolsActivity : BaseActivity() {
                     LifeFoldersActivity.open(this@ToolsActivity)
                 }
 
+                ToolCard("🗄 Les tiroirs de l'IA", "Salaires, factures, assurances… : ce qu'elle retient en lisant tes mails à l'avance") {
+                    DrawersActivity.open(this@ToolsActivity)
+                }
+
                 ToolCard("📜 Registre de l'IA", "Quand elle travaille, ce qu'elle lit, comprend et propose, et pourquoi elle s'arrête") {
                     AiLiveActivity.open(this@ToolsActivity, AiTab.REGISTER)
                 }

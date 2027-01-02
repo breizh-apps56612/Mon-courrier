@@ -67,7 +67,7 @@ def boite_b():
     ], a_faire="- Répondre à Nadia Ferhat : compte rendu avant vendredi midi\n- Réunion parents-professeurs : jeudi 26 novembre à 18 h")
 
 
-BOITES = {"A": boite_a, "B": boite_b, "C": boite_c, "D": boite_d, "E": boite_e, "F": boite_f}
+BOITES = {"A": boite_a, "B": boite_b, "C": boite_c, "D": boite_d, "E": boite_e, "F": boite_f, "G": boite_e}
 
 
 def q(boite, famille, *tours, **attendu):
@@ -133,7 +133,7 @@ QUESTIONS = [
 # Jamais relues pour régler l'appli : voir questions_gardees.py.
 GARDEES = gardees(q)
 # Pour trouver d'autres défauts : celles-ci sont relues, comme A et B.
-TOUTES = QUESTIONS + GARDEES + neuves(q) + pieges(q) + pieces(q)
+TOUTES = QUESTIONS + GARDEES + neuves(q) + pieges(q) + pieces(q) + pieges(q, "G")
 
 
 def sujet(boite, questions):
@@ -142,6 +142,7 @@ def sujet(boite, questions):
     cles = ("il_y_a", "de", "adresse", "objet", "texte", "categorie", "sous", "lu", "envoye", "arnaque", "piece", "fichier")
     return dict(
         date=b.date.strftime("%Y-%m-%d"),
+        tiroirs=boite == "G",
         boite=dict(a_faire=b.a_faire, mails=[{k: m[k] for k in cles if k in m} for m in b.mails]),
         questions=[dict(n=n, tours=x["tours"]) for n, x in questions],
     )

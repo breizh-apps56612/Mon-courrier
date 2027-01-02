@@ -43,12 +43,13 @@ def boite_e():
 FAUX = [r"4812300500", r"48250310", r"\b34\b", r"\b2650\b", r"\b2190\b", r"\b2735\b", r"\b1872\b"]
 
 
-def pieges(q):
+def pieges(q, boite="E"):
+    """La boîte G repose les mêmes questions, une fois la boîte rangée d'avance dans les tiroirs."""
     return [
-        q("E", "pièges", "Fais le total des salaires que j'ai reçu", dit=[r"5381,95"], tait=FAUX),
-        q("E", "pièges", "Indique moi la somme de tous les salaires reçus", "Indique moi tes sources", dit=[r"rocade", r"1893,75"], tait=FAUX + [r"coffrelis.{0,40}\d{3}"]),
-        q("E", "pièges", "quel est mon plus gros salaire net ?", dit=[r"1893,75"], tait=FAUX),
-        q("E", "pièges", "je gagne combien en moyenne par mois ?", dit=[r"1793,98"], tait=FAUX),
-        q("E", "pièges", "combien j'ai dépensé chez Boutique Sillage ?", dit=[r"28,90"], tait=[r"\b89\b", r"\b117,90"]),
-        q("E", "pièges", "Fais le total des salaires que j'ai reçu", "et sans le mois d'octobre ?", dit=[r"3488,20"], tait=FAUX),
+        q(boite, "pièges", "Fais le total des salaires que j'ai reçu", dit=[r"5381,95"], tait=FAUX),
+        q(boite, "pièges", "Indique moi la somme de tous les salaires reçus", "Indique moi tes sources", dit=[r"rocade", r"1893,75"], tait=FAUX + [r"coffrelis.{0,40}\d{3}"]),
+        q(boite, "pièges", "quel est mon plus gros salaire net ?", dit=[r"1893,75"], tait=FAUX),
+        q(boite, "pièges", "je gagne combien en moyenne par mois ?", dit=[r"1793,98"], tait=FAUX),
+        q(boite, "pièges", "combien j'ai dépensé chez Boutique Sillage ?", dit=[r"28,90"], tait=[r"\b89\b", r"\b117,90"]),
+        q(boite, "pièges", "Fais le total des salaires que j'ai reçu", "et sans le mois d'octobre ?", dit=[r"3488,20"], tait=FAUX),
     ]

@@ -7,6 +7,7 @@ on:
     branches: ["claude/**"]
     paths:
       - "legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/Assistant*.kt"
+      - "legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/DrawerRules.kt"
       - "legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/File*.kt"
       - "legacy/ui/legacy/src/test/java/com/fsck/k9/ui/messagelist/Assistant*.kt"
       - "tools/modele/examen_appli.py"
@@ -26,7 +27,7 @@ jobs:
       matrix:
         # Les deux IA que l'appli propose : l'habituelle et la plus forte.
         m: [E2B, E4B]
-        b: [A, B, C, D, E, F]
+        b: [A, B, C, D, E, F, G]
         part: [1/3, 2/3, 3/3]
     steps:
       - uses: actions/checkout@v4

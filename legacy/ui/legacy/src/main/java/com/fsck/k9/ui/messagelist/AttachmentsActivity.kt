@@ -43,6 +43,9 @@ class AttachmentsActivity : BaseActivity() {
     private val progress = mutableStateOf("Lecture des mails…")
     private val known = mutableStateOf<Map<AttachmentFile, FileNote>>(emptyMap())
 
+    /** The drawer of each mail, by its reference: see [MailCards]. */
+    private val drawers = mutableStateOf<Map<String, Drawer>>(emptyMap())
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setLayout(R.layout.activity_cleanup)
@@ -68,12 +71,26 @@ class AttachmentsActivity : BaseActivity() {
                 known.value = found.indices.mapNotNull { index -> notes[found[index]]?.let { sorted[index] to it } }.toMap()
                 files.value = sorted
             }
+            readDrawers(sorted)
         }.start()
         findViewById<ComposeView>(R.id.cleanup_compose).setContent {
             themeProvider.WithTheme {
-                AttachmentsScreen(files.value, known.value, progress.value, onOpen = attachments::open, onMail = { openMail(this, it.mail) })
+                AttachmentsScreen(files.value, known.value, drawers.value, progress.value, onOpen = attachments::open, onMail = { openMail(this, it.mail) })
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Au retour de l'écran des tiroirs, un mail a pu changer de place.
+        files.value?.let { list -> Thread { readDrawers(list) }.start() }
+    }
+
+    private fun readDrawers(list: List<AttachmentFile>) {
+        val rules = MailRulesStore(this).rules()
+        val found = list.map { it.mail }.distinctBy { it.messageReference }
+            .mapNotNull { mail -> MailCards.conclusionOf(applicationContext, mail, rules)?.let { mail.messageReference.toIdentityString() to it.drawer } }.toMap()
+        runOnUiThread { drawers.value = found }
     }
 
     override fun onSupportNavigateUp(): Boolean {
@@ -145,11 +162,14 @@ private fun memoryLine(known: Map<AttachmentFile, FileNote>): String {
 private fun AttachmentsScreen(
     files: List<AttachmentFile>?,
     known: Map<AttachmentFile, FileNote>,
+    drawers: Map<String, Drawer>,
     progress: String,
     onOpen: (AttachmentFile) -> Unit,
     onMail: (AttachmentFile) -> Unit,
 ) {
     var kind by remember { mutableStateOf<AttachmentKind?>(null) }
+    var drawer by remember { mutableStateOf<Drawer?>(null) }
+    fun drawerOf(file: AttachmentFile) = drawers[file.mail.messageReference.toIdentityString()]?.takeIf { it != Drawer.NOTHING }
     Surface(modifier = Modifier.fillMaxSize(), color = BoltTheme.colors.surface) {
         Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (files == null) {
@@ -163,10 +183,19 @@ private fun AttachmentsScreen(
                     ToolPill("${k.label} ${counts[k]}", filled = kind == k) { kind = if (kind == k) null else k }
                 }
             }
-            val shown = if (kind == null) files else files.filter { it.kind == kind }
+            val inDrawers = files.groupingBy { drawerOf(it) }.eachCount()
+            if (drawers.isNotEmpty()) {
+                TextBodySmall(text = "Les tiroirs de l'IA", color = BoltTheme.colors.onSurfaceVariant)
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Drawer.entries.filter { (inDrawers[it] ?: 0) > 0 }.forEach { d ->
+                        ToolPill("${d.emoji} ${d.label} ${inDrawers[d]}", filled = drawer == d) { drawer = if (drawer == d) null else d }
+                    }
+                }
+            }
+            val shown = files.filter { (kind == null || it.kind == kind) && (drawer == null || drawerOf(it) == drawer) }
             if (shown.isEmpty()) {
                 TextBodyMedium(
-                    text = "Aucune pièce jointe dans les mails gardés sur le téléphone.",
+                    text = if (files.isEmpty()) "Aucune pièce jointe dans les mails gardés sur le téléphone." else "Aucun fichier ici avec ces deux choix.",
                     color = BoltTheme.colors.onSurfaceVariant,
                 )
             } else {
@@ -177,7 +206,7 @@ private fun AttachmentsScreen(
             }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(shown, key = { "${it.mail.messageReference.toIdentityString()}/${it.partId}" }) { file ->
-                    FileRow(file, known[file], onOpen = { onOpen(file) }, onMail = { onMail(file) })
+                    FileRow(file, known[file], drawerOf(file), onOpen = { onOpen(file) }, onMail = { onMail(file) })
                 }
             }
         }
@@ -185,7 +214,7 @@ private fun AttachmentsScreen(
 }
 
 @Composable
-private fun FileRow(file: AttachmentFile, note: FileNote?, onOpen: () -> Unit, onMail: () -> Unit) {
+private fun FileRow(file: AttachmentFile, note: FileNote?, drawer: Drawer?, onOpen: () -> Unit, onMail: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -202,6 +231,7 @@ private fun FileRow(file: AttachmentFile, note: FileNote?, onOpen: () -> Unit, o
                     file.mail.displayName.toString(),
                     dayFormat.format(Date(file.mail.messageDate)),
                     sizeLabel(file.size),
+                    drawer?.let { "${it.emoji} ${it.label}" }.orEmpty(),
                 ).filter { it.isNotBlank() }.joinToString(" · "),
                 color = BoltTheme.colors.onSurfaceVariant,
             )
