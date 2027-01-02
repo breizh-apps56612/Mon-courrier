@@ -1,21 +1,17 @@
-<vector
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="72dp"
-    android:height="72dp"
-    android:viewportWidth="1024"
-    android:viewportHeight="1024"
+<!-- Dessin généré par tools/icone/generer.py : modifier tools/icone/dessins.py. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108"
     >
     <path
-        android:strokeColor="#000000"
-        android:strokeWidth="58"
-        android:strokeLineJoin="round"
-        android:pathData="M200,300H824A56,56 0 0 1 880,356V708A56,56 0 0 1 824,764H200A56,56 0 0 1 144,708V356A56,56 0 0 1 200,300Z"
+        android:pathData="M54,32A16,16 0 0 1 69.6,51.6L54,63.5L38.4,51.6A16,16 0 0 1 54,32Z"
+        android:fillColor="#000000"
         />
     <path
-        android:pathData="M170,350L512,600L854,350"
-        android:strokeColor="#000000"
-        android:strokeWidth="58"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
+        android:pathData="M31,50.5L54,68L77,50.5V75A4,4 0 0 1 73,79H35A4,4 0 0 1 31,75Z"
+        android:fillColor="#000000"
         />
 </vector>
