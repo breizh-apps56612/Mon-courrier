@@ -245,7 +245,7 @@ internal object AssistantMailFacts {
 
     /** The mails that answer « c'est quand mon rendez-vous ? » when the AI did not look. Null when there is none. */
     fun forFact(question: String, mailbox: Mailbox, isLost: Boolean = false): Request? {
-        val words = AssistantFigures.topicWords(question)
+        val words = if (isLost) AssistantFigures.factWords(question) else AssistantFigures.topicWords(question)
         if (words.isEmpty() || words.size > MAX_CLOSE_WORDS) return null
         // L'IA dit qu'elle ne voit pas : les mails les plus proches valent mieux que rien.
         return Request(text = words.joinToString(" ")).takeIf { (if (isLost) find(it, question, mailbox) else look(it, question, mailbox)).count > 0 }

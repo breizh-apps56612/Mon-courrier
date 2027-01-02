@@ -44,6 +44,12 @@ class AssistantFiguresTest {
     }
 
     @Test
+    fun `what a mail may tell is looked for before asking back`() {
+        val questions = listOf("on dort où en juillet", "le code pour récupérer mon paquet", "pourquoi le ciel est bleu ?", "trouve-moi trois idées de dessert", "bonjour")
+        assertThat(questions.map { AssistantFigures.mayBeInMails(it) }).containsExactly(true, true, false, false, false)
+    }
+
+    @Test
     fun `figures from nowhere are seen`() {
         val known = AssistantFigures.numbersIn("1 842,10 € et 1 870,06, total 3 712,16 €")
         assertThat(AssistantFigures.unfounded("13 000 + 12 000 = 36", known)).containsExactly("13 000", "12 000")

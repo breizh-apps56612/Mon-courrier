@@ -31,6 +31,7 @@ internal object AssistantBrain {
         RegexOption.IGNORE_CASE,
     )
     private val brightness = Regex("\\b(?:mode|en|th[eè]me) (clair|sombre)\\b", RegexOption.IGNORE_CASE)
+    private val asksPrecision = Regex("\\b(de|[aà]) quel(le)?s? |j.ai besoin de|pr[eé]cis|tu parles d|plus de d[eé]tails|de quoi tu parles|parles-tu", RegexOption.IGNORE_CASE)
     private val drawers = Regex("\\btiroirs?\\b", RegexOption.IGNORE_CASE)
     private val ordersReply = Regex("^\\s*(r[eé]ponds\\b|tu peux (lui |leur )?r[eé]pondre)", RegexOption.IGNORE_CASE)
     private val toThem = Regex("\\b(lui|leur)\\b", RegexOption.IGNORE_CASE)
@@ -389,7 +390,9 @@ internal object AssistantBrain {
         // « C'est quand mon rendez-vous chez le dentiste ? » : la réponse est dans les mails, l'IA ne doit pas la deviner.
         // « Je dois payer les 1,99 € pour mon colis ? » : l'IA demande de quel colis il s'agit, alors que les mails le disent.
         val isLost = isBlind || '?' in reply.takeLast(ENDING) || refuses.containsMatchIn(reply)
-        if (!AssistantFigures.asksMyFacts(question) && !(isLost && AssistantFigures.asksAboutMine(question))) return null
+        // « De quel voyage parles-tu ? » avant d'avoir cherché : l'appli cherche d'abord, l'IA demandera ensuite s'il le faut.
+        val asksFirst = asksPrecision.containsMatchIn(reply) && '?' in reply && !justTalking.containsMatchIn(question) && AssistantFigures.mayBeInMails(question)
+        if (!AssistantFigures.asksMyFacts(question) && !(isLost && AssistantFigures.asksAboutMine(question)) && !asksFirst) return null
         return AssistantMailFacts.forFact(question, mailbox, isLost)?.let { Tool.Look(it) }
     }
 
