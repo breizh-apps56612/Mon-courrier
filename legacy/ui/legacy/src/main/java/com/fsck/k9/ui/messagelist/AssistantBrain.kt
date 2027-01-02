@@ -22,12 +22,12 @@ internal object AssistantBrain {
     )
 
     private val wantsActions = Regex(
-        "filtr|r[eè]gle|\\brange|\\btri(e|er|es)\\b|\\bclass|supprim|efface|enl[eè]ve|archiv|marque|nettoi|nettoy|" +
+        "filtr|r[eè]gle|\\brange|\\btri(e|er|es)\\b|(?<!\\b(de|en|sa|ma|ta) )\\bclasse\\b|\\bclass(?!e\\b)|supprim|efface|enl[eè]ve|archiv|marque|nettoi|nettoy|" +
             "m[eé]nage|cherche|trouve|montre|\\bmets? |d[eé]place|aill(e|ent) (dans|vers)|d[eé]sabonn|d[eé]sinscri",
         RegexOption.IGNORE_CASE,
     )
     private val wantsFilters = Regex(
-        "filtr|r[eè]gle\\b|\\brange|\\btri(e|er|es)\\b|\\bclass(e|er|es)\\b|\\bmets? |d[eé]place|aill(e|ent) (dans|vers)",
+        "filtr|r[eè]gle\\b|\\brange|\\btri(e|er|es)\\b|(?<!\\b(de|en|sa|ma|ta) )\\bclasse\\b|\\bclass(er|es)\\b|\\bmets? |d[eé]place|aill(e|ent) (dans|vers)",
         RegexOption.IGNORE_CASE,
     )
     private val brightness = Regex("\\b(?:mode|en|th[eè]me) (clair|sombre)\\b", RegexOption.IGNORE_CASE)
@@ -42,7 +42,7 @@ internal object AssistantBrain {
     )
 
     // « Mets le thème Casiers » ou « déplace ce mail » ne demandent pas de filtre : pas de liste de filtres en secours.
-    private val namesFilters = Regex("filtr|r[eè]gle\\b|\\brange|\\btri(e|er)\\b|\\bclasser?\\b", RegexOption.IGNORE_CASE)
+    private val namesFilters = Regex("filtr|r[eè]gle\\b|\\brange|\\btri(e|er)\\b|(?<!\\b(de|en|sa|ma|ta) )\\bclasse\\b|\\bclasser\\b", RegexOption.IGNORE_CASE)
     private val oneMail = Regex("\\b(le|ce|cet|son|dernier) (mail|message|courriel)\\b", RegexOption.IGNORE_CASE)
     private val wantsSearch = Regex("\\b(re)?(cherch|trouv)|\\bmontre", RegexOption.IGNORE_CASE)
     private val wantsCleanup = Regex("supprim|efface|enl[eè]ve|nettoi|nettoy|m[eé]nage", RegexOption.IGNORE_CASE)
