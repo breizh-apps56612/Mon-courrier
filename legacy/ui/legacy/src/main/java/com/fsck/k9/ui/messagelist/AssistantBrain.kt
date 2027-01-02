@@ -88,6 +88,7 @@ internal object AssistantBrain {
         // « Et sans le mois de septembre ? » continue la question d'avant : la liste des montants sert encore.
         if (!AssistantFigures.goesOn(question)) memory.amountsList = ""
         memory.asked = question
+        memory.gap = null
         memory.basis = emptyList()
         val outcome = answerTo(conversation, question, modelText, mails, rules, mailbox, previous, onSaid, onText)
         memory.learn(outcome.entry.actions.joinToString("\n") { it.title })
@@ -148,7 +149,7 @@ internal object AssistantBrain {
         // « rappelle-moi le mail Repas de Noël » : le mail nommé par son objet passe avant celui dont on parlait.
         val named = if (wantsDoing.containsMatchIn(intent)) AssistantTools.namedIn(intent, mails) ?: AssistantTools.namedIn(intent, mailbox.load()) ?: lastFrom(intent, mails) else null
         val current = named ?: mailbox.memory.shown.singleOrNull()
-        val reply = conversation.sendStreaming(modelText, onText)
+        val reply = asSaid(conversation.sendStreaming(modelText, onText), question, current, mailbox)
         firstTool(question, intent, reply, mailbox)?.let {
             return answerWith(it, conversation, question, reply, mailbox, onSaid, onText)
         }
@@ -211,6 +212,17 @@ internal object AssistantBrain {
         return Outcome(entry, parsed.actionLines, repaired, fallback = fallback != null, raw = raw)
     }
 
+    /** The [reply] of the AI with its action lines made to agree with what the person said, see [AssistantSaid]. */
+    private fun asSaid(reply: String, question: String, current: MessageListItem?, mailbox: AssistantMailFacts.Mailbox): String {
+        val (said, jsons) = split(reply)
+        val orders = jsons.mapNotNull { lenient(it) }
+        if (orders.isEmpty() || orders.size != jsons.size) return reply
+        val now = System.currentTimeMillis()
+        val at = AssistantSaid.reminderAt(question, now, current?.let { AssistantMailFacts.eventOf(it, mailbox, now) })
+        val (text, kept) = AssistantSaid.correct(said, orders, question, at, current != null)
+        return if (text == said && kept == orders) reply else (listOf(text) + kept.map { "ACTION $it" }).filter { it.isNotBlank() }.joinToString("\n")
+    }
+
     /**
      * Leaves out the actions that do not answer: a deletion, an archiving… that was not asked, or a mere search when the
      * person asked to do something. The AI is then asked again, with the right function.
@@ -220,10 +232,23 @@ internal object AssistantBrain {
         // « Déplace le mail de maman dans le dossier Famille » : ce mail-là, pas un filtre pour tous les suivants.
         val isOneMail = isDoing && oneMail.containsMatchIn(intent) && !namesFilters.containsMatchIn(intent)
         return parsed.copy(
-            actions = parsed.actions.filter {
+            actions = parsed.actions.map { asAsked(it, intent) }.filter {
                 isAsked(it.kind, intent) && !(isDoing && it.kind == ActionKind.SEARCH) && !(isOneMail && it.kind == ActionKind.RULE)
             },
         )
+    }
+
+    /** « Marque les pubs comme lues » : the AI chose the right mails but only looked for them. What was asked is proposed. */
+    private fun asAsked(action: ProposedAction, intent: String): ProposedAction {
+        // Sans critère, la carte viserait toute la boîte.
+        if (action.kind != ActionKind.SEARCH || action.mails.isEmpty() || '(' !in action.title || wantsSearch.containsMatchIn(intent) || '?' in intent) return action
+        val asked = listOf(
+            (ActionKind.MARK_READ to "Marquer comme lus") to markVerb.containsMatchIn(intent),
+            (ActionKind.ARCHIVE to "Archiver") to asksArchive(intent),
+            (ActionKind.DELETE to "Supprimer") to deleteVerb.containsMatchIn(intent),
+        ).filter { it.second }.map { it.first }
+        val (kind, verb) = asked.singleOrNull() ?: return action
+        return ProposedAction(kind, action.title.replaceFirst("Trouvé", verb), action.mails)
     }
 
     private fun isAsked(kind: ActionKind, intent: String) = when (kind) {
@@ -326,8 +351,10 @@ internal object AssistantBrain {
         mailbox.memory.offered = null
         AssistantMailFacts.fromQuestion(question, mailbox.load())?.let { return Tool.Look(it) }
         // « C'est quand mon rendez-vous chez le dentiste ? » : la réponse est dans les mails, l'IA ne doit pas la deviner.
-        if (!AssistantFigures.asksMyFacts(question)) return null
-        return AssistantMailFacts.forFact(question, mailbox)?.let { Tool.Look(it) }
+        // « Je dois payer les 1,99 € pour mon colis ? » : l'IA demande de quel colis il s'agit, alors que les mails le disent.
+        val isLost = '?' in reply.takeLast(ENDING) || refuses.containsMatchIn(reply)
+        if (!AssistantFigures.asksMyFacts(question) && !(isLost && AssistantFigures.asksAboutMine(question))) return null
+        return AssistantMailFacts.forFact(question, mailbox, isLost)?.let { Tool.Look(it) }
     }
 
     /**
@@ -366,7 +393,7 @@ internal object AssistantBrain {
             }
             onText("")
             if (current is Tool.See) seen += current.what
-            val result = when (current) {
+            val result = AssistantCheck.withoutOrders(when (current) {
                 is Tool.Look -> AssistantMailFacts.find(current.request, question, mailbox).let {
                     looks += current.request
                     if (found == null || it.count > 0) found = it
@@ -401,7 +428,7 @@ internal object AssistantBrain {
                             "cherche d'abord les montants avec consulter et \"montants\":true."
                     }
                 }
-            }
+            })
             // Seulement ce que l'appli a trouvé : un nombre refusé ne devient pas vrai parce qu'il est cité.
             if (!result.startsWith("Calcul refusé")) memory.learn(result)
             reply = conversation.sendStreaming("$result\n\n${nextStep(question, isLast = steps == MAX_STEPS)}", onText)
@@ -465,6 +492,9 @@ internal object AssistantBrain {
         } else if (!isWrong && isSimpleCount && found?.let { hasCount(text, it.count) } == false) {
             // Le texte et la question de l'IA restent ; seul le chiffre est précisé.
             text = "$text\n\nNombre exact, compté par l'appli : ${found?.count}."
+        }
+        memory.gap?.let { gap ->
+            if (!isWrong && !computed && !AssistantFigures.holds(text, gap)) text = "$text\n\nDifférence exacte, calculée par l'appli : ${AssistantFigures.write(gap)}."
         }
         // Le total juste est toujours dit, même quand l'IA l'oublie ou le recopie mal.
         found?.total?.let { total ->
@@ -600,7 +630,7 @@ internal object AssistantBrain {
             }
             if (wanted != null && actions.none { it.kind == wanted }) {
                 fromQuestion(intent, wanted, mails, rules)?.let { deduced ->
-                    actions = listOf(deduced) + actions.filter { it.kind != ActionKind.RULE }
+                    actions = listOf(deduced) + actions.filter { it.kind != ActionKind.RULE && it.kind != ActionKind.SEARCH }
                     text = if (deduced.mails.isEmpty()) {
                         "Je ne trouve aucun mail qui correspond pour l'instant."
                     } else {
@@ -720,9 +750,9 @@ internal object AssistantBrain {
             name.length > 2 && MailRulesStore.normalize(question).contains(MailRulesStore.normalize(name))
         } ?: Regex("(?:\\bde|\\bdu|\\bd)[\\s']+([A-Z][\\w.&-]+)").find(question)?.groupValues?.get(1)
         if (sender != null) json.put("de", sender)
-        val age = Regex("plus de (\\d+)\\s*(an|mois|semaine|jour)", RegexOption.IGNORE_CASE).find(question)
+        val age = Regex("plus (?:de |d['’ ])\\s*(\\d+|une?|deux|trois|quatre|cinq|six|dix)\\s*(an|mois|semaine|jour)", RegexOption.IGNORE_CASE).find(question)
         if (age != null) {
-            val n = age.groupValues[1].toInt()
+            val n = AssistantDates.number(age.groupValues[1].lowercase()) ?: 1
             val days = when (age.groupValues[2].lowercase()) {
                 "an" -> n * 365
                 "mois" -> n * 30

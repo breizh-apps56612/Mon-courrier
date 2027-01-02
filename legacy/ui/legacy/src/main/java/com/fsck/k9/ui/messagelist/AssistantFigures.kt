@@ -160,8 +160,26 @@ internal object AssistantFigures {
     private val comparison = Regex("\\bplus (gros|grosse|grand|grande|petit|petite|eleve|elevee|haut|bas|chere?)s?\\b|\\bmoyennes?\\b|\\bmaxim\\w*|\\bminim\\w*")
 
     /** A total, or « mon plus gros salaire », « combien je paie en moyenne » : the amounts of several mails. */
-    fun asksAmounts(question: String): Boolean = asksTotal(question) ||
+    fun asksAmounts(question: String): Boolean = asksTotal(question) || asksGap(question) ||
         TodoRules.plain(question).let { comparison.containsMatchIn(it) && moneyWord.containsMatchIn(it) && !writing.containsMatchIn(it) }
+
+    private val gapWord = Regex("\\b(differences?|ecarts?|(de|en) (plus|moins) (que|qu)|augment\\w*|baiss\\w*)\\b")
+
+    /** « La différence entre mon salaire de décembre et celui de novembre ». */
+    fun asksGap(question: String): Boolean = TodoRules.plain(question).let { plain ->
+        gapWord.containsMatchIn(plain) && moneyWord.containsMatchIn(plain) && !writing.containsMatchIn(plain) &&
+            topicWordsAndMonths(plain).count { it in monthNames } == 2
+    }
+
+    private fun topicWordsAndMonths(plain: String) = plain.split(Regex("[^\\p{L}]+")).distinct()
+
+    /** « La différence entre décembre et novembre » : the places in [list] of the two mails to compare, the first one said first. */
+    fun gap(question: String, list: List<Named>): Pair<Int, Int>? {
+        if (!asksGap(question)) return null
+        val months = topicWordsAndMonths(TodoRules.plain(question)).filter { it in monthNames }
+        val (one, other) = months.map { month -> list.indices.singleOrNull { isNamed(month, list[it]) } ?: return null }
+        return if (one == other) null else one to other
+    }
 
     fun asksGross(question: String) = Regex("\\bbrute?s?\\b").containsMatchIn(TodoRules.plain(question))
 
@@ -244,7 +262,7 @@ internal object AssistantFigures {
             "jour jours semaine mois annee annees dernier derniere derniers dernieres prochain prochaine ai as nos notre elle ils elles " +
             "ecrit ecrivent envoye nombre janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre " +
             "dois doit doivent dire net nets nette nettes brut bruts brute brutes gros grosse grand grande petit petite eleve cher chere " +
-            "moyenne maximum minimum reste rester plus avant apres quoi ensemble detail puis suis " +
+            "difference ecart celui celle ceux moyenne maximum minimum reste rester plus avant apres quoi ensemble detail puis suis " +
             "aujourd hui hier demain boite reception"
         ).split(' ').toSet()
 
@@ -255,10 +273,17 @@ internal object AssistantFigures {
     /** What to look for to answer a question about a total, with the other words that mails use for it. */
     fun topic(question: String): String = family(question) ?: topicWords(question).take(3).joinToString(" ")
 
+    private val balance = Regex("\\b(sur mon compte|mon solde|en banque|a la banque|sur le compte)\\b")
+    private val aboutBalance = setOf("compte", "solde", "banque", "restera", "resterait", "resteront", "paie", "paies", "regler", "achete")
     private val between = Regex("\\b(rest(e|era|erait|ent)|difference|ecart|de plus que|de moins que|assez pour|suffi\\w*|si je (paie|paye|regle))\\b")
 
     /** « Si je paie ma facture d'eau avec mon salaire, que me reste-t-il ? » : the amounts of two subjects, or none. */
     fun twoSubjects(question: String): List<String> {
+        // « Il me restera combien sur mon compte si je paie la réparation ? » : le solde, et ce qu'il faut payer.
+        if (balance.containsMatchIn(TodoRules.plain(question)) && between.containsMatchIn(TodoRules.plain(question))) {
+            val other = family(question.replace(Regex("\\bpaie\\b"), "")) ?: topicWords(question).filter { it !in aboutBalance }.joinToString(" ")
+            return if (other.isEmpty()) emptyList() else listOf("votre solde | solde compte", other)
+        }
         val plain = TodoRules.plain(question).replace(Regex("\\bje paies?\\b"), "je")
         if (!between.containsMatchIn(TodoRules.plain(question)) || writing.containsMatchIn(plain)) return emptyList()
         return families.filter { it.first.containsMatchIn(plain) }.map { it.second }.take(2).takeIf { it.size == 2 }.orEmpty()
@@ -282,6 +307,12 @@ internal object AssistantFigures {
     fun asksMyFacts(question: String): Boolean {
         val plain = TodoRules.plain(question)
         return asksFact.containsMatchIn(plain) && (mine.containsMatchIn(plain) || topicWords(question).size >= 2) && !writing.containsMatchIn(plain) && !aboutMails.containsMatchIn(plain)
+    }
+
+    /** « Je dois payer les 1,99 € pour mon colis ? » : about something of the person, that a mail may tell. */
+    fun asksAboutMine(question: String): Boolean {
+        val plain = TodoRules.plain(question)
+        return '?' in question && mine.containsMatchIn(plain) && !writing.containsMatchIn(plain) && topicWords(question).isNotEmpty()
     }
 
     // « paie » ne doit pas trouver « paiement », alors que « kiné » doit trouver « kinésithérapie ».

@@ -83,7 +83,8 @@ def main():
         if r["n"] >= len(QUESTIONS):  # question gardée : la note seulement, pour ne pas régler l'appli dessus
             continue
         print(f"{'NON' if fautes else 'OK '} [{q['famille']}] {' / '.join(q['tours'])} ({r['secondes']} s)" + (f"\n     {' ; '.join(fautes)}" if fautes else "")
-              + f"\n     {vu[:600]!r}" + "".join(f"\n     [carte] {c['titre']} {c['probleme']}" for c in r["cartes"]))
+              + f"\n     {vu[:600]!r}" + "".join(f"\n     [carte] {c['titre']} {c['probleme']}" for c in r["cartes"])
+              + ("".join(f"\n       | {str(t)[:900]!r}" for t in r["trace"]) if fautes else ""))
     gardees = [b for b in bilan if b["q"] in [g["tours"] for g in GARDEES]]
     if gardees:
         print(f"Questions gardées : {sum(not b['fautes'] for b in gardees)}/{len(gardees)}")

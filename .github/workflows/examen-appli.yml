@@ -17,12 +17,14 @@ concurrency:
   cancel-in-progress: true
 jobs:
   examen:
-    name: Boîte ${{ matrix.b }} (${{ matrix.part }})
+    name: Boîte ${{ matrix.b }} (${{ matrix.part }}, ${{ matrix.m }})
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
+        # Les deux IA que l'appli propose : l'habituelle et la plus forte.
+        m: [E2B, E4B]
         b: [A, B, C]
         part: [1/3, 2/3, 3/3]
     steps:
@@ -38,7 +40,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Modèle et horloge
         run: |
-          URL=$(grep -oE 'https://huggingface.co/[^"]+' legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/AiPower.kt | head -1)
+          URL=$(grep -oE 'https://huggingface.co/[^"]+' legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/AiPower.kt | grep ${{ matrix.m }})
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/modele.litertlm" "$URL" &
           sudo apt-get install -y -qq faketime >/dev/null
           wait
@@ -71,12 +73,16 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always() && matrix.b != 'C'
         with:
-          name: appli-${{ matrix.b }}-${{ strategy.job-index }}
+          name: appli-${{ matrix.m }}-${{ matrix.b }}-${{ strategy.job-index }}
           path: ${{ runner.temp }}/examen.json
           retention-days: 30
   bilan:
     needs: examen
     if: always() && needs.examen.result != 'cancelled'
+    name: Note ${{ matrix.m }}
+    strategy:
+      matrix:
+        m: [E2B, E4B]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -84,6 +90,6 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          pattern: appli-*
+          pattern: appli-${{ matrix.m }}-*
           path: parts
       - run: python3 tools/modele/bilan.py parts | tee -a "$GITHUB_STEP_SUMMARY"

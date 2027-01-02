@@ -79,7 +79,51 @@ internal object AssistantDates {
         "« ${meaning.said} » : " + if (meaning.from == meaning.to) write(meaning.from) else "du ${write(meaning.from)} au ${write(meaning.to)}"
     }
 
-    private fun number(text: String) = text.toIntOrNull() ?: when (text) {
+    private val hour = Regex("\\b(\\d{1,2}) ?(?:h|heures?|:)(?: ?(\\d{2}))?(?!\\d)")
+    private val delay = Regex("\\bdans $COUNT (minutes?|min|heures?|h)\\b")
+    private val before = Regex("\\b(?:(la veille)|(le jour meme|le matin meme)|$COUNT (jours?|semaines?|heures?) avant)\\b")
+    private const val MINUTE = 60_000L
+    private const val MORNING = 8
+    private val partsOfDay = listOf("matin" to MORNING, "midi" to 12, "apres.midi" to 14, "soir" to 19)
+
+    /**
+     * The moment the person gives: « lundi à 9 h », « dans deux heures », « la veille à 18 h » for an [event] that was spoken
+     * of. Null when there is none, when it is past, or when two days are named.
+     */
+    fun at(question: String, now: Long, event: Long?): Long? {
+        val plain = TodoRules.plain(question)
+        delay.find(plain)?.let { match ->
+            val count = number(match.groupValues[1]) ?: return null
+            return now + count * MINUTE * if (match.groupValues[2].startsWith("h")) 60 else 1
+        }
+        val clock = hour.find(before.replace(plain, " "))?.let { it.groupValues[1].toInt() to (it.groupValues[2].toIntOrNull() ?: 0) }
+            ?: partsOfDay.lastOrNull { (words, _) -> Regex("\\b$words\\b").containsMatchIn(plain) }?.let { it.second to 0 }
+        if (clock != null && (clock.first > 23 || clock.second > 59)) return null
+        val relative = before.find(plain)
+        val days = if (relative == null) {
+            find(question, now).map { it.from }.ifEmpty { TodoRules.dates(plain, now).map { midnight(it.at).timeInMillis } }.distinct()
+        } else {
+            val count = number(relative.groupValues[3])
+            when {
+                event == null -> return null
+                relative.groupValues[4].startsWith("heure") -> return (event - (count ?: return null) * 60 * MINUTE).takeIf { it > now }
+                relative.groupValues[1].isNotEmpty() -> listOf(copy(midnight(event), -1).timeInMillis)
+                relative.groupValues[2].isNotEmpty() -> listOf(midnight(event).timeInMillis)
+                else -> listOf(copy(midnight(event), -(count ?: return null) * if (relative.groupValues[4].startsWith("semaine")) WEEK else 1).timeInMillis)
+            }
+        }
+        if (days.size > 1 || (days.isEmpty() && clock == null)) return null
+        val day = midnight(days.firstOrNull() ?: now).apply {
+            set(Calendar.HOUR_OF_DAY, clock?.first ?: MORNING)
+            set(Calendar.MINUTE, clock?.second ?: 0)
+        }
+        // « À 9 h », dit à 10 h : demain.
+        if (days.isEmpty() && day.timeInMillis <= now) day.add(Calendar.DAY_OF_YEAR, 1)
+        return day.timeInMillis.takeIf { it > now }
+    }
+
+    fun number(text: String) = text.toIntOrNull() ?: when (text) {
+        "", "zero" -> null
         "une" -> 1
         "quinze" -> 15
         else -> counts.indexOf(text).takeIf { it > 0 }

@@ -189,7 +189,9 @@ internal object AssistantTools {
         return among(mails).maxByOrNull { it.messageDate } ?: current?.takeIf {
             // L'IA écrit parfois l'objet à la place de l'expéditeur, ou l'objet avec un mot de trop.
             val real = plain(it.subject.orEmpty())
-            listOf(plain(from), subject).any { asked -> asked.length >= MIN_SUBJECT && (asked in real || (real.length >= MIN_SUBJECT && real in asked)) }
+            listOf(plain(from), subject).any { asked -> asked.length >= MIN_SUBJECT && (asked in real || (real.length >= MIN_SUBJECT && real in asked)) } ||
+                // « Rappel réunion Collège » pour « Réunion parents-professeurs » du collège.
+                words("${it.subject} ${it.displayName}").let { known -> words("$from ${json.optString("objet")}").distinct().count { w -> w.length > 3 && w in known } >= 2 }
         }
     }
 
