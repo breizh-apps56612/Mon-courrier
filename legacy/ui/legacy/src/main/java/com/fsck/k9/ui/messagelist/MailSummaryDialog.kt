@@ -148,7 +148,12 @@ internal object MailFacts {
 
     /** The sums of money written in [text], as they are written. */
     fun amounts(text: String): List<String> =
-        amount.findAll(text).map { it.value.replace(Regex("\\s+"), " ") }.distinct().toList()
+        amount.findAll(text).filter { !isCapital(text, it.range.first) }.map { it.value.replace(Regex("\\s+"), " ") }.distinct().toList()
+
+    /** « SA au capital de 51 000 000 € », at the foot of the mails of companies: nothing for the person. */
+    private fun isCapital(text: String, at: Int) = capital.containsMatchIn(text.substring((at - 30).coerceAtLeast(0), at))
+
+    private val capital = Regex("""\bcapital[^\d]{0,20}$""", RegexOption.IGNORE_CASE)
 
     /** The dates written in [text], as they are written. */
     fun dates(text: String): List<String> = date.findAll(text).map { it.value }.distinct().toList()
@@ -165,7 +170,7 @@ internal object MailFacts {
 
     fun find(text: String): List<String> {
         val result = mutableListOf<String>()
-        amount.findAll(text).map { it.value.replace(Regex("\\s+"), " ") }.distinct().take(5).toList()
+        amounts(text).take(5)
             .takeIf { it.isNotEmpty() }?.let { result.add("Montants : ${it.joinToString(", ")}") }
         date.findAll(text).map { it.value }.distinct().take(5).toList()
             .takeIf { it.isNotEmpty() }?.let { result.add("Dates : ${it.joinToString(", ")}") }

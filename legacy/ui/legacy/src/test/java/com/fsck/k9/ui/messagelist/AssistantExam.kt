@@ -54,11 +54,13 @@ class AssistantExam : RobolectricTest() {
         val box = exam.getJSONObject("boite")
         val texts = mutableMapOf<String, String>()
         val scams = mutableSetOf<String>()
+        val pieces = mutableMapOf<String, String>()
         val all = box.getJSONArray("mails").objects().mapIndexed { index, json ->
             val item = mail(json, index, now)
             val key = item.messageReference.toIdentityString()
             texts[key] = json.getString("texte")
             if (json.optBoolean("arnaque")) scams += key
+            json.optString("piece").takeIf { it.isNotEmpty() }?.let { pieces[key] = it }
             item
         }
         val inbox = all.filter { it.folderId == account.inboxFolderId }
@@ -88,6 +90,7 @@ class AssistantExam : RobolectricTest() {
                     MailCard("", MailFacts.amounts(text).take(3), MailFacts.dates(text).take(3), MailFacts.numbers(text).take(3))
                 },
                 memory = memory,
+                files = { AssistantMailFacts.Files(pieces[it.messageReference.toIdentityString()].orEmpty()) },
                 see = { what -> if ("faire" in what) "À faire, repéré dans les mails :\n" + box.getString("a_faire") else "Rien." },
             )
             val trace = JSONArray()
@@ -163,7 +166,7 @@ class AssistantExam : RobolectricTest() {
         isStarred = false,
         isAnswered = false,
         isForwarded = false,
-        hasAttachments = false,
+        hasAttachments = json.has("piece"),
         uniqueId = index.toLong(),
         folderId = checkNotNull(if (json.optBoolean("envoye")) account.sentFolderId else account.inboxFolderId),
         messageUid = "mail-$index",

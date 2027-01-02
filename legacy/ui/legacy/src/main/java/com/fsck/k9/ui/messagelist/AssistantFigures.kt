@@ -10,11 +10,17 @@ import java.math.BigDecimal
  */
 internal object AssistantFigures {
     /** An amount read in a mail. [sure] is false when several amounts were possible and nothing says which one. */
-    data class Sum(val value: BigDecimal, val quote: String, val score: Int, val sure: Boolean = true)
+    data class Sum(val value: BigDecimal, val quote: String, val score: Int, val sure: Boolean = true, val around: String = "")
 
     private const val NUMBER = "(?<![\\d.,])(\\d{1,3}(?:[ .]\\d{3})+(?!\\d)|\\d+)(?:[.,](\\d{1,2})(?!\\d))?"
     private const val PLAIN_SCORE = 10
     private const val LABEL_REACH = 45
+    private const val WIDE_BEFORE = 110
+    private const val WIDE_AFTER = 50
+
+    /** Above this, it is the capital of a company or a number, not money of a person. */
+    private val tooMuch = BigDecimal(1_000_000)
+    private val writtenDate = Regex("\\b\\d{1,2}[/.-]\\d{1,2}([/.-]\\d{2,4})?\\b|\\b\\d{1,2}(er)? (janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)( \\d{4})?\\b")
     private const val QUOTE_BEFORE = 45
     private const val BIG = 10_000
     private const val MIN_WORD = 3
@@ -38,9 +44,9 @@ internal object AssistantFigures {
 
     private const val GROSS_SCORE = 100
     private val grossBefore = Regex("\\bbrute?s?\\b[^\\d]{0,25}$")
-    private val grossAfter = Regex("^[^\\d.;]{0,12}\\bbruts?\\b")
-    private val notThisOne = Regex("\\b(imposables?|cumule?s?|hors taxes?|ht|remises?|economi\\w*|reduction|jusqu.a|a partir de|minimum|plafond|net social|tva)\\b[^\\d]{0,25}$")
-    private val notThisOneAfter = Regex("^[^\\d.;]{0,12}\\b(ht|hors taxes?|de (remise|reduction)|d.economies?|offerts?)\\b")
+    private val grossAfter = Regex("^\\W*(euros? |eur )?(par mois |mensuels? |annuels? |en )?bruts?\\b(?![^\\d]{0,12}\\d)")
+    private val notThisOne = Regex("\\b(imposables?|cumule?s?|hors taxes?|ht|remises?|economi\\w*|reduction|jusqu.a|a partir de|minimum|plafond|net social|tva|capital)\\b[^\\d]{0,25}$")
+    private val notThisOneAfter = Regex("^[^\\d.;]{0,12}\\b(ht|hors taxes?|de (remise|reduction)|d.economies?|offerts?|de capital)\\b")
 
     /** The amount of this mail: the one after « net payé », « total TTC »… Null when the text gives none. */
     fun best(text: String, gross: Boolean = false): Sum? {
@@ -48,8 +54,10 @@ internal object AssistantFigures {
         val plain = TodoRules.plain(clean)
         val found = (money.findAll(plain) + cents.findAll(plain)).distinctBy { it.range.first }.mapNotNull { match ->
             val before = plain.substring((match.range.first - LABEL_REACH).coerceAtLeast(0), match.range.first)
-            val near = before.substring(before.indexOfLast { it.isDigit() } + 1)
-            val value = value(match) ?: return@mapNotNull null
+            // « Net versé le 30 novembre : 1 800 € » : la date ne coupe pas le montant de son mot.
+            val undated = plain.substring((match.range.first - WIDE_BEFORE).coerceAtLeast(0), match.range.first).replace(writtenDate, "").takeLast(LABEL_REACH)
+            val near = (if (undated.any { it.isDigit() }) before else undated).let { it.substring(it.indexOfLast { c -> c.isDigit() } + 1) }
+            val value = value(match)?.takeIf { it < tooMuch } ?: return@mapNotNull null
             val after = plain.drop(match.range.last + 1).take(LABEL_REACH).removePrefix(" ").removePrefix("€")
             val isGross = grossBefore.containsMatchIn(near) || grossAfter.containsMatchIn(after)
             val label = if (gross && isGross) GROSS_SCORE else labels.filter { (words, _) -> words.containsMatchIn(near) }.maxOfOrNull { it.second } ?: 0
@@ -60,7 +68,8 @@ internal object AssistantFigures {
             val end = (money.matchAt(plain, match.range.first) ?: match).range.last + 1
             val from = (match.range.first - QUOTE_BEFORE).coerceAtLeast(0)
             val quote = clean.substring(from.coerceAtMost(clean.length), end.coerceAtMost(clean.length))
-            Sum(value, (if (from > 0) quote.substringAfter(' ') else quote).trim(), maxOf(label, PLAIN_SCORE))
+            Sum(value, (if (from > 0) quote.substringAfter(' ') else quote).trim(), maxOf(label, PLAIN_SCORE),
+                around = plain.substring((match.range.first - WIDE_BEFORE).coerceAtLeast(0), (match.range.last + 1 + WIDE_AFTER).coerceAtMost(plain.length)))
         }.toList()
         val top = found.maxOfOrNull { it.score } ?: return null
         val candidates = found.filter { it.score == top }
@@ -188,6 +197,49 @@ internal object AssistantFigures {
     /** A job offer speaks of a salary nobody received. */
     fun isJobOffer(text: String) = jobOffer.containsMatchIn(TodoRules.plain(text))
 
+    /** What the amount of a mail is worth for the question: counted, to be judged by the AI, or not what was asked. */
+    enum class Fit { SURE, DOUBT, NO }
+
+    private const val CLEAR_SCORE = 80
+    private const val NAMED_SCORE = 55
+    private const val NET_SCORE = 90
+    private const val NET_IN_FILE = 60
+    private val paySlip = Regex("\\b(bulletins?|fiches?|feuilles?) de (paies?|paye|salaires?)\\b")
+    private val salaryWord = Regex("\\b(salaires?|paies?|paye|remunerations?)\\b")
+    private val netPay = Regex("\\b(salaires?|paies?|paye|remunerations?)( mensuel\\w*)? net\\w*|\\bnet (verse|paye|percu|a payer)|\\bsalaire (verse|vire)")
+    private val toYou = Regex("\\b(votre|vos|ton|tes) (salaires?|paies?|remunerations?)\\b")
+    private val inGeneral = Regex("\\b(moyens?|moyenne|median\\w*|smic|minimum|annuel\\w*|par an|simul\\w*|estim\\w*|exemples?|pretentions?|jusqu.a|a partir de|francais|cadres?|en france|grille)\\b")
+    private val adWords = Regex("\\b(desabonn\\w*|desinscri\\w*|newsletter|version en ligne|(votre|ton) navigateur|ne plus recevoir)\\b")
+
+    /** Words written at the foot of ads and of news sent to everybody. */
+    fun looksSentToAll(text: String) = adWords.containsMatchIn(TodoRules.plain(text))
+
+    /**
+     * A newsletter that speaks of pay slips is not a salary (2 janv. 2027: the capital of two companies was added). For a
+     * salary, the amount must be the net pay of a pay slip, or be said to be the salary of the person. [all] is everything the
+     * mail and its attachments say.
+     */
+    fun salaryFit(sum: Sum, all: String, isInFile: Boolean, isAd: Boolean): Fit {
+        val isSlip = paySlip.containsMatchIn(TodoRules.plain(all))
+        return when {
+            isInFile && isSlip -> if (sum.score >= NET_IN_FILE) Fit.SURE else Fit.NO
+            isSlip && sum.score >= NET_SCORE -> Fit.SURE
+            isAd || inGeneral.containsMatchIn(sum.around) || !salaryWord.containsMatchIn(sum.around) -> Fit.NO
+            (isSlip || toYou.containsMatchIn(sum.around)) && netPay.containsMatchIn(sum.around) -> Fit.SURE
+            else -> Fit.DOUBT
+        }
+    }
+
+    /** The same for anything else: [words] are those looked for, none when only a sender was asked. */
+    fun fit(sum: Sum, subject: String, words: List<String>, isAd: Boolean): Fit {
+        val said = "${TodoRules.plain(subject)} ${sum.around}".split(Regex("[^\\p{L}\\p{N}]+"))
+        return when {
+            isAd -> if (sum.score >= CLEAR_SCORE) Fit.SURE else Fit.NO
+            words.isEmpty() || sum.score >= NAMED_SCORE || words.any { word -> said.any { startsLike(it, word) } } -> Fit.SURE
+            else -> Fit.DOUBT
+        }
+    }
+
     /** « Et sans le mois de septembre ? » : about the list of amounts just given. */
     fun goesOn(question: String) = question.length <= 90 &&
         Regex("^\\W*(et|ok|mais|alors|sans|sauf|hors|seulement|uniquement|juste|enleve|retire|garde|refais|recalcule)\\b").containsMatchIn(TodoRules.plain(question))
@@ -234,6 +286,17 @@ internal object AssistantFigures {
     private val monthNames = setOf(
         "janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre", "novembre", "decembre",
     )
+
+    private val monthInWords = Regex("\\b(${monthNames.joinToString("|")}) (20\\d\\d)\\b")
+    private val monthInDigits = Regex("\\b(?:\\d{1,2}[/.-])?(0[1-9]|1[0-2])[/.-](20\\d\\d)\\b")
+
+    /** The month a pay slip is for, « octobre 2026 » : it often comes by mail the month after. Empty when it is not said. */
+    fun monthOf(text: String): String {
+        val plain = TodoRules.plain(text)
+        monthInWords.find(plain)?.let { return "${it.groupValues[1]} ${it.groupValues[2]}" }
+        val (month, year) = monthInDigits.find(plain)?.destructured ?: return ""
+        return "${monthNames.elementAt(month.toInt() - 1)} $year"
+    }
 
     private val sources = Regex(
         "\\bsources?\\b|\\bd.ou (viennent|vient|sors|sortent|sort|tu (tiens|sors))|\\b(dans|sur) quels? mails?\\b|" +
