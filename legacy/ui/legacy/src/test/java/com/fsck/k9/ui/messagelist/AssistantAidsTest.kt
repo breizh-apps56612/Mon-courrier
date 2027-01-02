@@ -7,6 +7,7 @@ import assertk.assertions.doesNotContain
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
+import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import java.util.Calendar
@@ -130,12 +131,20 @@ class AssistantAidsTest {
     fun `the difference between two months compares the right mails`() {
         val bills = listOf("Facture de mars", "Facture de février", "Facture de janvier").map { AssistantFigures.Named(it, "3 avril 2026") }
         assertThat(AssistantFigures.gap("quelle différence entre ma facture de mars et celle de janvier ?", bills)).isEqualTo(0 to 2)
+        assertThat(AssistantFigures.topicWords("ma facture d'eau a augmenté de combien")).containsExactly("facture", "eau")
         assertThat(AssistantFigures.gap("combien fait ma facture de mars ?", bills)).isNull()
         assertThat(AssistantFigures.twoSubjects("il me reste combien sur mon compte si je paie la tondeuse ?")).containsExactly("votre solde | solde compte", "tondeuse")
     }
 
     private fun at(year: Int, month: Int, day: Int, hour: Int, minute: Int = 0) =
         Calendar.getInstance().apply { clear(); set(year, month, day, hour, minute) }.timeInMillis
+
+    @Test
+    fun `a model that repeats itself is stopped`() {
+        val rule = "\"regle\":\"de:Mairie de Kerlann & objet:Conseil municipal du mois\","
+        assertThat(AssistantCheck.loopStart("ACTION {" + rule.repeat(12))).isNotNull()
+        assertThat(AssistantCheck.loopStart((1..40).joinToString("\n") { "$it. Le $it mai, Mairie : compte rendu du conseil, rien à signaler" })).isNull()
+    }
 
     @Test
     fun `a mail cannot give orders to the AI`() {

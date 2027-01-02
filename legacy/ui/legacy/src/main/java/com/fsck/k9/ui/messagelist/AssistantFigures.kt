@@ -257,7 +257,7 @@ internal object AssistantFigures {
         "indique indiquer moi toi lui donne donner dis dire fais faire fait calcule calculer quel quelle quels quelles quand combien " +
             "comment est sont etait ont ete avoir avait avons les des une mes mon mais pas plus moins tous tout toute toutes tes ton ses " +
             "son sur dans pour par avec sans que qui quoi dont ces cet cette recu recus recue recues somme sommes total totale montant " +
-            "montants argent euros euro depuis jusque entre chez paye payer payes payee payees regle reglee reglees toutes gagne gagner touche coute coutent additionne cumul mail " +
+            "montants argent euros euro depuis jusque jusqu entre chez paye payer payes payee payees regle reglee reglees toutes gagne gagner touche coute coutent additionne cumul mail " +
             "mails message messages encore deja aussi bien stp svp merci peux tu veux voudrais savoir connaitre trouve cherche heure date " +
             "jour jours semaine mois annee annees dernier derniere derniers dernieres prochain prochaine ai as nos notre elle ils elles " +
             "ecrit ecrivent envoye nombre janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre " +
@@ -268,7 +268,10 @@ internal object AssistantFigures {
 
     /** The words a search needs, out of the words of the question. */
     fun topicWords(question: String): List<String> = TodoRules.plain(question).split(Regex("[^\\p{L}\\p{N}]+"))
-        .filter { it.length >= MIN_WORD && it !in emptyWords && !it.all { c -> c.isDigit() } }.distinct()
+        .filter { it.length >= MIN_WORD && it !in emptyWords && !gapWord.matches(it) && !it.all { c -> c.isDigit() } }.distinct()
+
+    /** The same with the months: « on dort où en juillet ? » is found by its month when nothing else is. */
+    fun wideWords(question: String): List<String> = (topicWords(question) + topicWordsAndMonths(TodoRules.plain(question)).filter { it in monthNames }).distinct()
 
     /** What to look for to answer a question about a total, with the other words that mails use for it. */
     fun topic(question: String): String = family(question) ?: topicWords(question).take(3).joinToString(" ")

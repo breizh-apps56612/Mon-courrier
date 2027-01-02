@@ -189,6 +189,7 @@ internal object AssistantTools {
         among(mails).maxByOrNull { it.messageDate }?.let { return it }
         // L'IA écrit parfois l'expéditeur à la place de l'objet.
         if (from.isEmpty()) fromSender(json.optString("objet"), mails).maxByOrNull { it.messageDate }?.let { return it }
+        described("$from ${json.optString("objet")}", mails)?.let { return it }
         return current?.takeIf {
             // L'IA écrit parfois l'objet à la place de l'expéditeur, ou l'objet avec un mot de trop.
             val real = plain(it.subject.orEmpty())
@@ -196,6 +197,15 @@ internal object AssistantTools {
                 // « Rappel réunion Collège » pour « Réunion parents-professeurs » du collège.
                 words("${it.subject} ${it.displayName}").let { known -> words("$from ${json.optString("objet")}").distinct().count { w -> w.length > 3 && w in known } >= 2 }
         }
+    }
+
+    /** The mail the AI describes with its own words (« Rendez-vous confirmé avec le Dr Roche ») : most of them must be in it. */
+    private fun described(text: String, mails: List<MessageListItem>): MessageListItem? {
+        val said = words(text).filter { it.length > 3 && it !in notSubjects }.distinct()
+        if (said.size < 2) return null
+        return mails.map { mail -> mail to words("${mail.displayName} ${mail.subject} ${mail.previewText}").toSet().let { known -> said.count { it in known } } }
+            .filter { it.second >= 2 && it.second * 3 >= said.size * 2 }
+            .maxWithOrNull(compareBy({ it.second }, { it.first.messageDate }))?.first
     }
 
     private fun words(text: String) = MailRulesStore.normalize(text).split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
@@ -620,7 +630,9 @@ internal object AssistantTools {
                 { back(app) }
             },
         )
-        return when (name) {
+        // « Passe en noir » : le modèle le prend pour un thème.
+        val setting = if (name == "theme" && themeOf(value) == null && lightOf(value) != null) "clair_sombre" else name
+        return when (setting) {
             "notifications" -> yes(value)?.let { on ->
                 change(
                     "Notifications intelligentes : " + if (on) "activées" else "désactivées (une par mail)",
@@ -680,8 +692,8 @@ internal object AssistantTools {
     fun lightOf(name: String): Pair<AppTheme, String>? {
         val asked = plain(name)
         return when {
-            "sombre" in asked || "nuit" in asked -> AppTheme.DARK to "sombre"
-            "clair" in asked || "jour" in asked -> AppTheme.LIGHT to "clair"
+            "sombre" in asked || "nuit" in asked || "noir" in asked -> AppTheme.DARK to "sombre"
+            "clair" in asked || "jour" in asked || "blanc" in asked -> AppTheme.LIGHT to "clair"
             "telephone" in asked || "auto" in asked || "systeme" in asked -> AppTheme.FOLLOW_SYSTEM to "comme le téléphone"
             else -> null
         }

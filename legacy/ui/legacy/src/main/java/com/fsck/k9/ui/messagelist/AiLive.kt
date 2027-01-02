@@ -135,15 +135,26 @@ internal fun Conversation.sendStreaming(text: String, onText: (String) -> Unit):
             }
         },
     )
-    if (!done.await(10, TimeUnit.MINUTES)) {
-        runCatching { cancelProcess() }
-        error("pas de réponse après 10 minutes")
+    var isLoop = false
+    val limit = asked + TimeUnit.MINUTES.toMillis(10)
+    while (!done.await(1, TimeUnit.SECONDS)) {
+        if (SystemClock.elapsedRealtime() > limit) {
+            runCatching { cancelProcess() }
+            error("pas de réponse après 10 minutes")
+        }
+        // Le petit modèle répète parfois la même phrase sans fin : il est arrêté, au lieu de faire attendre dix minutes.
+        if (AssistantCheck.loopStart(synchronized(reply) { reply.toString() }) != null) {
+            isLoop = true
+            runCatching { cancelProcess() }
+            done.await(20, TimeUnit.SECONDS)
+            break
+        }
     }
-    failure?.let {
+    failure?.takeUnless { isLoop }?.let {
         MailAi.gpuFailed()
         throw it
     }
-    val all = synchronized(reply) { reply.toString() }
+    val all = synchronized(reply) { reply.toString() }.let { said -> AssistantCheck.loopStart(said)?.let { said.cut(it) } ?: said }
     if (firstAt > 0) AiMeasure.answered(firstAt - asked, SystemClock.elapsedRealtime() - firstAt, all.length)
     onText(all)
     return all

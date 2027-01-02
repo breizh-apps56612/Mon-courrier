@@ -220,7 +220,10 @@ internal object AssistantMailFacts {
     fun eventOf(mail: MessageListItem, mailbox: Mailbox, now: Long): Long? {
         val key = mail.messageReference.toIdentityString()
         val text = "${mail.subject.orEmpty()}. ${mailbox.texts(setOf(key))[key] ?: mail.previewText}"
-        return TodoRules.dates(TodoRules.plain(text), mail.messageDate).map { it.at }.filter { it > now }.minOrNull()
+        val days = TodoRules.dates(TodoRules.plain(text), mail.messageDate).filter { it.at > now }
+        val first = days.minByOrNull { it.at } ?: return null
+        // L'objet dit le jour, le texte dit aussi l'heure : l'heure est gardée.
+        return days.firstOrNull { it.hasTime && it.at - first.at in 0 until DAY_MS }?.at ?: first.at
     }
 
     private val mailsOf = Regex("\\b(?:mails?|messages?|courriels?) (?:\\w+ ){0,2}?(?:de|d|du|par) (?:(?:la|le|les|l|ma|mon|mes) )?(\\w{3,})")
@@ -266,7 +269,7 @@ internal object AssistantMailFacts {
             // « médecin » : aucun mail ne le dit, mais l'un parle de « docteur ».
             val wide = AssistantLexicon.widen(request.text)
             val other = if (wide.isEmpty()) found else look(request.copy(text = wide), question, mailbox)
-            return other.takeIf { it.count > 0 } ?: closest(request, question, mailbox) ?: found
+            return other.takeIf { it.count > 0 } ?: closest(request, question, mailbox) ?: fromWords(request, question, mailbox) ?: found
         }
         val wider = look(request.copy(text = ""), question, mailbox)
         if (wider.count == 0) return found
@@ -274,11 +277,21 @@ internal object AssistantMailFacts {
         return Found(wider.count, note + wider.facts, wider.plainAnswer, wider.card, wider.total)
     }
 
+    /** The word chosen by the AI (« vacances ») is in no mail: the words of the person, month included. */
+    private fun fromWords(request: Request, question: String, mailbox: Mailbox): Found? {
+        val words = AssistantFigures.wideWords(question).joinToString(" ")
+        return if (words == request.text) null else closest(request.copy(text = words), question, mailbox)
+    }
+
     /** No mail holds every word: the mails that hold most of them. */
     private fun closest(request: Request, question: String, mailbox: Mailbox): Found? {
         val words = groups(request.text).flatten().distinct().filter { it.length >= MIN_PREFIX }.take(MAX_CLOSE_WORDS)
         if (words.size < 2) return null
-        val hits = words.flatMap { mailbox.holding(listOf(it)) }.groupingBy { it }.eachCount()
+        // « Annuler » trouve « annulation » ; l'expéditeur et l'objet comptent autant que le texte.
+        val roots = words.map { if (it.length > MIN_PREFIX + 1) it.dropLast(2) else it }
+        val all = mailbox.load()
+        val hits = roots.flatMap { root -> mailbox.holding(listOf(root)) + all.filter { holds(it, listOf(root)) }.map { it.messageReference.toIdentityString() } }
+            .groupingBy { it }.eachCount()
         val most = hits.values.maxOrNull() ?: return null
         if (most * 2 < words.size) return null
         val found = look(request, question, mailbox, hits.filterValues { it == most }.keys)
