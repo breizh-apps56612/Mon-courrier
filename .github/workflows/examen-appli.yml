@@ -61,8 +61,8 @@ jobs:
           }
           G
           G="./gradlew -I /tmp/miroir.init.gradle -PexamenAssistant --no-daemon --no-configuration-cache -Dorg.gradle.unsafe.isolated-projects=false :legacy:ui:legacy:testDebugUnitTest"
-          # D'abord un test court, à la vraie heure : Robolectric télécharge ce qu'il lui faut.
-          $G --tests '*AssistantToolsTest' > sortie.log 2>&1 || { grep -vE '^(> Task|w: )' sortie.log | tail -60; exit 1; }
+          # D'abord les tests de l'Assistant, à la vraie heure : Robolectric télécharge aussi ce qu'il lui faut.
+          $G --tests '*Assistant*Test' > sortie.log 2>&1 || { grep -vE '^(> Task|w: )' sortie.log | tail -60; exit 1; }
           export EXAMEN_MODELE="$RUNNER_TEMP/modele.litertlm" TZ=Europe/Paris
           export HORLOGE_LD_PRELOAD=/usr/lib/x86_64-linux-gnu/faketime/libfaketimeMT.so.1 HORLOGE_FAKETIME="@$JOUR 10:00:00" HORLOGE_FAKETIME_DONT_FAKE_MONOTONIC=1
           timeout 75m $G --tests '*AssistantExam' > sortie.log 2>&1
