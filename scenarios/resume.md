@@ -1,0 +1,73 @@
+# Tests ciblés : tri, lecture, outils
+
+**Tout est vert**
+
+- ✅ Banc continu : vraies erreurs reconnues, texte des mails ignoré
+- ✅ Banc : le jour du rendez-vous suit la date du mail : ['Demain', "Aujourd'hui", 'Demain']
+- ✅ Banc : un champ mal rempli n'est pas annoncé juste
+- ✅ Banc : seuls de vrais mails comptent dans l'aperçu : [[], ['Votre colis arrive'], ["Soldes d'hiver"]]
+- ✅ Banc : un écran qui change pendant la lecture est relu : ('LookFirstActivity', 'choix du thème')
+- ✅ Thème Classique choisi pour les tests de la liste
+- ✅ Vrai compte IMAP : mails reçus : mail « Repas de Noël » visible
+- ✅ Pastille « Colis »
+- ✅ Pastille « Banque et factures »
+- ✅ Pastille « Réseaux sociaux »
+- ✅ Pastille « Promos »
+- ✅ Pastille « Personnes »
+- ✅ Sous-filtres de Banque
+- ✅ Personnes : le mail d'Amélie y est
+- ✅ Personnes : la marque n'y est pas
+- ✅ Personnes : le filtre se retire
+- ✅ Écran des règles
+- ✅ Écran de ménage
+- ✅ Correction du tri : le mail passe dans Colis
+- ✅ Correction du tri : notée dans Mes outils
+- ✅ Correction oubliée : le mail quitte Colis
+- ℹ️ Durée zone tri : 523 s
+- ✅ Ouvrir un mail
+- ✅ Mail ouvert : la tuile de l'IA s'affiche d'elle-même
+- ✅ Menu d'un mail
+- ✅ Mail normal : pas d'alerte arnaque
+- ✅ Alerte arnaque affichée dans la liste
+- ✅ Vrais colis : pas d'alerte dans la liste
+- ✅ À faire : le mail suspect est écarté
+- ✅ Alerte arnaque affichée dans le mail
+- ✅ Alerte arnaque : la raison est expliquée
+- ✅ Liste de confiance : l'alerte disparaît
+- ✅ Listes publiques d'arnaques téléchargées
+- ℹ️ Durée zone lecture : 349 s
+- ✅ À faire : facture et rendez-vous repérés
+- ✅ À faire : rappel posé
+- ✅ À faire : « C'est fait » retire la facture
+- ✅ À faire : remettre ce qui est fait
+- ✅ Le jour J : heure, adresse et papiers du rendez-vous
+- ✅ Contrats : essai, renouvellement et hausse de prix
+- ℹ️ Notification : Gardien des contrats : absente au moment du passage
+- ✅ Le code en un geste : le code est dans la notification : attente 20 s
+- ✅ Le code en un geste : la notification a son bouton « Copier »
+- ✅ Le code en un geste : le code copié se colle
+- ✅ Dossiers : voiture et santé remplis seuls
+- ✅ Dossiers : la facture du garage est dans Voiture
+- ✅ Recherche « la facture free de novembre » : 5 texte(s) de résultats, les bons mails y sont
+- ✅ Recherche « colis » : 29 texte(s) de résultats, les bons mails y sont
+- ✅ Recherche « mails de maman » : 5 texte(s) de résultats, les bons mails y sont
+- ✅ Recherche « photos de la rando » : 5 texte(s) de résultats, les bons mails y sont
+- ✅ Recherche « fete de l'ecole » : 5 texte(s) de résultats, les bons mails y sont
+- ✅ Recherche « paiement leboncoin » : 5 texte(s) de résultats, les bons mails y sont
+- ✅ Recherche « retrouve » : 9 texte(s) de résultats, les bons mails y sont
+- ✅ Recherche modifiée : résultats affichés depuis le haut : « Toutes les photos des vacances » visible sans remonter
+- ✅ Pièces jointes regroupées
+- ✅ Ouvrir le PDF « 📄 plans_gymnase_HD.pdf » : OK type=application/pdf taille=9000302 octets signature %PDF
+- ✅ Me le rappeler plus tard : mail caché
+- ✅ Mes outils
+- ✅ Mail reporté remis tout de suite
+- ✅ Désabonnements : la liste jamais lue est proposée
+- ✅ Désabonnements : ni la banque ni les proches
+- ✅ Désabonnements : l'accord dit à qui part la demande
+- ✅ Désabonnements : rien n'est parti avant l'accord
+- ✅ Désabonnements : la demande arrive à la liste, une seule fois : 1 reçue(s)
+- ✅ Désabonnements : décision gardée
+- ℹ️ Durée zone outils : 897 s
+- ✅ Thème sombre : liste lisible
+- ✅ Aucun plantage
+- ℹ️ Durée totale sur l'émulateur : 1919 s

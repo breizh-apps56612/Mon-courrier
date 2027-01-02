@@ -1,0 +1,31 @@
+[capture] 01-mail-arrive | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Tout / Non lus 100 / Pièces jointes 54 / Colis 8 / Aujourd'hui / Sélectionner / Direct numero un / 07:14 / Camille Test – Bonjour, petit mot pour vérifier l'arrivée en direct. / Ajouter une étoile / Ajouter une étoile / Sélectionner
+[banc] OK   Un mail reçu apparaît sans toucher l'écran : 3 s
+[capture] 02-mail-supprime-ailleurs | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Tout / Non lus 100 / Pièces jointes 54 / Colis 8 / Aujourd'hui / Sélectionner / Plans du gymnase en haute définition / 07:10 / Club de Hand Exemple – Le plan complet est joint (gros fichier). / Ajouter une étoile / Ajouter une étoil
+[banc] OK   Un mail supprimé sur un autre appareil disparaît : 3 s, 1 supprimé(s)
+[appui] Ouvrir le menu
+[appui] Outils
+[absent] ('Mes boîtes en direct',)
+[absent] ('Mes boîtes en direct',)
+[appui] Mes boîtes en direct
+[capture] 03-etat-des-le-depart | textes : Synchronisation en direct / testeur@banc.test
+✓ en direct. Le serveur prévient l'appli à chaque changement.
+Dernière relève : Il y a 0 minute
+
+Batterie : Android peut retarder les mails quand le téléphone dort longtemps. Pour l'éviter : bouton « Batterie », puis « Utilisation de la batterie » et « S
+[banc] OK   L'écran d'état annonce le direct des le depart
+[appui] Fermer
+[accueil] pas sur l'écran d'accueil : retour
+[capture] 04-apres-coupure | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Tout / Non lus 100 / Pièces jointes 54 / Colis 8 / Aujourd'hui / Sélectionner / Direct apres coupure / 07:15 / Camille Test – Bonjour, petit mot pour vérifier l'arrivée en direct. / Ajouter une étoile / Ajouter une étoile / Sélectio
+[banc] OK   Le direct reprend après une coupure de réseau : 5 s
+[appui] Ouvrir le menu
+[appui] Outils
+[absent] ('Mes boîtes en direct',)
+[absent] ('Mes boîtes en direct',)
+[appui] Mes boîtes en direct
+[capture] 05-etat-apres-la-coupure | textes : Synchronisation en direct / testeur@banc.test
+✓ en direct. Le serveur prévient l'appli à chaque changement.
+Dernière relève : Il y a 0 minute
+
+Batterie : Android peut retarder les mails quand le téléphone dort longtemps. Pour l'éviter : bouton « Batterie », puis « Utilisation de la batterie » et « S
+[banc] OK   L'écran d'état annonce le direct apres la coupure
+[appui] Fermer

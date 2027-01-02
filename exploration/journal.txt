@@ -1,0 +1,342 @@
+[capture] 01-ecran-1 | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Sélectionner / Club de Hand Exemple – Le plan complet est joint (gros fichier). / Ajouter une étoile / Ajouter une étoile / Sélectionner / Tr: message de la copropriété / 07:10 / Voisin Exemple – Je te transfère le message ci-joint.
+[geste] appui sur « Sélectionner » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 02-ecran-2 | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Toutes les photos des vacances / Rien à faire repéré dans ce mail. L'IA n'est pas active pour le lire en entier. / Résumer / Qui est-ce ? / Répondre avec l'IA / Camille Exemple / 07:10 / à me / Répondre / Autres options / 10 fichiers joint
+[geste] appui sur « Toutes les photos des vacances » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Tout afficher » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 03-ecran-3 | textes : Fermer la feuille / Poignée de déplacement / Fichiers joints / Tout enregistrer / vacances_1.png / 1,7 ko / Enregistrer le fichier joint / vacances_2.png / 1,7 ko / Enregistrer le fichier joint / vacances_3.png / 1,7 ko / Enregistrer le fichier joint / vacances_4.png / 1,7 ko / Enregistrer le fichie
+[geste] appui sur « Enregistrer le fichier joint » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 04-ecran-4 | textes : Downloads / Files in Downloads / List view / Show roots / Downloads / New folder / More options / No items / vacances_4.png / SAVE
+[geste] appui sur « List view » (com.android.documentsui.picker.PickActivity)
+[capture] 05-ecran-5 | textes : Downloads / Files in Downloads / Grid view / Show roots / Downloads / New folder / More options / No items / vacances_4.png / SAVE
+[geste] appui sur « Grid view » (com.android.documentsui.picker.PickActivity)
+[geste] appui sur « SAVE » (com.android.documentsui.picker.PickActivity)
+[geste] appui sur « Poignée de déplacement » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 06-ecran-6 | textes : Fermer la feuille / Poignée de déplacement / Fichiers joints / Tout enregistrer / vacances_1.png / 1,7 ko / Enregistrer le fichier joint / vacances_2.png / 1,7 ko / Enregistrer le fichier joint / vacances_3.png / 1,7 ko / Enregistrer le fichier joint / vacances_4.png / 1,7 ko / Enregistrer le fichie
+[geste] appui sur « vacances_5.png » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] fichier ouvert → OK type=image/png taille=1726 octets signature PNG
+[geste] appui sur « Répondre » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 07-ecran-7 | textes : Revenir en haut de la page / Répondre / Écrire avec l'IA / Ajouter un fichier joint / Envoyer / Plus d'options / Le dossier Envoyé est inaccessible. / Attribuer un dossier / De / testeur@banc.test / Développer / À / Camille Exemple <camille@famille.example>,  / Développer / Re: Toutes les photos des
+[geste] appui sur « Écrire avec l'IA » (com.fsck.k9.activity.MessageCompose)
+[capture] 08-ecran-8 | textes : Retour / L'IA de Mon Courrier / ⬇ / Installer l'IA / Il faut la télécharger une fois. Ensuite, elle fonctionne sans Internet. / 📦 Environ 2,5 Go / C'est la place qu'il faut sur ton téléphone. Tu peux la libérer plus tard. / 📶 En Wi-Fi seulement / Ton forfait mobile n'est pas utilisé. Si le Wi-Fi cou
+[geste] appui sur « Retour » (com.fsck.k9.ui.messagelist.AiIntroActivity)
+[capture] 09-ecran-9 | textes : Retour / L'IA de Mon Courrier / 🔒 / Tes mails restent chez toi / L'IA lit et réfléchit sur ton téléphone, même sans Internet. Tes mails ne lui sont pas envoyés ailleurs. / 👀 Ce qu'elle lit pour trier / L'expéditeur, l'objet et le début du texte. Tes règles passent toujours avant elle. / 🌙 Quand elle
+[geste] appui sur « Suivant » (com.fsck.k9.ui.messagelist.AiIntroActivity)
+[geste] appui sur « Plus tard » (com.fsck.k9.ui.messagelist.AiIntroActivity)
+[geste] appui sur « Développer » (com.fsck.k9.activity.MessageCompose)
+[capture] 10-ecran-10 | textes : Revenir en haut de la page / Répondre / Écrire avec l'IA / Ajouter un fichier joint / Envoyer / Plus d'options / Le dossier Envoyé est inaccessible. / Attribuer un dossier / De / testeur@banc.test / Répondre à / À / Camille Exemple <camille@famille.example>,  / Développer / Re: Toutes les photos des
+[geste] appui sur « Répondre à » (com.fsck.k9.activity.MessageCompose)
+[geste] appui sur « Ajouter un fichier joint » (com.fsck.k9.activity.MessageCompose)
+[capture] 11-ecran-11 | textes : Ouvrir l’appareil photo / Joindre un fichier
+[geste] retour (com.fsck.k9.activity.MessageCompose)
+[geste] appui sur « Attribuer un dossier » (com.fsck.k9.activity.MessageCompose)
+[capture] 12-ecran-12 | textes : Revenir en haut de la page / Dossiers / testeur@banc.test / Plus d'options / Choix automatique du dossier / Inbox / Afficher seulement les dossiers auxquels je suis abonné / Dossier des archives / Automatique (Aucun) / Dossier des brouillons / Automatique (Aucun) / Dossier des envoyés / Automatique 
+[geste] appui sur « Plus d'options » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[capture] 13-ecran-13 | textes : Supprimer le compte
+[geste] retour (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] appui sur « Include in unified folders » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[capture] 14-ecran-14 | textes : Revenir en haut de la page / Dossiers / testeur@banc.test / Plus d'options / Choix automatique du dossier / Inbox / Afficher seulement les dossiers auxquels je suis abonné / Dossier des archives / Automatique (Aucun) / Dossier des brouillons / Automatique (Aucun) / Dossier des envoyés / Automatique 
+[geste] appui sur « Dossier des pourriels (indésirables) » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[capture] 15-ecran-15 | textes : Dossier des pourriels (indésirables) / Automatique (Aucun) / Aucun / Inbox / Inbox / Annuler
+[geste] appui sur « Annuler » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] appui sur « Dossier de la corbeille » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] retour (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] appui sur « Dossier des brouillons » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] retour (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] appui sur « Revenir en haut de la page » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] appui sur « À » (com.fsck.k9.activity.MessageCompose)
+[geste] appui sur « Envoyer » (com.fsck.k9.activity.MessageCompose)
+[capture] 16-ecran-16 | textes : Le dossier Envoyé est introuvable / Pour enregistrer ce courriel après l’avoir envoyé, définissez un dossier Envoyé dans Paramètres du compte. / Attribuer un dossier Envoyé / Annuler / Envoyer et supprimer
+[geste] appui sur « Envoyer et supprimer » (com.fsck.k9.activity.MessageCompose)
+[geste] appui sur « Supprimer » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Ajouter une étoile » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 17-ecran-17 | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Sélectionner / Club de Hand Exemple – Le plan complet est joint (gros fichier). / Ajouter une étoile / Supprimer l’étoile / Sélectionner / Tr: message de la copropriété / 07:10 / Voisin Exemple – Je te transfère le message ci-joint.
+[geste] appui sur « Ouvrir le menu » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 18-ecran-18 | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Sélectionner / Club de Hand Exemple – Le plan complet est joint (gros fichier). / Ajouter une étoile / Supprimer l’étoile / Sélectionner / Tr: message de la copropriété / 07:10 / Voisin Exemple – Je te transfère le message ci-joint.
+[geste] appui sur « Faire le ménage dans ma boîte » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 19-ecran-19 | textes : Retour / Ménage de ma boîte / Mails / 100 / Non lus / 92 / + de 3 mois / 62 / Tu peux ranger tout de suite / 55 mails (55 % de ta boîte) / Tout archiver / Colis 5 · 5 % / Banque et factures 24 · 24 % / Services et comptes 6 · 6 % / Propositions / Expéditeurs jamais ouverts : 25 / Au moins 3 mails, a
+[geste] appui sur « View » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « Archiver » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[capture] 20-ecran-20 | textes : Archiver 25 mails ? / Expéditeurs jamais ouverts
+Ils resteront dans tes archives. / Annuler / Archiver
+[geste] appui sur « Archiver » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[explorateur] 40 gestes, 20 écrans, 0 constat(s)
+[capture] 21-ecran-21 | textes : Retour / Ménage de ma boîte / Mails / 75 / Non lus / 67 / + de 3 mois / 43 / Tu peux ranger tout de suite / 30 mails (40 % de ta boîte) / Tout archiver / Colis 5 · 6 % / Banque et factures 11 · 14 % / Services et comptes 6 · 8 % / Propositions / Jamais ouverts depuis 6 mois : 30 / Non lus, tous type
+[geste] appui sur « Banque et factures 11 · 14 % » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[capture] 22-ecran-22 | textes : Retour / Ménage de ma boîte / Mails / 75 / Non lus / 67 / + de 3 mois / 43 / Tu peux ranger tout de suite / 30 mails (40 % de ta boîte) / Tout archiver / Colis 5 · 6 % / Banque et factures 11 · 14 % / Services et comptes 6 · 8 % / Propositions / Jamais ouverts depuis 6 mois : 30 / Non lus, tous type
+[geste] appui sur « assurance.example » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « Colis 5 · 6 % » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[capture] 23-ecran-23 | textes : Retour / Ménage de ma boîte / Mails / 75 / Non lus / 67 / + de 3 mois / 43 / Tu peux ranger tout de suite / 30 mails (40 % de ta boîte) / Tout archiver / Colis 5 · 6 % / Banque et factures 11 · 14 % / Services et comptes 6 · 8 % / Propositions / Jamais ouverts depuis 6 mois : 30 / Non lus, tous type
+[geste] appui sur « Plus anciens » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[capture] 24-ecran-24 | textes : Retour / Ménage de ma boîte / Mails / 75 / Non lus / 67 / + de 3 mois / 43 / Tu peux ranger tout de suite / 30 mails (40 % de ta boîte) / Tout archiver / Colis 5 · 6 % / Banque et factures 11 · 14 % / Services et comptes 6 · 8 % / Propositions / Jamais ouverts depuis 6 mois : 30 / Non lus, tous type
+[geste] appui sur « colis.example » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[capture] 25-ecran-25 | textes : Retour / Ménage de ma boîte / Mails / 75 / Non lus / 67 / + de 3 mois / 43 / Tu peux ranger tout de suite / 30 mails (40 % de ta boîte) / Tout archiver / Colis 5 · 6 % / Banque et factures 11 · 14 % / Services et comptes 6 · 8 % / Propositions / Jamais ouverts depuis 6 mois : 30 / Non lus, tous type
+[geste] appui sur « Plus de mails » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « Tout archiver » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « Annuler » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « suivi-express.example » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[capture] 26-ecran-26 | textes : Retour / Ménage de ma boîte / Mails / 75 / Non lus / 67 / + de 3 mois / 43 / Tu peux ranger tout de suite / 30 mails (40 % de ta boîte) / Tout archiver / Colis 5 · 6 % / Banque et factures 11 · 14 % / Services et comptes 6 · 8 % / Propositions / Jamais ouverts depuis 6 mois : 30 / Non lus, tous type
+[geste] appui sur « Services et comptes 6 · 8 % » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « Plus de non lus » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[capture] 27-ecran-27 | textes : Retour / Ménage de ma boîte / Mails / 75 / Non lus / 67 / + de 3 mois / 43 / Tu peux ranger tout de suite / 30 mails (40 % de ta boîte) / Tout archiver / Colis 5 · 6 % / Banque et factures 11 · 14 % / Services et comptes 6 · 8 % / Propositions / Jamais ouverts depuis 6 mois : 30 / Non lus, tous type
+[geste] appui sur « box-exemple.fr » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « impots.example » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[capture] 28-ecran-28 | textes : Retour / Ménage de ma boîte / Mails / 75 / Non lus / 67 / + de 3 mois / 43 / Tu peux ranger tout de suite / 30 mails (40 % de ta boîte) / Tout archiver / Colis 5 · 6 % / Banque et factures 11 · 14 % / Services et comptes 6 · 8 % / Propositions / Jamais ouverts depuis 6 mois : 30 / Non lus, tous type
+[geste] appui sur « Supprimer tout » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[capture] 29-ecran-29 | textes : Supprimer 2 mails ? / impots.example
+Ils disparaissent de la liste et vont dans « À supprimer ». Rien n'est effacé : tu les restaures quand tu veux, et c'est toi qui vides « À supprimer ». / Annuler / Supprimer
+[geste] appui sur « Supprimer » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[capture] 30-ecran-30 | textes : Retour / Ménage de ma boîte / Mails / 73 / Non lus / 65 / + de 3 mois / 41 / Tu peux ranger tout de suite / 29 mails (39 % de ta boîte) / Tout archiver / Colis 5 · 6 % / Banque et factures 11 · 15 % / Services et comptes 4 · 5 % / Propositions / Jamais ouverts depuis 6 mois : 29 / Non lus, tous type
+[geste] appui sur « rail-exemple.fr » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « Services et comptes 4 · 5 % » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[capture] 31-ecran-31 | textes : Retour / Ménage de ma boîte / Mails / 73 / Non lus / 65 / + de 3 mois / 41 / Tu peux ranger tout de suite / 29 mails (39 % de ta boîte) / Tout archiver / Colis 5 · 6 % / Banque et factures 11 · 15 % / Services et comptes 4 · 5 % / Propositions / Jamais ouverts depuis 6 mois : 29 / Non lus, tous type
+[geste] appui sur « famille.example » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « club.example » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[capture] 32-ecran-32 | textes : Retour / Ménage de ma boîte / Mails / 73 / Non lus / 65 / + de 3 mois / 41 / Tu peux ranger tout de suite / 29 mails (39 % de ta boîte) / Tout archiver / Colis 5 · 6 % / Banque et factures 11 · 15 % / Services et comptes 4 · 5 % / Propositions / Jamais ouverts depuis 6 mois : 29 / Non lus, tous type
+[geste] appui sur « Archiver les lus » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] retour (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « lycee.example » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[capture] 33-ecran-33 | textes : Retour / Ménage de ma boîte / Mails / 73 / Non lus / 65 / + de 3 mois / 41 / Tu peux ranger tout de suite / 29 mails (39 % de ta boîte) / Tout archiver / Colis 5 · 6 % / Banque et factures 11 · 15 % / Services et comptes 4 · 5 % / Propositions / Jamais ouverts depuis 6 mois : 29 / Non lus, tous type
+[geste] appui sur « Archiver tout » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] retour (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « Banque et factures 11 · 15 % » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[capture] 34-ecran-34 | textes : Retour / Ménage de ma boîte / Mails / 73 / Non lus / 65 / + de 3 mois / 41 / Tu peux ranger tout de suite / 29 mails (39 % de ta boîte) / Tout archiver / Colis 5 · 6 % / Banque et factures 11 · 15 % / Services et comptes 4 · 5 % / Propositions / Jamais ouverts depuis 6 mois : 29 / Non lus, tous type
+[geste] appui sur « reseau.example » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[capture] 35-ecran-35 | textes : Retour / Ménage de ma boîte / Mails / 73 / Non lus / 65 / + de 3 mois / 41 / Tu peux ranger tout de suite / 29 mails (39 % de ta boîte) / Tout archiver / Colis 5 · 6 % / Banque et factures 11 · 15 % / Services et comptes 4 · 5 % / Propositions / Jamais ouverts depuis 6 mois : 29 / Non lus, tous type
+[geste] appui sur « Ranger… » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[capture] 36-ecran-36 | textes : Où ranger les mails de Réseau Social Exemple ? / Colis / Banque et factures (suggéré) / Services et comptes / Réseaux sociaux / Promos / Personnes / Annuler / Suivant
+[geste] appui sur « Annuler » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « Supprimer tout » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « Annuler » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « reseau.example » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « paypal.fr » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « Services et comptes 4 · 5 % » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « portail-exemple.fr » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[capture] 37-ecran-37 | textes : Retour / Ménage de ma boîte / Mails / 73 / Non lus / 65 / + de 3 mois / 41 / Tu peux ranger tout de suite / 29 mails (39 % de ta boîte) / Tout archiver / Colis 5 · 6 % / Banque et factures 11 · 15 % / Services et comptes 4 · 5 % / Propositions / Jamais ouverts depuis 6 mois : 29 / Non lus, tous type
+[geste] appui sur « Banque et factures 11 · 15 % » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « View » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[capture] 38-ecran-38 | textes : Retour / Ménage de ma boîte / Mails / 73 / Non lus / 65 / + de 3 mois / 41 / Tu peux ranger tout de suite / 29 mails (39 % de ta boîte) / Tout archiver / Colis 5 · 6 % / Banque et factures 11 · 15 % / Services et comptes 4 · 5 % / Propositions / Jamais ouverts depuis 6 mois : 29 / Non lus, tous type
+[geste] appui sur « colissimo.fr » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[capture] 39-ecran-39 | textes : Retour / Ménage de ma boîte / Mails / 73 / Non lus / 65 / + de 3 mois / 41 / Tu peux ranger tout de suite / 29 mails (39 % de ta boîte) / Tout archiver / Colis 5 · 6 % / Banque et factures 11 · 15 % / Services et comptes 4 · 5 % / Propositions / Jamais ouverts depuis 6 mois : 29 / Non lus, tous type
+[geste] appui sur « amazon.fr » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « View » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « Archiver » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[explorateur] 80 gestes, 39 écrans, 0 constat(s)
+[geste] retour (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « View » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « Plus de non lus » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « Plus de mails » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « operateur.example » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[capture] 40-ecran-40 | textes : Retour / Ménage de ma boîte / Mails / 73 / Non lus / 65 / + de 3 mois / 41 / Tu peux ranger tout de suite / 29 mails (39 % de ta boîte) / Tout archiver / Colis 5 · 6 % / Banque et factures 11 · 15 % / Services et comptes 4 · 5 % / Propositions / Jamais ouverts depuis 6 mois : 29 / Non lus, tous type
+[geste] appui sur « View » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « Archiver » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] retour (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « Supprimer » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] retour (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « Plus de non lus » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « chronopost.fr » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « Plus anciens » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « Supprimer tout » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] retour (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « Plus anciens » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « View » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[capture] 41-ecran-41 | textes : Retour / Ménage de ma boîte / Mails / 73 / Non lus / 65 / + de 3 mois / 41 / Tu peux ranger tout de suite / 29 mails (39 % de ta boîte) / Tout archiver / Colis 5 · 6 % / Banque et factures 11 · 15 % / Services et comptes 4 · 5 % / Propositions / Jamais ouverts depuis 6 mois : 29 / Non lus, tous type
+[geste] appui sur « View » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « Services et comptes 4 · 5 % » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « Plus anciens » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « Tout archiver » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] retour (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « Retour » (com.fsck.k9.ui.messagelist.CleanupActivity)
+[geste] appui sur « Supprimer l’étoile » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Trier par… » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 42-ecran-42 | textes : • Date / Date de réception / Objet / Expéditeur / Étoile / Lu ou non lu / Fichiers joints
+[geste] retour (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Rechercher » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 43-ecran-43 | textes : Ouvrir le menu /    Chercher / Effacer la requête / Sélectionner / Club de Hand Exemple – Le plan complet est joint (gros fichier). / Ajouter une étoile / Ajouter une étoile / Sélectionner / Tr: message de la copropriété / 07:10 / Voisin Exemple – Je te transfère le message ci-joint. / Ajouter une é
+[geste] appui sur « Effacer la requête » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Plus d'options » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] retour (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Ouvrir le menu » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 44-ecran-44 | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Sélectionner / Club de Hand Exemple – Le plan complet est joint (gros fichier). / Ajouter une étoile / Ajouter une étoile / Sélectionner / Tr: message de la copropriété / 07:10 / Voisin Exemple – Je te transfère le message ci-joint.
+[geste] appui sur « TE » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 45-ecran-45 | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Sélectionner / Club de Hand Exemple – Le plan complet est joint (gros fichier). / Ajouter une étoile / Ajouter une étoile / Sélectionner / Tr: message de la copropriété / 07:10 / Voisin Exemple – Je te transfère le message ci-joint.
+[geste] appui sur « Ajouter un compte » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 46-ecran-46 | textes : Mon Courrier / Adresse courriel / Précédent / Suivant
+[geste] appui sur « Précédent » (app.k9mail.feature.launcher.FeatureLauncherActivity)
+[geste] appui sur « Archive » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Réglages » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 47-ecran-47 | textes : Remonter / Paramètres / Paramètres du compte / Mon Courrier : notifications, sauvegarde, outils / Paramètres du compte / Apparence : thème et couleurs / Paramètres du compte / Paramètres généraux / Comptes / Paramètres du compte / testeur@banc.test / testeur@banc.test / Paramètres du compte / Ajoute
+[geste] appui sur « Paramètres du compte » (com.fsck.k9.ui.settings.SettingsActivity)
+[capture] 48-ecran-48 | textes : Retour / Mes outils / Retrouver / 🔎 Rechercher avec mes mots / « la facture Free de novembre », « pdf de 2026 »… / 📎 Toutes mes pièces jointes / Factures, billets, PDF et photos au même endroit / ✅ À faire / Le jour J, contrats à surveiller, factures, rendez-vous et réponses attendues, repérés dans 
+[geste] appui sur « 📭 Désabonnements » (com.fsck.k9.ui.messagelist.ToolsActivity)
+[capture] 49-ecran-49 | textes : Retour / Désabonnements / Aucune liste à quitter / Je propose les expéditeurs dont tu laisses au moins 8 mails sur 10 fermés et qui ont un désabonnement officiel. Jamais ta banque, tes factures ni tes colis. Rien ne part sans ton accord. / Déjà décidé / Infolettre Exemple / Désabonnement demandé le 
+[geste] appui sur « Infolettre Exemple » (com.fsck.k9.ui.messagelist.UnsubscribeActivity)
+[capture] 50-ecran-50 | textes : Infolettre Exemple / Je l'enlève de cette liste. Pour recevoir à nouveau ses mails, il faut te réinscrire chez lui. / Annuler / D'accord
+[geste] appui sur « D'accord » (com.fsck.k9.ui.messagelist.UnsubscribeActivity)
+[explorateur] 120 gestes, 50 écrans, 0 constat(s)
+[capture] 51-ecran-51 | textes : Retour / Désabonnements / 1 liste que tu ne lis jamais / Je propose les expéditeurs dont tu laisses au moins 8 mails sur 10 fermés et qui ont un désabonnement officiel. Jamais ta banque, tes factures ni tes colis. Rien ne part sans ton accord. / Infolettre Exemple / infos@lettre.example / 4 mails, 4
+[geste] appui sur « Garder » (com.fsck.k9.ui.messagelist.UnsubscribeActivity)
+[geste] appui sur « Retour » (com.fsck.k9.ui.messagelist.UnsubscribeActivity)
+[geste] appui sur « 🗂 Les dossiers de ta vie » (com.fsck.k9.ui.messagelist.ToolsActivity)
+[capture] 52-ecran-52 | textes : Retour / Les dossiers de ta vie / Tes mails et leurs fichiers, réunis par sujet. Rien n'est déplacé dans ta boîte.
+L'IA n'est pas active : seuls les mots des mails choisissent le dossier. / 🎒 École / 10 mails, dont 8 avec un fichier / 🏠 Logement / 8 mails, dont 4 avec un fichier / 🏛 Impôts et démarc
+[geste] appui sur « 🩺 Santé » (com.fsck.k9.ui.messagelist.LifeFoldersActivity)
+[capture] 53-ecran-53 | textes : Retour / Santé / L'IA n'est pas active : elle ne raconte pas ce dossier. / 📎 Fichiers (1) / 📄 scan_257.pdf / Mutuelle Exemple · 88 Ko / ✉️ Mails (4) / ● Cabinet dentaire des Halles / 8 déc. 2026 / Rappel de votre rendez-vous / Bonjour, Nous vous rappelons votre rendez-vous le jeudi 21 septembre 2028
+[geste] appui sur « Sortir du dossier » (com.fsck.k9.ui.messagelist.LifeFoldersActivity)
+[capture] 54-ecran-54 | textes : Retour / Santé / L'IA n'est pas active : elle ne raconte pas ce dossier. / ✉️ Mails (3) / ● Cabinet dentaire des Halles / 8 déc. 2026 / Rappel de votre rendez-vous / Bonjour, Nous vous rappelons votre rendez-vous le jeudi 21 septembre 2028 à 14h30. En cas  / Sortir du dossier / ● Cabinet du Dr Morva
+[geste] appui sur « Remettre ce que j'ai sorti (1) » (com.fsck.k9.ui.messagelist.LifeFoldersActivity)
+[geste] appui sur « 📄 scan_257.pdf » (com.fsck.k9.ui.messagelist.LifeFoldersActivity)
+[geste] fichier ouvert → OK type=application/pdf taille=89621 octets signature %PDF
+[geste] appui sur « ● Cabinet du Dr Morvan » (com.fsck.k9.ui.messagelist.LifeFoldersActivity)
+[capture] 55-ecran-55 | textes : Retour / Supprimer / Marquer comme non lu / Plus d'options / Confirmation de votre rendez-vous / Repéré dans ce mail / C'est prévu dimanche 3 janvier à 14 h 30. / Agenda / dimanche 3 janvier à 14 h 30 / Y aller / ouvrir le plan / Rappel / samedi 2 à 18 h / Dans ton dossier Santé / Résumer / Qui est-
+[geste] appui sur « Résumer » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Installer l'IA » (com.fsck.k9.ui.messagelist.AiIntroActivity)
+[capture] 56-ecran-56 | textes : Retour / L'IA de Mon Courrier / ⬇ / Installation en cours : 3 % / Tu peux continuer et utiliser l'appli pendant ce temps. L'IA s'active toute seule à la fin. / 📦 Environ 2,5 Go / C'est la place qu'il faut sur ton téléphone. Tu peux la libérer plus tard. / 📶 En Wi-Fi seulement / Ton forfait mobile n'
+[geste] appui sur « Continuer » (com.fsck.k9.ui.messagelist.AiIntroActivity)
+[geste] appui sur « flagged » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Qui est-ce ? » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 57-ecran-57 | textes : Qui est-ce ? / Je n'ai rien trouvé sur « medecin-exemple.fr ».
+
+Envoyé sur Internet : seulement « medecin-exemple.fr », à Wikipédia et au site medecin-exemple.fr. / Fermer
+[geste] appui sur « Fermer » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Répondre avec l'IA » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Retour » (com.fsck.k9.ui.messagelist.AiIntroActivity)
+[geste] appui sur « Retour » (com.fsck.k9.ui.messagelist.AiIntroActivity)
+[geste] retour (com.fsck.k9.ui.messagelist.AiIntroActivity)
+[geste] appui sur « Y aller » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] sorti vers com.google.android.apps.maps → retour
+[geste] appui sur « Confirmation de votre rendez-vous » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Marquer comme non lu » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 58-ecran-58 | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Tout / Non lus 90 / ★ Suivis 1 / Pièces jointes 51 / Aujourd'hui / Sélectionner / Votre code de connexion / 07:38 / Portail Exemple – Bonjour, Votre code de vérification est 735204. Il est valable 10 minutes. Ne le communiquez à per
+[geste] appui sur « Non lus 90 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « ★ Suivis 1 » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 59-ecran-59 | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Tout / Non lus 90 / ★ Suivis 1 / Pièces jointes 51 / Lundi 21 septembre 2026 / Sélectionner / Confirmation de votre rendez-vous / 07:02 / Cabinet du Dr Morvan – Bonjour, Votre rendez-vous est confirmé le 3 janvier 2027 à 14h30, au 1
+[geste] appui sur « Pièces jointes 51 » (com.fsck.k9.activity.MessageHomeActivity)
+[capture] 60-ecran-60 | textes : Ouvrir le menu / Inbox / Rechercher / Trier par… / Plus d'options / Tout / Non lus 90 / ★ Suivis 1 / Pièces jointes 51 / Charger jusqu’à 100 de plus / ✨ Assistant / Rédiger
+[geste] appui sur « Charger jusqu’à 100 de plus » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Tout » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Rédiger » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] saisie « maman » dans Testeur (com.fsck.k9.activity.MessageCompose)
+[geste] appui sur « testeur@banc.test » (com.fsck.k9.activity.MessageCompose)
+[geste] retour (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « 123 » dans Objet (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « maman » dans Texte du courriel (com.fsck.k9.activity.MessageCompose)
+[geste] appui sur « to » (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « 123 » dans maman (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « colis de noël » dans maman123 (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « facture » dans Testeurmaman (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « test@exemple.fr » dans 123 (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « facture » dans Testeurmamanfacture (com.fsck.k9.activity.MessageCompose)
+[explorateur] 160 gestes, 67 écrans, 0 constat(s)
+[geste] saisie « colis de noël » dans 123test@exemple.fr (com.fsck.k9.activity.MessageCompose)
+[geste] saisie « colis de noël » dans Testeurmamanfacture
+facture (com.fsck.k9.activity.MessageCompose)
+[geste] appui sur « to » (com.fsck.k9.activity.MessageCompose)
+[geste] appui sur « testeur@banc.test » (com.fsck.k9.activity.MessageCompose)
+[geste] retour (com.fsck.k9.activity.MessageCompose)
+[geste] appui sur « Ajouter un fichier joint » (com.fsck.k9.activity.MessageCompose)
+[geste] retour (com.fsck.k9.activity.MessageCompose)
+[geste] appui sur « Attribuer un dossier » (com.fsck.k9.activity.MessageCompose)
+[geste] appui sur « Dossier des archives » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] retour (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] appui sur « Dossier des envoyés » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] retour (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] appui sur « Afficher seulement les dossiers auxquels je suis abonné » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] appui sur « Choix automatique du dossier » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] retour (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] appui sur « Plus d'options » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] retour (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] appui sur « Include in unified folders » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] appui sur « Unified Drafts » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] appui sur « Boîte de réception unifiée » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] appui sur « Dossier de la corbeille » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] retour (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] appui sur « Dossier des archives » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] retour (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] appui sur « Afficher seulement les dossiers auxquels je suis abonné » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] appui sur « Revenir en haut de la page » (com.fsck.k9.ui.settings.account.AccountSettingsActivity)
+[geste] appui sur « Envoyer » (com.fsck.k9.activity.MessageCompose)
+[geste] appui sur « Revenir en haut de la page » (com.fsck.k9.activity.MessageCompose)
+[geste] appui sur « Abandonner » (com.fsck.k9.activity.MessageCompose)
+[geste] appui sur « ✨ Assistant » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « ☀️ Résumé du jour » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « 📜 Journal » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « Fermer » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « 🎤 » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « 🕘 Historique » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « ＋ Nouvelle » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] saisie « maman » dans Écris à l'assistant (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « 👁 IA en direct » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « Mesures » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[geste] appui sur « En direct » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[explorateur] 200 gestes, 75 écrans, 0 constat(s)
+[geste] appui sur « Comment ça marche » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[geste] appui sur « 🌙 Tri de nuit activé » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[geste] appui sur « Registre » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[geste] appui sur « À ta demande » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[geste] appui sur « Proposé » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[geste] appui sur « Effacer le registre » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[geste] appui sur « Effacer » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[geste] appui sur « Lu et compris » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[geste] appui sur « Mesures » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[geste] appui sur « Mesurer maintenant » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[geste] appui sur « Arrêter » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[geste] appui sur « 🧠 Modèle qui sera mesuré » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[geste] appui sur « OK » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[geste] appui sur « Mesures » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[geste] appui sur « Comment ça marche » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[geste] appui sur « 🌙 Tri de nuit désactivé » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[geste] appui sur « Retour » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[geste] appui sur « Quels mails puis-je supprimer ? » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « Non merci » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « Propose-moi des filtres » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « Ajouter le filtre » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « Propose-moi des filtres » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « Non merci » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « ☀️ Résumé du jour » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « Ajouter le filtre » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « 🕘 Historique » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « 📜 Journal » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] retour (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « ＋ Nouvelle » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « Non merci » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « Envoyer » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « 👁 IA en direct » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « En direct » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[geste] appui sur « Retour » (com.fsck.k9.ui.messagelist.AiLiveActivity)
+[geste] appui sur « Annuler » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « Envoyer » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « Retour » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « Pièces jointes 116 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Non lus 178 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Sélectionner » (com.fsck.k9.activity.MessageHomeActivity)
+[explorateur] 240 gestes, 90 écrans, 0 constat(s)
+[geste] appui sur « Non lus 2 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Pièces jointes 2 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Services et comptes 1 » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Plus d'options » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] retour (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « ✨ Assistant » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « ＋ Nouvelle » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] saisie « a » dans Écris à l'assistant (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] saisie « test@exemple.fr » dans a (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] saisie « maman » dans atest@exemple.fr (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] saisie « facture » dans atest@exemplmamane.fr (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] saisie « maman » dans atest@exemplfacturemamane.fr (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] saisie « a » dans atest@exemplmamanfacturemamane.fr (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] saisie « facture » dans atest@exemplamamanfacturemamane.fr (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] saisie « maman » dans atest@exemplfactureamamanfacturemamane.fr (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] saisie « pdf » dans atest@exemplmamanfactureamamanfacturemamane.fr (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] saisie « rendez-vous demain » dans atest@exemplpdfmamanfactureamamanfacturemamane.fr (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] saisie « rendez-vous demain » dans atest@exemplrendez-vous demainpdfmamanfactureamamanfacturemamane.fr (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] saisie « facture » dans atest@exemplrenderendez-vous demainz-vous demainpdfmamanfactureamamanfacturemamane.fr (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] saisie « test@exemple.fr » dans atest@exemplrenderendefacturez-vous demainz-vous demainpdfmamanfactureamamanfacturemamane.fr (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] saisie « maman » dans atest@exemplrenderendeftest@exemple.fracturez-vous demainz-vous demainpdfmamanfactureamamanfacturemamane.fr (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] saisie « test@exemple.fr » dans atest@exemplrenderendeftemamanst@exemple.fracturez-vous demainz-vous demainpdfmamanfactureamamanfacturemamane.fr (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] saisie « maman » dans atest@exemplrenderendeftetest@exemple.frmamanst@exemple.fracturez-vous demainz-vous demainpdfmamanfactureamamanfacturemamane.fr (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] saisie « colis de noël » dans atest@exemplrenderendeftetesmamant@exemple.frmamanst@exemple.fracturez-vous demainz-vous demainpdfmamanfactureamamanfacturemamane.fr (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « ☀️ Résumé du jour » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « Envoyer » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « 🎤 » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « Retour » (com.fsck.k9.ui.messagelist.AssistantActivity)
+[geste] appui sur « Retour » (com.fsck.k9.activity.MessageHomeActivity)
+[geste] appui sur « Plus d'options » (com.fsck.k9.activity.MessageHomeActivity)
