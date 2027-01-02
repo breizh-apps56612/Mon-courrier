@@ -106,11 +106,21 @@ class DrawersActivity : BaseActivity() {
         MailAi.watch(this)
         filler.execute {
             while (isFilling) {
+                // Le passage de la charge est déjà au travail : on montre son avancée, sans le doubler.
+                if (MailCards.isBusy) {
+                    Thread.sleep(WAIT_MS)
+                    reload()
+                    continue
+                }
                 val hasMore = runCatching { MailCards.write(applicationContext, System.currentTimeMillis() + SLICE_MS) { !isFilling } }.getOrDefault(false)
                 reload()
                 if (!hasMore) break
             }
-            runOnUiThread { stopFilling() }
+            val reason = MailAi.pauseReason()
+            runOnUiThread {
+                if (isFilling && reason != null) Toast.makeText(this, "L'IA s'est arrêtée : $reason.", Toast.LENGTH_LONG).show()
+                stopFilling()
+            }
         }
     }
 
@@ -270,6 +280,7 @@ class DrawersActivity : BaseActivity() {
         private const val TITLE = "Les tiroirs de l'IA"
         private const val EXTRA_DRAWER = "tiroir"
         private const val SLICE_MS = 60_000L
+        private const val WAIT_MS = 5_000L
 
         fun open(context: Context) = context.startActivity(Intent(context, DrawersActivity::class.java))
     }

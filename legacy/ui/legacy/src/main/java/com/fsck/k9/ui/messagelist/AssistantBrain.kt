@@ -31,6 +31,7 @@ internal object AssistantBrain {
         RegexOption.IGNORE_CASE,
     )
     private val brightness = Regex("\\b(?:mode|en|th[eè]me) (clair|sombre)\\b", RegexOption.IGNORE_CASE)
+    private val drawers = Regex("\\btiroirs?\\b", RegexOption.IGNORE_CASE)
     private val ordersReply = Regex("^\\s*(r[eé]ponds\\b|tu peux (lui |leur )?r[eé]pondre)", RegexOption.IGNORE_CASE)
     private val toThem = Regex("\\b(lui|leur)\\b", RegexOption.IGNORE_CASE)
 
@@ -178,7 +179,9 @@ internal object AssistantBrain {
         val asksBack = parsed.actionLines == 0 && '?' in parsed.text.takeLast(ENDING) && !wantsFilters.containsMatchIn(intent) &&
             // « Repasse en mode clair » dit tout.
             ('?' in question || !brightness.containsMatchIn(intent))
-        if (needsActions && parsed.actions.isEmpty() && !asksBack) {
+        // « Remets en mode clair » : rien à redemander à l'IA, qui recopierait l'exemple (« sombre »). La carte vient plus bas.
+        val saysBrightness = '?' !in question && brightness.containsMatchIn(intent)
+        if (needsActions && parsed.actions.isEmpty() && !asksBack && !saysBrightness) {
             // Une seconde chance, avec le format rappelé et des exemples concrets.
             repaired = true
             val again = runCatching { conversation.sendStreaming(repairPrompt(intent, mails, target), onText) }.getOrNull()
@@ -343,6 +346,8 @@ internal object AssistantBrain {
             val countsUnread = howMany.containsMatchIn(question) && unreadAsked.containsMatchIn(question)
             return if (countsUnread) Tool.Look(AssistantMailFacts.Request(unread = true)) else it
         }
+        // « Il y a quoi dans mes tiroirs ? » : reconnu ici, une ligne de plus dans ses consignes fait oublier le reste au petit modèle.
+        if (drawers.containsMatchIn(question) && !wantsDoing.containsMatchIn(intent)) return Tool.See("tiroirs")
         // « Tu m'avais dit quoi ? » : la réponse est dans une ancienne conversation.
         if (AssistantBook.asksPast(question)) return Tool.Recall(question)
         // Un long mail à résumer : il est lu en entier, morceau par morceau.

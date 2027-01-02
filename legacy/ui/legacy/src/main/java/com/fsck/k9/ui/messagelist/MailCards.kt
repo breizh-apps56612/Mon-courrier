@@ -27,6 +27,9 @@ internal object MailCards {
 
     private val isWriting = AtomicBoolean()
 
+    /** True while a pass is reading the mails, here or while the phone charges. */
+    val isBusy: Boolean get() = isWriting.get()
+
     // Un fichier manquant a déjà été cherché une fois depuis l'ouverture de l'appli : pas de boucle.
     private val lookedAgain = mutableSetOf<String>()
 
