@@ -131,6 +131,8 @@ if (providers.gradleProperty("examenAssistant").isPresent) {
         outputs.upToDateWhen { false }
         systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
         testLogging.showStandardStreams = true
+        // Le moteur pour ordinateur est compilé pour Java 25.
+        providers.environmentVariable("JAVA_HOME_25_X64").orNull?.let { executable = "$it/bin/java" }
         providers.environmentVariablesPrefixedBy("HORLOGE_").get().forEach { (name, value) -> environment(name.removePrefix("HORLOGE_"), value) }
     }
 }
