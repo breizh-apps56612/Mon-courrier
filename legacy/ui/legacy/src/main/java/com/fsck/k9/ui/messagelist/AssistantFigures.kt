@@ -20,7 +20,7 @@ internal object AssistantFigures {
 
     /** Above this, it is the capital of a company or a number, not money of a person. */
     private val tooMuch = BigDecimal(1_000_000)
-    private val writtenDate = Regex("\\b\\d{1,2}[/.-]\\d{1,2}([/.-]\\d{2,4})?\\b|\\b\\d{1,2}(er)? (janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)( \\d{4})?\\b")
+    private val writtenDate = Regex("\\b\\d{1,2}[/-]\\d{1,2}([/-]\\d{2,4})?\\b|\\b\\d{1,2}\\.\\d{1,2}\\.\\d{2,4}\\b|\\b\\d{1,2}(er)? (janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)( \\d{4})?\\b")
     private const val QUOTE_BEFORE = 45
     private const val BIG = 10_000
     private const val MIN_WORD = 3
@@ -53,10 +53,9 @@ internal object AssistantFigures {
         val clean = java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFC).replace(Regex("[\\s\\u00a0\\u202f]"), " ")
         val plain = TodoRules.plain(clean)
         val found = (money.findAll(plain) + cents.findAll(plain)).distinctBy { it.range.first }.mapNotNull { match ->
-            val before = plain.substring((match.range.first - LABEL_REACH).coerceAtLeast(0), match.range.first)
             // « Net versé le 30 novembre : 1 800 € » : la date ne coupe pas le montant de son mot.
             val undated = plain.substring((match.range.first - WIDE_BEFORE).coerceAtLeast(0), match.range.first).replace(writtenDate, "").takeLast(LABEL_REACH)
-            val near = (if (undated.any { it.isDigit() }) before else undated).let { it.substring(it.indexOfLast { c -> c.isDigit() } + 1) }
+            val near = undated.substring(undated.indexOfLast { it.isDigit() } + 1)
             val value = value(match)?.takeIf { it < tooMuch } ?: return@mapNotNull null
             val after = plain.drop(match.range.last + 1).take(LABEL_REACH).removePrefix(" ").removePrefix("€")
             val isGross = grossBefore.containsMatchIn(near) || grossAfter.containsMatchIn(after)
