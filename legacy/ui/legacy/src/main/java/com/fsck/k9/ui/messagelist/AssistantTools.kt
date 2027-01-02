@@ -186,10 +186,15 @@ internal object AssistantTools {
             .filter { subject.isEmpty() || subject in plain(it.subject.orEmpty()) }
         if (current != null && among(listOf(current)).isNotEmpty()) return current
         if (plain(from).isEmpty() && subject.isEmpty()) return null
-        return among(mails).maxByOrNull { it.messageDate } ?: current?.takeIf {
+        among(mails).maxByOrNull { it.messageDate }?.let { return it }
+        // L'IA écrit parfois l'expéditeur à la place de l'objet.
+        if (from.isEmpty()) fromSender(json.optString("objet"), mails).maxByOrNull { it.messageDate }?.let { return it }
+        return current?.takeIf {
             // L'IA écrit parfois l'objet à la place de l'expéditeur, ou l'objet avec un mot de trop.
             val real = plain(it.subject.orEmpty())
-            listOf(plain(from), subject).any { asked -> asked.length >= MIN_SUBJECT && (asked in real || (real.length >= MIN_SUBJECT && real in asked)) }
+            listOf(plain(from), subject).any { asked -> asked.length >= MIN_SUBJECT && (asked in real || (real.length >= MIN_SUBJECT && real in asked)) } ||
+                // « Rappel réunion Collège » pour « Réunion parents-professeurs » du collège.
+                words("${it.subject} ${it.displayName}").let { known -> words("$from ${json.optString("objet")}").distinct().count { w -> w.length > 3 && w in known } >= 2 }
         }
     }
 

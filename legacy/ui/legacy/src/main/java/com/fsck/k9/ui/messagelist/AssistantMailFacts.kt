@@ -58,6 +58,10 @@ internal object AssistantMailFacts {
         private val read = StringBuffer()
         val readText: String get() = read.toString()
 
+        /** The difference the person asked for, between two of the amounts read. */
+        @Volatile
+        var gap: BigDecimal? = null
+
         /** The question answered last. */
         @Volatile
         var asked: String = ""
@@ -174,7 +178,7 @@ internal object AssistantMailFacts {
             family != null -> listOfNotNull(asked?.text?.ifEmpty { null }, family).joinToString(" | ")
             else -> asked?.text?.ifEmpty { null } ?: AssistantFigures.topic(question)
         }
-        return Request(from = from, text = text, period = asked?.period?.ifEmpty { null } ?: question, amounts = true)
+        return Request(from = from, text = text, period = if (AssistantFigures.asksGap(question)) "" else asked?.period?.ifEmpty { null } ?: question, amounts = true)
     }
 
     /** The amounts of two subjects, to compare them or take one from the other. The AI chooses the right mail of each. */
@@ -185,23 +189,38 @@ internal object AssistantMailFacts {
             val precise = precision.firstNotNullOfOrNull { word ->
                 terms.split(" | ").joinToString(" | ") { "$it $word" }.takeIf { text -> groups(text).any { mailbox.holding(it).isNotEmpty() } }
             }
-            val one = look(Request(text = precise ?: terms, amounts = true), question, mailbox)
+            val asked = Request(text = precise ?: terms, amounts = true)
+            // « La réparation de la voiture » : le mail dit seulement « la voiture est prête ».
+            val one = look(asked, question, mailbox).let { found -> if (found.count > 0) found else closest(asked, question, mailbox) ?: found }
             one to mailbox.memory.basis
         }
         val mails = found.filter { it.first.total != null }.flatMap { it.second }.distinctBy { it.messageReference.toIdentityString() }
         mailbox.memory.basis = mails
         mailbox.memory.amountsList = ""
-        val facts = found.joinToString("\n\n") { it.first.facts.substringBefore("\nRelis la liste") } +
-            "\n\nChoisis dans chaque liste le montant demandé (regarde le mois et le sujet, pas le total), puis fais le calcul avec " +
-            "ACTION {\"action\":\"calculer\",\"operation\":\"premier montant - second montant\"}, en recopiant les vrais montants."
+        val isBalance = AssistantFigures.asksBalance(question)
+        val titles = if (isBalance) listOf("ce qu'il y a sur le compte (le solde le plus récent)", "ce qu'il faut payer") else subjects.map { it.substringBefore(" |") }
+        // Les totaux de chaque liste n'ont pas de sens ici : l'IA les a déjà pris pour le montant demandé.
+        val facts = found.zip(titles).joinToString("\n\n") { (one, title) ->
+            "LISTE, $title :\n" + one.first.facts.substringBefore("\nRelis la liste").substringBefore("\nTotal exact des")
+        } + "\n\nChoisis dans chaque liste le seul montant qui parle de « $question » (regarde le mois et le sujet, laisse les autres), puis fais le calcul avec " +
+            "ACTION {\"action\":\"calculer\",\"operation\":\"${if (isBalance) "solde - montant à payer" else "premier montant - second montant"}\"}, en recopiant les vrais montants." +
+            if (isBalance) " Un résultat négatif veut dire qu'il manque de l'argent : dis-le." else ""
         return Found(mails.size, facts, found.joinToString("\n") { it.first.plainAnswer }, ProposedAction(ActionKind.SEARCH, "Sources : ${mails(mails.size)}", mails))
     }
 
     /** The mails that answer « c'est quand mon rendez-vous ? » when the AI did not look. Null when there is none. */
-    fun forFact(question: String, mailbox: Mailbox): Request? {
+    fun forFact(question: String, mailbox: Mailbox, isLost: Boolean = false): Request? {
         val words = AssistantFigures.topicWords(question)
         if (words.isEmpty() || words.size > MAX_CLOSE_WORDS) return null
-        return Request(text = words.joinToString(" ")).takeIf { look(it, question, mailbox).count > 0 }
+        // L'IA dit qu'elle ne voit pas : les mails les plus proches valent mieux que rien.
+        return Request(text = words.joinToString(" ")).takeIf { (if (isLost) find(it, question, mailbox) else look(it, question, mailbox)).count > 0 }
+    }
+
+    /** The first day to come written in this mail: « la veille » is the day before. */
+    fun eventOf(mail: MessageListItem, mailbox: Mailbox, now: Long): Long? {
+        val key = mail.messageReference.toIdentityString()
+        val text = "${mail.subject.orEmpty()}. ${mailbox.texts(setOf(key))[key] ?: mail.previewText}"
+        return TodoRules.dates(TodoRules.plain(text), mail.messageDate).map { it.at }.filter { it > now }.minOrNull()
     }
 
     private val mailsOf = Regex("\\b(?:mails?|messages?|courriels?) (?:\\w+ ){0,2}?(?:de|d|du|par) (?:(?:la|le|les|l|ma|mon|mes) )?(\\w{3,})")
@@ -237,7 +256,8 @@ internal object AssistantMailFacts {
      * Looks for the mails. When a person wrote, but nothing with the words the AI gave (« elle voulait quoi ? » gives
      * « quoi »), the mails of this person are the answer. Blocking.
      */
-    fun find(request: Request, question: String, mailbox: Mailbox): Found {
+    fun find(written: Request, question: String, mailbox: Mailbox): Found {
+        val request = written.copy(from = nameAsSaid(written.from, question, mailbox))
         val found = look(request, question, mailbox)
         if (found.count > 0 || words(request.text).isEmpty()) return found
         // Pour une somme, un mail à peu près sur le sujet donnerait un faux montant.
@@ -309,7 +329,7 @@ internal object AssistantMailFacts {
         mailbox.memory.shown = seen.take(MAX_AMOUNTS)
         mailbox.memory.basis = found.take(MAX_AMOUNTS)
         mailbox.memory.offered = if (mentions > 0) Request(text = request.from) else null
-        if (request.amounts && found.isNotEmpty()) return totalOf(readAmounts(found.take(MAX_AMOUNTS), question, mailbox), what, all.size, found.size, mailbox)
+        if (request.amounts && found.isNotEmpty()) return totalOf(readAmounts(found.take(MAX_AMOUNTS), question, mailbox), question, what, all.size, found.size, mailbox)
         val card = ProposedAction(
             ActionKind.SEARCH,
             "Trouvé : ${mails(found.size)}$what, sur les ${all.size} gardés sur ton téléphone" +
@@ -383,7 +403,7 @@ internal object AssistantMailFacts {
     }
 
     /** The exact total, with the amount and the words read in each mail, so the AI can leave out one that does not count. */
-    private fun totalOf(read: List<Amount>, what: String, inBox: Int, foundCount: Int, mailbox: Mailbox): Found {
+    private fun totalOf(read: List<Amount>, question: String, what: String, inBox: Int, foundCount: Int, mailbox: Mailbox): Found {
         val memory = mailbox.memory
         // Ceux qui ont un montant d'abord, numérotés à partir de 1 : ce sont eux que l'IA doit juger.
         val amounts = read.sortedBy { it.sum == null }
@@ -394,6 +414,9 @@ internal object AssistantMailFacts {
         val oldest = counted.minByOrNull { it.mail.messageDate }
         if (counted.isNotEmpty()) memory.basis = counted.map { it.mail }
         val total = counted.fold(BigDecimal.ZERO) { all, amount -> all + checkNotNull(amount.sum).value }.takeIf { counted.isNotEmpty() }
+        val names = counted.map { AssistantFigures.Named("${it.mail.subject.orEmpty()} ${it.mail.displayName}", day(it.mail.messageDate)) }
+        val gap = AssistantFigures.gap(question, names)
+        memory.gap = gap?.let { (one, other) -> (checkNotNull(counted[one].sum).value - checkNotNull(counted[other].sum).value).abs() }
         val unread = amounts.sumOf { it.unread }
         val listed = amounts.withIndex().take(MAX_AMOUNT_LINES)
         val facts = buildString {
@@ -427,6 +450,7 @@ internal object AssistantMailFacts {
                     val average = total.divide(BigDecimal(counted.size), 2, java.math.RoundingMode.HALF_UP)
                     append("\nLe plus grand : ${told(most)}. Le plus petit : ${told(least)}. Moyenne : ${AssistantFigures.write(average)}.")
                 }
+                if (gap != null) append("\nDifférence entre le n° ${gap.first + 1} et le n° ${gap.second + 1}, calculée par l'appli : ${AssistantFigures.write(checkNotNull(memory.gap))}. C'est ce qui est demandé : dis-la.")
                 append("\nRelis la liste : si un mail ne répond pas à la demande (une offre d'emploi, une publicité, un devis…), refais le total ")
                 append("en écartant leurs numéros : ACTION {\"action\":\"additionner\",\"retirer\":[numéros à écarter]}")
                 append(" ou en gardant les autres : ACTION {\"action\":\"additionner\",\"numeros\":[numéros à garder]}")
@@ -582,6 +606,22 @@ internal object AssistantMailFacts {
 
     private fun senders(found: List<MessageListItem>) =
         found.groupingBy { it.displayName.toString() }.eachCount().toList().sortedByDescending { it.second }
+
+    /**
+     * « Qu'est-ce que Paul m'a écrit ? » : the AI chose one Paul, the mails of the others are also an answer. The full name
+     * stays when the person was already talking of this one.
+     */
+    private fun nameAsSaid(from: String, question: String, mailbox: Mailbox): String {
+        val wanted = words(from)
+        val asked = tokens(question)
+        val said = wanted.filter { it in asked }
+        if (said.isEmpty() || said.size == wanted.size || '@' in from) return from
+        if (mailbox.memory.shown.any { senderTokens(it).containsAll(wanted) }) return from
+        val people = mailbox.load().filter { !mailbox.isSent(it) && senderTokens(it).containsAll(said) }.map { addressOf(it) }.distinct()
+        if (people.size < 2) return from
+        val original = question.split(separator).associateBy { FileTerms.fold(it) }
+        return said.joinToString(" ") { original[it] ?: it }
+    }
 
     private fun sentBy(from: String, question: String, mails: List<MessageListItem>, mailbox: Mailbox): List<MessageListItem> {
         // « Nom <adresse> » est recopié tel quel du résumé par le modèle.

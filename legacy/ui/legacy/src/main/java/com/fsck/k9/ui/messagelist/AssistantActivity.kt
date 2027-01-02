@@ -409,26 +409,6 @@ class AssistantActivity : BaseActivity() {
         return ChatEntry(fromUser = false, text = "J'ai oublié ça.", actions = listOf(card))
     }
 
-    /** What the app answers alone. Null when the AI must answer. Blocking. */
-    private fun answerAlone(question: String, mailbox: AssistantMailFacts.Mailbox): ChatEntry? {
-        if (AssistantBook.asksPast(question)) {
-            val past = AssistantHistory.all(this).filter { it.id != historyId }
-            return AssistantBook.told(question, past)?.let { ChatEntry(fromUser = false, text = it) }
-        }
-        val way = AssistantRouter.of(question, { AssistantMailFacts.fromQuestion(it, mailbox.load()) }, AssistantTools::openScreen) ?: return null
-        return when (way) {
-            is AssistantRouter.Way.Say -> ChatEntry(fromUser = false, text = way.text)
-            is AssistantRouter.Way.Screen -> ChatEntry(fromUser = false, text = "Voici l'écran :", actions = listOf(way.card))
-            is AssistantRouter.Way.Count -> AssistantMailFacts.find(way.request, question, mailbox).let { found ->
-                // Aucun mail de ce nom : l'IA sait mieux expliquer, ou demander qui c'est.
-                if (found.count == 0 && way.request.from.isNotEmpty()) return null
-                mailbox.memory.learn(found.facts)
-                mailbox.memory.asked = question
-                ChatEntry(fromUser = false, text = found.plainAnswer, actions = listOf(found.card), choices = found.people.map { "Les mails de $it" })
-            }
-        }
-    }
-
     /** The answer already found for this question, if no mail changed since. Blocking. */
     private fun keptAnswer(question: String, stamp: String, mailbox: AssistantMailFacts.Mailbox): ChatEntry? {
         val kept = AnswerShelf.get(this, question, stamp) ?: return null
@@ -447,13 +427,6 @@ class AssistantActivity : BaseActivity() {
             choices = listOf(AnswerShelf.redo(question)),
         )
     }
-
-    /** What the app knows that helps the AI with this question: the real dates, and what the person said of themselves. */
-    private fun helpFor(question: String): String = listOf(
-        "Avant cette question, l'appli a déjà répondu :\n" to saidAlone,
-        "Dates calculées par l'appli, à recopier :\n" to AssistantDates.told(question, System.currentTimeMillis()),
-        "Ce que tu sais de la personne, à utiliser seulement si c'est utile :\n" to if (AssistantBook.asksPast(question)) "" else NoteRules.told(question, PersonalNotes.all(this)),
-    ).filter { it.second.isNotEmpty() }.joinToString("") { "${it.first}${it.second}\n\n" }
 
     internal fun showJournal() {
         val journal = ActionJournal.all(this)
@@ -598,7 +571,7 @@ class AssistantActivity : BaseActivity() {
         }
         if (forModel == null && AssistantTools.asksUndo(question) && undoLast()) return
         if (forModel == null) {
-            answerAboutNotes(question)?.let {
+            (answerAboutNotes(question) ?: AssistantAlone.screen(question))?.let {
                 entries.add(it)
                 saveHistory()
                 return
@@ -633,7 +606,7 @@ class AssistantActivity : BaseActivity() {
         failedFetches = 0
         // Une réponse gardée ne sert que pour une question qui se comprend seule, au début d'une conversation.
         val standsAlone = forModel == null && aboutMail.isEmpty() && entries.count { it.fromUser } == 1
-        val help = if (forModel == null) helpFor(question) else ""
+        val help = if (forModel == null) AssistantAlone.help(question, saidAlone, PersonalNotes.all(this)) else ""
         val before = saidAlone.lines().last()
         saidAlone = ""
         val modelText = forModel ?: listOf(aboutMail, help + question).filter { it.isNotEmpty() }.joinToString("\n\n")
@@ -648,7 +621,7 @@ class AssistantActivity : BaseActivity() {
             val alone = if (forModel != null || redone != null) {
                 null
             } else {
-                runCatching { answerAlone(question, mailbox) ?: stamp.takeIf { it.isNotEmpty() }?.let { keptAnswer(question, it, mailbox) } }.getOrNull()
+                runCatching { AssistantAlone.answer(question, mailbox, AssistantHistory.all(this).filter { it.id != historyId }) ?: stamp.takeIf { it.isNotEmpty() }?.let { keptAnswer(question, it, mailbox) } }.getOrNull()
             }
             if (alone == null) {
                 main.post {

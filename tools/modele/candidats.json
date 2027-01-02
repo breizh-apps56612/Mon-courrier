@@ -1,0 +1,9 @@
+[
+  {"nom": "gemma-4-E4B", "fichier": "gemma-4-E4B-it-litert-lm/resolve/main/gemma-4-E4B-it.litertlm", "contexte": 8192},
+  {"nom": "ministral-3-3b", "fichier": "Ministral-3-3B-Instruct-2512/resolve/main/Ministral-3-3B-Instruct-2512_q4_block32_ekv4096.litertlm", "contexte": 4096},
+  {"nom": "qwen3.5-2b", "fichier": "Qwen3.5-2B/resolve/main/Qwen3.5-2B_int8.litertlm", "contexte": 8192},
+  {"nom": "granite-4.2-3b", "fichier": "granite-4.2-3b/resolve/main/granite-4.2-3b_int4.litertlm", "contexte": 8192},
+  {"nom": "minicpm5-2b", "fichier": "MiniCPM5-2B/resolve/main/MiniCPM5-2B_int4_gptq_v0200.litertlm", "contexte": 8192},
+  {"nom": "lfm3-1.7b", "fichier": "LFM3-1.7B-LiteRT/resolve/main/LFM3-1.7B_int8_ekv4096.litertlm", "contexte": 4096},
+  {"nom": "lfm2.5-2.6b", "fichier": "LFM2.5-2.6B/resolve/main/LFM2.5-2.6B_int4_v0200.litertlm", "contexte": 8192}
+]

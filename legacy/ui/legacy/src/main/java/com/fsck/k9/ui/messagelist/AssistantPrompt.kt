@@ -36,7 +36,7 @@ internal object AssistantPrompt {
 
         val recent = mails.sortedByDescending { it.messageDate }.take(8).joinToString("\n") { mail ->
             val flag = if (mail.isRead) "" else "[non lu] "
-            val text = mail.previewText.replace(Regex("\\s+"), " ").cut(90)
+            val text = AssistantCheck.withoutOrders(mail.previewText.replace(Regex("\\s+"), " ")).cut(90)
             "- $flag${mail.displayName} : ${mail.subject.orEmpty().cut(80)} — $text"
         }
 

@@ -10,6 +10,8 @@ Une question : famille, tours (la discussion ; seule la dernière réponse est n
 from datetime import datetime
 
 from boite import Boite
+from questions_gardees import boite_c, gardees
+from questions_neuves import boite_d, neuves
 
 P, B, S, R, V, C = "Promos", "Banque et factures", "Services et comptes", "Réseaux sociaux", "Personnes", "Colis"
 
@@ -63,7 +65,7 @@ def boite_b():
     ], a_faire="- Répondre à Nadia Ferhat : compte rendu avant vendredi midi\n- Réunion parents-professeurs : jeudi 26 novembre à 18 h")
 
 
-BOITES = {"A": boite_a, "B": boite_b}
+BOITES = {"A": boite_a, "B": boite_b, "C": boite_c, "D": boite_d}
 
 
 def q(boite, famille, *tours, **attendu):
@@ -125,3 +127,19 @@ QUESTIONS = [
     q("A", "résumer", "qu'est-ce que j'ai à payer bientôt ?", dit=[r"84,60", r"32,99"]),
     q("B", "résumer", "Résume mes mails non lus", dit=[r"reunion", r"billet|train|lyon", r"compte rendu"]),
 ]
+
+# Jamais relues pour régler l'appli : voir questions_gardees.py.
+GARDEES = gardees(q)
+# Pour trouver d'autres défauts : celles-ci sont relues, comme A et B.
+TOUTES = QUESTIONS + GARDEES + neuves(q)
+
+
+def sujet(boite, questions):
+    """Le sujet d'une boîte, pour l'examen de l'appli entière (AssistantExam.kt)."""
+    b = BOITES[boite]()
+    cles = ("il_y_a", "de", "adresse", "objet", "texte", "categorie", "sous", "lu", "envoye", "arnaque")
+    return dict(
+        date=b.date.strftime("%Y-%m-%d"),
+        boite=dict(a_faire=b.a_faire, mails=[{k: m[k] for k in cles if k in m} for m in b.mails]),
+        questions=[dict(n=n, tours=x["tours"]) for n, x in questions],
+    )
