@@ -12,6 +12,13 @@ internal object AssistantAlone {
         if (AssistantBook.asksPast(question)) {
             return AssistantBook.told(question, past)?.let { ChatEntry(fromUser = false, text = it) }
         }
+        // « Et sans le mois d'octobre ? » : le mois est clair, l'appli refait le total. Le petit modèle écartait parfois le mauvais mois.
+        if (mailbox.memory.amountsList.isNotEmpty() && AssistantFigures.goesOn(question) && !AssistantFigures.asksAmounts(question)) {
+            AssistantMailFacts.sumAsked(question, mailbox)?.let { found ->
+                mailbox.memory.learn(found.facts)
+                return ChatEntry(fromUser = false, text = found.plainAnswer, actions = listOf(found.card))
+            }
+        }
         val way = AssistantRouter.of(question, { AssistantMailFacts.fromQuestion(it, mailbox.load()) }, AssistantTools::openScreen) ?: return null
         return when (way) {
             is AssistantRouter.Way.Say -> ChatEntry(fromUser = false, text = way.text)

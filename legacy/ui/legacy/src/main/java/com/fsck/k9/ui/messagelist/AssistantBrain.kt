@@ -545,6 +545,9 @@ internal object AssistantBrain {
         val isAboutMails = AssistantFigures.asksAmounts(question) || AssistantFigures.asksMyFacts(question)
         val mayMiss = looks.isNotEmpty() && ((isTotal && found?.total != null && (found?.count ?: 0) > 1) || (found?.card?.mails?.isEmpty() == true && isAboutMails))
         val reach = if (mayMiss) AssistantMailFacts.reach(mailbox) else ""
+        AssistantMailFacts.untoldScams(text, mailbox).takeIf { it.isNotEmpty() && !isWrong }?.let {
+            text = "$text\n\n⚠️ Attention, arnaque possible : le mail de ${it.joinToString(", ")}. Ne paie rien et ne clique pas."
+        }
         // « 0 mail avec « poème » » n'apprend rien ; « 0 mail de Camille » est une réponse.
         val card = found?.card?.takeIf { it.mails.isNotEmpty() || looks.any { look -> look.from.isNotEmpty() } }
         // Plusieurs personnes du même nom : un bouton pour chacune.

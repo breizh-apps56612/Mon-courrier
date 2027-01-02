@@ -298,6 +298,13 @@ internal object AssistantMailFacts {
         val request = written.copy(from = nameAsSaid(written.from, question, mailbox))
         val found = look(request, question, mailbox)
         if (found.count > 0 || words(request.text).isEmpty()) return found
+        // « On dort où en juillet ? » : le mail qui le dit est arrivé en juin.
+        if (request.period.isNotEmpty() && !request.amounts) {
+            val anyDay = find(request.copy(period = ""), question, mailbox)
+            if (anyDay.count == 0) return found
+            val note = "Aucun mail reçu à cette période n'en parle. En voici d'autres dates : ils peuvent parler de cette période, à vérifier.\n"
+            return Found(anyDay.count, note + anyDay.facts, anyDay.plainAnswer, anyDay.card, anyDay.total, doubts = anyDay.doubts, settled = anyDay.settled)
+        }
         // Pour une somme, un mail à peu près sur le sujet donnerait un faux montant.
         if (request.from.isEmpty()) {
             if (request.amounts) return found
@@ -692,6 +699,14 @@ internal object AssistantMailFacts {
             ProposedAction(ActionKind.SEARCH, "Sources : ${mails(basis.size)}", basis),
         )
     }
+
+    /** The senders of the possible scams that [text] tells about without a warning. */
+    fun untoldScams(text: String, mailbox: Mailbox): List<String> {
+        if (warned.containsMatchIn(text)) return emptyList()
+        return mailbox.memory.shown.filter { mailbox.isSuspicious(it) }.map { it.displayName.toString() }.distinct().filter { it.isNotBlank() && it in text }
+    }
+
+    private val warned = Regex("arnaque|m[eé]fi|frauduleu|suspect|hame[cç]onnage|phishing|faux mail", RegexOption.IGNORE_CASE)
 
     /** How far the app could look, when older mails may be missing from the answer. Empty when the phone keeps everything. */
     fun reach(mailbox: Mailbox): String {
