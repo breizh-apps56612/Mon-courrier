@@ -1,0 +1,89 @@
+--------- beginning of main
+01-02 09:20:58.746  1565  2132 E native  : E0000 00:00:1798881658.746143    2132 scoped-file.cc:106] open() failed for /data/user/0/com.google.android.inputmethod.latin/files/personal/adapt_state.en.dat: No such file or directory [2]
+01-02 09:20:58.746  1565  2132 E native  : E0000 00:00:1798881658.746628    2132 scoped-file.cc:106] open() failed for /data/user/0/com.google.android.inputmethod.latin/files/personal/blacklist.en_us.list: No such file or directory [2]
+01-02 09:20:58.746  1565  2132 E native  : E0000 00:00:1798881658.746645    2132 android-decoder-jni.cc:476] Failed to load dynamic LM from /data/user/0/com.google.android.inputmethod.latin/files/personal/blacklist.en_us.list
+01-02 09:20:58.763  1565  2132 W native  : W0000 00:00:1798881658.763081    2132 dynamic-lm.cc:768] Cannot load dynamic lm from /data/user/0/com.google.android.inputmethod.latin/files/personal/userhistory/UserHistory.en_US.dict, openBuffer failed.
+01-02 09:21:00.003  5764  5917 W native  : W0000 00:00:1798881660.003470    5917 words-map.cc:36] INVALID_ARGUMENT: Empty URI
+01-02 09:21:00.003  5764  5917 W native  : W0000 00:00:1798881660.003506    5917 words-map.cc:40] WordsMap was not properly initialized
+01-02 09:21:00.113  5764  5917 W native  : W0000 00:00:1798881660.113749    5917 array-storage-crc.cc:152] File /data/data/com.google.android.gms/files/AppDataSearch/main/cur/ds.docids bad crc 189522358 vs 1223277388
+01-02 09:21:00.114  5764  5917 W native  : W0000 00:00:1798881660.114218    5917 array-storage-crc.cc:152] File /data/data/com.google.android.gms/files/AppDataSearch/main/cur/ds.perdocdata bad crc 3399789657 vs 2298934947
+01-02 09:21:00.114  5764  5917 W native  : W0000 00:00:1798881660.114537    5917 array-storage-crc.cc:152] File /data/data/com.google.android.gms/files/AppDataSearch/main/cur/ds.cscoring bad crc 2785193717 vs 1573539043
+01-02 09:21:00.152  5764  5917 E native  : E0000 00:00:1798881660.152162    5917 array-storage.cc:100] Array storage bad crc 4288001696 vs 0
+01-02 09:21:00.158  5764  5917 E native  : E0000 00:00:1798881660.158399    5917 dynamic-trie.cc:483] Trie mmap node failed
+01-02 09:21:00.222  5764  5917 W native  : W0000 00:00:1798881660.222853    5917 document-store.cc:173] Docstore bad crc 0x098d6b00 vs 0x852d0b21
+01-02 09:21:00.418  5764  5917 E native  : E0000 00:00:1798881660.418204    5917 flash-index.cc:710] Lite index failed to initialize; clearing: DATA_LOSS: Lite index crc check failed: 2876763408 vs 1285172685
+01-02 09:21:06.157  1565  1565 E native  : E0000 00:00:1798881666.157106    1565 key-correction-manager.cc:322] User feature cache is not ready for key correction!
+01-02 09:21:33.962  1565  2132 E native  : E0000 00:00:1798881693.962744    2132 scoped-file.cc:106] open() failed for /data/user/0/com.google.android.inputmethod.latin/files/personal/adapt_state.en.dat: No such file or directory [2]
+01-02 09:21:39.884  1565  1565 E native  : E0000 00:00:1798881699.884210    1565 key-correction-manager.cc:322] User feature cache is not ready for key correction!
+01-02 09:22:28.583  4849  4934 I MonCourrierIA: tri de nuit reporté : IA active false, téléphone libre true
+01-02 09:32:37.909 11200 11465 W native  : W0000 00:00:1798882357.909856   11465 model-utils.cc:16] No CRC32, most likely an old model; skip CRC32 check
+01-02 09:32:37.910 11200 11465 W native  : W0000 00:00:1798882357.910248   11465 words-map.cc:36] INVALID_ARGUMENT: Empty URI
+01-02 09:32:37.910 11200 11465 W native  : W0000 00:00:1798882357.910265   11465 words-map.cc:40] WordsMap was not properly initialized
+01-02 09:46:15.029  4849 16472 I MonCourrierIA: modèle téléchargé
+01-02 09:46:15.098  4849 16515 W native  : W0000 00:00:1798883175.098605   16515 litert_lm_loader.cc:438] Section not found: SP_Tokenizer (tf_lite_prefill_decode)
+01-02 09:46:15.194  4849 16514 W native  : W0000 00:00:1798883175.194225   16514 litert_lm_loader.cc:438] Section not found: ExecutorMetadataProto
+01-02 09:46:15.501  4849 16514 E native  : E0000 00:00:1798883175.501373   16514 delegate_opengl.cc:440] Failed to get or create delegate OpenGL environment: INTERNAL: [GL_INVALID_ENUM]: An unacceptable value is specified for an enumerated argument.
+01-02 09:46:15.501  4849 16514 E native  : === Source Location Trace: === 
+01-02 09:46:15.501  4849 16514 E native  : third_party/ml_drift/pelong/gl_errors.cc:71
+01-02 09:46:15.501  4849 16514 E native  : third_party/ml_drift/pelong/request_gpu_info.cc:173
+01-02 09:46:15.501  4849 16514 E native  : third_party/ml_drift/pelong/egl_environment.cc:105
+01-02 09:46:15.501  4849 16514 E native  : third_party/ml_drift/pelong/egl_environment.cc:63
+01-02 09:46:15.501  4849 16514 E native  : third_party/odml/litert/ml_drift/delegate/delegate_opengl.cc:169
+01-02 09:46:15.533  4849 16514 E litert  : [litert_compiled_model.cc:82] Failed to create compiled model: ERROR: [third_party/odml/litert/litert/runtime/compiled_model.cc:1553]
+01-02 09:46:15.621  4849 16514 I MonCourrierIA: puce graphique indisponible : LiteRtLmJniException
+01-02 09:46:15.628  4849 16517 W native  : W0000 00:00:1798883175.628919   16517 litert_lm_loader.cc:438] Section not found: SP_Tokenizer (tf_lite_prefill_decode)
+01-02 09:46:15.660  4849 16514 W native  : W0000 00:00:1798883175.660004   16514 litert_lm_loader.cc:438] Section not found: ExecutorMetadataProto
+01-02 09:46:19.306  4849 16514 W native  : W0000 00:00:1798883179.306343   16514 litert_lm_loader.cc:438] Section not found: ExecutorMetadataProto
+01-02 09:46:19.740  4849 16514 W litert  : [npu_registry.cc:34] NPU accelerator could not be loaded and registered: kLiteRtStatusErrorNotFound.
+01-02 09:46:19.742  4849 16514 I MonCourrierIA: modèle chargé sur le processeur
+01-02 09:46:19.827  4849 16514 W native  : W0000 00:00:1798883179.827342   16514 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
+01-02 09:46:47.004  4849 16651 W native  : W0000 00:00:1798883207.004723   16651 litertlm.cc:2055] Receive callback OnError: CANCELLED: Task cancelled
+01-02 09:46:47.004  4849 16651 W native  : === Source Location Trace: ===
+01-02 09:46:47.004  4849 16651 W native  : third_party/odml/litert_lm/runtime/conversation/internal_callback_util.cc:416
+01-02 09:46:47.011  4849 16514 W native  : W0000 00:00:1798883207.011763   16514 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
+01-02 09:46:58.980  4849 16651 W native  : W0000 00:00:1798883218.980533   16651 litertlm.cc:2055] Receive callback OnError: CANCELLED: Task cancelled
+01-02 09:46:58.980  4849 16651 W native  : === Source Location Trace: ===
+01-02 09:46:58.980  4849 16651 W native  : third_party/odml/litert_lm/runtime/conversation/internal_callback_util.cc:416
+01-02 09:46:58.985  4849 16514 W native  : W0000 00:00:1798883218.985109   16514 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
+01-02 09:47:06.692  4849 16651 W native  : W0000 00:00:1798883226.692116   16651 litertlm.cc:2055] Receive callback OnError: CANCELLED: Task cancelled
+01-02 09:47:06.692  4849 16651 W native  : === Source Location Trace: ===
+01-02 09:47:06.692  4849 16651 W native  : third_party/odml/litert_lm/runtime/conversation/internal_callback_util.cc:416
+01-02 09:47:06.725  4849 16514 W native  : W0000 00:00:1798883226.725112   16514 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
+01-02 09:47:06.789  4849 16514 W native  : W0000 00:00:1798883226.789904   16514 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
+01-02 09:47:06.963  4849 16514 W native  : W0000 00:00:1798883226.962981   16514 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
+01-02 09:47:11.869  4849 16514 W native  : W0000 00:00:1798883231.869301   16514 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
+01-02 09:47:38.923  4849 16651 W native  : W0000 00:00:1798883258.923072   16651 litertlm.cc:2055] Receive callback OnError: CANCELLED: Task cancelled
+01-02 09:47:38.923  4849 16651 W native  : === Source Location Trace: ===
+01-02 09:47:38.923  4849 16651 W native  : third_party/odml/litert_lm/runtime/conversation/internal_callback_util.cc:416
+01-02 09:47:38.942  4849 16514 W native  : W0000 00:00:1798883258.942512   16514 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
+01-02 09:47:38.965  4849 16514 W native  : W0000 00:00:1798883258.965759   16514 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
+01-02 09:47:38.980  4849 16514 W native  : W0000 00:00:1798883258.980477   16514 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
+01-02 09:47:45.321  4849 16514 W native  : W0000 00:00:1798883265.321320   16514 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
+01-02 09:48:11.610  4849 16651 W native  : W0000 00:00:1798883291.610236   16651 litertlm.cc:2055] Receive callback OnError: CANCELLED: Task cancelled
+01-02 09:48:11.610  4849 16651 W native  : === Source Location Trace: ===
+01-02 09:48:11.610  4849 16651 W native  : third_party/odml/litert_lm/runtime/conversation/internal_callback_util.cc:416
+01-02 09:48:11.615  4849 16514 W native  : W0000 00:00:1798883291.615690   16514 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
+01-02 09:48:21.724  4849 16651 W native  : W0000 00:00:1798883301.724637   16651 litertlm.cc:2055] Receive callback OnError: CANCELLED: Task cancelled
+01-02 09:48:21.724  4849 16651 W native  : === Source Location Trace: ===
+01-02 09:48:21.724  4849 16651 W native  : third_party/odml/litert_lm/runtime/conversation/internal_callback_util.cc:416
+01-02 09:48:21.740  4849 16514 W native  : W0000 00:00:1798883301.740654   16514 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
+01-02 09:48:21.748  4849 16514 W native  : W0000 00:00:1798883301.748542   16514 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
+01-02 09:48:33.817  4849 16651 W native  : W0000 00:00:1798883313.817895   16651 litertlm.cc:2055] Receive callback OnError: CANCELLED: Task cancelled
+01-02 09:48:33.817  4849 16651 W native  : === Source Location Trace: ===
+01-02 09:48:33.817  4849 16651 W native  : third_party/odml/litert_lm/runtime/conversation/internal_callback_util.cc:416
+01-02 09:48:33.821  4849 16514 W native  : W0000 00:00:1798883313.821760   16514 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
+01-02 09:48:41.700  4849 16651 W native  : W0000 00:00:1798883321.700314   16651 litertlm.cc:2055] Receive callback OnError: CANCELLED: Task cancelled
+01-02 09:48:41.700  4849 16651 W native  : === Source Location Trace: ===
+01-02 09:48:41.700  4849 16651 W native  : third_party/odml/litert_lm/runtime/conversation/internal_callback_util.cc:416
+01-02 09:48:41.719  4849 16514 W native  : W0000 00:00:1798883321.719527   16514 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
+01-02 09:48:41.733  4849 16514 W native  : W0000 00:00:1798883321.733605   16514 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
+01-02 09:48:41.747  4849 16514 W native  : W0000 00:00:1798883321.747372   16514 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
+01-02 09:48:41.765  4849 16514 W native  : W0000 00:00:1798883321.765072   16514 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
+01-02 09:48:44.827  4849 16514 W native  : W0000 00:00:1798883324.827485   16514 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
+01-02 09:48:56.893  4849 16651 W native  : W0000 00:00:1798883336.893865   16651 litertlm.cc:2055] Receive callback OnError: CANCELLED: Task cancelled
+01-02 09:48:56.893  4849 16651 W native  : === Source Location Trace: ===
+01-02 09:48:56.893  4849 16651 W native  : third_party/odml/litert_lm/runtime/conversation/internal_callback_util.cc:416
+01-02 09:48:56.910  4849 16514 W native  : W0000 00:00:1798883336.910814   16514 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
+01-02 09:49:01.909  4849 16514 W native  : W0000 00:00:1798883341.909531   16514 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
+01-02 09:49:47.770  4849 16514 I MonCourrierIA: lot de 10 mails : 10 réponses en 45 s
+01-02 09:49:47.838  4849 16514 W native  : W0000 00:00:1798883387.837953   16514 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
