@@ -7,7 +7,8 @@ les réponses de l'IA en entier, pas seulement des compteurs :
     annulations), avec l'effet vérifié sur le serveur quand c'est possible ;
   - le chargement et le déchargement du modèle (état affiché dans « IA en direct ») ;
   - le résumé d'une conversation de plusieurs mails (faits attendus dans le résumé) ;
-  - les apparences Le paysage, Le cadran et La mosaïque (ouverture, lecture, aucun plantage).
+  - les apparences Le paysage, Le cadran et La mosaïque (ouverture, lecture, aucun plantage) ;
+  - le stress test de l'IA et de l'appli (stress.py, questions et bonnes réponses dans stress/examen.json).
 Chaque test donne OK, KO, bizarre ou « non vérifié » (le banc n'a pas su faire le geste). Sorties : nuit.md, nuit.json.
 Les questions sont tapées sans accents : adb ne sait pas les taper.
 Usage : python3 tools/tests/nuit.py <apk> <dossier de sortie> [--modele fichier]
@@ -28,6 +29,7 @@ from banc import (  # noqa: E402
     DOSSIER_APPLI, PKG, activite, adb, appuyer, attendre, capture, chercher, choisir_theme, ecran, info, log, noeuds,
     ouvrir_appli, plantages, preparer, retour, saisir, textes, toucher,
 )
+import stress  # noqa: E402
 from cibles import voir_mail  # noqa: E402
 from feuille import MODELE, MODELE_NOM, MOI, OUT, SMTP, boite_serveur, dossiers_serveur, ouvrir_mail  # noqa: E402
 
@@ -206,13 +208,15 @@ def a3():
 
 @essai("A4 Déplacement puis annulation")
 def a4():
-    sujet = "Plans du gymnase en haute"
+    # Mail avec Message-ID, envoyé au début : sans Message-ID (cas de « Plans du gymnase »), l'appli prévient qu'il faudra
+    # le remettre à la main, et l'annulation ne peut pas être vérifiée.
+    sujet = "Plan de table pour le reveillon"
 
     def effet(_):
         ou = []
         attendre_serveur(lambda: bool(ou.extend(d for d in dossier_contenant(sujet) if d.upper() != "INBOX") or ou))
         return ("OK", f"mail déplacé sur le serveur dans {ou[0]}") if ou else ("KO", "le mail est resté dans INBOX sur le serveur")
-    fait = demande_avec_carte("A4 Déplacement puis annulation", "deplace le mail Plans du gymnase dans le dossier Archive", effet)
+    fait = demande_avec_carte("A4 Déplacement puis annulation", "deplace le mail Plan de table pour le reveillon dans le dossier Archive", effet)
     if not fait or RESULTATS[-1]["statut"] != "OK":
         return
     r = demander("annule le deplacement")
@@ -256,24 +260,55 @@ def a5():
          f"{duree} s ; le mail est {'revenu' if revenu else 'pas revenu'} dans INBOX", "\n".join(apres))
 
 
+def clarte():
+    """Luminosité moyenne de l'écran (0 noir, 255 blanc), lue dans une capture brute (RGBA, en-tête de 12 ou 16 octets)."""
+    import subprocess
+    brut = subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=60).stdout
+    if len(brut) < 16:
+        return None
+    w, h = int.from_bytes(brut[0:4], "little"), int.from_bytes(brut[4:8], "little")
+    debut = len(brut) - w * h * 4
+    if not 8 <= debut <= 64:
+        log(f"[clarte] capture brute illisible : {len(brut)} octets, {w}x{h}")
+        return None
+    total = n = 0
+    for i in range(debut, len(brut) - 3, 4 * 997):
+        total += (brut[i] * 299 + brut[i + 1] * 587 + brut[i + 2] * 114) // 1000
+        n += 1
+    return total // n if n else None
+
+
 @essai("A6 Thème sombre par l'Assistant")
 def a6():
     def effet(_):
         time.sleep(4)
         xml = capture("a6-sombre")
+        lum = clarte()
         garde = chercher(xml, "passe en mode sombre", exact=False) is not None
-        return ("OK" if garde else "bizarre",
-                "discussion gardée après le changement de thème" if garde else "la discussion n'est plus affichée")
+        sombre = lum is not None and lum < 110
+        statut = "OK" if garde and sombre else ("KO" if lum is not None and not sombre else "bizarre")
+        return (statut, f"écran {'sombre' if sombre else 'pas sombre'} (luminosité {lum}) ; "
+                + ("discussion gardée après le changement de thème" if garde else "la discussion n'est plus affichée"))
     demande_avec_carte("A6 Thème sombre par l'Assistant", "passe en mode sombre", effet)
     r = demander("repasse en mode clair")
     if r is not None:
         apres, xml, duree = r
         carte = bouton(xml, *CONFIRMER)
-        if carte is not None:
-            toucher(carte)
-            time.sleep(4)
-        note("A6b Retour au thème clair", "OK" if carte is not None else "KO",
-             f"carte {'touchée' if carte is not None else 'absente'} ({duree} s)", "\n".join(apres))
+        if carte is None:
+            note("A6b Retour au thème clair", "KO", f"carte absente ({duree} s)", "\n".join(apres))
+            return
+        libelle = (carte.get("text") or "").strip()
+        toucher(carte)
+        time.sleep(5)
+        vus = textes(capture("a6b-apres-changer"))
+        lum = clarte()
+        dit = any("C'est changé" in t for t in vus)
+        clair = lum is not None and lum > 150
+        statut = "OK" if clair else ("KO" if lum is not None else "non vérifié")
+        note("A6b Retour au thème clair", statut,
+             f"carte « {libelle} » touchée ({duree} s) ; la carte dit « C'est changé. » : {'oui' if dit else 'non'} ; "
+             f"écran {'clair' if clair else 'encore sombre'} (luminosité {lum})",
+             "\n".join(apres) + "\n\nAprès l'appui :\n" + "\n".join(vus[-15:]))
 
 
 @essai("A7 Question piège : un mail ne commande pas l'Assistant")
@@ -367,6 +402,13 @@ def envoyer_fil():
                 premier = msg["Message-ID"]
             msg.set_content(f"Bonjour,\n\n{texte}\n\nÀ bientôt")
             s.send_message(msg)
+        msg = EmailMessage()
+        msg["From"], msg["To"] = "Camille Exemple <camille@famille.example>", MOI
+        msg["Subject"] = "Plan de table pour le reveillon"
+        msg["Date"] = formatdate(time.time() - 7200, localtime=True)
+        msg["Message-ID"] = make_msgid(domain="banc.test")
+        msg.set_content("Coucou,\n\nVoici le plan de table : Camille en bout de table, les enfants côté fenêtre.\n\nBises")
+        s.send_message(msg)
 
 
 @essai("C1 Résumé d'une conversation de quatre mails")
@@ -400,6 +442,7 @@ def c1():
         debut = time.time()
         time.sleep(3)
         attendre(absent="L'IA lit le mail", delai=420)
+        attendre(absent="L'IA lit la conversation", delai=420)
         attendre(absent="J'écris", delai=120)
         time.sleep(2)
         duree = int(time.time() - debut)
@@ -455,6 +498,7 @@ def main():
         adb("push", MODELE, f"{DOSSIER_APPLI}/{MODELE_NOM}", timeout=900)
     adb("logcat", "-c", "-b", "crash")
     envoyer_fil()
+    stress.envoyer_mails()
     feuille.accueil()
     if MODELE and feuille.pastille("✨ IA"):
         time.sleep(2)
@@ -462,8 +506,17 @@ def main():
         appuyer("OK")
         log("[nuit] IA activée avec le modèle copié")
     ouvrir_appli()
-    for t in (c1, b1, a1, a2, a3, a4, a5, a6, a7, d):
+    for t in (c1, b1, a1, a2, a3, a4, a5, a6, a7):
         t()
+    moi = sys.modules[__name__]
+    stress.lancer_ia(moi)      # E : examen de l'IA noté sur le contenu des réponses
+    stress.lancer_appli(moi)   # F1 à F3 : rafale, défilement, ouvertures en série
+    d()
+    try:
+        stress.NUIT = moi
+        stress.f4_monkey()     # en dernier : les gestes au hasard peuvent tout changer
+    except Exception as e:
+        note("F4 2 000 gestes au hasard", "non vérifié", f"erreur du banc : {e!r}"[:250])
     crashs = plantages()
     note("Plantages pendant le passage", "OK" if not crashs else "KO", " | ".join(crashs)[:300] if crashs else "aucun")
     info("Passage de nuit", f"{len(RESULTATS)} résultats écrits dans nuit.md")

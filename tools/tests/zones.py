@@ -24,7 +24,7 @@ RIEN = [
     r".*\.md$", r"^docs/", r"^images/", r"^LICENSE", r"^NOTICE$", r"^\.github/ISSUE_TEMPLATE/",
     r"^\.github/workflows/(build-apk|thunderbird-correctifs|veille)\.yml$", r"^\.github/dependabot",
     r"^site/", r"^tools/apparences/", r"^tools/modele/", r"^tools/emulateur/", r"^tools/banc/explorateur\.py$", r"^tools/banc/histogramme_hprof\.py$", r"^tools/banc/ecran[-_]direct", r"^tools/banc/LISEZMOI",
-    r"^tools/tests/(continu\.sh|direct\.py|compte_imap\.py|serveur_mails\.py|mon-courrier\.toml|ma_boite\.py|approfondi\.py|feuille\.py|feuille\.sh|nuit\.py|nuit/declencheur\.txt)$",
+    r"^tools/tests/(continu\.sh|direct\.py|compte_imap\.py|serveur_mails\.py|mon-courrier\.toml|ma_boite\.py|approfondi\.py|feuille\.py|feuille\.sh|nuit\.py|nuit/declencheur\.txt|stress\.py|stress/examen\.json)$",
     r"^\.github/workflows/(banc-continu|feuille|nuit-approfondie|modele)\.yml$",
 ]
 

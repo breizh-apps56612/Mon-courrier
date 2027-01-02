@@ -33,6 +33,13 @@ if "--gros" in sys.argv:
     i = sys.argv.index("--gros")
     GROS = int(sys.argv[i + 1])
     del sys.argv[i:i + 2]
+# --sans fr-29,fr-30 : mails démo à ne pas envoyer (le stress test de l'IA a ses propres bulletins de paie, dont les
+# bonnes réponses ne tiennent que si la boîte n'en a pas d'autres).
+SANS = []
+if "--sans" in sys.argv:
+    i = sys.argv.index("--sans")
+    SANS = sys.argv[i + 1].split(",")
+    del sys.argv[i:i + 2]
 HOTE = sys.argv[1] if len(sys.argv) > 1 else "127.0.0.1"
 PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 3025
 A = sys.argv[3] if len(sys.argv) > 3 else "testeur@banc.test"
@@ -241,6 +248,8 @@ def main():
             envoyes += grosse_boite(smtp, GROS)
             envoyes += infolettres(smtp)
         for chemin in sorted(glob.glob(os.path.join(RACINE, "backend/demo/src/main/resources/mailbox/inbox/fr-*.eml"))):
+            if any(os.path.basename(chemin).startswith(n + "-") for n in SANS):
+                continue
             msg = email.message_from_bytes(dates_du_jour(open(chemin, "rb").read()))
             del msg["To"]
             msg["To"] = A
